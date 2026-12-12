@@ -1,0 +1,573 @@
+"""把界面图标按「理解结构后重画」的方式做成高清矢量版。
+
+不放大、不插值：每个图标用几何图元（圆、圆角矩形、多边形、圆弧）在 12 倍超采样
+画布上重画，再 LANCZOS 缩到 8 倍（20 px 图标 → 160×160），所以圆是真圆、斜线是真斜线。
+
+    python tools/hd_ui.py            # 全部重画到 hd/gen/ui/
+    python tools/hd_ui.py run back   # 只画指定几个
+
+风格：深色描边 + 平涂色块 + 金属灰底板，和已重绘的主菜单五个图标、机器人保持一致。
+"""
+
+import math
+import os
+import sys
+
+from PIL import Image, ImageDraw, ImageFont
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, "hd", "gen", "ui")
+
+SS = 12          # 超采样
+SCALE = 8        # 输出倍率（相对逻辑像素）
+FONT = "C:/Windows/Fonts/consolab.ttf"
+
+INK = (22, 22, 22)
+INK_SOFT = (58, 58, 58)
+LINE = (120, 120, 118)
+PLATE_T = (160, 160, 158)
+PLATE_B = (118, 118, 116)
+METAL_T = (208, 208, 205)
+METAL_B = (162, 162, 159)
+WHITE = (236, 236, 232)
+GREEN = (58, 198, 58)
+GREEN_D = (34, 146, 34)
+RED = (208, 46, 46)
+RED_D = (150, 26, 26)
+BLUE = (76, 134, 226)
+YELLOW = (242, 198, 46)
+BEIGE = (232, 228, 206)
+
+
+def lerp(a, b, t):
+    return tuple(int(round(a[i] + (b[i] - a[i]) * t)) for i in range(3))
+
+
+class C:
+    """逻辑坐标画布（单位＝原图像像素），内部 12 倍超采样。"""
+
+    def __init__(self, w, h):
+        self.w, self.h = w, h
+        self.img = Image.new("RGBA", (int(round(w * SS)), int(round(h * SS))), (0, 0, 0, 0))
+        self.d = ImageDraw.Draw(self.img)
+
+    def p(self, x, y):
+        return (x * SS, y * SS)
+
+    def pts(self, seq):
+        return [(x * SS, y * SS) for x, y in seq]
+
+    def bx(self, box):
+        x0, y0, x1, y1 = box
+        return [x0 * SS, y0 * SS, x1 * SS, y1 * SS]
+
+    # --- 基础图元 ---
+    def grad_box(self, box, r, top, bot):
+        x0, y0, x1, y1 = self.bx(box)
+        w, h = int(round(x1 - x0)), int(round(y1 - y0))
+        if w <= 0 or h <= 0:
+            return
+        grad = Image.new("RGB", (1, h))
+        gd = ImageDraw.Draw(grad)
+        for i in range(h):
+            gd.point((0, i), lerp(top, bot, i / max(1, h - 1)))
+        grad = grad.resize((w, h))
+        mask = Image.new("L", self.img.size, 0)
+        ImageDraw.Draw(mask).rounded_rectangle([x0, y0, x0 + w - 1, y0 + h - 1],
+                                               radius=r * SS, fill=255)
+        layer = Image.new("RGBA", self.img.size, (0, 0, 0, 0))
+        layer.paste(grad, (int(round(x0)), int(round(y0))))
+        self.img.paste(layer, (0, 0),
+                       Image.composite(mask, Image.new("L", mask.size, 0), layer.split()[3]))
+
+    def rrect(self, box, r, fill=None, outline=None, lw=0):
+        x0, y0, x1, y1 = self.bx(box)
+        if fill:
+            self.d.rounded_rectangle([x0, y0, x1, y1], radius=r * SS, fill=fill)
+        if outline and lw:
+            self.d.rounded_rectangle([x0, y0, x1, y1], radius=r * SS,
+                                     outline=outline, width=max(1, int(round(lw * SS))))
+
+    def poly(self, seq, fill=None, outline=None, lw=0):
+        pts = self.pts(seq)
+        if fill:
+            self.d.polygon(pts, fill=fill)
+        if outline and lw:
+            self.d.line(pts + [pts[0]], fill=outline, width=max(1, int(round(lw * SS))),
+                        joint="curve")
+
+    def ell(self, box, fill=None, outline=None, lw=0):
+        x0, y0, x1, y1 = self.bx(box)
+        if fill:
+            self.d.ellipse([x0, y0, x1, y1], fill=fill)
+        if outline and lw:
+            self.d.ellipse([x0, y0, x1, y1], outline=outline,
+                           width=max(1, int(round(lw * SS))))
+
+    def line(self, seq, color, lw, cap=True):
+        pts = self.pts(seq)
+        self.d.line(pts, fill=color, width=max(1, int(round(lw * SS))), joint="curve")
+        if cap:
+            r = lw * SS / 2.0
+            for x, y in pts:
+                self.d.ellipse([x - r, y - r, x + r, y + r], fill=color)
+
+    def arc(self, box, a0, a1, color, lw, cap=True):
+        x0, y0, x1, y1 = self.bx(box)
+        self.d.arc([x0, y0, x1, y1], a0, a1, fill=color, width=max(1, int(round(lw * SS))))
+        if cap:
+            cx, cy = (x0 + x1) / 2.0, (y0 + y1) / 2.0
+            rx = (x1 - x0) / 2.0 - lw * SS / 2.0
+            ry = (y1 - y0) / 2.0 - lw * SS / 2.0
+            for ang in (a0, a1):
+                mx = cx + rx * math.cos(math.radians(ang))
+                my = cy + ry * math.sin(math.radians(ang))
+                r = lw * SS / 2.0
+                self.d.ellipse([mx - r, my - r, mx + r, my + r], fill=color)
+
+    def text(self, box, s, size, fill=INK, stroke=0, stroke_fill=INK, anchor="mm"):
+        font = ImageFont.truetype(FONT, int(round(size * SS)))
+        if len(box) == 2:
+            cx, cy = box[0] * SS, box[1] * SS
+        else:
+            x0, y0, x1, y1 = self.bx(box)
+            cx, cy = (x0 + x1) / 2.0, (y0 + y1) / 2.0
+        self.d.text((cx, cy), s, font=font, fill=fill, anchor=anchor,
+                    stroke_width=int(round(stroke * SS)), stroke_fill=stroke_fill)
+
+    def save(self, name):
+        os.makedirs(OUT, exist_ok=True)
+        img = self.img.resize((int(round(self.w * SCALE)), int(round(self.h * SCALE))),
+                              Image.LANCZOS)
+        path = os.path.join(OUT, name + ".png")
+        img.save(path)
+        return path
+
+
+# ---------------------------------------------------------------- 底座
+def plate(c, box=(0.6, 0.6, 19.4, 19.4), r=2.6, hi=True):
+    c.grad_box(box, r, PLATE_T, PLATE_B)
+    c.rrect(box, r, outline=INK, lw=1.25)
+    if hi:
+        x0, y0, x1, y1 = box
+        c.rrect((x0 + 1.0, y0 + 1.0, x1 - 1.0, y1 - 1.0), r=max(0.6, r - 1.0),
+                outline=(190, 190, 187), lw=0.55)
+
+
+def plate16(c, box=(0.5, 0.5, 15.5, 15.5), r=2.8):
+    c.grad_box(box, r, METAL_T, METAL_B)
+    c.rrect(box, r, outline=INK, lw=1.2)
+    x0, y0, x1, y1 = box
+    c.rrect((x0 + 0.9, y0 + 0.9, x1 - 0.9, y1 - 0.9), r=max(0.6, r - 0.9),
+            outline=(240, 240, 236), lw=0.55)
+
+
+def plate9(c, box=(0.5, 0.5, 8.5, 8.5), r=1.8):
+    c.grad_box(box, r, METAL_T, (150, 150, 147))
+    c.rrect(box, r, outline=INK, lw=1.0)
+
+
+def ring_arrow(c, cx, cy, r, a0, a1, w, color, hcolor, head=2.0, ccw=False):
+    """细环箭头：描边圆环 + 末端三角，读起来像「转一圈」。"""
+    box = (cx - r, cy - r, cx + r, cy + r)
+    c.arc(box, a0, a1, color, w + 1.2, cap=True)
+    c.arc(box, a0, a1, hcolor, w, cap=True)
+    a = math.radians(a1)
+    t = (math.sin(a), -math.cos(a)) if ccw else (-math.sin(a), math.cos(a))
+    n = (math.cos(a), math.sin(a))
+    base = (cx + r * math.cos(a), cy + r * math.sin(a))
+    tip = (base[0] + t[0] * head * 1.5, base[1] + t[1] * head * 1.5)
+    p1 = (base[0] + n[0] * head * 0.95, base[1] + n[1] * head * 0.95)
+    p2 = (base[0] - n[0] * head * 0.95, base[1] - n[1] * head * 0.95)
+    c.poly([tip, p1, p2], fill=hcolor, outline=color, lw=1.1)
+
+
+def band(c, cx, cy, r_out, r_in, a0, a1, fill, outline=INK, lw=1.2, steps=48):
+    """扇环（粗圆弧的实心版），从一个角扫到另一个角，带描边。"""
+    outer = [(cx + r_out * math.cos(math.radians(a0 + (a1 - a0) * i / steps)),
+              cy + r_out * math.sin(math.radians(a0 + (a1 - a0) * i / steps)))
+             for i in range(steps + 1)]
+    inner = [(cx + r_in * math.cos(math.radians(a0 + (a1 - a0) * i / steps)),
+              cy + r_in * math.sin(math.radians(a0 + (a1 - a0) * i / steps)))
+             for i in range(steps, -1, -1)]
+    c.poly(outer + inner, fill=fill, outline=outline, lw=lw)
+
+
+def head_at(c, cx, cy, r_mid, ang, size, fill, outline=INK, lw=1.0, ccw=False):
+    """在扇环端点接一个三角箭头（ccw=True 表示箭头朝逆时针方向）。"""
+    a = math.radians(ang)
+    base = (cx + r_mid * math.cos(a), cy + r_mid * math.sin(a))
+    if ccw:
+        t = (math.sin(a), -math.cos(a))
+    else:
+        t = (-math.sin(a), math.cos(a))
+    n = (math.cos(a), math.sin(a))
+    tip = (base[0] + t[0] * size * 1.55, base[1] + t[1] * size * 1.55)
+    p1 = (base[0] + n[0] * size * 0.98, base[1] + n[1] * size * 0.98)
+    p2 = (base[0] - n[0] * size * 0.98, base[1] - n[1] * size * 0.98)
+    c.poly([tip, p1, p2], fill=fill, outline=outline, lw=lw)
+
+
+# ---------------------------------------------------------------- 传输/运行类
+def i_run():
+    c = C(20, 20)
+    plate(c)
+    c.poly([(6.1, 4.0), (16.0, 10.0), (6.1, 16.0)], fill=(228, 228, 225),
+           outline=INK, lw=1.5)
+    c.poly([(7.4, 6.4), (13.9, 10.0), (7.4, 13.6)], fill=(250, 250, 248))
+    return c
+
+
+def i_play():
+    c = C(20, 20)
+    plate(c)
+    c.poly([(5.6, 3.6), (16.2, 10.0), (5.6, 16.4)], fill=GREEN, outline=INK, lw=1.5)
+    c.poly([(7.0, 6.2), (13.6, 10.0), (7.0, 13.8)], fill=GREEN_D)
+    return c
+
+
+def i_stop():
+    c = C(20, 20)
+    plate(c)
+    c.rrect((4.2, 4.2, 15.8, 15.8), 1.4, fill=RED, outline=INK, lw=1.4)
+    c.rrect((5.4, 5.3, 14.6, 8.6), 0.8, fill=(226, 78, 78))
+    return c
+
+
+def i_clear():
+    c = C(20, 20)
+    plate(c)
+    for a, b in (((4.6, 4.6), (15.4, 15.4)), ((15.4, 4.6), (4.6, 15.4))):
+        c.line([a, b], INK, 6.4, cap=False)
+    for a, b in (((4.6, 4.6), (15.4, 15.4)), ((15.4, 4.6), (4.6, 15.4))):
+        c.line([a, b], RED, 4.0, cap=False)
+    return c
+
+
+def i_back():
+    c = C(20, 20)
+    plate(c)
+    # 顶上绕过、左端下压的箭头：读作「返回」
+    band(c, 10.6, 10.9, 7.2, 4.2, 205, 336, WHITE, INK, 1.3)
+    head_at(c, 10.6, 10.9, 5.7, 205, 1.95, WHITE, INK, 1.3, ccw=True)
+    return c
+
+
+def i_retry():
+    c = C(20, 20)
+    plate(c)
+    # 同一形状镜像，箭头落在右上：读作「重来」
+    band(c, 10.0, 10.3, 7.1, 5.0, 160, 342, WHITE, INK, 1.25)
+    head_at(c, 10.0, 10.3, 6.05, 342, 1.95, WHITE, INK, 1.25)
+    return c
+
+
+def i_edit():
+    c = C(20, 20)
+    plate(c)
+    c.line([(5.6, 15.4), (10.4, 10.6)], INK, 4.0)
+    c.line([(5.6, 15.4), (10.4, 10.6)], WHITE, 2.2)
+    band(c, 12.7, 6.9, 3.6, 1.7, 45, 325, WHITE, INK, 1.2)
+    return c
+
+
+def i_cw():
+    c = C(16, 16)
+    plate16(c)
+    band(c, 8.0, 8.0, 5.9, 4.2, 60, 350, INK, INK, 0.7)
+    head_at(c, 8.0, 8.0, 5.05, 350, 1.6, INK, INK, 0.7)
+    return c
+
+
+def i_ccw():
+    c = C(16, 16)
+    plate16(c)
+    band(c, 8.0, 8.0, 5.9, 4.2, 10, 300, INK, INK, 0.7)
+    head_at(c, 8.0, 8.0, 5.05, 10, 1.6, INK, INK, 0.7, ccw=True)
+    return c
+
+
+def i_floppy():
+    c = C(20, 20)
+    plate(c)
+    c.poly([(4.0, 3.8), (14.6, 3.8), (16.2, 5.4), (16.2, 16.2), (4.0, 16.2)],
+           fill=WHITE, outline=INK, lw=1.4)
+    c.rrect((8.4, 4.4, 14.8, 8.4), 0.5, fill=INK)
+    c.rrect((11.2, 4.7, 13.4, 8.1), 0.4, fill=(158, 158, 155))
+    c.rrect((5.8, 10.0, 14.4, 15.6), 0.5, fill=(240, 240, 236), outline=INK, lw=1.1)
+    for y in (11.4, 12.8, 14.2):
+        c.line([(7.0, y), (13.2, y)], (86, 86, 84), 1.2, cap=False)
+    return c
+
+
+def i_new():
+    c = C(20, 20)
+    plate(c)
+    c.poly([(4.8, 3.0), (12.6, 3.0), (15.2, 5.6), (15.2, 16.8), (4.8, 16.8)],
+           fill=WHITE, outline=INK, lw=1.4)
+    c.poly([(12.6, 3.0), (12.6, 5.6), (15.2, 5.6)], fill=(198, 198, 194),
+           outline=INK, lw=0.9)
+    for y in (8.0, 10.2, 12.4, 14.6):
+        c.line([(6.8, y), (13.2, y)], (72, 72, 70), 1.5, cap=False)
+    return c
+
+
+def i_huh():
+    c = C(20, 20)
+    plate(c)
+    c.text((10.0, 10.2), "?", 18.5, fill=WHITE, stroke=1.3, stroke_fill=INK)
+    return c
+
+
+def i_garbage():
+    c = C(20, 20)
+    c.poly([(5.4, 6.6), (14.6, 6.6), (13.6, 18.2), (6.4, 18.2)],
+           fill=(226, 226, 222), outline=INK, lw=1.5)
+    for x in (7.8, 10.0, 12.2):
+        c.line([(x, 8.4), (x, 16.6)], (128, 128, 124), 1.3, cap=False)
+    c.rrect((3.6, 4.0, 16.4, 6.3), 0.7, fill=(206, 206, 202), outline=INK, lw=1.3)
+    c.rrect((8.8, 2.2, 11.2, 4.1), 0.5, fill=(170, 170, 166), outline=INK, lw=1.1)
+    return c
+
+
+def i_cog():
+    c = C(20, 20)
+    plate(c)
+    teeth, cx, cy = 8, 10.0, 10.0
+    pts = []
+    for i in range(teeth * 4):
+        ang = math.radians(i * 90.0 / teeth - 90)
+        r = 8.5 if i % 4 in (1, 2) else 6.5
+        pts.append((cx + r * math.cos(ang), cy + r * math.sin(ang)))
+    c.poly(pts, fill=(150, 150, 147), outline=INK, lw=1.1)
+    c.ell((cx - 5.2, cy - 5.2, cx + 5.2, cy + 5.2), fill=(176, 176, 173),
+          outline=INK, lw=1.1)
+    c.ell((cx - 2.7, cy - 2.7, cx + 2.7, cy + 2.7), fill=(108, 108, 106),
+          outline=INK, lw=1.1)
+    return c
+
+
+def i_flip():
+    c = C(16, 16)
+    plate16(c)
+    c.line([(5.4, 8.0), (10.6, 8.0)], INK, 2.6, cap=False)
+    c.poly([(5.2, 5.0), (1.6, 8.0), (5.2, 11.0)], fill=INK)
+    c.poly([(10.8, 5.0), (14.4, 8.0), (10.8, 11.0)], fill=INK)
+    return c
+
+
+# ---------------------------------------------------------------- 小件
+def i_plus(sign):
+    c = C(9, 9)
+    plate9(c)
+    col = (52, 52, 50)
+    c.line([(4.5, 1.9), (4.5, 7.1)], col, 1.6, cap=False)
+    if sign == "+":
+        c.line([(1.9, 4.5), (7.1, 4.5)], col, 1.6, cap=False)
+    return c
+
+
+def i_scroll(up=True):
+    c = C(15, 15)
+    c.grad_box((0.4, 0.4, 14.6, 14.6), 1.8, (154, 154, 152), (118, 118, 116))
+    c.rrect((0.4, 0.4, 14.6, 14.6), 1.8, outline=INK, lw=1.2)
+    if up:
+        pts = [(7.5, 2.2), (13.2, 11.4), (1.8, 11.4)]
+    else:
+        pts = [(7.5, 12.8), (13.2, 3.6), (1.8, 3.6)]
+    c.poly(pts, fill=(226, 226, 223), outline=INK, lw=1.2)
+    return c
+
+
+def i_hotkey():
+    c = C(12, 12)
+    c.grad_box((0.5, 0.5, 11.5, 11.5), 1.6, (206, 206, 203), (150, 150, 147))
+    c.rrect((0.5, 0.5, 11.5, 11.5), 1.6, outline=INK, lw=1.2)
+    c.rrect((2.9, 2.9, 9.1, 9.1), 0.9, fill=WHITE, outline=INK, lw=1.2)
+    return c
+
+
+def i_select_icon():
+    c = C(16, 16)
+    c.rrect((0.4, 3.0, 15.4, 12.6), 0.8, fill=(139, 139, 137))
+    c.rrect((0.4, 3.0, 15.4, 12.6), 0.8, outline=INK, lw=1.1)
+    c.rrect((1.3, 3.9, 14.5, 12.0), 0.6, fill=(139, 139, 137), outline=(203, 203, 200),
+            lw=0.9)
+    return c
+
+
+def i_sliderbar():
+    c = C(45, 20)
+    c.grad_box((0.4, 0.4, 44.6, 19.6), 0.8, (140, 140, 138), (120, 120, 118))
+    c.rrect((0.4, 0.4, 44.6, 19.6), 0.8, outline=INK, lw=1.1)
+    # 顶部刻度
+    for i, x in enumerate((3.2, 5.4, 7.6, 23.0, 25.2, 38.0, 40.2)):
+        c.line([(x, 2.2), (x, 6.0)], (58, 58, 56), 0.9, cap=False)
+    # 凹槽
+    c.rrect((2.6, 9.0, 42.4, 12.6), 0.5, fill=(94, 94, 92), outline=INK, lw=1.0)
+    c.line([(2.6, 15.6), (42.4, 15.6)], (48, 48, 46), 1.0, cap=False)
+    return c
+
+
+def i_slider():
+    c = C(7, 8)
+    c.poly([(3.5, 0.8), (6.2, 4.1), (6.2, 6.4), (3.5, 7.2), (0.8, 6.4), (0.8, 4.1)],
+           fill=BLUE, outline=INK, lw=0.9)
+    c.rrect((2.1, 1.9, 4.9, 3.3), 0.5, fill=(168, 200, 250))
+    return c
+
+
+def i_x():
+    c = C(11, 11)
+    for a, b in (((1.5, 1.5), (9.5, 9.5)), ((9.5, 1.5), (1.5, 9.5))):
+        c.line([a, b], INK, 4.0, cap=False)
+    return c
+
+
+# ---------------------------------------------------------------- 按钮/拨盘
+def i_letter_button(letter, red=False):
+    c = C(20, 20)
+    if red:
+        c.grad_box((0.6, 0.6, 19.4, 19.4), 2.6, (218, 82, 82), (162, 34, 34))
+        c.rrect((0.6, 0.6, 19.4, 19.4), 2.6, outline=INK, lw=1.25)
+        c.rrect((1.7, 1.6, 18.3, 2.6), r=0.8, fill=(240, 136, 136))
+    else:
+        plate(c)
+    c.text((10.0, 10.4), letter, 15.0, fill=WHITE, stroke=1.2, stroke_fill=INK)
+    return c
+
+
+def i_round_button(kind):
+    c = C(16, 16)
+    c.ell((0.3, 0.3, 15.7, 15.7), fill=INK)
+    c.ell((0.9, 0.9, 15.1, 15.1), fill=(214, 214, 211))
+    c.ell((1.7, 1.7, 14.3, 14.3), fill=(238, 237, 233))
+    if kind == "grey_up":
+        c.poly([(8.0, 2.4), (10.5, 5.3), (13.5, 8.0), (10.5, 10.7),
+                (8.0, 13.6), (5.5, 10.7), (2.5, 8.0), (5.5, 5.3)],
+               fill=(152, 152, 149), outline=INK, lw=0.9)
+        c.poly([(8.0, 4.6), (8.2, 5.0), (8.0, 11.4), (7.8, 5.0)],
+               fill=(186, 186, 183))
+    else:
+        col = {"green_up": GREEN, "red_up": RED, "yellow_up": YELLOW,
+               "blue_up": BLUE}[kind]
+        c.poly([(8.0, 2.9), (13.4, 12.8), (2.6, 12.8)], fill=col, outline=INK, lw=1.1)
+    return c
+
+
+def i_dial(on=True):
+    c = C(30, 25)
+    c.ell((0.9, 0.9, 29.1, 24.1), fill=INK)
+    c.ell((1.6, 1.6, 28.4, 23.4), fill=(206, 206, 200))
+    c.ell((2.7, 2.7, 27.3, 22.3), fill=(234, 233, 226))
+    # 黑色环 + 旋钮
+    c.ell((7.2, 4.4, 22.8, 20.6), fill=(26, 26, 24))
+    c.ell((8.6, 5.8, 21.4, 19.2), fill=(238, 237, 230))
+    c.ell((10.8, 7.9, 19.2, 17.1), fill=(204, 203, 194), outline=(150, 150, 146), lw=0.8)
+    c.line([(15.0, 9.2), (15.0, 12.4)], (108, 108, 104), 1.3)
+    # 状态灯（四角星）
+    col = GREEN if on else RED
+    c.poly([(3.9, 1.2), (5.0, 3.6), (7.4, 4.7), (5.0, 5.8), (3.9, 8.2),
+            (2.8, 5.8), (0.4, 4.7), (2.8, 3.6)], fill=col, outline=INK, lw=0.9)
+    # 右上铆钉
+    c.ell((25.2, 2.0, 27.9, 4.7), fill=(160, 160, 156), outline=INK, lw=0.8)
+    return c
+
+
+def _dashes(c, a, b, color, lw=1.8, dash=4.0, gap=2.6):
+    length = math.hypot(b[0] - a[0], b[1] - a[1])
+    t = 0.0
+    while t < length:
+        t2 = min(length, t + dash)
+        x0 = a[0] + (b[0] - a[0]) * t / length
+        y0 = a[1] + (b[1] - a[1]) * t / length
+        x1 = a[0] + (b[0] - a[0]) * t2 / length
+        y1 = a[1] + (b[1] - a[1]) * t2 / length
+        c.line([(x0, y0), (x1, y1)], color, lw, cap=False)
+        t += dash + gap
+
+
+def i_levelbutton(kind):
+    c = C(19, 19)
+    if kind in ("border", "shadow"):
+        color = YELLOW if kind == "border" else (26, 26, 26)
+        c.rrect((0.5, 0.5, 18.5, 18.5), 1.0, outline=INK if kind == "border" else (26, 26, 26),
+                lw=0.9)
+        _dashes(c, (1.45, 1.45), (17.55, 1.45), color, 1.1, 2.5, 1.7)
+        _dashes(c, (1.45, 17.55), (17.55, 17.55), color, 1.1, 2.5, 1.7)
+        _dashes(c, (1.45, 1.45), (1.45, 17.55), color, 1.1, 2.5, 1.7)
+        _dashes(c, (17.55, 1.45), (17.55, 17.55), color, 1.1, 2.5, 1.7)
+    else:
+        c.rrect((0.6, 0.6, 6.2, 18.4), 0.5, fill=(158, 158, 154), outline=INK, lw=1.0)
+        c.rrect((12.8, 0.6, 18.4, 18.4), 0.5, fill=(158, 158, 154), outline=INK, lw=1.0)
+        c.line([(3.4, 1.6), (3.4, 17.4)], (196, 196, 192), 0.9, cap=False)
+        c.line([(15.6, 1.6), (15.6, 17.4)], (196, 196, 192), 0.9, cap=False)
+    return c
+
+
+def i_tab_text(word):
+    c = C(20, 20)
+    c.poly([(1.2, 0.8), (18.8, 0.8), (18.8, 19.2), (1.2, 19.2)], fill=BEIGE,
+           outline=INK, lw=1.3)
+    c.text((10.0, 10.2), word, 10.6, fill=(40, 40, 38))
+    return c
+
+
+ICONS = {
+    "run": i_run,
+    "play": i_play,
+    "stop": i_stop,
+    "clear": i_clear,
+    "back": i_back,
+    "retry": i_retry,
+    "edit": i_edit,
+    "floppy": i_floppy,
+    "new": i_new,
+    "huh": i_huh,
+    "garbage": i_garbage,
+    "cog": i_cog,
+    "cw_button": i_cw,
+    "ccw_button": i_ccw,
+    "flip_button": i_flip,
+    "plus_up": lambda: i_plus("+"),
+    "plus_down": lambda: i_plus("+"),
+    "minus_up": lambda: i_plus("-"),
+    "minus_down": lambda: i_plus("-"),
+    "scroll_up": lambda: i_scroll(True),
+    "scroll_down": lambda: i_scroll(False),
+    "hotkey": i_hotkey,
+    "select_icon": i_select_icon,
+    "sliderbar": i_sliderbar,
+    "slider": i_slider,
+    "x": i_x,
+    "grey_up": lambda: i_round_button("grey_up"),
+    "green_up": lambda: i_round_button("green_up"),
+    "red_up": lambda: i_round_button("red_up"),
+    "yellow_up": lambda: i_round_button("yellow_up"),
+    "blue_up": lambda: i_round_button("blue_up"),
+    "dial_on": lambda: i_dial(True),
+    "dial_off": lambda: i_dial(False),
+    "levelbutton_border": lambda: i_levelbutton("border"),
+    "levelbutton_shadow": lambda: i_levelbutton("shadow"),
+    "levelbutton_cover": lambda: i_levelbutton("cover"),
+    "input_tab": lambda: i_tab_text("in"),
+    "output_tab": lambda: i_tab_text("out"),
+    "intro_button": lambda: i_letter_button("I"),
+    "reset_button": lambda: i_letter_button("R"),
+    "rreset_button": lambda: i_letter_button("R", red=True),
+}
+
+
+def main():
+    names = sys.argv[1:] or sorted(ICONS)
+    for n in names:
+        if n not in ICONS:
+            print("!! 没有画法:", n)
+            continue
+        p = ICONS[n]().save(n)
+        im = Image.open(p)
+        print("%-20s %dx%d" % (n, im.width, im.height))
+
+
+if __name__ == "__main__":
+    main()

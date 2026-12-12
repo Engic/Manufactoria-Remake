@@ -24,7 +24,22 @@
 320,
 240
 ],
+"Robots/academician.png": [
+34.13333,
+15,
+15
+],
+"Robots/and.png": [
+34.13333,
+15,
+15
+],
 "Robots/android.png": [
+34.13333,
+15,
+15
+],
+"Robots/bearbot.png": [
 34.13333,
 15,
 15
@@ -39,12 +54,52 @@
 15,
 15
 ],
+"Robots/childbot.png": [
+34.13333,
+15,
+15
+],
 "Robots/coffee.png": [
 34.13333,
 15,
 15
 ],
+"Robots/dogbot.png": [
+34.13333,
+15,
+15
+],
+"Robots/engineer.png": [
+34.13333,
+15,
+15
+],
+"Robots/fishbot.png": [
+34.13333,
+15,
+15
+],
+"Robots/flybot.png": [
+34.13333,
+15,
+15
+],
+"Robots/general.png": [
+34.13333,
+15,
+15
+],
 "Robots/judge.png": [
+34.13333,
+15,
+15
+],
+"Robots/lava.png": [
+34.13333,
+15,
+15
+],
+"Robots/mech.png": [
 34.13333,
 15,
 15
@@ -59,7 +114,62 @@
 15,
 15
 ],
+"Robots/officer.png": [
+34.13333,
+15,
+15
+],
+"Robots/ophanim.png": [
+34.13333,
+15,
+15
+],
+"Robots/plane.png": [
+34.13333,
+15,
+15
+],
+"Robots/police.png": [
+34.13333,
+15,
+15
+],
 "Robots/rcbot.png": [
+34.13333,
+15,
+15
+],
+"Robots/realcarbot.png": [
+34.13333,
+15,
+15
+],
+"Robots/rocket.png": [
+34.13333,
+15,
+15
+],
+"Robots/rplane.png": [
+34.13333,
+15,
+15
+],
+"Robots/seraphim.png": [
+34.13333,
+15,
+15
+],
+"Robots/soldier.png": [
+34.13333,
+15,
+15
+],
+"Robots/spybot.png": [
+34.13333,
+15,
+15
+],
+"Robots/stiltsbot.png": [
 34.13333,
 15,
 15
@@ -69,18 +179,43 @@
 15,
 15
 ],
+"Robots/teacher.png": [
+34.13333,
+15,
+15
+],
 "Robots/toaster.png": [
 34.13333,
 15,
 15
+],
+"UI/back.png": [
+8.0,
+20,
+20
+],
+"UI/blue_up.png": [
+8.0,
+16,
+16
 ],
 "UI/camera_button.png": [
 25.6,
 20,
 20
 ],
+"UI/ccw_button.png": [
+8.0,
+16,
+16
+],
+"UI/clear.png": [
+8.0,
+20,
+20
+],
 "UI/cog.png": [
-25.6,
+8.0,
 20,
 20
 ],
@@ -89,18 +224,173 @@
 20,
 20
 ],
-"UI/dial_on.png": [
-17.06667,
+"UI/cw_button.png": [
+8.0,
+16,
+16
+],
+"UI/dial_off.png": [
+8.0,
 30,
 25
 ],
-"UI/input_tab.png": [
-25.6,
+"UI/dial_on.png": [
+8.0,
+30,
+25
+],
+"UI/edit.png": [
+8.0,
 20,
 20
 ],
+"UI/flip_button.png": [
+8.0,
+16,
+16
+],
+"UI/floppy.png": [
+8.0,
+20,
+20
+],
+"UI/garbage.png": [
+10.66667,
+15,
+15
+],
+"UI/green_up.png": [
+8.0,
+16,
+16
+],
+"UI/grey_up.png": [
+8.0,
+16,
+16
+],
+"UI/hotkey.png": [
+8.0,
+12,
+12
+],
+"UI/huh.png": [
+8.0,
+20,
+20
+],
+"UI/input_tab.png": [
+8.0,
+20,
+20
+],
+"UI/intro_button.png": [
+8.0,
+20,
+20
+],
+"UI/levelbutton_border.png": [
+8.0,
+19,
+19
+],
+"UI/levelbutton_cover.png": [
+8.0,
+19,
+19
+],
+"UI/levelbutton_shadow.png": [
+8.0,
+19,
+19
+],
+"UI/minus_down.png": [
+8.0,
+9,
+9
+],
+"UI/minus_up.png": [
+8.0,
+9,
+9
+],
+"UI/new.png": [
+8.0,
+20,
+20
+],
+"UI/output_tab.png": [
+8.0,
+20,
+20
+],
+"UI/play.png": [
+8.0,
+20,
+20
+],
+"UI/plus_down.png": [
+8.0,
+9,
+9
+],
+"UI/plus_up.png": [
+8.0,
+9,
+9
+],
+"UI/red_up.png": [
+8.0,
+16,
+16
+],
 "UI/reset_button.png": [
-25.6,
+8.0,
+20,
+20
+],
+"UI/retry.png": [
+8.0,
+20,
+20
+],
+"UI/rreset_button.png": [
+8.0,
+20,
+20
+],
+"UI/run.png": [
+8.0,
+20,
+20
+],
+"UI/scroll_down.png": [
+8.0,
+15,
+15
+],
+"UI/scroll_up.png": [
+8.0,
+15,
+15
+],
+"UI/select_icon.png": [
+8.0,
+16,
+16
+],
+"UI/slider.png": [
+8.0,
+7,
+8
+],
+"UI/sliderbar.png": [
+8.0,
+45,
+20
+],
+"UI/stop.png": [
+8.0,
 20,
 20
 ],
@@ -153,5 +443,15 @@
 8.0,
 80,
 21
+],
+"UI/x.png": [
+8.0,
+11,
+11
+],
+"UI/yellow_up.png": [
+8.0,
+16,
+16
 ]
 }

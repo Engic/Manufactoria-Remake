@@ -31,6 +31,7 @@ HD = os.path.join(ROOT, "hd")
 #   只有 AI 重绘、矢量重画、真 4 倍重排过的文字才有必要走重采样。
 SOURCES = {
     "x4": (False, 0),
+    "ui": (True, 6),
     "x4-text": (True, 1),
     "x8-logo": (True, 2),
     "x8-tab": (True, 3),
@@ -43,7 +44,11 @@ TEXTED = [os.path.join("Backgrounds", n + ".png")
          [os.path.join("UI", t + ".png") for t in TABS]
 MENU_ICONS = ["camera_button", "cog", "input_tab", "reset_button", "credits_button"]
 GEN_ROBOTS = ["toaster", "coffee", "catbot", "rcbot", "tankbot", "metatron",
-              "minirobo", "carbot", "android", "judge"]
+              "minirobo", "carbot", "android", "judge",
+              "lava", "fishbot", "flybot", "bearbot", "realcarbot", "stiltsbot",
+              "dogbot", "soldier", "officer", "general", "spybot", "and",
+              "childbot", "police", "teacher", "academician", "engineer",
+              "rocket", "plane", "rplane", "mech", "seraphim", "ophanim"]
 
 
 def all_assets():
@@ -64,14 +69,15 @@ def source_for(rel):
         cands.append(os.path.join(HD, "x8-tab", "UI", name + ".png"))
     if rel == os.path.join("Backgrounds", "Manufactoria.png"):
         cands.append(os.path.join(HD, "x8-logo", "Manufactoria.png"))
+    if kind == "UI":
+        cands.append(os.path.join(HD, "gen", "ui", name + ".png"))
     if kind == "UI" and name in MENU_ICONS:
         cands.append(os.path.join(HD, "gen", "menu", name + ".png"))
     if rel in TEXTED:
         cands.append(os.path.join(HD, "x4-text", rel))
     if kind == "Robots" and name in GEN_ROBOTS:
+        cands.append(os.path.join(HD, "gen", "keyed2", name + ".png"))
         cands.append(os.path.join(HD, "gen", "keyed", name + ".png"))
-    if rel == os.path.join("UI", "dial_on.png"):
-        cands.append(os.path.join(HD, "gen", "keyed", "dial_on.png"))
     cands.append(os.path.join(HD, "x4", rel))       # 兜底：全量 4 倍
     for c in cands:
         if os.path.exists(c):
