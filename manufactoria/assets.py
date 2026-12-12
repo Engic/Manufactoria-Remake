@@ -23,6 +23,8 @@ def _base():
 
 ROOT = _base()
 ASSET_DIR = os.path.join(ROOT, "assets")
+HD_DIR = os.path.join(ROOT, "hdpack")          # tools/hd_build.py 生成的镜像目录
+HD_MANIFEST = os.path.join(HD_DIR, "manifest.json")
 
 
 def save_path():
@@ -86,13 +88,105 @@ def path(*parts):
     return os.path.join(ASSET_DIR, *parts)
 
 
+class Art:
+    """一张图：高清像素 + 逻辑尺寸。
+
+    原版游戏是 320x240，所有坐标/尺寸都按 1 倍算；高清素材是同一个画面的
+    4 倍（或 8 倍、AI 重绘的别的倍数）。这里把两者绑在一起：
+    `surf` 是真实的高清像素，`f` 是倍率，`w/h` 是 320 空间里的逻辑尺寸。
+    布局代码继续用 get_width() 这类拿逻辑尺寸，真正缩放在 draw.Canvas 里做。
+    """
+
+    __slots__ = ("surf", "f", "w", "h")
+
+    def __init__(self, surf, f=1.0, size=None):
+        self.surf = surf
+        self.f = float(f)
+        self.w, self.h = size if size else surf.get_size()
+
+    # ---- 逻辑尺寸接口（和 pygame.Surface 对齐，布局代码不用改）----
+    def get_width(self):
+        return self.w
+
+    def get_height(self):
+        return self.h
+
+    def get_size(self):
+        return (self.w, self.h)
+
+    def get_rect(self, **kw):
+        r = pygame.Rect(0, 0, self.w, self.h)
+        for k, v in kw.items():
+            setattr(r, k, v)
+        return r
+
+    # ---- 变换 ----
+    def subsurface(self, rect):
+        r = pygame.Rect(rect)
+        box = (int(round(r.x * self.f)), int(round(r.y * self.f)),
+               max(1, int(round(r.w * self.f))), max(1, int(round(r.h * self.f))))
+        return Art(self.surf.subsurface(box), self.f, (r.w, r.h))
+
+    def copy(self):
+        return Art(self.surf.copy(), self.f, (self.w, self.h))
+
+    def set_alpha(self, a, flags=0):
+        self.surf.set_alpha(a, flags)
+
+    def get_alpha(self):
+        return self.surf.get_alpha()
+
+    def fill(self, color, rect=None, special_flags=0):
+        """只用来给整张图乘色（光晕衰减、染色），不动逻辑尺寸。"""
+        self.surf.fill(color, None, special_flags)
+
+    def rotate(self, deg):
+        """按 pygame 的角度语义旋转（逆时针为正）；90 的整数倍是精确旋转。"""
+        d = deg % 360
+        if d == 0:
+            return self
+        s = pygame.transform.rotate(self.surf, d)
+        size = (self.h, self.w) if d in (90, 270) else (self.w, self.h)
+        return Art(s, self.f, size)
+
+    def scaled(self, w, h, smooth=True):
+        """按屏幕像素直接重采样一份（旋转动画那种一次性的用）。"""
+        fn = pygame.transform.smoothscale if smooth else pygame.transform.scale
+        return Art(fn(self.surf, (max(1, int(w)), max(1, int(h)))), 1.0, (w, h))
+
+
+def _load_manifest():
+    try:
+        with open(HD_MANIFEST, "r", encoding="utf-8") as fh:
+            import json
+            return json.load(fh)
+    except (OSError, ValueError):
+        return {}
+
+
+_hd = _load_manifest()
+
+
+def hd_rel(rel):
+    """素材相对路径 -> hdpack 里的相对路径（Windows 分隔符也认）。"""
+    return rel.replace("\\", "/")
+
+
 def image(rel):
-    """按相对 assets/ 的路径取图，自动 convert_alpha 并缓存。"""
+    """按相对 assets/ 的路径取图，有高清版就用高清版，缓存 Art。"""
     if rel in _img_cache:
         return _img_cache[rel]
-    img = pygame.image.load(path(rel)).convert_alpha()
-    _img_cache[rel] = img
-    return img
+    key = hd_rel(rel)
+    info = _hd.get(key)
+    if info:
+        f, w, h = info
+        img = pygame.image.load(os.path.join(HD_DIR, rel)).convert_alpha()
+        art = Art(img, f, (w, h))
+    else:
+        img = pygame.image.load(path(rel)).convert_alpha()
+        art = Art(img, 1.0, img.get_size())
+    _img_cache[rel] = art
+    return art
 
 
 def font(size=DEFAULT_SIZE, italic=False):

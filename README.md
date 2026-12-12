@@ -269,7 +269,12 @@ API，而且原版是 Flash Player 时代的 AS3，这条路比读源码更不�
 
 - 仓库在 2026-12-13 初始化，第一个提交 `db1a2bc` 打了标签 **`v1.0.0-original`**，
   是"美化前"的完整基线：引擎 + 31 关 + `assets/` 原始 194 张像素素材 + 脚本 + 文档 + 存档。
+- 之后的提交是"美化版"：`hdpack/`（31 张真高清素材 + manifest）+ 渲染管线改造
+  （`draw.Canvas` 直画屏幕，不再整体放大 3 倍）。
 - 未纳入版本库：`.venv/`、`build/`、`dist/`（打包产物，可由 `packaging/build_exe.ps1` 重出）、
-  `hd/`（高清素材试做工作区，几十 MB 生成图，脚本可重跑）。
-- 回退到美化前：`git checkout v1.0.0-original -- assets manufactoria`；
-  整体对比：`git diff v1.0.0-original --stat`。
+  `hd/`（高清素材生成工作区，几十 MB 中间图，可用 `tools/` 里的脚本重跑）。
+  `hdpack/` **在库内**，否则新克隆下来的仓库会静默退回像素素材。
+- 回退到美化前：`git checkout v1.0.0-original -- assets manufactoria`，
+  再删掉 `hdpack/` 即可彻底变回像素版；查看改了什么：`git diff v1.0.0-original --stat`。
+- 美化前后对照图：`shots/hd_cmp_menu.png`、`shots/hd_cmp_tabs.png`、`shots/hd_cmp_credits.png`
+  （上半 BEFORE 像素版、下半 AFTER 高清版）。

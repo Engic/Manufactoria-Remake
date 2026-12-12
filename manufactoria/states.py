@@ -202,7 +202,7 @@ class MenuState(State):
         if moused and pygame.mouse.get_pressed()[0]:
             surf.blit(assets.ui("levelbutton_shadow.png"), rect.move(1, 1))
             rect = rect.move(-1, -1)
-        pygame.draw.rect(surf, color, rect)
+        draw.rect(surf, color, rect)
         surf.blit(assets.ui("levelbutton_border.png"), rect)
         surf.blit(assets.robot_icon(LEVELS[idx].robot), (rect.x + 2, rect.y + 2))
         if state == LOCKED:
@@ -228,7 +228,7 @@ class MenuState(State):
                 px, py = POSITIONS[pidx]
                 pc = (px + 10, py + 10)
                 col = (0x36, 0xF0, 0x36) if self.app.save.unlocked[pidx] == BEATEN else (0xCF, 0xCF, 0xCF)
-                pygame.draw.line(surf, col, core, pc, 3)
+                draw.line(surf, col, core, pc, 3)
 
         hovered = None
         for idx, rect in self.levels:
@@ -332,23 +332,21 @@ def tool_available(level, need):
 
 
 def brush_icon(cls, facing=LEFT, flip=False, frame=0):
+    """手里那件元件的图标（15x15 逻辑尺寸，直接返回高清 Art，不再拼小画布）。"""
     if cls is Belt:
         img = assets.tile_image({LEFT: "belt_l.png", UP: "belt_u.png",
                                  RIGHT: "belt_r.png", DOWN: "belt_d.png"}[facing])
         n = frame % 5
         src = (0, n * 15, 15, 15) if facing in (LEFT, RIGHT) else (n * 15, 0, 15, 15)
-        out = pygame.Surface((15, 15), pygame.SRCALPHA)
-        out.blit(img, (0, 0), src)
-        return out
+        return img.subsurface(src)
     if cls is BlueRedPuller:
         inst = BlueRedPuller(facing, flip)
     elif cls is GreenYellowPuller:
         inst = GreenYellowPuller(facing, flip)
     else:
         inst = cls(facing)
-    out = pygame.Surface((15, 15), pygame.SRCALPHA)
-    inst.draw(out, 0, 0)
-    return out
+    img = assets.tile_image(inst.art())
+    return img.rotate(-90 * inst.facing) if inst.facing else img
 
 
 class BuildState(State):
@@ -984,10 +982,13 @@ class Runner:
             frac = 1.0 - self.spin / SPIN_TIME
             frac = max(0.02, frac)
             size = max(1, int(15 * frac))
-            scaled = pygame.transform.scale(img, (size, size))
-            scaled = pygame.transform.rotate(scaled, 720 * (1 - frac))
-            surf.blit(scaled, (int(px + 7.5 - scaled.get_width() / 2),
-                               int(py + 7.5 - scaled.get_height() / 2)))
+            # 先在屏幕像素上重采样到目标大小，再转——直接转高清原图会糊一圈
+            k = surf.k if hasattr(surf, "k") else 1.0
+            small = pygame.transform.smoothscale(
+                img.surf, (max(1, int(round(size * k))), max(1, int(round(size * k)))))
+            scaled = pygame.transform.rotate(small, 720 * (1 - frac))
+            surf.blit_raw(scaled, (px + 7.5 - scaled.get_width() / k / 2,
+                                   py + 7.5 - scaled.get_height() / k / 2))
             return
         if self.bot.dead and self.flash > 0:
             alpha = int(255 * self.flash / FLASH_TIME)
@@ -1626,8 +1627,8 @@ class SaveLoadState(State):
     # ---- 绘制 ----
     def draw(self, surf):
         surf.fill(draw.BG)
-        pygame.draw.rect(surf, (0xFF, 0xFF, 0xFF), self.field)
-        pygame.draw.rect(surf, (0x40, 0x40, 0x40), self.field, 1)
+        draw.rect(surf, (0xFF, 0xFF, 0xFF), self.field)
+        draw.rect(surf, (0x40, 0x40, 0x40), self.field, 1)
         shown = self.text or "Paste a level code here, like ?lvl=3&code=c12:6f3;"
         body_color = (0x10, 0x10, 0x10) if self.text else (0x80, 0x80, 0x80)
         draw.text_block(surf, shown, self.field.x + 4, self.field.y + 5,
@@ -1678,9 +1679,15 @@ def projected_slide(name):
     加法光晕，并按帧抖强度（原版 projector.alpha = .7 + rand*.1）。
     """
     plate = assets.image("Slides/" + name).copy()
+    light = assets.image("Slides/light.png")
     w, h = plate.get_size()
-    plate.blit(assets.image("Slides/light.png"), (0, 0), (SLIDE_POS[0], SLIDE_POS[1], w, h),
-               special_flags=pygame.BLEND_RGB_MULT)
+    # 在真实像素上做 multiply：先把 light.png 的对应区域裁成片子大小
+    src = pygame.Rect(round(SLIDE_POS[0] * light.f), round(SLIDE_POS[1] * light.f),
+                      round(w * light.f), round(h * light.f))
+    part = light.surf.subsurface(src)
+    if part.get_size() != plate.surf.get_size():
+        part = pygame.transform.smoothscale(part, plate.surf.get_size())
+    plate.surf.blit(part, (0, 0), None, pygame.BLEND_RGB_MULT)
     return plate
 
 
@@ -1801,10 +1808,20 @@ class IntroState(State):
 
     def draw(self, surf):
         surf.blit(assets.bg("intro.png"), (0, 0))
-        glow = assets.image("Slides/light.png").copy()
-        k = int(255 * (0.10 + random.random() * 0.06))
-        glow.fill((k, k, k), special_flags=pygame.BLEND_RGB_MULT)
-        surf.blit(glow, (0, 0), special_flags=pygame.BLEND_RGB_ADD)
+        # 墙面那层很淡的加法光晕：先在屏幕像素上存一份，每帧只改亮度
+        k = getattr(surf, "k", 1.0)
+        if getattr(self, "_glow_k", None) != k:
+            light = assets.image("Slides/light.png").surf
+            self._glow = pygame.transform.smoothscale(
+                light, (max(1, int(320 * k)), max(1, int(240 * k))))
+            self._glow_k = k
+        glow = self._glow.copy()
+        v = int(255 * (0.10 + random.random() * 0.06))
+        glow.fill((v, v, v), special_flags=pygame.BLEND_RGB_MULT)
+        if hasattr(surf, "blit_raw"):
+            surf.blit_raw(glow, (0, 0))
+        else:
+            surf.blit(glow, (0, 0))
         surf.blit(self.plate(), SLIDE_POS)
         draw.centered(surf, DECK_TIP, 160, 226, 8, (0xFF, 0xFF, 0xFF))
 
@@ -1874,8 +1891,8 @@ class HelpState(State):
     def draw(self, surf):
         surf.fill((0, 0, 0))                      # 原版 FlxState 底色是黑
         red = (0xD8, 0x30, 0x30)
-        pygame.draw.rect(surf, red, (5, 5, 310, 125))
-        pygame.draw.rect(surf, red, (5, 130, 90, 80))
+        draw.rect(surf, red, (5, 5, 310, 125))
+        draw.rect(surf, red, (5, 130, 90, 80))
 
         draw.centered(surf, "The Only Things You Need To Know!", 160, 8, 9, (0, 0, 0))
 
@@ -2424,7 +2441,7 @@ class ConfirmResetState(State):
         surf.fill(draw.BG)
         draw.centered(surf, "Reset all progress?", 160, 80, 16)
         draw.centered(surf, "This erases every beaten level and record. Permanent!", 160, 104)
-        pygame.draw.rect(surf, (0xC0, 0x20, 0x20), (100, 120, 50, 20))
+        draw.rect(surf, (0xC0, 0x20, 0x20), (100, 120, 50, 20))
         draw.text(surf, "YES", 118, 124, 8, (0xFF, 0xFF, 0xFF))
-        pygame.draw.rect(surf, (0x30, 0x30, 0x30), (170, 120, 50, 20))
+        draw.rect(surf, (0x30, 0x30, 0x30), (170, 120, 50, 20))
         draw.text(surf, "NO", 188, 124, 8, (0xFF, 0xFF, 0xFF))

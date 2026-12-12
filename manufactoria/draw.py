@@ -26,6 +26,154 @@ _pending = []
 _measure = {}
 
 
+class Canvas:
+    """把 320x240 的「逻辑画布」直接画到屏幕像素上。
+
+    原来是把所有东西先画进 320x240 的小画布，最后整体放大 3 倍——那样再清晰的
+    素材也只剩 3 倍马赛克。现在每次 blit 都按 SCALE 直接落到屏幕分辨率的
+    像素上：高清素材从 4 倍（乃至 512 方形）重采样到目标大小，细节留得住；
+    本来就只有 1 倍的图（临时拼出来的方块之类）用最近邻放大，保持像素感的锐利。
+
+    对外接口刻意和 pygame.Surface 保持一致（blit/fill/set_clip/get_clip/
+    get_width/get_height/get_size/get_at），这样 states.py / widgets.py 里
+    那一堆 surf.blit(...) 一行都不用改。
+    """
+
+    MAX_CACHE = 3000
+
+    def __init__(self, surf, k):
+        self.surf = surf
+        self.k = float(k)
+        self.clip = None
+        self._cache = {}
+
+    # ---- 尺寸（逻辑坐标）----
+    def get_width(self):
+        return int(round(self.surf.get_width() / self.k))
+
+    def get_height(self):
+        return int(round(self.surf.get_height() / self.k))
+
+    def get_size(self):
+        return (self.get_width(), self.get_height())
+
+    def get_rect(self):
+        return pygame.Rect(0, 0, self.get_width(), self.get_height())
+
+    # ---- 裁剪（记录的是逻辑矩形）----
+    def set_clip(self, rect):
+        if rect is None:
+            self.clip = None
+            self.surf.set_clip(None)
+            return
+        r = pygame.Rect(rect)
+        self.clip = r
+        self.surf.set_clip(pygame.Rect(int(round(r.x * self.k)), int(round(r.y * self.k)),
+                                       max(1, int(round(r.w * self.k))),
+                                       max(1, int(round(r.h * self.k)))))
+
+    def get_clip(self):
+        return self.clip if self.clip is not None else self.get_rect()
+
+    # ---- 取色（测试脚本用；按屏幕像素取）----
+    def get_at(self, pos):
+        return self.surf.get_at((int(round(pos[0] * self.k)), int(round(pos[1] * self.k))))
+
+    # ---- 绘制 ----
+    def fill(self, color, rect=None, special_flags=0):
+        if rect is None:
+            self.surf.fill(color, None, special_flags)
+            return
+        r = pygame.Rect(rect)
+        self.surf.fill(color, (int(round(r.x * self.k)), int(round(r.y * self.k)),
+                               max(1, int(round(r.w * self.k))),
+                               max(1, int(round(r.h * self.k)))), special_flags)
+
+    def blit(self, src, dest, area=None, special_flags=0):
+        if isinstance(dest, pygame.Rect):
+            dx, dy = dest.x, dest.y
+        else:
+            dx, dy = dest[0], dest[1]
+        raw, f, lw, lh = _unpack(src)
+        if area is None:
+            box = None
+            sw, sh = lw, lh
+        else:
+            ar = pygame.Rect(area)
+            box = (int(round(ar.x * f)), int(round(ar.y * f)),
+                   max(1, int(round(ar.w * f))), max(1, int(round(ar.h * f))))
+            sw, sh = ar.w, ar.h
+        dw = max(1, int(round(sw * self.k)))
+        dh = max(1, int(round(sh * self.k)))
+        img = self._resample(src, raw, f, box, dw, dh)
+        alpha = raw.get_alpha()
+        if alpha is not None and alpha < 255:
+            img = img.copy()
+            img.set_alpha(alpha)
+        return self.surf.blit(img, (int(round(dx * self.k)), int(round(dy * self.k))),
+                              None, special_flags)
+
+    def blit_raw(self, surface, dest):
+        """原样贴（不缩放），dest 仍是逻辑坐标 —— 给「已经自己算好像素」的场合用。"""
+        if isinstance(dest, pygame.Rect):
+            dx, dy = dest.x, dest.y
+        else:
+            dx, dy = dest[0], dest[1]
+        return self.surf.blit(surface, (int(round(dx * self.k)), int(round(dy * self.k))))
+
+    def _resample(self, src, raw, f, box, dw, dh):
+        key = (id(src), box, dw, dh)
+        hit = self._cache.get(key)
+        if hit is not None:
+            return hit[1]
+        if box is None:
+            part = raw
+        else:
+            part = raw.subsurface(pygame.Rect(box))
+        if (part.get_width(), part.get_height()) == (dw, dh):
+            out = part
+        elif f > 1.01:
+            out = pygame.transform.smoothscale(part, (dw, dh))
+        else:
+            out = pygame.transform.scale(part, (dw, dh))   # 1 倍图：像素感放大
+        if len(self._cache) > self.MAX_CACHE:
+            self._cache.clear()
+        self._cache[key] = (src, out)      # 顺手攥住 src，防止 id 被复用
+        return out
+
+
+def _unpack(src):
+    """取出 (真实像素, 倍率, 逻辑宽, 逻辑高)。"""
+    if hasattr(src, "f"):
+        return src.surf, src.f, src.w, src.h
+    w, h = src.get_size()
+    return src, 1.0, w, h
+
+
+def rect(surf, color, r, width=0):
+    """pygame.draw.rect 的逻辑坐标版。"""
+    if not isinstance(surf, Canvas):
+        return pygame.draw.rect(surf, color, r, width)
+    rr = pygame.Rect(r)
+    k = surf.k
+    w = max(1, int(round(rr.w * k)))
+    h = max(1, int(round(rr.h * k)))
+    border = max(1, int(round(width * k))) if width else 0
+    return pygame.draw.rect(surf.surf, color,
+                            (int(round(rr.x * k)), int(round(rr.y * k)), w, h), border)
+
+
+def line(surf, color, a, b, width=1):
+    """pygame.draw.line 的逻辑坐标版。"""
+    if not isinstance(surf, Canvas):
+        return pygame.draw.line(surf, color, a, b, width)
+    k = surf.k
+    return pygame.draw.line(surf.surf, color,
+                            (int(round(a[0] * k)), int(round(a[1] * k))),
+                            (int(round(b[0] * k)), int(round(b[1] * k))),
+                            max(1, int(round(width * k))))
+
+
 def hd_size(size):
     """320 空间里的字号 -> 屏幕像素字号。"""
     return max(6, int(round(size * SCALE)))
@@ -156,18 +304,19 @@ def sprite(surf, img, x, y, angle=0, alpha=255):
     if angle % 360 == 0 and alpha >= 255:
         surf.blit(img, (int(x), int(y)))
         return
-    rotated = pygame.transform.rotate(img, -angle)  # Flash 角度是顺时针，pygame 是逆时针
+    art = img if isinstance(img, assets.Art) else assets.Art(img)
+    rot = art.rotate(-angle) if angle % 360 else art       # Flash 角度是顺时针
     if alpha < 255:
-        rotated = rotated.copy()
-        rotated.fill((255, 255, 255, alpha), special_flags=pygame.BLEND_RGBA_MULT)
-    surf.blit(rotated, (int(x + img.get_width() / 2 - rotated.get_width() / 2),
-                        int(y + img.get_height() / 2 - rotated.get_height() / 2)))
+        rot = tint(rot, (255, 255, 255), alpha)
+    surf.blit(rot, (int(x + img.get_width() / 2 - rot.get_width() / 2),
+                    int(y + img.get_height() / 2 - rot.get_height() / 2)))
 
 
 def tint(img, color, alpha=255):
     """给整张图染色（原版用 sprite.color 做死亡闪色）。"""
-    out = img.copy()
-    out.fill(color + (alpha,), special_flags=pygame.BLEND_RGBA_MULT)
+    art = img if isinstance(img, assets.Art) else assets.Art(img)
+    out = art.copy()
+    out.surf.fill(color + (alpha,), None, pygame.BLEND_RGBA_MULT)
     return out
 
 
@@ -219,7 +368,7 @@ class Tooltip:
             x = 320 - w
         if y + h > 240:
             y = 239 - h
-        pygame.draw.rect(surf, TOOLTIP_BG, (x, y + 1, w, h))
+        rect(surf, TOOLTIP_BG, (x, y + 1, w, h))
         for i, ln in enumerate(lines):
             text(surf, ln, x + 1, y + 2 + i * lh, size, WHITE)
 
@@ -247,6 +396,6 @@ class Button:
         if self.img is not None:
             surf.blit(self.img, (self.rect.x, self.rect.y))
         elif self.enabled:
-            pygame.draw.rect(surf, (0xC0, 0xC0, 0xC0), self.rect)
+            rect(surf, (0xC0, 0xC0, 0xC0), self.rect)
         else:
-            pygame.draw.rect(surf, (0x80, 0x80, 0x80), self.rect)
+            rect(surf, (0x80, 0x80, 0x80), self.rect)

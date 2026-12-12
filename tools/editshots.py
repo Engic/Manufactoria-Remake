@@ -22,8 +22,8 @@ TMP = os.path.join(OUT, "_editor_save.json")
 
 def render(game):
     draw.SCALE = 3.0
-    game.state.draw(game.canvas)
-    surf = pygame.transform.scale(game.canvas, (W * 3, H * 3))
+    surf = pygame.Surface((W * 3, H * 3)).convert()
+    game.state.draw(draw.Canvas(surf, 3))
     draw.flush(surf)
     return surf
 

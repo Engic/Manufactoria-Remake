@@ -22,10 +22,10 @@ OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 
 
 
 def render(game):
-    """和 Game.draw 一样：画 320x240 → 放大 → 在屏幕上画高分辨率文字。"""
+    """和 Game.draw 一样：直接把画面按 3 倍画到一块 960x720 的表面上。"""
     draw.SCALE = 3.0
-    game.state.draw(game.canvas)
-    surf = pygame.transform.scale(game.canvas, (W * 3, H * 3))
+    surf = pygame.Surface((W * 3, H * 3)).convert()
+    game.state.draw(draw.Canvas(surf, 3))
     draw.flush(surf)
     return surf
 

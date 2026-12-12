@@ -5,7 +5,7 @@ a = Analysis(
     ['main.py'],
     pathex=[],
     binaries=[('C:/ProgramData/anaconda3/Library/bin/ffi.dll', '.'), ('C:/ProgramData/anaconda3/Library/bin/ffi-8.dll', '.'), ('C:/ProgramData/anaconda3/zlib.dll', '.')],
-    datas=[('assets', 'assets')],
+    datas=[('assets', 'assets'), ('hdpack', 'hdpack')],
     hiddenimports=[],
     hookspath=[],
     hooksconfig={},

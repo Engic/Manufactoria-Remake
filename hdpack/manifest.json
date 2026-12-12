@@ -1,0 +1,157 @@
+{
+"Backgrounds/Manufactoria.png": [
+8.0,
+271,
+55
+],
+"Backgrounds/credits.png": [
+4.0,
+300,
+46
+],
+"Backgrounds/failure.png": [
+4.0,
+320,
+240
+],
+"Backgrounds/folders.png": [
+4.0,
+320,
+240
+],
+"Backgrounds/success.png": [
+4.0,
+320,
+240
+],
+"Robots/android.png": [
+34.13333,
+15,
+15
+],
+"Robots/carbot.png": [
+34.13333,
+15,
+15
+],
+"Robots/catbot.png": [
+34.13333,
+15,
+15
+],
+"Robots/coffee.png": [
+34.13333,
+15,
+15
+],
+"Robots/judge.png": [
+34.13333,
+15,
+15
+],
+"Robots/metatron.png": [
+34.13333,
+15,
+15
+],
+"Robots/minirobo.png": [
+34.13333,
+15,
+15
+],
+"Robots/rcbot.png": [
+34.13333,
+15,
+15
+],
+"Robots/tankbot.png": [
+34.13333,
+15,
+15
+],
+"Robots/toaster.png": [
+34.13333,
+15,
+15
+],
+"UI/camera_button.png": [
+25.6,
+20,
+20
+],
+"UI/cog.png": [
+25.6,
+20,
+20
+],
+"UI/credits_button.png": [
+25.6,
+20,
+20
+],
+"UI/dial_on.png": [
+17.06667,
+30,
+25
+],
+"UI/input_tab.png": [
+25.6,
+20,
+20
+],
+"UI/reset_button.png": [
+25.6,
+20,
+20
+],
+"UI/t0.png": [
+8.0,
+48,
+19
+],
+"UI/t1.png": [
+8.0,
+48,
+19
+],
+"UI/t2.png": [
+8.0,
+48,
+19
+],
+"UI/t3.png": [
+8.0,
+48,
+19
+],
+"UI/t4.png": [
+8.0,
+48,
+19
+],
+"UI/t5.png": [
+8.0,
+50,
+19
+],
+"UI/tab1.png": [
+8.0,
+80,
+21
+],
+"UI/tab2.png": [
+8.0,
+80,
+21
+],
+"UI/tab3.png": [
+8.0,
+80,
+21
+],
+"UI/tab4.png": [
+8.0,
+80,
+21
+]
+}

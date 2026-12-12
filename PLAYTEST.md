@@ -356,10 +356,22 @@ Kongregate 的 Browse/Share 按钮不做。
 1 蓝 / 2 红 / 3 黄 / 4 绿，现在改成显式表 `("", "b", "r", "y", "g")`，并在 `uitest` 里加了
 “黄/绿按钮没对调”（点黄塞 `y`、点绿塞 `g`，得到 `bbyg`）。对照图：
 `shots/21_editor_colors.png`（纸带 `brgy` 与按钮列一一对应）。
-## 高清素材包（试做，待验收）
+## 高清素材：已接进游戏（不是试做了）
 
-需求：所有图标和低分辨率图做一版高清，图里的像素字改 Consolas Bold。**未替换 assets/**，
-候选版本都在 `hd/` 下，说明见 `hd/README.md`。
+31 张真高清素材已经从 `hdpack/` 覆盖层接进游戏，渲染管线也改成 3 倍直画屏幕
+（以前是 320×240 整屏放大，高清图进去也是马赛克）。详见 `hd/README.md` 第六批。
+
+- 换掉的：主菜单 5 个按钮图标、10 个 AI 重绘机器人、10 张书架签条、字标 MANUFACTORIA、
+  credits / folders / success / failure 四张的文字。
+- **没换的**：其余 ~163 张仍是原像素素材。原因不是漏做——`hd/x4` 那套是最近邻硬放大，
+  像素信息零增加，拿它当高清源重采样反而更糊（就是被否掉的傻瓜平滑）。要再高清只能逐个重绘。
+- 想看前后差别：`shots/hd_cmp_menu.png`、`hd_cmp_tabs.png`、`hd_cmp_credits.png`。
+- 回退：`git checkout v1.0.0-original -- assets manufactoria`，并删掉 `hdpack/`。
+
+## 高清素材包（历史记录：第一~五批的生成过程）
+
+需求：所有图标和低分辨率图做一版高清，图里的像素字改 Consolas Bold。**`assets/` 始终未改**，
+候选版本都在 `hd/` 下，生成过程见 `hd/README.md`。
 
 - `hd/x4/`：194 张 ×4 最近邻（像素忠实，不改色）。
 - `hd/smooth/`：147 张小图 Scale2x×2，斜边圆角更顺。

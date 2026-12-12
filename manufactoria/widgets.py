@@ -146,11 +146,11 @@ class TextField:
     # ---- 绘制 ----
     def draw(self, surf):
         if self.size >= 12:                   # 名字框：灰底白框
-            pygame.draw.rect(surf, (0x88, 0x88, 0x88), self.rect)
-            pygame.draw.rect(surf, draw.WHITE, self.rect, 1)
+            draw.rect(surf, (0x88, 0x88, 0x88), self.rect)
+            draw.rect(surf, draw.WHITE, self.rect, 1)
         else:
-            pygame.draw.rect(surf, (0x8C, 0x8C, 0x8C), self.rect)
-            pygame.draw.rect(surf, (0xB8, 0xB8, 0xB8), self.rect, 1)
+            draw.rect(surf, (0x8C, 0x8C, 0x8C), self.rect)
+            draw.rect(surf, (0xB8, 0xB8, 0xB8), self.rect, 1)
         pad = 3
         width = self.rect.w - pad * 2
         lines = draw.wrap(self.text, width, self.size)
@@ -172,7 +172,7 @@ class TextField:
         cx = self.rect.x + pad + draw.text_w(before[-1], self.size)
         row = min(len(before) - 1, max_lines - 1)
         cy = self.rect.y + pad + max(0, row) * lh
-        pygame.draw.rect(surf, draw.WHITE, (int(cx), int(cy), 1, int(lh)))
+        draw.rect(surf, draw.WHITE, (int(cx), int(cy), 1, int(lh)))
 
 
 class SelectField:
@@ -233,19 +233,19 @@ class SelectField:
 
     # ---- 绘制 ----
     def draw(self, surf):
-        pygame.draw.rect(surf, (0x76, 0x76, 0x76), self.rect)
+        draw.rect(surf, (0x76, 0x76, 0x76), self.rect)
         for row in range(self.rows):
             index = self.page * self.rows + row
             rect = self.row_rect(row)
             selected = index == self.selection
             color = (0xC0, 0xC0, 0xC0) if selected else ((0x88, 0x88, 0x88) if row % 2
                                                          else (0x99, 0x99, 0x99))
-            pygame.draw.rect(surf, color, rect)
+            draw.rect(surf, color, rect)
             label = self.items[index] if index < len(self.items) else "-"
             draw.text(surf, label[:16], rect.x + 2, rect.y + 1, 8,
                       (0x10, 0x10, 0x10) if selected else draw.WHITE)
         bar, up, down = self.scroll_rects()
-        pygame.draw.rect(surf, (0xAA, 0xAA, 0xAA), bar)
+        draw.rect(surf, (0xAA, 0xAA, 0xAA), bar)
         surf.blit(assets.ui("scroll_up.png"), up.topleft)
         surf.blit(assets.ui("scroll_down.png"), down.topleft)
         num = str(self.page)

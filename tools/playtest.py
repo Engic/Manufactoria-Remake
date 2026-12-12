@@ -14,6 +14,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import pygame  # noqa: E402
 
+from manufactoria import draw
 from manufactoria.game import Game  # noqa: E402
 from manufactoria.levels import LEVELS  # noqa: E402
 from manufactoria.states import (BuildState, FailureState, HelpState,  # noqa: E402
@@ -911,8 +912,8 @@ def play_fail_buttons(game):
     if not isinstance(game.state, FailureState):
         return bug("这台机器居然没失败", type(game.state).__name__)
     # 按钮画在哪、能不能点：先看这张图上 (107..127, 219..239) 是不是真有按钮像素
-    surf = pygame.Surface((W, H))
-    game.state.draw(surf)
+    surf = pygame.Surface((W, H)).convert()
+    game.state.draw(draw.Canvas(surf, 1))     # 1 倍画布，坐标就是像素坐标
     hit = sum(1 for x in range(107, 127) for y in range(219, 239)
               if surf.get_at((x, y))[:3] != surf.get_at((106, 219))[:3])
     if hit < 20:

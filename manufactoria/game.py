@@ -30,10 +30,12 @@ class Game:
         else:
             self.screen = pygame.display.set_mode((W * scale, H * scale))
             try:                              # 窗口图标用原版那张
-                pygame.display.set_icon(assets.bg("Manufactoria-icon.png"))
+                pygame.display.set_icon(assets.bg("Manufactoria-icon.png").surf)
             except (pygame.error, OSError):
                 pass
-        self.canvas = pygame.Surface((W, H)).convert()
+        # 不再有 320x240 的中间小画布：所有绘制按 3 倍直接落到屏幕像素上，
+        # 高清素材才能真正显示出来（见 draw.Canvas）。
+        self.canvas = draw.Canvas(self.screen, scale)
         self.clock = pygame.time.Clock()
         audio.init()
         self.save = Save(assets.save_path())
@@ -139,8 +141,8 @@ class Game:
     def draw(self):
         # 文字按屏幕分辨率绘制，所以先把缩放比告诉 draw
         draw.SCALE = self.screen.get_width() / float(W)
+        self.canvas.k = draw.SCALE
         self.state.draw(self.canvas)
-        pygame.transform.scale(self.canvas, self.screen.get_size(), self.screen)
         draw.flush(self.screen)
         if pygame.display.get_surface() is not None and not getattr(self, "headless", False):
             pygame.display.flip()
@@ -154,9 +156,12 @@ class Game:
 
     def shot(self, path):
         """无头渲染一帧存图，供测试/对比用。"""
+        old = draw.SCALE
         draw.SCALE = self.scale
-        self.state.draw(self.canvas)
-        out = pygame.transform.scale(self.canvas, (W * self.scale, H * self.scale))
+        out = pygame.Surface((W * self.scale, H * self.scale)).convert()
+        cv = draw.Canvas(out, self.scale)
+        self.state.draw(cv)
         draw.flush(out)
+        draw.SCALE = old
         pygame.image.save(out, path)
         return path

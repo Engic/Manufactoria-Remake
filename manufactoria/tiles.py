@@ -247,8 +247,8 @@ class Destination(Tile):
 
 
 def _rotate(img, facing):
-    import pygame
-    return pygame.transform.rotate(img, -90 * facing)
+    """元件朝向（0=左 1=上 2=右 3=下，顺时针）→ 旋转后的 Art。"""
+    return img.rotate(-90 * facing)
 
 
 FACTORY = {"c": lambda f: Belt(f), "i": lambda f: Bridge(facing=f),

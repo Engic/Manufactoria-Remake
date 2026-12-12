@@ -20,6 +20,7 @@ $args = @(
     "--name", "Manufactoria",
     "--icon", "packaging\manufactoria.ico",
     "--add-data", "assets;assets",
+    "--add-data", "hdpack;hdpack",
     "--exclude-module", "tkinter", "--exclude-module", "unittest",
     "--exclude-module", "pdb", "--exclude-module", "PIL", "--exclude-module", "numpy"
 )
