@@ -264,3 +264,12 @@ API，而且原版是 Flash Player 时代的 AS3，这条路比读源码更不�
 - 原作页面：<http://pleasingfungus.com/Manufactoria/>（作者本人说明这页只讲 2010 原版）
 - 2010 年 5 月 17 日首发，Kongregate 上 1.30 更新加了 MALEVOLENCE、评分和自定义关卡
 - `ref/src/Manufactoria-master/` 是官方仓库的本地副本，仅作对照，发行时可以不带上
+
+## 版本管理
+
+- 仓库在 2026-12-13 初始化，第一个提交 `db1a2bc` 打了标签 **`v1.0.0-original`**，
+  是"美化前"的完整基线：引擎 + 31 关 + `assets/` 原始 194 张像素素材 + 脚本 + 文档 + 存档。
+- 未纳入版本库：`.venv/`、`build/`、`dist/`（打包产物，可由 `packaging/build_exe.ps1` 重出）、
+  `hd/`（高清素材试做工作区，几十 MB 生成图，脚本可重跑）。
+- 回退到美化前：`git checkout v1.0.0-original -- assets manufactoria`；
+  整体对比：`git diff v1.0.0-original --stat`。
