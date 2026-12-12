@@ -1,0 +1,2430 @@
+"""全部界面状态：主菜单（关卡图）/ 建造 / 运行 / MALEVOLENCE / 成功 / 失败 / 帮助。
+
+布局数值照抄原版 AS3：
+- 左栏 0..76（工具面板），右区 76..320 是盘面地板
+- 工具格：绿/黄/绿黄 y=4，蓝/红/红蓝 y=40，带/选择/垃圾 y=76，列 x=2/29/55
+- 动作按钮：(3,112) Run (28,112) Input (53,112) Save (3,215) Help (29,215) Clear (54,215) Menu
+"""
+
+import random
+import re
+
+import pygame
+
+from . import assets, audio, custom, draw, keys, widgets
+from .engine import ACCEPT, TIMEOUT_TICKS, TIMEOUT, Tape, malevo_scan, render_time
+from .levels import (BASIC, BONUS_OFFSET, COLOR, CUSTOM_MAX, CUSTOM_OFFSET, FINAL_LEVEL, FULL,
+                     LEVELS, MAIN_COUNT, PROTO, TOOL_TIPS, WRITING, get as get_level,
+                     is_custom)
+from .save import BEATEN, LOCKED, UNLOCKED
+from .tiles import (GRID, LEFT, DOWN, UP, RIGHT, BLUE, RED, YELLOW, GREEN,
+                    BluePusher, BlueRedPuller,
+                    Board, Belt, Bridge, Destination, GreenPusher,
+                    GreenYellowPuller, RedPusher, Source, YellowPusher)
+
+W, H = 320, 240
+ROBOT_SPEED = 30.0            # 原版 Robot.SPEED = 30 px/s
+SPIN_TIME = 1.0
+FLASH_TIME = 2.0
+
+SYMBOL_COLORS = [(0xAA, 0xAA, 0xAA), (0x80, 0x96, 0xFF), (0xFF, 0x60, 0x60),
+                 (0xFF, 0xFD, 0x80), (0x60, 0xFF, 0x60)]
+
+
+# ---------------------------------------------------------------- 关卡图布局
+
+def level_graph():
+    """复刻 Manufactoria.loadLevels 里的 buttonLayout：按解锁波次分列。"""
+    unlocked = [0] * len(LEVELS)
+    unlocked[0] = 1
+    cols = []
+    while True:
+        beaten = {LEVELS[i].name for i, s in enumerate(unlocked) if s == 2}
+        for lv in LEVELS[:MAIN_COUNT]:
+            if unlocked[lv.index] == 0 and lv.unlocked_by(beaten):
+                unlocked[lv.index] = 1
+        row = [lv.index for lv in LEVELS[:MAIN_COUNT] if unlocked[lv.index] == 1]
+        if not row:
+            break
+        for i in row:
+            unlocked[i] = 2
+        cols.append(row)
+    return cols
+
+
+GRAPH = level_graph()
+
+
+def graph_positions():
+    icon = 19
+    n = len(GRAPH)
+    col_sep = (320 - n * icon) / (n + 1)
+    out = {}
+    for i, col in enumerate(GRAPH):
+        x = int(i * icon + (i + 1) * col_sep)
+        row_sep = (160 - len(col) * icon) / (len(col) + 1)
+        for j, lv in enumerate(col):
+            out[lv] = (x, int(j * icon + (j + 1) * row_sep + 70))
+    if n:
+        for k in range(BONUS_OFFSET, MAIN_COUNT + 3):
+            out[k] = (int(104 + (k - BONUS_OFFSET) * (col_sep + icon)), 204)
+    return out
+
+
+POSITIONS = graph_positions()
+
+
+# ---------------------------------------------------------------- 公共绘制
+
+def draw_board_paper(surf, board):
+    """原版 BuildState 的底板：grid.png 只在盘面窗口里露出来，其余是 #a1a1a1。"""
+    plate = assets.bg("grid.png")     # 244x240，画在 (76,0)
+    x, y, size = board.bx, board.by, board.size
+    src = pygame.Rect(x - 1 - 76, y - 1, size + 2, size + 1)
+    surf.blit(plate, (x - 1, y - 1), src)
+
+
+def draw_tiles(surf, board, frame=0, highlight=None):
+    for (x, y), tile in board.cells.items():
+        if isinstance(tile, (Source, Destination)):
+            continue
+        tile.draw(surf, x * GRID, y * GRID, frame)
+    board.source.draw(surf, 12 * GRID, board.inv * GRID)
+    board.dest.draw(surf, 12 * GRID, (board.dim + board.inv - 1) * GRID)
+    if highlight:
+        hx, hy = highlight
+        # 原版 SelectTool 的选中框是 createGraphic(w, h, 0x80808080)：半透明灰罩，
+        # 不是实心方块——不然元件被盖住，转了朝向也看不出来。
+        box = pygame.Surface((GRID, GRID), pygame.SRCALPHA)
+        box.fill((0x80, 0x80, 0x80, 0x80))
+        surf.blit(box, (hx * GRID, hy * GRID))
+
+
+def draw_symbol(surf, x, y, color_index, alpha=255):
+    """纸带上的一个圆点：stacksymbol-s.png 是 3x2 的 9x9 帧，取第 0 帧再按颜色染色。"""
+    img = assets.image("Queue/stacksymbol-s.png").subsurface((0, 0, 9, 9))
+    tinted = draw.tint(img, SYMBOL_COLORS[color_index])
+    if alpha < 255:
+        tinted = tinted.copy()
+        tinted.fill((255, 255, 255, alpha), special_flags=pygame.BLEND_RGBA_MULT)
+    surf.blit(tinted, (x, y))
+
+
+def draw_tape(surf, x, y, data, rows=10):
+    """纸带：一行 5 个符号，间距 15，行高 20（原版 GAP_X/GAP_Y/OFF_X/OFF_Y）。"""
+    for i, sym in enumerate(data[:rows * 5]):
+        line, pos = divmod(i, 5)
+        draw_symbol(surf, x + 3 + pos * 15, y + 12 + line * 20, sym)
+
+
+def draw_tape_panel(surf, x, y, data, binary=False):
+    surf.blit(assets.image("Queue/tape_engine.png"), (x, y))
+    draw_tape(surf, x, y, data)
+    # 写字头：writehead.png 是 3 帧 85x13 的盖戳动画，停在最后一个符号后面
+    head = assets.image("Queue/writehead.png")
+    idx = min(len(data), 49)
+    hx = (idx % 5) * 15 + 2
+    hy = (idx // 5) * 20 + 10
+    prev = surf.get_clip()
+    surf.set_clip(pygame.Rect(x, y, 76, 213))
+    surf.blit(head, (x + hx, y + hy), (0, 0, 85, 13))
+    surf.set_clip(prev)
+    surf.blit(assets.image("Queue/shadowmask.png"), (x - 16, y + 7))   # 遮罩按原版最后画
+    if binary:
+        surf.blit(assets.image("Queue/binaryBox.png"), (x + 5, y + 198))
+
+
+def mini_tape(surf, x, y, s):
+    """失败/成功界面的小纸带（PseudoQueue）。"""
+    surf.blit(assets.image("Queue/tape-s.png"), (x, y))
+    from .tiles import SYMBOL_OF
+    for i, ch in enumerate(s[:15]):
+        line, pos = divmod(i, 5)
+        draw_symbol(surf, x + 3 + pos * 15, y + 10 + line * 16, SYMBOL_OF[ch])
+
+
+# ---------------------------------------------------------------- 状态基类
+
+class State:
+    def __init__(self, app):
+        self.app = app
+
+    def enter(self):
+        pass
+
+    def handle(self, e):
+        pass
+
+    def update(self, dt):
+        pass
+
+    def draw(self, surf):
+        pass
+
+    # 便捷：把按钮列表画出来并返回被点的按钮
+    def draw_buttons(self, surf, mouse):
+        hit = None
+        for b in getattr(self, "buttons", []):
+            b.draw(surf, mouse)
+            if b.hit(mouse):
+                hit = b
+        return hit
+
+
+# ---------------------------------------------------------------- 主菜单
+
+class MenuState(State):
+    def enter(self):
+        self.hovered = None
+        self.app.level_entry = "menu"          # 从菜单进的关，退出时回菜单
+        self.buttons = []
+        self.buttons = [draw.Button((x, 40, 20, 20), assets.ui(icon), short, long_)
+                     for x, icon, short, long_ in [
+                         (90, "camera_button.png", "Education!",
+                          "Re-watch educational presentations! Don't go blind!"),
+                         (140, "cog.png", "Level Editor!", "Make new levels! Edit old ones!"),
+                         (190, "input_tab.png", "Load a level!", "Paste a level code from a friend "
+                                                               "and rebuild that machine!"),
+                         (240, "reset_button.png", "Reset!", "Reset your game! Erase all game progress! Permanent!"),
+                         (290, "credits_button.png", "Credits!", "WHO IS RESPONSIBLE FOR THIS? Find out!")]]
+        self.levels = []
+        for idx, (x, y) in POSITIONS.items():
+            if idx >= MAIN_COUNT + 3:
+                continue
+            self.levels.append((idx, pygame.Rect(x, y, 19, 19)))
+        self.tooltip = draw.Tooltip()
+
+    def level_button(self, surf, idx, rect, mouse):
+        state = self.app.save.unlocked[idx]
+        color = {LOCKED: (0xD0, 0x16, 0x16), UNLOCKED: (0xDF, 0xDF, 0xDF),
+                 BEATEN: (0x16, 0xD0, 0x16)}[state]
+        moused = rect.collidepoint(mouse) and state != LOCKED
+        if moused and pygame.mouse.get_pressed()[0]:
+            surf.blit(assets.ui("levelbutton_shadow.png"), rect.move(1, 1))
+            rect = rect.move(-1, -1)
+        pygame.draw.rect(surf, color, rect)
+        surf.blit(assets.ui("levelbutton_border.png"), rect)
+        surf.blit(assets.robot_icon(LEVELS[idx].robot), (rect.x + 2, rect.y + 2))
+        if state == LOCKED:
+            surf.blit(assets.ui("levelbutton_cover.png"), rect)
+        return moused
+
+    def draw(self, surf):
+        surf.fill(draw.BG)
+        mouse = self.app.mouse
+        surf.blit(assets.bg("Manufactoria.png"), (8, 4))
+
+        for b in self.buttons:
+            b.draw(surf, mouse)
+
+        # 关卡之间的连线（父关→子关），3px，父关已通关则绿色
+        for idx, rect in self.levels:
+            lv = LEVELS[idx]
+            core = (rect.centerx, rect.centery)
+            for parent in lv.parents:
+                pidx = next((l.index for l in LEVELS if l.name == parent), None)
+                if pidx is None or pidx not in POSITIONS:
+                    continue
+                px, py = POSITIONS[pidx]
+                pc = (px + 10, py + 10)
+                col = (0x36, 0xF0, 0x36) if self.app.save.unlocked[pidx] == BEATEN else (0xCF, 0xCF, 0xCF)
+                pygame.draw.line(surf, col, core, pc, 3)
+
+        hovered = None
+        for idx, rect in self.levels:
+            if self.level_button(surf, idx, rect, mouse):
+                hovered = idx
+        self.hovered = hovered
+
+        # 左下信息栏（原版：名字 16 号、时间、零件数、世界观文案）
+        if hovered is not None:
+            lv = LEVELS[hovered]
+            draw.text(surf, lv.name, 5, 70, 16)
+            if self.app.save.unlocked[hovered] == BEATEN:
+                t = self.app.save.times.get(lv.name)
+                p = self.app.save.parts.get(lv.name)
+                draw.text(surf, "Best time: " + (render_time(t) if t else "(no record)"), 5, 95)
+                draw.text(surf, "Fewest parts: " + (str(p) if p else "(no record)"), 5, 115)
+            draw.text_block_fit(surf, lv.fluff, 5, 165, 95, 232, 9, 6)
+
+        draw.text(surf, "v1.30l!", 320 - draw.text_w("v1.30l!") - 2, 225)
+
+        # 悬停说明：优先关卡按钮，其次顶部按钮
+        target = None
+        if hovered is not None:
+            lv = LEVELS[hovered]
+            if self.app.save.unlocked[hovered] == LOCKED:
+                target = _Desc("Locked!", "These robots are not yet ready for testing.")
+            else:
+                target = _Desc("Test robotic " + lv.name.lower().rstrip("!"), lv.fluff)
+        else:
+            target = next((b for b in self.buttons if b.hit(mouse)), None)
+        self.tooltip.set(target)
+        self.tooltip.update(self.app.dt)
+        self.tooltip.draw(surf, mouse)
+
+    def handle(self, e):
+        if e.type == pygame.MOUSEBUTTONDOWN and e.button == 1:
+            pos = self.app.mouse
+            for idx, rect in self.levels:
+                if rect.collidepoint(pos) and self.app.save.unlocked[idx] != LOCKED:
+                    deck = intro_deck_for(self.app, idx)
+                    if deck is not None:                 # 新工具第一次登场：先播过场
+                        self.app.set_state(IntroState(self.app, deck, index=idx))
+                    else:
+                        self.app.open_level(idx)
+                    return
+            for i, b in enumerate(self.buttons):
+                if b.rect.collidepoint(pos):
+                    if i == 0:
+                        self.app.set_state(TabState(self.app))
+                    elif i == 1:
+                        self.app.set_state(LevelSelectState(self.app))
+                    elif i == 2:
+                        self.app.set_state(SaveLoadState(self.app, None))
+                    elif i == 3:
+                        self.app.set_state(ConfirmResetState(self.app))
+                    else:
+                        self.app.set_state(CreditsState(self.app))
+                    return
+
+
+class _Desc:
+    def __init__(self, short, long_):
+        self.short, self.long = short, long_
+
+    def describe(self, verbose):
+        return self.long if verbose else self.short
+
+
+def entry_state(app):
+    """原版 Manufactoria.levelEntry：从关卡出去回哪儿（主菜单或编辑器关卡列表）。"""
+    if getattr(app, "level_entry", "menu") == "select":
+        return LevelSelectState(app)
+    return MenuState(app)
+
+
+# ---------------------------------------------------------------- 建造
+
+PALETTE = [
+    # (x, y, 元件类, 快捷键数字, 需要的工具档)
+    (2, 4, GreenPusher, 7, COLOR),
+    (29, 4, YellowPusher, 8, COLOR),
+    (55, 4, GreenYellowPuller, 9, FULL),
+    (2, 40, BluePusher, 4, WRITING),
+    (29, 40, RedPusher, 5, WRITING),
+    (55, 40, BlueRedPuller, 6, BASIC),
+    (2, 76, Belt, 1, PROTO),
+]
+
+
+def tool_available(level, need):
+    t = level.tools
+    if need == PROTO:
+        return True
+    if need == BASIC:
+        return t >= BASIC
+    if need == WRITING:
+        return t in (WRITING, FULL)
+    if need == COLOR:
+        return t in (COLOR, FULL)
+    return t == FULL
+
+
+def brush_icon(cls, facing=LEFT, flip=False, frame=0):
+    if cls is Belt:
+        img = assets.tile_image({LEFT: "belt_l.png", UP: "belt_u.png",
+                                 RIGHT: "belt_r.png", DOWN: "belt_d.png"}[facing])
+        n = frame % 5
+        src = (0, n * 15, 15, 15) if facing in (LEFT, RIGHT) else (n * 15, 0, 15, 15)
+        out = pygame.Surface((15, 15), pygame.SRCALPHA)
+        out.blit(img, (0, 0), src)
+        return out
+    if cls is BlueRedPuller:
+        inst = BlueRedPuller(facing, flip)
+    elif cls is GreenYellowPuller:
+        inst = GreenYellowPuller(facing, flip)
+    else:
+        inst = cls(facing)
+    out = pygame.Surface((15, 15), pygame.SRCALPHA)
+    inst.draw(out, 0, 0)
+    return out
+
+
+class BuildState(State):
+    def __init__(self, app, index):
+        super().__init__(app)
+        self.index = index
+        self.level = get_level(index)
+        if app.board is None or app.board.dim != self.level.dim:
+            app.board = Board(self.level.dim)
+        self.board = app.board
+        self.tool = None            # None = 删除模式
+        self.facing = LEFT
+        self.flip = False
+        self.selected = None        # (x, y) 选中已放置的元件
+        self.dragging = False
+        self.last_cell = None
+        self.tooltip = draw.Tooltip()
+        self.buttons = []
+        self.palette_hits = []
+        self.autosave = 0.0
+
+    def update(self, dt):
+        # 原版 BuildState 每 15 秒自动存一次机器
+        self.autosave += dt
+        if self.autosave >= 15.0:
+            self.autosave = 0.0
+            self.app.save_board()
+        self.poll_direction()
+
+    def poll_direction(self):
+        """兜底：原版是 FlxG.keys 查询物理键状态，不靠按键事件。
+
+        中文输入法激活或窗口刚获得焦点时，KEYDOWN 可能根本进不来（WASD
+        看起来完全失灵）。这里每帧直接读键盘状态补朝向：幂等（只赋值，
+        不累积旋转），所以按住不放也不会转飞。
+        """
+        if self.selected or self.tool in (None, "select", "garbage"):
+            return
+        for ch, face in (("a", LEFT), ("w", UP), ("s", DOWN), ("d", RIGHT)):
+            if keys.held(ch):
+                self.facing = face
+
+    def enter(self):
+        # 原版 BuildState.create 里 MALEVOLENCE_TIME = 0：回到盘面就得重扫，
+        # 否则改了机器还拿旧成绩、旧反例跑，等于白扫。
+        self.app.malevo = None
+        self.buttons = []
+        # 动作按钮（原版 BuildState.create）
+        self.run_btn = draw.Button((3, 112, 20, 20), assets.ui("run.png"), "Run!",
+                                   "Run your machine! See if it works!")
+        self.input_btn = draw.Button((28, 112, 20, 20), assets.ui("edit.png"), "Input!",
+                                     "Create your own set of input! Experiment with your machine!")
+        self.save_btn = draw.Button((53, 112, 20, 20), assets.ui("floppy.png"), "Save / Load!",
+                                    "Copy this machine's code to the clipboard, or paste "
+                                    "somebody else's code in!")
+        self.help_btn = draw.Button((3, 215, 20, 20), assets.ui("huh.png"), "Help!",
+                                    "Confused about controls? Want advanced techniques? Well...")
+        self.clear_btn = draw.Button((29, 215, 20, 20), assets.ui("clear.png"), "Clear!",
+                                     "Erase the current machine! Destroy all parts! Permament! Be careful!")
+        self.menu_btn = draw.Button((54, 215, 20, 20), assets.ui("back.png"), "Main Menu!",
+                                    "Return to Main Menu! (Choose another level?)")
+        self.buttons = [self.run_btn]
+        # 原版：Input 按钮要 PROTO2（第 2 关）通关后才出现，而且自定义关没有
+        if self.app.save.is_beaten(1) and not is_custom(self.index):
+            self.buttons.append(self.input_btn)
+        self.buttons += [self.save_btn, self.help_btn, self.clear_btn, self.menu_btn]
+        # 工具格：位置固定，先把命中区域建好（不用等第一次绘制）
+        self.palette_hits = [(pygame.Rect(x, y, 19, 19), cls, need, hot)
+                             for x, y, cls, hot, need in PALETTE]
+        self.palette_hits.append((pygame.Rect(29, 76, 19, 19), "select", PROTO, 2))
+        self.palette_hits.append((pygame.Rect(55, 76, 19, 19), "garbage", PROTO, 3))
+        # 旋转/翻转（只在选中或拿着分支器时可用）
+        self.cw_btn = draw.Button((79, 80, 16, 16), assets.ui("cw_button.png"), "Rotate CW!",
+                                  "Rotate the current selection clockwise by 90 degrees!")
+        self.flip_btn = draw.Button((79, 112, 16, 16), assets.ui("flip_button.png"), "Flip!",
+                                    "Flip the current selection horizontally!")
+        self.ccw_btn = draw.Button((79, 144, 16, 16), assets.ui("ccw_button.png"), "Rotate CCW!",
+                                   "Rotate the current selection counterclockwise by 90 degrees!")
+
+    # ---- 输入 ----
+    def cell_at(self, pos):
+        x, y = pos[0] // GRID, pos[1] // GRID
+        return (x, y) if self.board.in_bounds(x, y) else None
+
+    def select_tool(self, cls):
+        if self.tool is cls and cls != "select":
+            self.tool = None
+            return
+        self.tool = cls
+        self.selected = None
+
+    def pick_tool(self, cls):
+        """工具格点选。select 是选中工具，garbage 是「放下手上的件、进删除模式」。"""
+        if cls == "select":
+            self.tool = None if self.tool == "select" else "select"
+            self.selected = None
+        elif cls == "garbage":
+            self.tool = None                      # 原版 GarbageButton：放下手里的件
+            self.selected = None
+        else:
+            self.select_tool(cls)
+
+    def place(self, cell):
+        x, y = cell
+        cur = self.board.get(x, y)
+        if self.tool is None:                      # 删除模式
+            self.board.remove(x, y)
+            self.selected = None
+            return
+        if self.tool is Belt and cur is not None and isinstance(cur, Belt) \
+                and (pygame.key.get_mods() & pygame.KMOD_SHIFT) \
+                and cur.facing % 2 != self.facing % 2:
+            self.board.cells[cell] = Bridge(facing=(self.facing << 1) + (cur.facing >> 1))
+            return
+        if isinstance(cur, (Source, Destination)):
+            return
+        if self.tool is Belt:
+            tile = Belt(self.facing)
+        elif self.tool in (BlueRedPuller, GreenYellowPuller):
+            tile = self.tool(self.facing, self.flip)
+        else:
+            tile = self.tool(self.facing)
+        self.board.put(x, y, tile)
+
+    def flip_tool(self):
+        """手上的件翻转（原版 BuildButton.flip）：分支器切镜像，其他件反向。"""
+        if self.tool in (BlueRedPuller, GreenYellowPuller):
+            self.flip = not self.flip
+        elif self.tool is not None and self.tool != "select":
+            self.facing = (self.facing + 2) % 4
+
+    def flip_selected(self):
+        """选中已放的件翻转（原版 SelectTool.flip → 每个成员 hmirror）。"""
+        if not self.selected:
+            return
+        tile = self.board.get(*self.selected)
+        if tile is None:
+            return
+        if isinstance(tile, (BlueRedPuller, GreenYellowPuller)):
+            tile.flip = not tile.flip
+            if tile.facing % 2 == 0:
+                tile.facing = (tile.facing + 2) % 4
+        elif isinstance(tile, Bridge):
+            for b in (tile.over, tile.under):
+                if b.facing % 2 == 0:
+                    b.facing = (b.facing + 2) % 4
+        elif hasattr(tile, "facing") and tile.facing % 2 == 0:
+            tile.facing = (tile.facing + 2) % 4
+
+    def rotate(self, delta):
+        if self.tool is not None and self.tool != "select":
+            # 原版 BuildState.UIClick → selectedButton.rotateCW()/rotateCCW()：
+            # 手里拿的件也能用右侧箭头按钮转
+            self.facing = (self.facing + delta) % 4
+        elif self.selected:
+            tile = self.board.get(*self.selected)
+            if tile is not None:
+                if isinstance(tile, Bridge):
+                    tile.over.facing = (tile.over.facing + delta) % 4
+                    tile.under.facing = (tile.under.facing + delta) % 4
+                elif hasattr(tile, "facing"):
+                    tile.facing = (tile.facing + delta) % 4
+                    if hasattr(tile, "over"):
+                        tile.over.facing = (tile.over.facing + delta) % 4
+                        tile.under.facing = (tile.under.facing + delta) % 4
+
+    def handle(self, e):
+        pos = self.app.mouse
+        if e.type == pygame.KEYDOWN:
+            ch = keys.letter(e)          # 认物理键：大写、Caps Lock、Shift 都算
+            if ch == "a":
+                if self.selected:
+                    self.rotate(1)            # 原版 SelectTool：A / ← 顺时针
+                else:
+                    self.facing = LEFT
+            elif ch == "w":
+                if self.selected:
+                    self.rotate(1)            # 选中件：W 也顺时针（A 的别名）
+                else:
+                    self.facing = UP
+            elif ch == "d":
+                if self.selected:
+                    self.rotate(-1)           # 原版 SelectTool：D / → 逆时针
+                else:
+                    self.facing = RIGHT
+            elif ch == "s":
+                if self.selected:
+                    self.rotate(-1)           # 选中件：S 也逆时针（D 的别名）
+                else:
+                    self.facing = DOWN
+            elif ch == "d":
+                if self.selected:
+                    self.rotate(-1)           # 原版 SelectTool：D / → 逆时针
+                else:
+                    self.facing = RIGHT
+            elif ch == "s":
+                self.facing = DOWN
+            elif ch == "q":
+                self.rotate(-1)
+            elif ch == "e":
+                self.rotate(1)
+            elif ch == "r":
+                self.start_run()
+            elif e.key == pygame.K_LEFT:
+                if self.selected:
+                    self.rotate(1)
+                else:
+                    self.facing = LEFT
+            elif e.key == pygame.K_UP:
+                self.facing = UP
+            elif e.key == pygame.K_RIGHT:
+                if self.selected:
+                    self.rotate(-1)
+                else:
+                    self.facing = RIGHT
+            elif e.key == pygame.K_DOWN:
+                self.facing = DOWN
+            elif e.key == pygame.K_SPACE:
+                if self.selected:
+                    self.flip_selected()      # 原版 SelectTool：空格翻转选中件
+                else:
+                    self.flip_tool()
+            elif e.key == pygame.K_ESCAPE:
+                self.app.set_state(entry_state(self.app))
+            elif pygame.K_1 <= e.key <= pygame.K_9:
+                n = e.key - pygame.K_0
+                for x, y, cls, hot, need in PALETTE:
+                    if hot == n and tool_available(self.level, need):
+                        self.pick_tool(cls)
+                # 数字 2/3 是选择工具和垃圾（第 2 关通关后才给）
+                if n == 2 and self.app.save.is_beaten(1):
+                    self.pick_tool("select")
+                elif n == 3:
+                    self.pick_tool("garbage")
+            return
+
+        if e.type == pygame.MOUSEBUTTONDOWN:
+            if e.button == 3:                     # 右键：取消/删除
+                cell = self.cell_at(pos)
+                if cell:
+                    self.board.remove(*cell)
+                else:
+                    self.tool = None
+                    self.selected = None
+                return
+            if e.button != 1:
+                return
+            # 按钮
+            for b in self.buttons:
+                if b.rect.collidepoint(pos):
+                    self.on_button(b)
+                    return
+            for b in (self.cw_btn, self.flip_btn, self.ccw_btn):
+                if b.rect.collidepoint(pos) and (self.tool or self.selected):
+                    self.on_rotate(b)
+                    return
+            # 工具格
+            for rect, cls, need, hot in self.palette_hits:
+                if rect.collidepoint(pos):
+                    if cls in ("select", "garbage"):
+                        self.pick_tool(cls)
+                    elif tool_available(self.level, need):
+                        self.pick_tool(cls)
+                    return
+            cell = self.cell_at(pos)
+            if cell is None:
+                self.tool = None
+                self.selected = None
+                return
+            if self.tool == "select":
+                if self.board.get(*cell) and not isinstance(self.board.get(*cell), (Source, Destination)):
+                    self.selected = cell
+                else:
+                    self.selected = None
+                return
+            self.place(cell)
+            self.dragging = True
+            self.last_cell = cell
+        elif e.type == pygame.MOUSEBUTTONUP and e.button == 1:
+            self.dragging = False
+            self.last_cell = None
+        elif e.type == pygame.MOUSEMOTION and self.dragging:
+            cell = self.cell_at(pos)
+            if cell and cell != self.last_cell:
+                # 原版 dragClick：拿着带子沿途铺，空着手沿途删，别的件只认单击
+                if self.tool is Belt:
+                    self.place(cell)
+                elif self.tool is None:
+                    self.board.remove(*cell)
+                self.last_cell = cell
+
+    def on_rotate(self, b):
+        if b is self.cw_btn:
+            self.rotate(1)
+        elif b is self.ccw_btn:
+            self.rotate(-1)
+        else:
+            if self.tool == "select" and self.selected:
+                self.flip_selected()
+            else:
+                self.flip_tool()
+
+    def on_button(self, b):
+        if b is self.menu_btn:
+            self.app.save_board()
+            self.app.set_state(entry_state(self.app))
+        elif b is self.help_btn:
+            self.app.set_state(HelpState(self.app, self))
+        elif b is self.run_btn:
+            self.start_run()
+        elif b is self.clear_btn:
+            self.app.board = Board(self.level.dim)
+            self.board = self.app.board
+            self.selected = None
+        elif b is self.save_btn:
+            # 原版 StateTransitionButton(53, 112, SaveLoadState)
+            self.app.save_board()
+            self.app.set_state(SaveLoadState(self.app, self.index))
+        elif b is self.input_btn:
+            # 原版 StateTransitionButton(28, 112, InputState)
+            self.app.save_board()
+            self.app.set_state(InputState(self.app, self.index))
+
+    def start_run(self):
+        if self.board.parts_used() == 0:
+            self.app.say("Place a few parts first!", 2.0)
+            return
+        self.app.save_board()
+        # 原版自定义关没有 MALEVOLENCE 扫描（malevolenceLength = -1），直接跑
+        if self.app.malevo is None and not is_custom(self.index):
+            self.app.set_state(MalevolenceState(self.app, self.index))
+        else:
+            self.app.set_state(RunState(self.app, self.index))
+
+    # ---- 绘制 ----
+    def keycap(self, surf, x, y, hot, live=True):
+        """快捷键：原版 Hotkey.as —— 12x12 小键盘帽 + 居中数字，不可用时压暗。"""
+        cap = assets.ui("hotkey.png")
+        cx, cy = x + 3, y + 21
+        surf.blit(cap, (cx, cy))
+        n = str(hot)
+        lh = draw.line_h(7)
+        draw.text(surf, n, cx + (cap.get_width() - draw.text_w(n, 7)) / 2,
+                  cy + (cap.get_height() - lh) / 2, 7,
+                  (0x30, 0x30, 0x30) if live else (0x78, 0x78, 0x78))
+
+    @staticmethod
+    def _key_down(key):
+        """键帽变白用：按物理键轮询（原版 FlxG.keys），不吃大小写。"""
+        try:
+            return keys.held(key) if isinstance(key, str) else bool(
+                pygame.key.get_pressed()[key])
+        except Exception:                     # noqa: BLE001
+            return False
+
+    def draw_wasd_hint(self, surf, mouse):
+        """原版 WASDHint：第 1/2 关手里拿着件时，鼠标周围浮出 A W D S 键帽。"""
+        cap = assets.image("key.png")
+        idle = draw.tint(cap, (0xB8, 0xB8, 0xB8))
+        hot = draw.tint(cap, (0xFF, 0xFF, 0xFF))
+        for ch, letter_, (dx, dy) in (("a", "A", (-20, 0)), ("w", "W", (0, -20)),
+                                      ("d", "D", (20, 0)), ("s", "S", (0, 20))):
+            cx, cy = mouse[0] + dx, mouse[1] + dy
+            surf.blit(hot if self._key_down(ch) else idle, (cx - 9, cy - 9))
+            draw.centered(surf, letter_, cx, cy - draw.line_h(7) / 2, 7, (0x20, 0x20, 0x20))
+        if self.tool in (BlueRedPuller, GreenYellowPuller):
+            bar = draw.tint(assets.image("spacebar.png"), (0xB8, 0xB8, 0xB8))
+            surf.blit(bar, (mouse[0] - 36, mouse[1] + 40))
+
+    def draw(self, surf):
+        surf.fill(draw.BG)
+        draw_board_paper(surf, self.board)
+        draw_tiles(surf, self.board, self.app.frame, self.selected)
+
+        mouse = self.app.mouse
+        for rect, cls, need, hot in self.palette_hits:
+            x, y = rect.x, rect.y
+            if cls in ("select", "garbage"):
+                continue
+            ok = tool_available(self.level, need)
+            box = assets.ui("selection_box.png" if ok and self.tool is cls else "nonselection_box.png")
+            surf.blit(box, (x, y))
+            if ok:
+                icon = brush_icon(cls, self.facing, self.flip, self.app.frame // 3)
+                surf.blit(icon, (x + 2, y + 2))
+            self.keycap(surf, x, y, hot, ok)
+
+        # 选择工具 / 垃圾
+        select_rect = pygame.Rect(29, 76, 19, 19)
+        if self.app.save.is_beaten(1):
+            surf.blit(assets.ui("selection_box.png" if self.tool == "select" else "nonselection_box.png"),
+                      select_rect)
+            surf.blit(assets.ui("select_icon.png"), (31, 78))
+        else:
+            surf.blit(assets.ui("nonselection_box.png"), select_rect)
+        self.keycap(surf, 29, 76, 2, self.app.save.is_beaten(1))
+
+        surf.blit(assets.ui("nonselection_box.png"), (55, 76))
+        surf.blit(assets.ui("garbage.png"), (57, 78))
+        self.keycap(surf, 55, 76, 3, True)
+
+        for b in self.buttons + [self.cw_btn, self.flip_btn, self.ccw_btn]:
+            b.draw(surf, mouse)
+
+        # 关卡名 + 零件数（原版 nameAndParts）
+        title = "%s Parts Placed: %d" % (self.level.name, self.board.parts_used())
+        best = self.app.save.parts.get(self.level.name)
+        if best:
+            title += "; Best: %d" % best
+        draw.centered(surf, title, 200, 2)
+
+        # 侧栏说明
+        draw.text_block_fit(surf, self.level.desc, 3, 136, 70, 212, 9, 6)
+
+        # 底部提示（原版 toolText）
+        if self.tool is None:
+            hint = "Click or drag to delete components!"
+        elif self.tool == "select":
+            if self.selected:
+                hint = "A / W = turn CW, D / S = turn CCW, space = flip!"
+            else:
+                hint = "Click a component to select it! A&D rotate, space flips!"
+        elif self.tool is Belt:
+            hint = "Click or drag to place; shift-click to bridge!"
+        elif self.tool in (BlueRedPuller, GreenYellowPuller):
+            hint = "Click to place; space to flip!"
+        else:
+            hint = "Click to place!"
+        draw.centered(surf, hint, 200, 225)
+
+        if self.app.toast:
+            draw.centered(surf, self.app.toast, 200, 210, 8, (0x20, 0x40, 0x90))
+
+        # 手里的件挂在鼠标上（原版 activateComponent：FlxG.mouse.cursor = component），
+        # 这样按 W/A/S/D 能立刻看见朝向变了
+        held = self.tool is not None and self.tool != "select"
+        if held:
+            hc = self.cell_at(mouse)
+            if hc is not None and not isinstance(self.board.get(*hc), (Source, Destination)):
+                ghost = brush_icon(self.tool, self.facing, self.flip,
+                                   self.app.frame // 3).copy()
+                ghost.set_alpha(150)
+                surf.blit(ghost, (hc[0] * GRID + 1, hc[1] * GRID + 1))
+            # 原版 WASDHint 只在前两关出现
+            if self.level.index in (0, 1) and not (pygame.key.get_mods() & pygame.KMOD_SHIFT):
+                self.draw_wasd_hint(surf, mouse)
+
+        # 悬停说明：元件格 / 已放元件 / 动作按钮
+        target = None
+        for rect, cls, need, hot in self.palette_hits:
+            if rect.collidepoint(mouse):
+                if cls == "select":
+                    target = _Desc("Select!", "Pick up components to rotate or flip them!")
+                elif cls == "garbage":
+                    target = _Desc("Garbage!", "Click to delete components!")
+                elif tool_available(self.level, need):
+                    target = _Desc(cls.name, cls.desc)
+                else:
+                    target = _Desc("Locked!", "You don't have this part yet!")
+                break
+        if target is None:
+            cell = self.cell_at(mouse)
+            if cell:
+                tile = self.board.get(*cell)
+                if tile is not None and not isinstance(tile, (Source, Destination)):
+                    target = _Desc(tile.name, tile.desc)
+                elif isinstance(tile, (Source, Destination)):
+                    target = _Desc(tile.name, tile.desc)
+        if target is None:
+            target = next((b for b in self.buttons + [self.cw_btn, self.flip_btn, self.ccw_btn]
+                           if b.hit(mouse)), None)
+        self.tooltip.set(target)
+        self.tooltip.update(self.app.dt)
+        self.tooltip.draw(surf, mouse)
+
+
+# ---------------------------------------------------------------- 运行
+
+class SliderBar:
+    """原版 Buttons/SliderBar.as：拖滑块调速，A/D（或 ←/→）连续调速，最左 = 0 = 暂停。
+
+    37 档 timeScale：0, 0.25, 0.5, 0.75, 1, 然后 1→8 均分 14 档，再 8→50 均分 18 档。
+    """
+
+    KEYSCROLLSPEED = 10.0
+
+    def __init__(self, x, y, slider_pos=4):
+        self.x, self.y = x, y
+        self.bar = assets.ui("sliderbar.png")
+        self.knob = assets.ui("slider.png")
+        self.w, self.h = self.bar.get_size()
+        self.rect = pygame.Rect(x, y, self.w, self.h)
+        self.slider_x = float(x + slider_pos + 1)
+        self.dragging = False
+        self.grab = 0.0
+        ts = [i / 4.0 for i in range(5)]                       # 0 .. 1
+        ts += [(i - 5) * 7 / 13.0 + 1 for i in range(5, 19)]   # 1 .. 8
+        ts += [(i - 19) * 42 / 17.0 + 8 for i in range(19, 37)]  # 8 .. 50
+        self.timescales = ts
+
+    @property
+    def index(self):
+        return max(0, min(len(self.timescales) - 1, int(self.slider_x) - self.x - 1))
+
+    @property
+    def scale(self):
+        return self.timescales[self.index]
+
+    def set_scale(self, want):
+        """按倍率就近设滑块（给 1/2/3 这类额外快捷键用）。"""
+        best = min(range(len(self.timescales)), key=lambda i: abs(self.timescales[i] - want))
+        self.slider_x = self.x + best + 1
+
+    def halt(self):
+        self.slider_x = self.x + 1
+
+    def _clamp(self):
+        lo = self.x + 1
+        hi = self.x + self.w - self.knob.get_width() - 1
+        self.slider_x = max(lo, min(hi, self.slider_x))
+
+    def press(self, mouse):
+        """左键按下：点在条上就开始拖（原位按=/ 抓滑块）。"""
+        if not self.rect.collidepoint(mouse):
+            return False
+        self.dragging = True
+        knob = pygame.Rect(int(self.slider_x), self.y + 9, *self.knob.get_size())
+        self.grab = (self.slider_x - mouse[0]) if knob.collidepoint(mouse) \
+            else self.knob.get_width() / 2
+        self.drag_to(mouse)
+        return True
+
+    def drag_to(self, mouse):
+        if self.dragging:
+            self.slider_x = mouse[0] + self.grab
+            self._clamp()
+
+    def release(self):
+        self.dragging = False
+
+    def update(self, dt, left=False, right=False):
+        """键盘调速（原版：A/D，越慢挪得越细腻）。"""
+        step = dt * self.KEYSCROLLSPEED / (self.scale if self.scale > 0 else 1.0)
+        if left and not right:
+            self.slider_x -= step
+            self._clamp()
+        elif right and not left:
+            self.slider_x += step
+            self._clamp()
+
+    def draw(self, surf):
+        surf.blit(self.bar, (self.x, self.y))
+        surf.blit(self.knob, (int(self.slider_x), self.y + 9))
+
+    def describe(self, verbose=False):
+        if verbose:
+            return "Change the speed at which the machine runs! Hotkey: A/D!"
+        return "Speed: %dx!" % int(self.scale)
+
+
+class Runner:
+    """一个带纸带的机器人在盘面上跑（原版 Robot.as 的动画版）。"""
+
+    def __init__(self, board, test):
+        from .engine import Bot
+        self.board = board
+        self.bot = Bot(test)
+        self.cell = (12, board.inv)
+        self.t = 0.0
+        self.spin = SPIN_TIME
+        self.flash = FLASH_TIME
+        self.done = False
+        self.sprite = assets.robot_icon("minirobo")
+        board.source.opened = True
+        board.source.direct(self.bot)     # 入口先把朝向设成向下
+        board.source.opened = False
+        # 先用无头引擎算一遍这条串要跑多久，免得把「跑得久」误判成「跑不到」：
+        # 原版没有动画超时，这里只是为了别让人对着死循环干等到天荒地老。
+        from .engine import run as engine_run, TIMEOUT as _TIMEOUT
+        res, ticks, _ = engine_run(board.clone(), test)
+        self.age = 0.0
+        # 动画比引擎慢（原版机器人 30px/s ≈ 每秒 1.9 格），所以按引擎 tick 数
+        # 放一个很宽松的上限：只要动画没有跑飞，正常机器绝不会碰到它。
+        cell_time = GRID / ROBOT_SPEED
+        self.time_limit = 8.0 if res == _TIMEOUT else ticks * cell_time * 2.0 + 5.0
+
+    def step(self, dt):
+        self.age += dt
+        if self.spin > 0:
+            self.spin = max(0.0, self.spin - dt)
+            return
+        if self.bot.dead:
+            rate = 2.0 if self.bot.accepted else 1.0
+            self.flash = max(0.0, self.flash - dt * rate)
+            if self.flash <= 0:
+                self.done = True
+            return
+        self.t += dt * ROBOT_SPEED / GRID
+        while self.t >= 1.0 and not self.bot.dead:
+            self.t -= 1.0
+            from .tiles import DELTA
+            dx, dy = DELTA[self.bot.facing]
+            nx, ny = self.cell[0] + dx, self.cell[1] + dy
+            if not self.board.in_bounds(nx, ny):
+                self.bot.die(False)
+                self.t = 0.0
+                break
+            self.cell = (nx, ny)
+            tile = self.board.get(nx, ny)
+            if tile is None:
+                self.bot.die(False)
+                self.t = 0.0
+                break
+            tile.direct(self.bot)
+            if self.bot.dead:
+                self.t = 0.0
+                break
+
+    def render_pos(self):
+        from .tiles import DELTA
+        px = self.cell[0] * GRID
+        py = self.cell[1] * GRID
+        if not self.bot.dead:
+            dx, dy = DELTA[self.bot.facing]
+            px += dx * self.t * GRID
+            py += dy * self.t * GRID
+        return px, py
+
+    def draw(self, surf, frame):
+        img = self.sprite
+        px, py = self.render_pos()
+        if self.spin > 0:
+            frac = 1.0 - self.spin / SPIN_TIME
+            frac = max(0.02, frac)
+            size = max(1, int(15 * frac))
+            scaled = pygame.transform.scale(img, (size, size))
+            scaled = pygame.transform.rotate(scaled, 720 * (1 - frac))
+            surf.blit(scaled, (int(px + 7.5 - scaled.get_width() / 2),
+                               int(py + 7.5 - scaled.get_height() / 2)))
+            return
+        if self.bot.dead and self.flash > 0:
+            alpha = int(255 * self.flash / FLASH_TIME)
+            color = (0x60, 0xFF, 0x60) if self.bot.accepted else (0xFF, 0x60, 0x60)
+            img = draw.tint(img, color, alpha)
+            surf.blit(img, (px + 0.5, py + 0.5))
+            return
+        surf.blit(img, (px + 0.5, py + 0.5))
+
+
+class RunState(State):
+    def __init__(self, app, index):
+        super().__init__(app)
+        self.index = index
+        self.level = get_level(index)
+        self.board = app.board.clone()
+        self.source_opened = True
+        tests = []
+        if app.malevo and app.malevo.get("enigma"):
+            tests.append(app.malevo["enigma"])
+        tests.extend(self.level.tests)
+        self.tests = tests
+        self.test_no = 0
+        self.slider = SliderBar(3, 215)      # 原版默认 sliderPos=4 → timeScale 1.0
+        self.tooltip = draw.Tooltip()
+        self._pressed = False
+        self.runner = None
+        self.times = []
+        self.result = None
+        self.stopped = False
+        self.spawn()
+
+    def spawn(self):
+        from .engine import Bot
+        self.runner = Runner(self.board, self.tests[self.test_no])
+        self.runner.sprite = assets.robot_icon(self.level.robot)
+        self.runner.bot.accepted = False
+        self.times.append(0)
+
+    def enter(self):
+        audio.loop("run.wav", 0.35)      # 原版的机器运转声
+
+    def handle(self, e):
+        if e.type == pygame.KEYDOWN:
+            if e.key == pygame.K_ESCAPE:
+                self.app.set_state(BuildState(self.app, self.index))
+            elif e.key in (pygame.K_1, pygame.K_2, pygame.K_3):
+                # 原版没有这三档，是这里加的便利键；正路是拖滑块或 A/D
+                self.slider.set_scale({pygame.K_1: 1, pygame.K_2: 2, pygame.K_3: 4}[e.key])
+        elif e.type == pygame.MOUSEBUTTONDOWN and e.button == 1:
+            if pygame.Rect(53, 215, 20, 20).collidepoint(self.app.mouse):
+                self.app.set_state(BuildState(self.app, self.index))
+            else:
+                self.slider.press(self.app.mouse)
+        elif e.type == pygame.MOUSEMOTION:
+            self.slider.drag_to(self.app.mouse)
+        elif e.type == pygame.MOUSEBUTTONUP and e.button == 1:
+            self.slider.release()
+
+    def update(self, dt):
+        kb = pygame.key.get_pressed()
+        self.slider.update(dt, left=keys.held("a") or kb[pygame.K_LEFT],
+                           right=keys.held("d") or kb[pygame.K_RIGHT])
+        # 原版 Tooltip：滑块与停止按钮都要能悬浮出说明
+        if self.slider.rect.collidepoint(self.app.mouse):
+            self.tooltip.set(_Desc(self.slider.describe(False), self.slider.describe(True)))
+        elif pygame.Rect(53, 215, 20, 20).collidepoint(self.app.mouse):
+            self.tooltip.set(_Desc("Halt!", "Halt test run, and return to setup!"))
+        else:
+            self.tooltip.set(None)
+        self.tooltip.update(dt)
+
+        if self.runner is None or self.stopped:
+            return
+        # 原版 FlxG.timeScale：0 = 暂停，0.25..50 倍速。dt 乘上去，机器与闪烁一起变速
+        self.runner.step(dt * self.slider.scale)
+        if not self.runner.bot.dead and self.runner.age > self.runner.time_limit:
+            self.app.set_state(FailureState(self.app, self.index, self.tests[self.test_no],
+                                            None, str(self.runner.bot.tape), timeout=True))
+            return
+        if self.runner.done:
+            bot = self.runner.bot
+            out = str(bot.tape)
+            ok = self.level.verdict(self.tests[self.test_no], bot.accepted, out)
+            if not ok:
+                self.result = ("fail", self.tests[self.test_no], bot.accepted, out)
+                self.app.set_state(FailureState(self.app, self.index, self.tests[self.test_no],
+                                                bot.accepted, out))
+                return
+            self.test_no += 1
+            if self.test_no >= len(self.tests):
+                res = self.app.malevo or {}
+                self.app.save.mark_beaten(self.index, res.get("time"), self.board.parts_used(),
+                                          self.board.dump())
+                # 原版 RunState：打通最后一关（Engineers!）先放着那封信，看完才回主菜单
+                if self.index == FINAL_LEVEL and not scene_seen(self.app, SCENE_LETTER):
+                    self.app.set_state(EndState(self.app))
+                    return
+                self.app.set_state(SuccessState(self.app, self.index))
+                return
+            self.board.source.opened = True
+            self.spawn()
+
+    def draw(self, surf):
+        surf.fill(draw.BG)
+        runner = self.runner
+        draw_tape_panel(surf, 0, 0, runner.bot.tape.data if runner else [],
+                        binary=self.level.binary)
+        draw_board_paper(surf, self.board)
+        draw_tiles(surf, self.board, self.app.frame)
+        if runner:
+            runner.draw(surf, self.app.frame)
+        # 原版 RunState 底部：只有速度滑块和 Halt 按钮，没有别的字
+        self.slider.draw(surf)
+        surf.blit(assets.ui("stop.png"), (53, 215))
+        self.tooltip.draw(surf, self.app.mouse)
+
+
+# ------------------------------------------------------------ 自编输入（沙盒）
+
+class InputState(State):
+    """原版 States/InputState.as：自己往纸带上塞符号，拿机器试。
+
+    进界面时滑块在最左（暂停），右侧四个色按钮（热键 1–4）往纸带尾部 push，
+    灰色的那个把最后一个符号删掉；速度照样能拖。机器人跑到终点或撞死就自动停。
+    """
+
+    SYMBOLS = [(BLUE, "blue_up.png"), (RED, "red_up.png"),
+               (YELLOW, "yellow_up.png"), (GREEN, "green_up.png")]
+
+    def __init__(self, app, index):
+        super().__init__(app)
+        self.index = index
+        self.level = get_level(index)
+        self.board = app.board.clone()
+        self.runner = Runner(self.board, "")
+        self.runner.sprite = assets.robot_icon(self.level.robot)
+        self.slider = SliderBar(3, 215, 0)      # 原版 InputState 用 SliderBar(3,215,0)：一开始停着
+        self.tooltip = draw.Tooltip()
+        self._pressed = False
+        self.buttons = []
+        y = 32
+        for i, (color, png) in enumerate(self.SYMBOLS):
+            self.buttons.append((pygame.Rect(304, y + i * 30, 16, 16), color, assets.ui(png), i + 1))
+        y_grey = 32 + len(self.SYMBOLS) * 30
+        self.buttons.append((pygame.Rect(304, y_grey, 16, 16), None, assets.ui("grey_up.png"), 5))
+        self.stop_rect = pygame.Rect(53, 215, 20, 20)
+
+    def handle(self, e):
+        if e.type == pygame.KEYDOWN:
+            if e.key == pygame.K_ESCAPE:
+                self.app.set_state(BuildState(self.app, self.index))
+                return
+            if pygame.K_1 <= e.key <= pygame.K_5:
+                self._feed(e.key - pygame.K_0)
+        elif e.type == pygame.MOUSEBUTTONDOWN and e.button == 1:
+            if self.stop_rect.collidepoint(self.app.mouse):
+                self.app.set_state(BuildState(self.app, self.index))
+                return
+            for rect, color, _png, hot in self.buttons:
+                if rect.collidepoint(self.app.mouse):
+                    self._feed(hot)
+                    return
+            self.slider.press(self.app.mouse)
+        elif e.type == pygame.MOUSEMOTION:
+            self.slider.drag_to(self.app.mouse)
+        elif e.type == pygame.MOUSEBUTTONUP and e.button == 1:
+            self.slider.release()
+
+    def _feed(self, hot):
+        """点色按钮：原版 FastColorButton.onClick → queue.push(type, true) / queue.pull。"""
+        if self.runner.done:
+            return
+        if hot >= 1 and hot <= len(self.SYMBOLS):
+            self.runner.bot.tape.push(self.SYMBOLS[hot - 1][0])
+        elif self.runner.bot.tape.data:
+            self.runner.bot.tape.data.pop()      # 灰色：把尾巴上那个符号去掉
+
+    def update(self, dt):
+        kb = pygame.key.get_pressed()
+        self.slider.update(dt, left=keys.held("a") or kb[pygame.K_LEFT],
+                           right=keys.held("d") or kb[pygame.K_RIGHT])
+        if self.runner.done:
+            self.slider.halt()               # 原版 quiteDone() 时 slider.halt()
+        else:
+            self.runner.step(dt * self.slider.scale)
+
+        target = None
+        if self.slider.rect.collidepoint(self.app.mouse):
+            target = _Desc(self.slider.describe(False), self.slider.describe(True))
+        elif self.stop_rect.collidepoint(self.app.mouse):
+            target = _Desc("Halt!", "Halt test run, and return to setup!")
+        else:
+            for rect, color, _png, hot in self.buttons:
+                if rect.collidepoint(self.app.mouse):
+                    if color is None:
+                        target = _Desc("Delete!", "Remove the last symbol from the string!")
+                    else:
+                        names = {BLUE: "Blue", RED: "Red", YELLOW: "Yellow", GREEN: "Green"}
+                        target = _Desc(names[color] + "!",
+                                       "Add a %s symbol to the string!" % names[color])
+                    break
+        self.tooltip.set(target)
+        self.tooltip.update(dt)
+
+    def draw(self, surf):
+        surf.fill(draw.BG)
+        draw_tape_panel(surf, 0, 0, self.runner.bot.tape.data, binary=self.level.binary)
+        draw_board_paper(surf, self.board)
+        draw_tiles(surf, self.board, self.app.frame)
+        self.runner.draw(surf, self.app.frame)
+        self.slider.draw(surf)
+        surf.blit(assets.ui("stop.png"), (53, 215))
+        for rect, _color, png, hot in self.buttons:
+            surf.blit(png, rect.topleft)
+            cap = assets.ui("hotkey.png")
+            cx = rect.x + (rect.w - cap.get_width()) / 2
+            cy = rect.bottom
+            surf.blit(cap, (cx, cy))
+            n = str(hot)
+            draw.text(surf, n, cx + (cap.get_width() - draw.text_w(n, 7)) / 2,
+                      cy + (cap.get_height() - draw.line_h(7)) / 2, 7, (0x30, 0x30, 0x30))
+        self.tooltip.draw(surf, self.app.mouse)
+
+
+# ---------------------------------------------------------------- MALEVOLENCE
+
+class MalevolenceState(State):
+    """原版：跑机器前先用「恶意引擎」把长度 <= mal_len 的所有串全试一遍找反例。"""
+
+    def __init__(self, app, index):
+        super().__init__(app)
+        self.index = index
+        self.level = get_level(index)
+        self.board = app.board.clone()
+        self.gen = None
+        self.timer = 0.0
+        self.result = None
+        self.trials_hint = 0
+
+    def update(self, dt):
+        self.timer += dt
+        if self.gen is None:
+            if self.timer < 0.5:          # 先让 "BROODS" 显示出来
+                return
+            self.gen = malevo_scan(self.level, self.board)
+            return
+        try:
+            for _ in range(6):
+                next(self.gen)
+        except StopIteration as stop:
+            self.result = stop.value
+            self.app.malevo = self.result
+            self.app.set_state(RunState(self.app, self.index))
+
+    def draw(self, surf):
+        surf.fill(draw.BG)
+        if self.result is None:
+            draw.centered(surf, "THE MALEVOLENCE ENGINE BROODS.", 160, 100, 14, (0x40, 0, 0))
+        else:
+            draw.centered(surf, "THE MALEVOLENCE ENGINE HAS FOUND NO FLAW!", 160, 100, 8,
+                          (0x40, 0, 0))
+
+
+# ---------------------------------------------------------------- 成功 / 失败
+
+class SuccessState(State):
+    def __init__(self, app, index):
+        super().__init__(app)
+        self.index = index
+        self.level = get_level(index)
+        self.res = app.malevo or {}
+        self.remember = random.choice(["SEES ALL", "GUARDS YOU FROM ERROR", "IS ALWAYS WATCHING",
+                                       "ABHORS FALSEHOOD", "HATES CHEATS & LIARS",
+                                       "NEVER SLEEPS", "EXISTS TO SERVE"])
+        self.tooltip = draw.Tooltip()
+
+    def handle(self, e):
+        if e.type == pygame.KEYDOWN or (e.type == pygame.MOUSEBUTTONDOWN):
+            pos = self.app.mouse
+            if e.type == pygame.MOUSEBUTTONDOWN and pygame.Rect(191, 214, 20, 20).collidepoint(pos):
+                self.app.set_state(entry_state(self.app))
+            elif e.type == pygame.MOUSEBUTTONDOWN and pygame.Rect(107, 214, 20, 20).collidepoint(pos):
+                self.app.malevo = None
+                if is_custom(self.index):            # 自定义关没有 MALEVOLENCE 扫描
+                    self.app.set_state(RunState(self.app, self.index))
+                else:
+                    self.app.set_state(MalevolenceState(self.app, self.index))
+            elif e.type == pygame.KEYDOWN and e.key == pygame.K_ESCAPE:
+                self.app.set_state(entry_state(self.app))
+
+    def draw(self, surf):
+        surf.blit(assets.bg("success.png"), (0, 0))
+        draw.centered(surf, "Success!", 160, 4, 16, draw.DARK_GREEN)
+        res = self.res
+        total = res.get("time") or 0
+        trials = res.get("trials") or 1
+        slow_raw = res.get("slowest_str") or ""
+        # 原版：空串会被标成 (THE EMPTY STRING)
+        slow = "'%s'" % slow_raw if slow_raw else "(THE EMPTY STRING)"
+        if not is_custom(self.index):
+            if res.get("timed_out"):
+                body = ("YOUR MACHINE RAN FOR SO LONG THAT THE MALEVOLENCE ENGINE RAN OUT OF "
+                        "PATIENCE, GIVING UP ENTIRELY ON THE STRING '%s'. YOU CAN DO BETTER THAN "
+                        "THIS. YOUR VERY MOST DISAPPOINTING TEST WAS %s, AT %d TIME UNITS."
+                        % (res.get("enigma") or "", slow, res.get("slowest") or 0))
+            else:
+                avg = "%.2f" % (total / trials)
+                body = ("YOUR MACHINE TOOK %d TIME UNITS TO COMPLETE THE MALEVOLENCE ENGINE "
+                        "TRIALS, OVER %d TESTS. YOU AVERAGED %s TIME UNITS PER TEST, THE SLOWEST "
+                        "BEING %s, AT %d TIME UNITS."
+                        % (total, trials, avg, slow, res.get("slowest") or 0))
+            draw.text_block(surf, body, 8, 50, 140, 9, (0x10, 0x10, 0x10))
+            draw.text_block(surf, "REMEMBER: IT " + self.remember + ".",
+                            8, 176, 140, 9, (0x60, 0, 0))
+        else:
+            # 原版自定义关的成功页：左栏逐条列每个测试的用时，下面总计。
+            # 这里没有逐测试计时，就把测试条数和盘面尺寸写清楚。
+            lines = ["CUSTOM LEVEL: %s" % self.level.name,
+                     "TESTS PASSED: %d" % len(self.level.tests),
+                     "GRID: %d x %d" % (self.level.dim, self.level.dim),
+                     "BINARY: %s" % ("YES" if self.level.binary else "NO")]
+            y = 50
+            for ln in lines:
+                draw.text(surf, ln, 8, y, 9, (0x10, 0x10, 0x10))
+                y += 18
+
+        parts = {}
+        for tile in self.app.board.cells.values():
+            if isinstance(tile, (Source, Destination)):
+                continue
+            parts[tile.name] = parts.get(tile.name, 0) + 1
+        py = 50
+        for name, n in sorted(parts.items()):
+            draw.text(surf, "%s: %d" % (name, n), 175, py, 9, (0x10, 0x10, 0x10))
+            py += 20
+        total_parts = sum(parts.values())
+        draw.text(surf, "Total Parts: %d" % total_parts, 230, 210, 9, (0x10, 0x10, 0x10))
+        if not is_custom(self.index):
+            best = self.app.save.parts.get(self.level.name)
+            draw.text(surf, "Fewest Parts: %s" % (best if best else total_parts),
+                      230, 222, 9, (0x10, 0x10, 0x10))
+        # 原版：图标即按钮，说明只在悬浮气泡里
+        surf.blit(assets.ui("run.png"), (107, 214))
+        surf.blit(assets.ui("back.png"), (191, 214))
+        target = None
+        if pygame.Rect(107, 214, 20, 20).collidepoint(self.app.mouse):
+            target = _Desc("Re-run!", "Run the machine again! Marvel at your prowess!")
+        elif pygame.Rect(191, 214, 20, 20).collidepoint(self.app.mouse):
+            target = _Desc("Back!", "Choose another level!")
+        self.tooltip.set(target)
+        self.tooltip.update(self.app.dt)
+        self.tooltip.draw(surf, self.app.mouse)
+
+
+class FailureState(State):
+    def __init__(self, app, index, test, accepted, out, timeout=False):
+        super().__init__(app)
+        self.index = index
+        self.level = get_level(index)
+        self.test = test
+        self.accepted = accepted
+        self.out = out
+        self.timeout = timeout
+        # 原版 FailureState 的 validOutput：'*'（该接受）/ 'x'（该拒绝）/ 目标串（输出关）。
+        # 官方关整关只有一种；自定义关可以一条一条混着来，所以按测试串取。
+        judge = self.level.judge
+        if hasattr(judge, "mode_for"):
+            self.mode = judge.mode_for(test) or "reject"
+        else:
+            self.mode = "output" if self.level.is_output else (
+                "accept" if self.level.verdict(test, True, "") else "reject")
+        self.is_output_test = self.mode == "output"
+        self.expect_accept = self.mode == "accept"
+        if self.is_output_test:
+            self.expected = (judge.expected_for(test) if hasattr(judge, "expected_for")
+                             else self.level.expected(test))
+        else:
+            self.expected = ""
+        self.tooltip = draw.Tooltip()
+
+    def handle(self, e):
+        if e.type == pygame.MOUSEBUTTONDOWN and e.button == 1:
+            pos = self.app.mouse
+            if pygame.Rect(107, 219, 20, 20).collidepoint(pos):
+                self.app.set_state(BuildState(self.app, self.index))
+            elif self.app.save.is_beaten(1) and pygame.Rect(191, 219, 20, 20).collidepoint(pos):
+                self.app.malevo = None
+                self.app.set_state(MalevolenceState(self.app, self.index))
+        elif e.type == pygame.KEYDOWN:
+            if e.key == pygame.K_ESCAPE:
+                self.app.set_state(BuildState(self.app, self.index))
+            elif e.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
+                self.app.set_state(BuildState(self.app, self.index))   # Enter = Retry
+
+    def right_label(self):
+        """右栏那句「本该怎样」。原版 FailureState 里由 validOutput 决定：
+
+        - 'x'（该接受）→ 左 ACCEPTED / 右 REJECT!（说明你接受错了）
+        - '*'（该拒绝）→ 左 REJECTED / 右 ACCEPT!
+        - 输出关 → 只画两条纸带，没有这句
+
+        等价写法就是「这关对这个串的真实期望」。早先这里写成了动作的反面，
+        于是「该拒绝」的串在页面上显示成 ACCEPT!，看起来像游戏要求接受、
+        自己明明接受了却判失败。
+        """
+        if self.timeout:
+            return "REJECT!"
+        if self.is_output_test:
+            return ""
+        return "ACCEPT!" if self.expect_accept else "REJECT!"
+
+    def draw(self, surf):
+        surf.blit(assets.bg("failure.png"), (0, 0))
+        mini_tape(surf, 17, 13, self.test)
+        light = (0xF0, 0xEC, 0xEC)
+        pink = (0xFF, 0xCE, 0xCE)      # 原版 "ACCEPTED" 用的就是这个偏粉的颜色
+        mint = (0xCE, 0xFF, 0xCE)      # 原版 "REJECT!" 用的淡绿
+        # 中栏：机器人交出的结果   右栏：本该如此
+        if self.timeout:
+            draw.centered(surf, "TIMEOUT", 159, 100, 16, pink)
+            draw.centered(surf, self.right_label(), 262, 120, 16, mint)
+            draw.centered(surf, "Looped forever on '%s'." % self.test, 159, 150, 9, light)
+        elif self.is_output_test:
+            # 原版 FailureState：输出关左栏是「你交出来的纸带」，右栏是「本该交出的」；
+            # 被拒时左栏改写成 REJECTED 文字，没有额外标签
+            if self.accepted:
+                mini_tape(surf, 122, -7, self.out)
+            else:
+                draw.centered(surf, "REJECTED", 159, 100, 16, pink)
+            mini_tape(surf, 227, 13, self.expected)
+        else:
+            # 接受/拒绝关：左栏是「你做了什么」，右栏是「本该怎么做」
+            draw.centered(surf, "ACCEPTED" if self.accepted else "REJECTED", 159, 100, 16, pink)
+            draw.centered(surf, self.right_label(), 262, 120, 16, mint)
+        # 原版 FailureState：StateTransitionButton(107, 219) Retry、(191, 219) Re-run
+        surf.blit(assets.ui("retry.png"), (107, 219))
+        target = None
+        if pygame.Rect(107, 219, 20, 20).collidepoint(self.app.mouse):
+            target = _Desc("Retry!", "Retry the level! Fix your mistakes! Win!")
+        if self.app.save.is_beaten(1):
+            surf.blit(assets.ui("run.png"), (191, 219))
+            if pygame.Rect(191, 219, 20, 20).collidepoint(self.app.mouse):
+                target = _Desc("Re-run!", "Run the machine again! See what went wrong!")
+        self.tooltip.set(target)
+        self.tooltip.update(self.app.dt)
+        self.tooltip.draw(surf, self.app.mouse)
+
+
+# ---------------------------------------------------------------- 存档 / 分享码
+
+LEVEL_ARG = re.compile(r"[?&]lvl=(-?\d+)")
+CODE_ARG = re.compile(r"[?&]code=([^&\s]*)")
+
+
+def parse_share_string(text):
+    """原版 SaveLoadState.load：从 '?lvl=3&code=c11:6f3;' 里解出关卡与机器码。
+
+    关卡号是 1 起（原版 `lvl=(FlxG.level+1)`），返回的 level 是 0 起；没写 lvl 就是 None。
+    没有 'code=' 时整串都当机器码，方便直接粘 'c11:6f3;'。
+    """
+    s = "".join((text or "").split())
+    if not s:
+        return None, ""
+    lvl = None
+    m = LEVEL_ARG.search(s)
+    if m:
+        try:
+            lvl = int(m.group(1)) - 1
+        except ValueError:
+            lvl = None
+    m = CODE_ARG.search(s)
+    code = m.group(1) if m else s
+    if not code.endswith(";"):
+        code += ";"
+    return lvl, code
+
+
+class SaveLoadState(State):
+    """原版 States/SaveLoadState.as：一个大输入框 + 剪贴板 + OVERWRITE 拨盘。
+
+    原版的输入框里是 `?lvl=N&code=...`（浏览器地址栏用的分享串）。这里照样：
+    - 点一下框内 = 全选并复制到剪贴板；
+    - Ctrl+C / Ctrl+V 也行，Enter 或底部 Load 按钮把串解析出来载入；
+    - 串里带 lvl=N 就切到那一关（只允许已解锁的关，和原版一致）。
+
+    `index` 为 None 时（从主菜单进来）没有当前关卡，框是空的，专门用来粘别人的串。
+    """
+
+    def __init__(self, app, index=None):
+        super().__init__(app)
+        self.index = index
+        self.text = ""
+        self.copied_hint = 0.0
+        self.overwrite = True
+        self.tooltip = draw.Tooltip()
+        self.field = pygame.Rect(5, 5, 310, 60)
+        self.dial = pygame.Rect(260, 210, 30, 25)
+        self.back = pygame.Rect(5, 215, 20, 20)
+        self.load_btn = pygame.Rect(180, 110, 20, 20)
+        if index is not None:
+            self.text = self.share_string(index)
+
+    def share_string(self, index):
+        text = "?lvl=%d&code=%s" % (index + 1, self.app.board.dump())
+        slot = custom.slot_of(index)
+        if slot is not None:                 # 原版：自定义关把整关串一起带上
+            code = self.app.save.custom_codes()[slot]
+            if code:
+                text += "&ctm=" + code
+        return text
+
+    def enter(self):
+        if self.index is not None:
+            self.text = self.share_string(self.index)
+
+    # ---- 载入 ----
+    def load_from(self):
+        app = self.app
+        lvl, code = parse_share_string(self.text)
+        start = self.index if self.index is not None else 0
+        if lvl is not None:
+            if not (0 <= lvl < CUSTOM_OFFSET + CUSTOM_MAX):
+                self.text = "Malformed string!"
+                return
+            if lvl < len(LEVELS) and app.save.unlocked[lvl] == LOCKED:
+                app.say("Level %d is not unlocked yet." % (lvl + 1), 2.5)
+                return
+            if lvl >= CUSTOM_OFFSET:
+                # 自定义关：字符串里必须带整关定义，先装进槽里
+                slot = lvl - CUSTOM_OFFSET
+                spec = custom.parse(self.text)
+                if spec is None:
+                    self.text = "Malformed string!"
+                    return
+                app.save.set_custom(slot, custom.serialize(*spec))
+                custom.refresh(app.save)
+                app.level_entry = "select"
+                app.editor_slot = slot
+            start = lvl
+        board = Board(get_level(start).dim)
+        n = board.load(code)
+        if not n:
+            self.text = "Malformed string!"
+            return
+        app.board = board
+        # 原版 load 末尾会 saveLevel()：机器落到目标关。OVERWRITE 关掉时，已通关的关
+        # 不覆盖旧 solution（只留在内存里，走了就没了）——这就是那个拨盘的意义。
+        if self.overwrite or is_custom(start) or not app.save.is_beaten(start):
+            app.save.save_solution(start, board.dump())
+        app.say("Loaded %d parts into %s." % (n, get_level(start).name), 2.5)
+        app.set_state(BuildState(app, start))
+
+    def go_back(self):
+        if self.index is None:
+            self.app.set_state(MenuState(self.app))
+        elif is_custom(self.index):
+            self.app.set_state(LevelSelectState(self.app))
+        else:
+            self.app.set_state(BuildState(self.app, self.index))
+
+    def copy_out(self):
+        if self.app.clipboard_set(self.text):
+            self.copied_hint = 2.0
+        else:
+            self.app.say("No clipboard available.", 2.0)
+
+    def paste_in(self):
+        got = self.app.clipboard_get()
+        if got:
+            self.text = got
+            self.copied_hint = 0.0
+        else:
+            self.app.say("The clipboard is empty.", 2.0)
+
+    # ---- 事件 ----
+    def handle(self, e):
+        if e.type == pygame.KEYDOWN:
+            mod = getattr(e, "mod", 0)
+            ctrl = mod & pygame.KMOD_CTRL
+            if e.key == pygame.K_ESCAPE:
+                self.go_back()
+                return
+            if e.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
+                self.load_from()
+                return
+            if ctrl and e.key == pygame.K_c:
+                self.copy_out()
+                return
+            if ctrl and e.key == pygame.K_v:
+                self.paste_in()
+                return
+            if ctrl and e.key == pygame.K_a:
+                self.copy_out()
+                return
+            if e.key == pygame.K_BACKSPACE:
+                self.text = self.text[:-1]
+                self.copied_hint = 0.0
+                return
+            uni = getattr(e, "unicode", "") or ""
+            if uni and uni.isprintable() and len(uni) == 1 and uni not in "\r\n\t":
+                if len(self.text) < 400:
+                    self.text += uni
+                    self.copied_hint = 0.0
+            return
+
+        if e.type == pygame.MOUSEBUTTONDOWN and e.button == 1:
+            pos = self.app.mouse
+            if self.back.collidepoint(pos):
+                self.go_back()
+            elif self.load_btn.collidepoint(pos):
+                self.load_from()
+            elif self.dial.collidepoint(pos):
+                self.overwrite = not self.overwrite
+            elif self.field.collidepoint(pos):
+                self.copy_out()
+
+    def update(self, dt):
+        if self.copied_hint > 0:
+            self.copied_hint = max(0.0, self.copied_hint - dt)
+        mouse = self.app.mouse
+        target = None
+        if self.field.collidepoint(mouse):
+            target = _Desc("Copy!", "Click the box to select it all and copy it to the clipboard!")
+        elif self.dial.collidepoint(mouse):
+            target = _Desc("Overwrite: %s" % ("YES" if self.overwrite else "NO"),
+                           "Save/Load codes will PERMAMENTLY OVERWRITE your solution "
+                           "unless you turn THIS OFF.")
+        elif self.back.collidepoint(mouse):
+            target = _Desc("Back!", "Back to the board!")
+        elif self.load_btn.collidepoint(mouse):
+            target = _Desc("Load!", "Load the code in the box! (Or just press Enter!)")
+        self.tooltip.set(target)
+        self.tooltip.update(dt)
+
+    # ---- 绘制 ----
+    def draw(self, surf):
+        surf.fill(draw.BG)
+        pygame.draw.rect(surf, (0xFF, 0xFF, 0xFF), self.field)
+        pygame.draw.rect(surf, (0x40, 0x40, 0x40), self.field, 1)
+        shown = self.text or "Paste a level code here, like ?lvl=3&code=c12:6f3;"
+        body_color = (0x10, 0x10, 0x10) if self.text else (0x80, 0x80, 0x80)
+        draw.text_block(surf, shown, self.field.x + 4, self.field.y + 5,
+                        self.field.w - 8, 8, body_color)
+        draw.text_block(surf,
+                        "Copy this string and send it to others to share your machine! "
+                        "Paste codes into this box, then press Enter to load. "
+                        "Ctrl+C copies, Ctrl+V pastes.",
+                        5, 70, 290, 9, (0x20, 0x20, 0x20))
+        draw.text_block(surf,
+                        "IMPORTANT: Save/Load codes will PERMAMENTLY OVERWRITE your "
+                        "solution unless you hit THIS TOGGLE. OVERWRITE?",
+                        28, 184, 210, 9, (0x20, 0x20, 0x20))
+        surf.blit(assets.ui("run.png"), self.load_btn.topleft)
+        surf.blit(assets.ui("dial_on.png" if self.overwrite else "dial_off.png"),
+                  self.dial.topleft)
+        surf.blit(assets.ui("back.png"), self.back.topleft)
+        if self.copied_hint > 0:
+            draw.centered(surf, "Copied to clipboard!", 160, 150, 10, draw.DARK_GREEN)
+        self.tooltip.draw(surf, self.app.mouse)
+
+
+# ---------------------------------------------------------------- 杂项界面
+
+# 原版 IntroState 的六段过场（save.data.scenes 的六个槽）：
+# 0 序章 / 1 分支 / 2 输出 / 3 颜色 / 4 二进制 / 5 结尾那封信
+SCENE_INTRO, SCENE_BRANCH, SCENE_OUTPUT, SCENE_COLOR, SCENE_BINARY, SCENE_LETTER = range(6)
+
+DECKS = {
+    SCENE_INTRO: ("0.png", "1.png", "2.png", "3.png", "4.png", "5.png", "6.png"),
+    SCENE_BRANCH: ("brh_0.png", "brh_1.png", "brh_2.png"),
+    SCENE_OUTPUT: ("ot_01.png", "ot_02.png", "ot_03.png", "ot_04.png", "ot_05.png"),
+    SCENE_COLOR: ("c_0.png", "c_1.png", "c_2.png", "c_3.png"),
+    SCENE_BINARY: ("bin_0.png", "bin_1.png"),
+}
+
+DECK_TIP = "Press RIGHT to advance, LEFT to go back, or ESCAPE to skip."
+
+# 片子在墙上的位置：原版 projector.draw(plate, 80, 10)，片子 160x200
+SLIDE_POS = (80, 10)
+
+
+def projected_slide(name):
+    """一张片子投到墙上的样子。
+
+    原版是 plate.blend = "multiply"、alpha .6，再 screen 合成到墙上。这里取等价观感：
+    片子先乘上 light.png（中间亮、四角暗），再整张贴上去；墙面额外叠一层很淡的
+    加法光晕，并按帧抖强度（原版 projector.alpha = .7 + rand*.1）。
+    """
+    plate = assets.image("Slides/" + name).copy()
+    w, h = plate.get_size()
+    plate.blit(assets.image("Slides/light.png"), (0, 0), (SLIDE_POS[0], SLIDE_POS[1], w, h),
+               special_flags=pygame.BLEND_RGB_MULT)
+    return plate
+
+
+def scene_seen(app, i):
+    return app.save.scene_seen(i)
+
+
+def intro_deck_for(app, index):
+    """原版 LevelButton/MenuButton：新工具第一次登场时先播对应的过场，播过就不再播。
+
+    顺序照抄：分支 → 输出 → 颜色 → 二进制，各取第一个没看过的。
+    """
+    lv = get_level(index)
+    if lv is None or is_custom(index):
+        return None
+    if lv.tools >= BASIC and not scene_seen(app, SCENE_BRANCH):
+        return SCENE_BRANCH
+    if lv.tools >= WRITING and not scene_seen(app, SCENE_OUTPUT):
+        return SCENE_OUTPUT
+    if lv.tools >= COLOR and not scene_seen(app, SCENE_COLOR):
+        return SCENE_COLOR
+    if lv.binary and not scene_seen(app, SCENE_BINARY):
+        return SCENE_BINARY
+    return None
+
+
+def _back_button(x, y):
+    return draw.Button((x, y, 20, 20), assets.ui("back.png"), "Main Menu!",
+                       "Return to Main Menu! (Choose another level?)")
+
+
+class TabState(State):
+    """原版主菜单那个「Education!」按钮：folders.png 上贴已看过的过场书签（UI/t0..t5）。
+
+    书签只有看完过场才出现——和原版一样，用 save.data.scenes 记。
+    """
+
+    def __init__(self, app):
+        super().__init__(app)
+        self.tabs = []
+        for i in range(6):
+            if scene_seen(app, i):
+                img = assets.ui("t%d.png" % i)
+                self.tabs.append((i, draw.Button((i * 50 + 10, 2, img.get_width(),
+                                                  img.get_height()), img)))
+        self.back = _back_button(295, 215)
+        self.tooltip = draw.Tooltip()
+
+    def handle(self, e):
+        pos = self.app.mouse
+        if e.type == pygame.MOUSEBUTTONDOWN and e.button == 1:
+            if self.back.rect.collidepoint(pos):
+                self.app.set_state(MenuState(self.app))
+                return
+            for deck, btn in self.tabs:
+                if btn.rect.collidepoint(pos):
+                    if deck == SCENE_LETTER:          # 第 6 个书签是结尾那封信
+                        self.app.set_state(EndState(self.app, from_tabs=True))
+                    else:
+                        self.app.set_state(IntroState(self.app, deck))
+                    return
+        elif e.type == pygame.KEYDOWN and e.key == pygame.K_ESCAPE:
+            self.app.set_state(MenuState(self.app))
+
+    def draw(self, surf):
+        surf.blit(assets.bg("folders.png"), (0, 0))
+        for _deck, btn in self.tabs:
+            btn.draw(surf, self.app.mouse)
+        self.back.draw(surf, self.app.mouse)
+        self.tooltip.set(self.back if self.back.hit(self.app.mouse) else None)
+        self.tooltip.update(self.app.dt)
+        self.tooltip.draw(surf, self.app.mouse)
+
+
+class IntroState(State):
+    """原版幻灯片过场：墙上投一张片子，RIGHT/D/点一下看下一张，LEFT/A 回上一张，ESC 跳过。
+
+    从关卡进来（index 不为 None）看完就直接开盘面；从书架进来就回书架。
+    """
+
+    def __init__(self, app, deck=SCENE_INTRO, index=None):
+        super().__init__(app)
+        self.deck = deck
+        self.index = index
+        self.slides = DECKS[deck]
+        self.page = 0
+        self._plates = {}
+
+    def plate(self):
+        name = self.slides[min(self.page, len(self.slides) - 1)]
+        if name not in self._plates:
+            self._plates[name] = projected_slide(name)
+        return self._plates[name]
+
+    def next(self):
+        self.page += 1
+        if self.page >= len(self.slides):
+            self.exit()
+
+    def exit(self):
+        self.app.save.mark_scene(self.deck)
+        if self.index is not None:
+            self.app.open_level(self.index)
+        else:
+            self.app.set_state(TabState(self.app))
+
+    def handle(self, e):
+        if e.type == pygame.MOUSEBUTTONDOWN and e.button == 1:
+            self.next()
+        elif e.type == pygame.KEYDOWN:
+            ch = keys.letter(e)
+            if e.key == pygame.K_ESCAPE:
+                self.exit()
+            elif e.key == pygame.K_RIGHT or ch == "d":
+                self.next()
+            elif e.key == pygame.K_LEFT or ch == "a":
+                self.page = max(0, self.page - 1)
+
+    def draw(self, surf):
+        surf.blit(assets.bg("intro.png"), (0, 0))
+        glow = assets.image("Slides/light.png").copy()
+        k = int(255 * (0.10 + random.random() * 0.06))
+        glow.fill((k, k, k), special_flags=pygame.BLEND_RGB_MULT)
+        surf.blit(glow, (0, 0), special_flags=pygame.BLEND_RGB_ADD)
+        surf.blit(self.plate(), SLIDE_POS)
+        draw.centered(surf, DECK_TIP, 160, 226, 8, (0xFF, 0xFF, 0xFF))
+
+
+class EndState(State):
+    """原版结尾（打通 Engineers! 后那封信）：一张信纸，两页手写正文。"""
+
+    def __init__(self, app, from_tabs=False):
+        super().__init__(app)
+        self.page = 0
+        self.from_tabs = from_tabs
+
+    def exit(self):
+        self.app.save.mark_scene(SCENE_LETTER)
+        # 原版：看完回哪儿取决于你是从书架翻出来的、还是刚打通最后一关
+        self.app.set_state(TabState(self.app) if self.from_tabs else MenuState(self.app))
+
+    def handle(self, e):
+        if e.type == pygame.MOUSEBUTTONDOWN and e.button == 1:
+            self.page += 1
+            if self.page > 1:
+                self.exit()
+        elif e.type == pygame.KEYDOWN:
+            ch = keys.letter(e)
+            if e.key == pygame.K_ESCAPE:
+                self.exit()
+            elif e.key == pygame.K_RIGHT or ch == "d":
+                self.page += 1
+                if self.page > 1:
+                    self.exit()
+            elif e.key == pygame.K_LEFT or ch == "a":
+                self.page = max(0, self.page - 1)
+
+    def draw(self, surf):
+        surf.blit(assets.image("Slides/letter_flat.png"), (0, 0))
+        surf.blit(assets.image("Slides/lettertext%d.png" % self.page), (80, 20))
+        draw.centered(surf, DECK_TIP, 160, 226, 8, (0xFF, 0xFF, 0xFF))
+
+
+class HelpState(State):
+    """原版 HelpState：就一整页——两块红底、三张小图加一张运行图，说明全是原话。
+
+    坐标照抄 AS3：红块 (5,5,310,125) 与 (5,130,90,80)；三个说明栏 x=10/110/220、
+    图 y=65；下半三栏 x=100/164/236、y=145。原版标题字号 8、正文默认白色。
+    """
+
+    WHITE = (0xF0, 0xF0, 0xF0)
+
+    def __init__(self, app, back=None):
+        super().__init__(app)
+        self.back_state = back
+        self.back = draw.Button((10, 215, 20, 20), assets.ui("back.png"), "Back!",
+                                "Go back to building your machine!")
+        self.tooltip = draw.Tooltip()
+
+    def leave(self):
+        self.app.set_state(self.back_state if self.back_state is not None
+                           else BuildState(self.app, 0))
+
+    def handle(self, e):
+        if e.type == pygame.MOUSEBUTTONDOWN and e.button == 1:
+            if self.back.rect.collidepoint(self.app.mouse):
+                self.leave()
+        elif e.type == pygame.KEYDOWN and e.key == pygame.K_ESCAPE:
+            self.leave()
+
+    def draw(self, surf):
+        surf.fill((0, 0, 0))                      # 原版 FlxState 底色是黑
+        red = (0xD8, 0x30, 0x30)
+        pygame.draw.rect(surf, red, (5, 5, 310, 125))
+        pygame.draw.rect(surf, red, (5, 130, 90, 80))
+
+        draw.centered(surf, "The Only Things You Need To Know!", 160, 8, 9, (0, 0, 0))
+
+        w = self.WHITE
+        draw.text_block_fit(surf, "Click on a component in the sidebar to pick it up!",
+                            10, 20, 90, 62, 8, 5, w)
+        draw.text_block_fit(surf, "Use WASD to set which way it points...",
+                            110, 20, 100, 62, 8, 5, w)
+        draw.text_block_fit(surf, "And click (or click and drag!) anywhere on the grid to place it!",
+                            220, 20, 90, 62, 8, 5, w)
+        surf.blit(assets.image("help_1.png"), (10, 65))
+        surf.blit(assets.image("help_2.png"), (110, 65))
+        surf.blit(assets.image("help_3.png"), (220, 65))
+
+        draw.text_block_fit(surf, "Then press the 'run' button to see what your machine does!",
+                            10, 130, 88, 172, 8, 5, w)
+        surf.blit(assets.image("help_4b.png"), (10, 175))
+
+        # 原版这个标题是黑色画在黑底上（照抄等于看不见），这里改成白色
+        draw.centered(surf, "Other Useful Things!", 202, 130, 9, w)
+        draw.text_block_fit(surf, "While using the 'select' tool (hotkey '2'!), Shift-C copies, "
+                                  "Shift-V pastes, and 'Delete' deletes!",
+                            100, 145, 62, 212, 8, 5, w)
+        draw.text_block_fit(surf, "1 through 9 select components, and WASD, arrow-keys, mousewheel, "
+                                  "and the numpad all rotate!",
+                            164, 145, 68, 212, 8, 5, w)
+        draw.text_block_fit(surf, "Remember: build to match the description, not the tests! If you "
+                                  "build it right, your machine will pass for ANY test!",
+                            236, 145, 82, 212, 8, 5, w)
+
+        self.back.draw(surf, self.app.mouse)
+        self.tooltip.set(self.back if self.back.hit(self.app.mouse) else None)
+        self.tooltip.update(self.app.dt)
+        self.tooltip.draw(surf, self.app.mouse)
+
+
+class CreditsState(State):
+    """原版 CreditsState：credits.png 标题图 + 原文四段致谢 + 网站与版权。"""
+
+    def __init__(self, app):
+        super().__init__(app)
+        self.back = _back_button(295, 215)
+        self.tooltip = draw.Tooltip()
+
+    def handle(self, e):
+        if e.type == pygame.MOUSEBUTTONDOWN and e.button == 1:
+            if self.back.rect.collidepoint(self.app.mouse):
+                self.app.set_state(MenuState(self.app))
+        elif e.type == pygame.KEYDOWN and e.key == pygame.K_ESCAPE:
+            self.app.set_state(MenuState(self.app))
+
+    def draw(self, surf):
+        surf.fill((0, 0, 0))
+        surf.blit(assets.bg("credits.png"), (10, 25))
+        draw.text(surf, "THANKS TO:", 120, 77)
+
+        body = [
+            (90, "Adam Saltsman - creator of the splendid Flixel! http://www.flixel.org - "
+                 "'it's not half bad!'"),
+            (113, "Zach Barth - made ALCHEMY, KOHCTPYKTOP, and other direct inspirations! "
+                  "(zachtronicsindustries.com)"),
+            (136, "Daniele Micciancio - teaches a mean CSE class! (In the best possible sense.) "
+                  "Taught me everything I know!"),
+            (159, "All of my playtesters - in alpha (Ethan Feinberg, Kelsey Higham, Roland Phung, "
+                  "David Zhang), and in beta, the innumerable, amazing TIGSwarm. Thank you. You "
+                  "helped make Manufactoria the game it deserves to be."),
+        ]
+        for i, (y, text) in enumerate(body):
+            limit = body[i + 1][0] - 3 if i + 1 < len(body) else 206
+            draw.text_block_fit(surf, text, 15, y, 290, limit, 8, 5)
+
+        draw.text_block_fit(surf, "Visit the website: pleasingfungus.com!", 150, 208, 140, 218,
+                            8, 5, align="right")
+        draw.text(surf, "(C) Nicholas Feinberg, 2010", 5, 220)
+
+        self.back.draw(surf, self.app.mouse)
+        self.tooltip.set(self.back if self.back.hit(self.app.mouse) else None)
+        self.tooltip.update(self.app.dt)
+        self.tooltip.draw(surf, self.app.mouse)
+
+
+class LevelSelectState(State):
+    """原版 LevelSelectState：自定义关卡的 32 个槽、关卡串输入框、Play/Edit/Delete/New。
+
+    原版靠 Kongregate 浏览别人上传的关卡，那套服务早就没了；编辑/测试/分享串全部本地可用。
+    """
+
+    def __init__(self, app):
+        super().__init__(app)
+        self.slot = max(0, min(CUSTOM_MAX - 1, getattr(app, "editor_slot", 0)))
+        custom.refresh(app.save)
+        self.field = widgets.TextField((10, 17, 135, 138), "", size=8, max_len=138,
+                                       multiline=True,
+                                       allow=lambda ch: ch.isprintable())
+        self.field.on_enter = self.load_from_field
+        self.list = widgets.SelectField((175, 17, 135, 138), rows=8)
+        self.list.on_select = self.select_slot
+        self.play = draw.Button((200, 185, 20, 20), assets.ui("run.png"), "Play!",
+                                "Play the selected level!")
+        self.edit = draw.Button((240, 185, 20, 20), assets.ui("edit.png"), "Edit!",
+                                "Edit an existing level! Fill it with delights & splendors!")
+        self.new = draw.Button((240, 185, 20, 20), assets.ui("new.png"), "New Level!",
+                               "Make a new level! Fill that empty slot in your life!")
+        self.delete = draw.Button((280, 185, 20, 20), assets.ui("clear.png"), "Delete!",
+                                  "Delete the selected level!")
+        self.back = _back_button(295, 215)
+        self.tooltip = draw.Tooltip()
+        self.refresh()
+
+    # ---- 数据 ----
+    def level(self):
+        return get_level(CUSTOM_OFFSET + self.slot)
+
+    def refresh(self):
+        names = []
+        for slot in range(CUSTOM_MAX):
+            lv = get_level(CUSTOM_OFFSET + slot)
+            names.append(lv.name if lv else "-")
+        self.list.load(names)
+        self.list.selection = self.slot
+        self.list.page = self.slot // self.list.rows
+        self.field.set_text(self.code_for(self.slot))
+
+    def code_for(self, slot):
+        code = self.app.save.custom_codes()[slot]
+        return "?ctm=" + code if code else ""
+
+    def select_slot(self, index):
+        self.slot = index
+        self.app.editor_slot = index
+        self.field.set_text(self.code_for(index))
+
+    # ---- 动作 ----
+    def load_from_field(self):
+        code = self.field.text
+        if "ctm=" not in code:                    # 原版就是这么判的
+            self.field.set_text("Invalid custom level code!")
+            return
+        spec = custom.parse(code)
+        if spec is None:
+            self.select_slot(self.slot)           # 原版：把文本恢复成选中槽的内容
+            return
+        self.app.save.set_custom(self.slot, custom.serialize(*spec))
+        custom.refresh(self.app.save)
+        self.refresh()
+
+    def start_level(self):
+        lv = self.level()
+        if lv is None:
+            return
+        self.app.board = None                  # 让 open_level 按尺寸重建
+        self.app.malevo = None
+        self.app.level_entry = "select"
+        self.app.editor_slot = self.slot
+        self.app.open_level(CUSTOM_OFFSET + self.slot)
+
+    def handle(self, e):
+        if self.field.handle(e, self.app):
+            return
+        if e.type == pygame.MOUSEBUTTONDOWN and e.button == 1:
+            pos = self.app.mouse
+            if self.field.hit(pos):
+                self.field.focus(select=True)
+                return
+            picked = self.list.click(pos)
+            if picked == "page":
+                return
+            if isinstance(picked, int):
+                return
+            if self.play.hit(pos):
+                self.start_level()
+            elif self.level() is not None and self.edit.hit(pos):
+                self.app.set_state(LevelEditState(self.app, self.slot))
+            elif self.level() is None and self.new.hit(pos):
+                self.app.set_state(LevelEditState(self.app, self.slot))
+            elif self.level() is not None and self.delete.hit(pos):
+                self.app.save.set_custom(self.slot, "")
+                custom.refresh(self.app.save)
+                self.refresh()
+            elif self.back.hit(pos):
+                self.app.set_state(MenuState(self.app))
+        elif e.type == pygame.KEYDOWN and e.key == pygame.K_ESCAPE:
+            self.app.set_state(MenuState(self.app))
+
+    def draw(self, surf):
+        surf.blit(assets.bg("levelselect.png"), (0, 0))
+        self.field.draw(surf)
+        self.list.draw(surf)
+        has = self.level() is not None
+        desc = ("Copy this string and send it to others to share your level!" if has
+                else "Paste level-strings into the box to load them!")
+        draw.text_block_fit(surf, desc, 10, 160, 135, 208, 8, 6, (0x10, 0x10, 0x10))
+        if has:
+            for b in (self.play, self.edit, self.delete):
+                b.draw(surf, self.app.mouse)
+        else:
+            self.new.draw(surf, self.app.mouse)
+        self.back.draw(surf, self.app.mouse)
+
+        target = None
+        for b in (self.play, self.edit, self.new, self.delete, self.back):
+            if b is self.play and not has or b is self.edit and not has \
+                    or b is self.delete and not has or b is self.new and has:
+                continue
+            if b.hit(self.app.mouse):
+                target = b
+        self.tooltip.set(target)
+        self.tooltip.update(self.app.dt)
+        self.tooltip.draw(surf, self.app.mouse)
+
+
+class LevelEditState(State):
+    """原版 LevelEditState：名字、描述、盘面大小、二进制开关、最多 8 条测试、纸带输入。
+
+    坐标照抄 AS3：名字 (5,10,200,22) 16 号居中；描述 (5,40,70,75)；大小 ± 在
+    (20,140)/(55,140)；Normal/Binary 开关 (25,175)；测试列表 (125,40) 60x100、± 在
+    (125,150)/(177,150)；Filter/Output 开关 (140,185)；Reject/Accept 开关 (260,120)；
+    纸带 (240,10)；五个颜色按钮 (207, 20+30i)；Input!/Output! 页签 (240,215)/(295,215)；
+    左下 Cancel/Test/Save 在 (5,215)/(30,215)/(55,215)。
+    """
+
+    IN, OUT = False, True
+    FILTER, OUTPUT = False, True
+
+    def __init__(self, app, slot):
+        super().__init__(app)
+        self.slot = slot
+        self.index = CUSTOM_OFFSET + slot
+        self.app.editor_slot = slot
+        self.loading = True
+        lv = get_level(self.index)
+        self.name_field = widgets.TextField(
+            (5, 10, 200, 22), lv.name if lv else "Level Name!", size=16, max_len=20,
+            align="center")
+        self.desc_field = widgets.TextField(
+            (5, 40, 70, 75), lv.desc if lv else "Level description!", size=8, multiline=True)
+        self.dim = lv.dim if lv else 13
+        self.binary = widgets.Dial(25, 175, "Normal", "Binary", on=bool(lv and lv.binary))
+        self.io = ([t.copy() for t in lv.io] if lv else custom.default_tests())
+        self.mode_out = self.FILTER
+        self.accept = True
+        self.io_is_out = self.IN
+        self.tape = ""
+        self.list = widgets.SelectField((125, 40, 60, 100), rows=8)
+        self.list.load([t.name for t in self.io])
+        self.list.selection = 0
+        self.list.on_select = self.select_test
+
+        self.buttons = {
+            "size_minus": pygame.Rect(20, 140, 9, 9),
+            "size_plus": pygame.Rect(55, 140, 9, 9),
+            "test_minus": pygame.Rect(125, 150, 9, 9),
+            "test_plus": pygame.Rect(177, 150, 9, 9),
+            "cancel": pygame.Rect(5, 215, 20, 20),
+            "test": pygame.Rect(30, 215, 20, 20),
+            "save": pygame.Rect(55, 215, 20, 20),
+            "in_tab": pygame.Rect(240, 215, 20, 20),
+            "out_tab": pygame.Rect(295, 215, 20, 20),
+        }
+        self.colors = [(207, 20 + 30 * i) for i in range(5)]
+        # 原版 ColorButton 的 type 顺序：1 蓝 / 2 红 / 3 黄 / 4 绿（0 是灰色=删一个）。
+        # 别写成 "brgy"[i-1]——那个串的第 3 位是 g，黄绿会反过来。
+        self.color_letters = ("", "b", "r", "y", "g")
+        self.tooltip = draw.Tooltip()
+        self.dirty_tape = True
+        self.load_current()
+        self.loading = False
+
+    # ---- 测试串编辑 ----
+    def current(self):
+        return self.io[self.list.selection] if self.io else None
+
+    def load_current(self):
+        test = self.current()
+        if test is None:
+            return
+        if test.mode == "output":
+            self.mode_out = self.OUTPUT
+        else:
+            self.mode_out = self.FILTER
+            self.accept = test.accepts == custom.ACCEPT
+        if self.io_is_out == self.IN:
+            self.tape = test.input
+        else:
+            self.tape = test.accepts if test.mode == "output" else ""
+
+    def select_test(self, index):
+        if not self.loading:
+            self.commit_test()
+        self.load_current()
+
+    def commit_test(self, reset_output=False):
+        """把当前编辑的东西写回选中的测试。
+
+        原版 `updateTest(resetOutput)` 的关键点：`resetOutput` 不管当前在哪一页都生效
+        （Filter → 'x'、Output → ''），否则站在 Input 页拨 Filter/Output 开关会像没反应。
+        """
+        test = self.current()
+        if test is None:
+            return
+        text_in = self.tape if self.io_is_out == self.IN else test.input
+        if reset_output:
+            text_out = custom.REJECT if self.mode_out == self.FILTER else ""
+        elif self.io_is_out == self.OUT:
+            if self.mode_out == self.FILTER:
+                text_out = custom.ACCEPT if self.accept else custom.REJECT
+            else:
+                text_out = self.tape
+        else:
+            text_out = test.accepts
+        self.io[self.list.selection] = custom.TestString(
+            text_in, text_out, "Test %d" % (self.list.selection + 1))
+        self.list.load([t.name for t in self.io])
+        self.list.selection = min(self.list.selection, len(self.io) - 1)
+
+    def toggle_output_mode(self):
+        self.mode_out = not self.mode_out
+        self.commit_test(reset_output=True)
+        # 原版只在「正在编辑输出」时才把纸带清空（IO == OUT），别把输入串冲掉
+        if self.mode_out == self.OUTPUT and self.io_is_out == self.OUT:
+            self.tape = ""
+        self.load_current()
+
+    def toggle_to_input(self):
+        if self.io_is_out == self.OUT:
+            self.commit_test()
+            self.io_is_out = self.IN
+            self.tape = self.current().input
+
+    def toggle_to_output(self):
+        if self.io_is_out == self.IN:
+            self.commit_test()
+            self.io_is_out = self.OUT
+            test = self.current()
+            self.tape = test.accepts if test.mode == "output" else ""
+
+    def push_symbol(self, letter):
+        if len(self.tape) >= 50:
+            return
+        self.tape += letter
+        if self.io_is_out == self.IN:
+            self.commit_test()
+
+    def pop_symbol(self):
+        self.tape = self.tape[:-1]
+        if self.io_is_out == self.IN:
+            self.commit_test()
+
+    # ---- 关卡 ----
+    def build_level(self):
+        self.commit_test()
+        io = [custom.TestString(t.input, t.accepts) for t in self.io]
+        lv = custom.build(self.index, self.name_field.text, self.desc_field.text,
+                          io, self.dim, self.binary.on)
+        return lv, io
+
+    def store(self):
+        lv, io = self.build_level()
+        code = custom.serialize(lv.name, lv.desc, io, self.dim, self.binary.on)
+        self.app.save.set_custom(self.slot, code)
+        custom.refresh(self.app.save)
+        return lv
+
+    def to_select(self):
+        self.app.set_state(LevelSelectState(self.app))
+
+    def test_level(self):
+        lv = self.store()
+        self.app.board = Board(lv.dim)
+        self.app.malevo = None
+        self.app.level_entry = "select"
+        self.app.set_state(BuildState(self.app, self.index))
+
+    # ---- 事件 ----
+    def handle(self, e):
+        for field in (self.name_field, self.desc_field):
+            if field.handle(e, self.app):
+                return
+        if e.type == pygame.MOUSEBUTTONDOWN and e.button == 1:
+            pos = self.app.mouse
+            for field in (self.name_field, self.desc_field):
+                if field.hit(pos):
+                    field.focus(select=True)
+                    return
+            picked = self.list.click(pos)
+            if picked == "page":
+                return
+            if isinstance(picked, int):
+                return
+            if self.binary.hit(pos):
+                self.binary.click()
+                return
+            if self.mode_dial_hit(pos):
+                return
+            for i, (x, y) in enumerate(self.colors):
+                if pygame.Rect(x, y, 16, 16).collidepoint(pos):
+                    if i == 0:
+                        self.pop_symbol()
+                    else:
+                        self.push_symbol(self.color_letters[i])
+                    return
+            r = self.buttons
+            if r["size_minus"].collidepoint(pos):
+                self.dim = max(5, self.dim - 2)
+                return
+            if r["size_plus"].collidepoint(pos):
+                self.dim = min(13, self.dim + 2)
+                return
+            if r["test_minus"].collidepoint(pos):
+                if len(self.io) > 1:
+                    self.io.pop()
+                    self.list.load([t.name for t in self.io])
+                    self.list.selection = min(self.list.selection, len(self.io) - 1)
+                    self.load_current()
+                return
+            if r["test_plus"].collidepoint(pos):
+                if len(self.io) < 8:
+                    self.commit_test()
+                    self.io.append(custom.TestString(
+                        "", "" if self.mode_out == self.OUTPUT else custom.ACCEPT,
+                        "Test %d" % (len(self.io) + 1)))
+                    self.list.load([t.name for t in self.io])
+                    self.list.selection = len(self.io) - 1
+                    self.load_current()
+                return
+            if r["in_tab"].collidepoint(pos):
+                self.toggle_to_input()
+                return
+            if r["out_tab"].collidepoint(pos):
+                self.toggle_to_output()
+                return
+            if r["cancel"].collidepoint(pos):
+                self.to_select()
+                return
+            if r["test"].collidepoint(pos):
+                self.test_level()
+                return
+            if r["save"].collidepoint(pos):
+                self.store()
+                self.to_select()
+                return
+        elif e.type == pygame.KEYDOWN and e.key == pygame.K_ESCAPE:
+            self.to_select()
+
+    def mode_dial_hit(self, pos):
+        """Filter/Output 与 Reject/Accept 两个开关（用矩形近似原版 Dial 的 30x25）。"""
+        output = pygame.Rect(140, 185, 30, 25)
+        if output.collidepoint(pos):
+            self.toggle_output_mode()
+            return True
+        if self.io_is_out == self.OUT and self.mode_out == self.FILTER:
+            acc = pygame.Rect(260, 120, 30, 25)
+            if acc.collidepoint(pos):
+                self.accept = not self.accept
+                self.commit_test()
+                return True
+        return False
+
+    # ---- 绘制 ----
+    def draw(self, surf):
+        surf.blit(assets.bg("leveledit.png"), (0, 0))
+        self.name_field.draw(surf)
+        self.desc_field.draw(surf)
+
+        draw.centered(surf, "LEVEL SIZE:", 40, 125, 8, draw.WHITE)
+        digits = str(self.dim)
+        draw.text(surf, digits, 30 + (20 - draw.text_w(digits, 8)) / 2, 137, 8, draw.WHITE)
+        surf.blit(assets.ui("minus_up.png"), (20, 140))
+        surf.blit(assets.ui("plus_up.png"), (55, 140))
+        self.binary.draw(surf)
+
+        self.list.draw(surf)
+        surf.blit(assets.ui("minus_up.png"), (125, 150))
+        surf.blit(assets.ui("plus_up.png"), (177, 150))
+
+        show_tape = self.io_is_out == self.IN or self.mode_out == self.OUTPUT
+        if show_tape:
+            from .tiles import SYMBOL_OF
+            draw_tape_panel(surf, 240, 10, [SYMBOL_OF[ch] for ch in self.tape],
+                            binary=self.binary.on)
+            for i, (x, y) in enumerate(self.colors):
+                surf.blit(assets.ui(["grey_up.png", "blue_up.png", "red_up.png",
+                                     "yellow_up.png", "green_up.png"][i]), (x, y))
+
+        output_dial = widgets.Dial(140, 185, "Filter", "Output", on=self.mode_out)
+        output_dial.draw(surf)
+        if self.io_is_out == self.OUT and self.mode_out == self.FILTER:
+            widgets.Dial(260, 120, "Reject", "Accept", on=self.accept).draw(surf)
+
+        tabs = ("in_tab", "out_tab")
+        for key, name in zip(tabs, ("input_tab.png", "output_tab.png")):
+            img = assets.ui(name)
+            if (key == "in_tab") == (self.io_is_out == self.IN):
+                img = draw.tint(img, (0xFF, 0xFF, 0xFF))
+            else:
+                img = draw.tint(img, (0x80, 0x80, 0x80))
+            surf.blit(img, self.buttons[key].topleft)
+
+        surf.blit(draw.tint(assets.ui("back.png"), (0xFF, 0x80, 0x80)), (5, 215))
+        surf.blit(assets.ui("run.png"), (30, 215))
+        surf.blit(draw.tint(assets.ui("cog.png"), (0x80, 0xFF, 0x80)), (55, 215))
+
+        target = None
+        mouse = self.app.mouse
+        for key, short, long_ in (
+                ("size_minus", "Smaller!", "Shrink the grid by two!"),
+                ("size_plus", "Bigger!", "Grow the grid by two!"),
+                ("test_minus", "Remove test!", "Delete the last test!"),
+                ("test_plus", "Add test!", "Add another test!"),
+                ("cancel", "Cancel!", "Return to the level-selection screen without saving!"),
+                ("test", "Test!", "Test your new level!"),
+                ("save", "Save and exit!", "Save your level, and return to the level-selection screen!"),
+                ("in_tab", "Input!",
+                 "Switch to viewing/modifying the input test string for this test!"),
+                ("out_tab", "Output!",
+                 "Switch to viewing/modifying the output value for this test!")):
+            if self.buttons[key].collidepoint(mouse):
+                target = _Desc(short, long_)
+                break
+        if target is None and self.binary.hit(mouse):
+            target = _Desc("Binary!", "Binary levels only ever use blue and red!")
+        self.tooltip.set(target)
+        self.tooltip.update(self.app.dt)
+        self.tooltip.draw(surf, mouse)
+
+
+class ConfirmResetState(State):
+    def handle(self, e):
+        if e.type == pygame.MOUSEBUTTONDOWN:
+            if pygame.Rect(100, 120, 50, 20).collidepoint(self.app.mouse):
+                self.app.save = type(self.app.save)(self.app.save.path)
+                self.app.save.unlocked = [0] * len(LEVELS)
+                self.app.save.unlocked[0] = 1
+                self.app.save.times = {}
+                self.app.save.parts = {}
+                self.app.save.solutions = {}
+                self.app.save.scenes = [False] * 6      # 原版 Reset 连「看过哪些过场」一起清
+                self.app.save.write()
+                self.app.set_state(MenuState(self.app))
+            else:
+                self.app.set_state(MenuState(self.app))
+        elif e.type == pygame.KEYDOWN:
+            self.app.set_state(MenuState(self.app))
+
+    def draw(self, surf):
+        surf.fill(draw.BG)
+        draw.centered(surf, "Reset all progress?", 160, 80, 16)
+        draw.centered(surf, "This erases every beaten level and record. Permanent!", 160, 104)
+        pygame.draw.rect(surf, (0xC0, 0x20, 0x20), (100, 120, 50, 20))
+        draw.text(surf, "YES", 118, 124, 8, (0xFF, 0xFF, 0xFF))
+        pygame.draw.rect(surf, (0x30, 0x30, 0x30), (170, 120, 50, 20))
+        draw.text(surf, "NO", 188, 124, 8, (0xFF, 0xFF, 0xFF))

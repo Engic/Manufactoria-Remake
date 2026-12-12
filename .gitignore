@@ -1,0 +1,18 @@
+# 虚拟环境
+.venv/
+
+# Python 缓存
+__pycache__/
+*.py[cod]
+
+# PyInstaller 产物（可由 packaging/build_exe.ps1 重新生成）
+build/
+dist/
+
+# 高清素材试做工作区（几十 MB 生成图，脚本可重跑，不纳入版本库）
+hd/
+
+# 临时文件
+*.tmp
+Thumbs.db
+.DS_Store

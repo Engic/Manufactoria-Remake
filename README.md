@@ -1,0 +1,266 @@
+# Manufactoria 1.30l —— Python / pygame 高保真复刻
+
+照着官方 ActionScript 源码逐条移植的原版《Manufactoria》，不是"看图仿制"。
+版本串与原版一致：`1.30l`（GitHub 仓库里 `Manufactoria.as` 的 `VERSION`，末位是小写字母 L，
+网上常被写成 1.301）。
+
+- 关卡：**31 关全量**（28 主线 + Seraphim / Ophanim / Metatron 三隐藏关），名字、描述、
+  世界观文案、工具档、固定测试串、判定规则全部从 `Manufactoria.as` 的 31 个 `new Level(...)` 抄来。
+- 素材：**194 张 PNG + UglyQua 字体 2 个 + 4 段 MP3**，从官方仓库原样复制（含元件、
+  机器人图标、UI 按钮、纸带符号、背景、帮助幻灯片），一张都没有重画。
+- 引擎语义：pusher / puller / 桥 / 源 / 终点、二进制读写、MALEVOLENCE 恶意引擎，
+  按 `TapeEngine/*.as` 与 `Components/*.as` 逐行对齐。
+- 界面：主菜单（关卡图）、建造、运行、恶意引擎、成功、失败、帮助 5 页、开场、制作名单。
+
+## 跑起来
+
+```
+run.cmd                              # 双击也行，内部优先用 .venv
+.venv\Scripts\python.exe main.py     # 等价写法
+python main.py                       # 自己环境里装了 pygame 也可以
+```
+
+`main.py` 的参数：
+
+| 参数 | 作用 |
+| --- | --- |
+| `--level N` | 直接进第 N 关（0 基，官方顺序） |
+| `--code "c12:6f3;"` | 载入一段原版存档码 |
+| `--scale N` | 窗口放大倍数，默认 3（320×240 → 960×720） |
+| `--shot out.png` | 无头渲染一帧存图，不开窗口 |
+
+内部分辨率就是原版的 320×240，整数倍最近邻放大，所以像素是完全对得上的。
+
+不想装 Python 的话，直接发 `dist\Manufactoria.exe` 给人（14.7 MB 单文件，素材和解释器
+都在里面，对方双击就能玩）；存档会生成在 exe 旁边。打包细节见 `packaging\打包说明.md`。
+
+## 操作
+
+| 操作 | 键 |
+| --- | --- |
+| 换朝向（手持件） | **W 上 / A 左 / S 下 / D 右**（方向键同义）。这不是"旋转"，是四个方向直给。朝向每帧还按物理键状态轮询一次，所以中文输入法抢键、窗口刚获得焦点时也不会失灵 |
+| 手持件转向 | 点右侧 **CW / CCW** 按钮（±90°），**Flip** 按钮反向（第 1、2 关鼠标四周会浮出 A/W/D/S 键帽，鼠标格里还有半透明预览） |
+| 选元件 | 1–9（工具格上标着数字） |
+| 放元件 | 左键点格子；按住拖 = 沿路连放 |
+| 叠桥 | Shift + 点在已有传送带上 |
+| 删除 | 右键点元件；右键点空白 = 放下手里的东西；空手按住拖 = 沿途删 |
+| 选中已放的元件 | 先按 2（或点工具格第三行中间的选择工具，**第 2 关通关后才有**），再点元件；点空白取消 |
+| 旋转选中件 | A / W / ← 顺时针，D / S / → 逆时针，也可以点右侧 CW / CCW 按钮（Q / E 同样可用） |
+| 翻转选中件 | 空格，或点右侧 Flip 按钮（原版 `hmirror`：只翻左右朝向，分支器切镜像） |
+| 运行 | R |
+| 运行中调速 | 拖底部滑块，或 **A/D**（←/→ 同义）。滑块共 37 档：最左 = **0×（暂停）**，然后 0.25/0.5/0.75/1 慢放，再一路到 50× |
+| 运行中停下回盘面 | 红方块（Halt）按钮，或 Esc |
+| 自己编输入 | 盘面按 `Input`（**第 2 关通关后才有**）进原版 `InputState`：进去时机器停着，右侧 5 个按钮（热键 1–4 塞蓝/红/黄/绿，5 是灰色 = 删掉尾部一个），拉滑块开始跑 |
+| 存档 / 分享码 | 盘面按 `Save`（软盘图标）进原版 `SaveLoadState`：框里是 `?lvl=N&code=...` 分享串。**点一下框 = 全选并复制**，Ctrl+C / Ctrl+V 也行，Enter 或中间那个 Load 按钮载入。串里带 `lvl=` 就切到那一关（只认已解锁的） |
+| 主菜单载入别人的关卡 | 主菜单顶部第三个按钮（"in" 图标）→ 同一个界面，框是空的，专门用来粘朋友的串，粘完 Load 直接进那一关 |
+| 自建关卡 | 主菜单顶部第二个按钮（齿轮）→ 原版关卡列表。空槽点 `New Level!` 进编辑器；名字/描述点一下就能改，`LEVEL SIZE` 用 ±、`Normal/Binary` 与 `Filter/Output`、`Reject/Accept` 点开关切换，测试条数用 `Test −/＋`，五个颜色按钮往纸带里加符号（灰的删一个），`Input! / Output!` 切输入/输出，`Test!` 直接试玩，`Save and exit` 存回槽里 |
+| 分享自建关卡 | 列表里选中槽 → 输入框里就是 `?ctm=…` 整关串，Ctrl+C 抄走；别人粘进他的框、回车即可重建到当前槽 |
+| 失败界面 | `Retry`（107,219 那个回旋箭头）回盘面改机器；`Re-run`（191,219）原样重跑；Enter = Retry，Esc 同样回盘面 |
+| 回上一层 | Esc |
+| 帮助页翻页 | ← → / 空格 / 回车 |
+
+鼠标悬停 **0.75 秒**出简短说明，**2.5 秒**出详细说明——工具格、动作按钮、盘面上的元件
+都有，气泡靠右边缘时会自动翻到左边（照 `Tooltip.as`）。
+
+失败不再弹模态框：直接进失败界面，看清哪条纸带错了，`Retry` 或 Esc 回到盘面，
+机器原样留着，改完再按 R。
+
+## 元件语义（与源码一致的部分）
+
+| 元件 | 行为 |
+| --- | --- |
+| 传送带 Belt | 朝箭头方向推一格 |
+| 桥 Bridge | 按机器人当前朝向的奇偶对应"上/下层"，两色带子交叉不打架 |
+| 打点器 Pusher（蓝/红/黄/绿） | 设朝向 + 把颜色**加到纸带尾部** |
+| 拉取器 Puller（蓝红 / 黄绿） | 读纸带头部颜色：对上就**吃掉头部**并按分支转向，对不上（含空带）走灰箭头**不消耗** |
+| 源 Source | 机器人从盘面上方入口落下来 |
+| 终点 Destination | 机器人在此判定"到达" |
+
+几个容易做错、这版按源码做对的点：
+
+- 拉取器命中后 `facing = (fork*2-1 + facing + (flip?2:0)) % 4`：**蓝黄顺时针、红绿逆时针**，
+  不是"一律左转"。
+- 分支计数用掉 2：黄 3→1、绿 4→2。
+- 二进制是"最后一位是 bit0"（`toBinary` 从尾部取），`trimBinary` 吃掉前导 `r`。
+
+## MALEVOLENCE（恶意引擎）
+
+按 R 之后原版会让你的机器先过一遍"恶意引擎"：枚举长度 0..`malevolenceLength` 的所有
+蓝/红串（BFS 逐层，先 b 后 r），按关卡过滤器（偶数长 / 只测含蓝的 / 每个位置插绿的）筛，
+每条无头跑一遍，单串上限 10 万 tick、总量上限 100 万 tick。抓到反例就把那条串插到正式
+测试的最前面——你会亲眼看到自己的机器在那条串上死掉；全过则把累计 tick 记成成绩。
+
+第 1 关 Robotoast! 是 8191 条串（长度 ≤ 12），三格传送带的原版成绩是
+`57337 ticks / 8191 trials / slowest 7`，这版算出来一模一样。
+
+## 存档
+
+`save.json`：按关卡名存解锁状态、最好 tick、最少零件数、最近的机器存档码。
+
+机器本身用**原版存档码**，两边可以互抄：`c12:6f3;` = 列 12 行 6、传送带(`c`)、朝向 3(`f3`)。
+字母 `c/i/b/r/g/y/p/q` 分别对应传送带、源、桥、四种打点器、两种拉取器，`x:y` 是格子，
+`f` 后面是朝向（+4 表示水平翻转）。
+
+## 目录
+
+```
+main.py                 入口
+run.cmd                 双击启动（纯 ASCII 批处理）
+manufactoria/
+  assets.py             素材与字体加载（所有贴图/字体走这里）
+  audio.py              音效（跑机器的 run.wav；无音频设备时静默）
+  draw.py               320×240 绘图原语、Tooltip 气泡、按钮
+  levels.py             31 关数据 + 判定规则 + 二进制/恶意串生成
+  tiles.py              元件模型、盘面、存档码
+  engine.py             无头引擎：跑机器、恶意引擎分块扫描
+  save.py               存档
+  states.py             全部界面状态机
+  game.py               窗口、缩放、主循环、剪贴板、--shot
+assets/                 原版素材（Components / Robots / UI / Queue / Backgrounds / Slides / sound）
+ref/                    官方源码副本（对照用，不参与运行）
+tools/selftest.py       语义与关卡自检
+tools/uitest.py         界面联动自检（合成鼠标/键盘事件）
+tools/shots.py          生成流程截图
+shots/                  截图
+```
+
+## 自检
+
+```
+.venv\Scripts\python.exe tools\selftest.py   # 31 关表 / 元件语义 14 项 / 8191 条串端到端
+.venv\Scripts\python.exe tools\uitest.py     # 18 项界面联动（菜单→建造→放件→跑→成败→帮助）
+.venv\Scripts\python.exe tools\shots.py      # 重新出 7 张流程截图
+```
+
+两套自检当前全绿。
+
+## 与原版的已知差异
+
+1. **没有背景音乐**。原版的音乐是 `music/TRUNC.mp3`，没有随仓库发布（只有代码里的 embed 引用）；
+   机器运转声 `run.wav` 已经接上了，跑机器时能听见。音频设备不存在时自动静默。
+2. **没有评分与排行榜**。原版靠 Kongregate API 传分，这条链路已经死了。
+3. **没有自定义关卡编辑器**。原版编辑器依赖 Kongregate 分享码，这里只留了说明页。
+4. **文字改在屏幕分辨率上画**。原版是 8 号像素字，pygame/SDL_ttf 在 8-9 号上笔画会糊成一团
+   （"Parts" 看成 "Pans"）。这里的做法是：布局坐标仍然按 320×240 算，但文字先记账、等整张
+   画面放大到 960×720 之后再用 27px 直接画到屏幕上——同一个位置、同一个大小，字形是干净的。
+   折行和居中用的是屏幕上的真实字宽，所以看到的效果和排版一致。
+5. **界面文案全英文**，和原版一致（UglyQua 也没有中文字形）。
+6. 失败页按钮已按原版坐标 (107,219)/(191,219) 对齐；成功页少两个按钮，见第 10 条。
+7. 没有鼠标滚轮缩放之类原版本来就没有的手感改造。
+8. **加了一个动画上限**。原版机器死循环时动画会一直跑，只能点 Halt 手动停下；这里的做法是
+   先在无头引擎里把这条串预跑一遍：引擎自己判 `TIMEOUT`（跑满 100 万 tick）的，动画最多演示
+   8 秒就判失败、失败页显示 `TIMEOUT`；正常机器按引擎 tick 数给一个很宽松的上限，绝不会误伤。
+9. **选中工具只做了单格选择**。原版 `SelectTool` 还能框选、整组拖动、`Delete` 删除、`Shift+V`
+   粘贴；这里只实现到「点一个元件 → 旋转/翻转」这一步。
+10. **成功页少了两个按钮**：原版的 `Overwrite`（149,214，把这次的机器覆盖成关卡存档）和分享按钮
+   没有做，只剩 Re-run 与 Back。
+11. **没有静音按钮**。原版每个界面右下角有 `AudioButton`，这里只在启动时初始化音频。
+12. **补了自动存档**。原版盘面每 15 秒 `saveLevel()` 一次，这里照做，并且离开盘面（包括按 Esc
+   回主菜单）时也会先把当前机器落盘，免得改到一半手滑丢机器。
+13. **手持件挂了光标预览**：原版 `activateComponent()` 把元件挂到 `FlxG.mouse.cursor`，
+    这里是在鼠标所在格画一个 alpha 150 的半透明件；`WASDHint`（第 1、2 关、手持件时鼠标四周
+    浮出 A/W/D/S 键帽，拿拉取器时多一个 spacebar）也照 `WASDHint.as` 补上了。
+14. **运行/自编输入界面的速度滑块是原版那根**：37 档 `timeScale`（0、0.25、0.5、0.75、1，然后
+    1→8 均分 14 档、8→50 均分 18 档），可拖、可按 A/D，最左就是 0× 暂停。`1/2/3` 这三档快捷键
+    是这里额外加的，原版没有。
+15. **`Save` 已经是原版的 `SaveLoadState`**：分享串、剪贴板、OVERWRITE 拨盘都在。
+    差的是原版那个开关背后的 Kongregate「Browse / Share levels」按钮（`kongbrowse.png`
+    / `kongsave.png`），Kongregate 服务早死了，这两个按钮不出现。剪贴板走的是 Win32
+    剪贴板 API（`manufactoria/clipboard.py`），不再依赖时灵时不灵的 `pygame.scrap`。
+16. **键盘输入比原版多两道保险**：① 启动时 `pygame.key.stop_text_input()`，只有分享码
+    输入框才开——SDL 默认开着文本输入时，中文输入法会把字母键收进 IME，`KEYDOWN` 根本不
+    到游戏，表现就是「WASD 坏了」；② 手持件的朝向每帧按物理键状态再轮询一次（原版
+    `FlxG.keys` 本来就是轮询），所以丢事件也不会失灵。另外选中元件时 **W/S 也当 A/D 用**
+    （原版 `SelectTool` 只认 A/D/←/→），纯粹是免得 WASD 在选中态像没反应。
+17. **字体换成等宽粗体**（按你的要求，不用原版 UglyQua）：直接读系统字体文件
+    `%WINDIR%\Fonts\courbd.ttf`（Courier New Bold，Win98 起就有），依次退 Consolas /
+    Lucida Console / DejaVu Sans Mono，都没有才退回仓库里带的 UglyQua。不走
+    `pygame.font.SysFont` 的系统字体枚举——那条路在受限/打包环境里会直接抛异常。
+    等宽字体比 UglyQua 宽，所以补了两条排版兜底：居中文案超宽自动逐级缩字号
+    （`draw.fit_size`），说明文字块给底部硬边界 `max_y`、排不下就缩字号或不再往下画，
+    免得压到按钮或者掉出屏幕。
+
+18. **文档类界面（这轮）按源码重做了一遍**，不再是编造内容：
+    - 主菜单第一个按钮照原版改成 `camera_button.png`，tooltip “Education! / Re-watch
+      educational presentations! Don't go blind!”，点进去是原版的书架 `TabState`
+      （`folders.png` + 看过的过场书签 `UI/t0..t5.png`，第 6 个书签是结尾那封信）。
+    - `IntroState` 是幻灯机：`Backgrounds/intro.png` 墙面上投 160x200 的片子，片子放在
+      `(80,10)`，RIGHT/D/点一下下一张，LEFT/A 上一张，ESC 跳过，底部那句 “Press RIGHT to
+      advance, LEFT to go back, or ESCAPE to skip.” 也是原话。六段过场（序章 7 张、分支 3
+      张、输出 5 张、颜色 4 张、二进制 2 张）全部用原版 PNG，字都烤在图里。
+    - 关卡首次进入会先播对应过场（分支/输出/颜色/二进制，按 `tools` 和 `binary` 判断），
+      看过的记在存档 `scenes` 里，之后不再播；和原版一样。
+    - `HelpState` 还原成原版那一整页（两块红底 + 三张 `help_1..3.png` + `help_4b.png`），
+      文案是 AS3 里的原句，包括 “Remember: build to match the description, not the tests!”。
+    - `CreditsState` 用 `credits.png` 标题图 + 四段原文致谢 + “Visit the website” +
+      “(C) Nicholas Feinberg, 2010”。
+    - 打通最后一关（Engineers!）先放结尾那封信 `EndState`（`letter_flat.png` +
+      `lettertext0/1.png`），看完才回主菜单；从书架也能翻到它。
+    - 新档第一次启动先播序章，看完直接进第 1 关（原版 `Manufactoria.as` 的启动分支）。
+
+19. **文档复刻里两处必要偏差**（都在观感层面，文案一分不改）：
+    - 帮助页 “Other Useful Things!” 那个标题，原版是 `setFormat(null, 8, 0x0)` —— 黑字画在
+      黑底上，照抄等于看不见（原版自己就看不见）。这里改成白色。
+    - 投影混色是近似：原版是 `plate.blend="multiply", alpha=.6` 再 screen 合成，还要按帧抖
+      `alpha = .7 + rand*.1`。pygame 没有 numpy 的 surfarray，所以用 `BLEND_RGB_MULT` 乘
+      `light.png` 暗角 + 一层 `BLEND_RGB_ADD` 淡光晕来等效，抖动也做了。观感一致，像素级
+      不一样。
+    - 顺带一提：`lettertext0.png` 这张素材本身右边就切掉了几个字母（原版 160 宽、字排出界），
+      不是这里画错，保持原样没动。
+
+顺带一句关于按钮：原版的按钮**只有图标**，说明只出现在悬浮气泡里（`StateTransitionButton.modify`
+只改 tooltip 文案，不画文字），所以这里也没给按钮加文字标签——把鼠标停上去 0.75 秒就能看到
+"Retry the level!"、"Re-run!" 这类说明。
+
+## 关卡编辑器（照 `LevelSelectState.as` / `LevelEditState.as` 复刻）
+
+主菜单第二个按钮 `Level Editor!` 进的是原版的自定义关界面，不是说明页：
+
+- **关卡列表**（`levelselect.png`）：左边灰底输入框、右边 32 个槽的列表（每页 8 个，右侧
+  `scroll_up/down` 翻页 + 页码）。选中一个槽，输入框里显示它的整关串
+  `?ctm=名字;描述;测试…;尺寸;工具档;二进制;`，复制出去别人粘进他的输入框就能重建；
+  `Enter` 或点框外把框里的串装进当前槽。有内容的槽给 `Play! / Edit! / Delete!` 三个按钮，
+  空槽只给 `New Level!`。
+- **编辑器**（`leveledit.png`）：名字框（16 号居中）、描述框（70x75 多行）、
+  `LEVEL SIZE: −/＋`（5..13，每次 ±2）、`Normal / Binary` 开关、最多 8 条测试的列表
+  （`Test −/＋`）、`Filter / Output` 开关、`Reject / Accept` 开关、右侧整条纸带
+  （`Queue(240,10)`，5 个颜色按钮往尾巴上塞符号、灰的删一个，Symbol 上限 50 个）、
+  `Input! / Output!` 页签切换编辑输入还是输出、左下 `Cancel / Test / Save and exit`。
+- **一条测试的三种形态**（原版 `TestString`）：`*` 必须接受、`x` 必须拒绝、一串字母必须把
+  纸带改写成这个串。一关里可以混着写，判定是逐条精确匹配输入串
+  （`generateAcceptor`），没列出来的输入一律算失败。
+- **`Filter / Output` 拨盘管的是「这一条测试怎么判」**，不是画界面：
+  - `Filter`（写着 `x`）：这条测试只问机器**收不收**——配合 `Input!` 页填输入串，
+    要用 `Reject / Accept` 拨盘选它该收还是该拒。此时右侧纸带隐藏（没东西要输出）。
+  - `Output`（写着字母串）：这条测试要求机器**吐出指定的串**——切到 `Output!` 页，
+    纸带就是期望输出，用颜色按钮改它；`Reject / Accept` 拨盘隐藏。
+  - 拨过去的瞬间会按原版 `updateTest(resetOutput=true)` 把这条测试的输出位重置
+    （Filter → `x`、Output → 空串），所以拨完要接着把该填的输入或输出补上。
+  - 停在 `Input!` 页拨它也有效（只改判定方式，纸带上的输入串不会被冲掉）。
+- **测试**（编辑器里的 `Test!`）：直接进 `BuildState`，元件栏全开、跳过 MALEVOLENCE
+  （自定义关 `malevolenceLength = -1`），跑完回成功/失败页，`Back` 回关卡列表。
+- **存档**：32 段关卡串存在存档 JSON 的 `custom` 字段里，跟原版 `save.data.custom` 一一对应；
+  自定义关的成绩不进官方进度（不动 `unlocked`），机器存档按关卡名存 `solutions`。
+- **和原版的偏差**：
+  - 原版 `LevelEditState` 里那行 `add(new FlxSprite(0,0,leveledit))` 是**注释掉**的（画面
+    应该是纯黑）。这里启用了仓库自带的 `leveledit.png` 当底，因为它是专门为这页画的、和
+    关卡列表一套风格；想还原纯黑把 `LevelEditState.draw` 第一行的 `blit` 删掉即可。
+  - 文本输入是自己写的（`widgets.TextField`）：有光标、全选、Ctrl+A/C/V、Home/End，但没有
+    Flash 那个鼠标拖选和 IME 组字；名字框限 20 字（原版框 200 宽，超了也显示不全）。
+  - 原版自定义关的成功页会逐条列每个测试的用时、还跟纪录比 `Fewest Parts`；这里没做逐测试
+    计时，改成列名字/测试条数/盘面尺寸/是否二进制，零件总数照旧。
+  - Kongregate 的 `Browse levels! / Share level!` 两个按钮没做——那套服务 2016 年就关了，
+    分享改用上面那串 `ctm=`。
+
+另外：**原版 SWF 现在没地方正当下载**。官网 `pleasingfungus.com/Manufactoria` 已经不再挂
+游戏本体，只让你去 Blue Maxima 的 Flashpoint 存档里找；GitHub 仓库里也只有 `.as` 源码，
+没有 `.swf` / `.fla`。要从源码编译出 SWF 需要 Flash Builder / Flex SDK + flixel + Kongregate
+API，而且原版是 Flash Player 时代的 AS3，这条路比读源码更不可靠。所以这版的做法是：
+**直接读 1.30l 的源码，素材一比一复用**——比拿模拟器跑起来截图再照着描要准得多。
+
+## 出处与许可
+
+- 源码与素材：<https://github.com/PleasingFungus/Manufactoria>（MIT，PleasingFungus / Jack Smack）
+- 原作页面：<http://pleasingfungus.com/Manufactoria/>（作者本人说明这页只讲 2010 原版）
+- 2010 年 5 月 17 日首发，Kongregate 上 1.30 更新加了 MALEVOLENCE、评分和自定义关卡
+- `ref/src/Manufactoria-master/` 是官方仓库的本地副本，仅作对照，发行时可以不带上
