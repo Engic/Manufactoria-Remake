@@ -177,8 +177,9 @@ shots/                  截图
     `FlxG.keys` 本来就是轮询），所以丢事件也不会失灵。另外选中元件时 **W/S 也当 A/D 用**
     （原版 `SelectTool` 只认 A/D/←/→），纯粹是免得 WASD 在选中态像没反应。
 17. **字体换成等宽粗体**（按你的要求，不用原版 UglyQua）：直接读系统字体文件
-    `%WINDIR%\Fonts\courbd.ttf`（Courier New Bold，Win98 起就有），依次退 Consolas /
-    Lucida Console / DejaVu Sans Mono，都没有才退回仓库里带的 UglyQua。不走
+    `%WINDIR%\Fonts\consolab.ttf`（Consolas Bold，首选；和 `hdpack` 里重画素材上的字同一套），
+    依次退 Consolas / Courier New / Lucida Console / DejaVu Sans Mono，都没有才退回
+    仓库里带的 UglyQua。不走
     `pygame.font.SysFont` 的系统字体枚举——那条路在受限/打包环境里会直接抛异常。
     等宽字体比 UglyQua 宽，所以补了两条排版兜底：居中文案超宽自动逐级缩字号
     （`draw.fit_size`），说明文字块给底部硬边界 `max_y`、排不下就缩字号或不再往下画，

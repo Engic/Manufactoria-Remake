@@ -53,8 +53,8 @@ _font_cache = {}
 
 # 定宽字体优先，直接按文件路径取——不走 pygame 的系统字体枚举
 # （那条路 Windows 上要靠注册表，打包/受限环境里会直接抛异常）。
-# Courier New 从 Win98 起就是系统自带，courbd.ttf 一定能找到。
-_FONT_FILES = ("courbd.ttf", "cour.ttf", "consolab.ttf", "consola.ttf",
+# 首选 Consolas Bold：字形比 Courier New 干净，和 hdpack 里重画素材上的字一致。
+_FONT_FILES = ("consolab.ttf", "consola.ttf", "courbd.ttf", "cour.ttf",
                "lucon.ttf", "DejaVuSansMono-Bold.ttf", "DejaVuSansMono.ttf")
 
 
