@@ -1466,29 +1466,48 @@ class FailureState(State):
             return ""
         return "ACCEPT!" if self.expect_accept else "REJECT!"
 
+    @staticmethod
+    def label(surf, s, cx, y, size, color, max_w):
+        """按栏宽缩字号、按中线居中；三栏共用，保证同一字号同一基线。"""
+        size = draw.fit_size(s, size, max_w=max_w, min_size=5)
+        draw.text(surf, s, cx - draw.text_w(s, size) / 2.0, y, size, color)
+
     def draw(self, surf):
         surf.blit(assets.bg("failure.png"), (0, 0))
         mini_tape(surf, 17, 13, self.test)
         light = (0xF0, 0xEC, 0xEC)
         pink = (0xFF, 0xCE, 0xCE)      # 原版 "ACCEPTED" 用的就是这个偏粉的颜色
         mint = (0xCE, 0xFF, 0xCE)      # 原版 "REJECT!" 用的淡绿
+        cap = (0xE4, 0xE4, 0xE4)
+        # 三栏共用一套中线/宽度/基线，别各画各的
+        col_l, col_m, col_r = 54, 159, 264
+        col_w = (95, 107, 97)
+        head_y, head_size = 92, 15
+        cap_y, cap_size = 193, 11
         # 中栏：机器人交出的结果   右栏：本该如此
         if self.timeout:
-            draw.centered(surf, "TIMEOUT", 159, 100, 16, pink)
-            draw.centered(surf, self.right_label(), 262, 120, 16, mint)
-            draw.centered(surf, "Looped forever on '%s'." % self.test, 159, 150, 9, light)
+            self.label(surf, "TIMEOUT", col_m, head_y, head_size, pink, col_w[1])
+            self.label(surf, self.right_label(), col_r, head_y, head_size, mint, col_w[2])
+            why = "Looped forever on '%s'." % self.test
+            for i, ln in enumerate(draw.wrap(why, col_w[1], 8)):
+                self.label(surf, ln, col_m, 118 + i * 9, 8, light, col_w[1])
         elif self.is_output_test:
             # 原版 FailureState：输出关左栏是「你交出来的纸带」，右栏是「本该交出的」；
             # 被拒时左栏改写成 REJECTED 文字，没有额外标签
             if self.accepted:
-                mini_tape(surf, 122, -7, self.out)
+                mini_tape(surf, 122, 13, self.out)
             else:
-                draw.centered(surf, "REJECTED", 159, 100, 16, pink)
+                self.label(surf, "REJECTED", col_m, head_y, head_size, pink, col_w[1])
             mini_tape(surf, 227, 13, self.expected)
         else:
             # 接受/拒绝关：左栏是「你做了什么」，右栏是「本该怎么做」
-            draw.centered(surf, "ACCEPTED" if self.accepted else "REJECTED", 159, 100, 16, pink)
-            draw.centered(surf, self.right_label(), 262, 120, 16, mint)
+            self.label(surf, "ACCEPTED" if self.accepted else "REJECTED",
+                       col_m, head_y, head_size, pink, col_w[1])
+            self.label(surf, self.right_label(), col_r, head_y, head_size, mint, col_w[2])
+        # 三栏标题：同一字号、同一基线（位图里已经不烘字了）
+        self.label(surf, "INPUT ROBOT", col_l, cap_y, cap_size, cap, col_w[0])
+        self.label(surf, "OUTPUT ROBOT", col_m, cap_y, cap_size, cap, col_w[1])
+        self.label(surf, "VALID OUTPUT", col_r, cap_y, cap_size, cap, col_w[2])
         # 原版这儿是 Retry(107,219) + Re-run(191,219)。Retry 干的事和「返回上层」一样，
         # 所以只留左下角的返回键（回棋盘），Re-run 并排放在它右边、同样是左下角。
         surf.blit(assets.ui("back.png"), (5, 215))

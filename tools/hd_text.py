@@ -43,15 +43,9 @@ SPECS = [
          parts=[dict(text="MANUFACTORIA PROJECT", box=(24, 10, 96, 26))]),
     dict(path="Backgrounds/success.png",
          parts=[dict(text="Your machine passed all tests!", box=(80, 24, 240, 44))]),
-    dict(path="Backgrounds/failure.png", parts=[
-        # 左下角要放返回 + Re-run：左栏下边界抬高了，标签跟着上移（见 hd_failure_panels.py）
-        dict(text="INPUT ROBOT", box=(10, 182, 98, 202), mode="bright",
-             fg=(228, 228, 228)),
-        dict(text="OUTPUT ROBOT", box=(112, 220, 214, 238), mode="bright",
-             fg=(228, 228, 228)),
-        dict(text="VALID OUTPUT", box=(216, 220, 316, 238), mode="bright",
-             fg=(228, 228, 228)),
-    ]),
+    # 失败页三段栏目标题改由 FailureState 用同一字号画（三栏要严格同一基线），
+    # 这里只保留位图本身；面板高度见 hd_failure_panels.py
+    dict(path="Backgrounds/failure.png", parts=[]),
     # 整张只有 CREDITS 一个词：直接重画（原字是白色描边镂空体）
     dict(path="Backgrounds/credits.png", replace=True, bg=(0, 0, 0, 0), parts=[
         dict(text="CREDITS", box=(4, 2, 296, 44), fg=(226, 226, 226),
