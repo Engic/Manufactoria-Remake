@@ -212,15 +212,28 @@ def text(surf, s, x, y, size=assets.DEFAULT_SIZE, color=WHITE, italic=False):
         img = assets.font(hd_size(size), italic).render(s, True, color)
         surf.blit(img, (int(round(x)), int(round(y))))
         return img.get_width()
-    _pending.append((s, x, y, size, color, italic))
+    # 排队时把当时的裁剪矩形一起记下来：flush 是在整帧画完之后才跑的，
+    # 那会儿 Canvas 上的 clip 早被还原了，不带上的话框里滚出去的字会画到框外。
+    _pending.append((s, x, y, size, color, italic, getattr(surf, "clip", None)))
     return text_w(s, size, italic)
 
 
 def flush(surf):
     """把所有排队的文字画到已经放大好的屏幕表面上。"""
-    for s, x, y, size, color, italic in _pending:
+    canvas = isinstance(surf, Canvas)
+    for s, x, y, size, color, italic, clip in _pending:
         img = assets.font(hd_size(size), italic).render(s, True, color)
+        if canvas:                             # 少见：直接喂画布，clip 本来就是逻辑坐标
+            surf.set_clip(clip)
+        elif clip is None:
+            surf.set_clip(None)
+        else:
+            surf.set_clip(pygame.Rect(int(round(clip.x * SCALE)),
+                                      int(round(clip.y * SCALE)),
+                                      max(1, int(round(clip.w * SCALE))),
+                                      max(1, int(round(clip.h * SCALE)))))
         surf.blit(img, (int(round(x * SCALE)), int(round(y * SCALE))))
+    surf.set_clip(None)
     del _pending[:]
 
 

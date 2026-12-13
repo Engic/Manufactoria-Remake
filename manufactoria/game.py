@@ -305,6 +305,10 @@ class Game:
     def clipboard_get(self):
         return clipboard.get_text()
 
+    def clipboard_history(self):
+        """最近复制过/粘过的几段文字（含从系统剪贴板里抓到的，最新在前）。"""
+        return clipboard.history()
+
     # ---- 主循环 ----
     def handle_events(self):
         for e in pygame.event.get():
@@ -348,6 +352,7 @@ class Game:
 
     def update(self):
         self.mouse = self.to_logical(pygame.mouse.get_pos())
+        clipboard.poll()                       # 系统剪贴板变了就记进历史里
         self.advance(min(self.clock.tick(60) / 1000.0, 0.05))
 
     def draw(self):

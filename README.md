@@ -141,7 +141,7 @@ shots/                  截图（design/ 是元件与光标的设计稿）
 .\.venv\Scripts\python.exe tools\run_tests.py   # 四套全跑（改完代码必须跑这个）
 .\.venv\Scripts\python.exe tools\selftest.py    # 31 关表 / 元件语义 14 项 / 8191 条串端到端
 .\.venv\Scripts\python.exe tools\uitest.py      # 48 项界面联动（菜单→建造→放件→跑→成败→帮助→编辑器）
-.\.venv\Scripts\python.exe tools\regress.py     # 44 组历史 bug 回归（BUG-01…BUG-45）
+.\.venv\Scripts\python.exe tools\regress.py     # 47 组历史 bug 回归（BUG-01…BUG-48）
 .\.venv\Scripts\python.exe tools\shots.py       # 重新出 7 张流程截图
 ```
 
@@ -282,7 +282,22 @@ API，而且原版是 Flash Player 时代的 AS3，这条路比读源码更不�
 
 ## 版本管理
 
-当前版本：**`v1.5.6-qcartoon` 存档串带上关卡号 + 存档框变成真输入框**
+当前版本：**`v1.5.7-qcartoon` 存档框的撤销/重做、剪贴板历史、滚动不再漏字**
+
+- **Ctrl+Z / Ctrl+Y 撤销重做**：每次改动前存一份（文本、光标、选区）快照；连着敲的
+  字、连着退格按 800ms 窗口合成一步，粘贴/剪切各算一步；Ctrl+Shift+Z 也当重做；
+  重新灌一份内容（进界面、载入别人的串）时旧步数作废，免得撤到上一关的码里去。
+- **剪贴板历史**：以前框里只能粘「刚拷的那一份」。系统 Win+V 面板是 Windows 自己的，
+  开关在系统设置里、程序既弹不出也读不到，所以自己记一份——程序里复制的、粘进来的、
+  以及系统剪贴板每次变化时的内容都留一笔（`GetClipboardSequenceNumber` 每帧比一下，
+  用户从 Win+V 里挑的那条也会被抓到），最多留 12 条。框里按 **Ctrl+Shift+V** 打开
+  列表：上下键选、Enter 或鼠标点一条就粘进去，Esc 只收列表（不会顺手退出界面）。
+- **滚动不再漏字**：缩放 >1 时文字是排队到 `flush()` 才画的，排队那会儿没带裁剪矩形，
+  真画的时候裁剪早被还原了，于是框里上滚的行会跑到框外压在提示文字上。现在排队时把
+  `Canvas.clip` 一起记下，`flush` 逐条还原；历史列表铺底之前也先把已排队的字落下来，
+  免得提示文字从列表底下透出来。
+
+上一节点 `v1.5.6-qcartoon` 存档串带上关卡号 + 存档框变成真输入框
 
 - **每关存档改存完整分享串**（`?lvl=N&code=...`）：以前 save.json 里只有裸机器码，
   从主菜单的 "Load a level!" 粘回去不知道该进哪关，只能落在第 1 关。现在串里自带
@@ -295,7 +310,7 @@ API，而且原版是 Flash Player 时代的 AS3，这条路比读源码更不�
 - **底部按钮重排**：Load 挪到返回按钮右边、与它同高同 y；IMPORTANT 那段文字上提
   （184 → 156），给底部两颗按钮让位。
 
-上一节点 `v1.5.5-qcartoon` 把黄绿分支的两颗箭头颜色摆正。
+更早的 `v1.5.5-qcartoon` 把黄绿分支的两颗箭头颜色摆正。
 
 - 现象：黄符号从绿箭头出去、绿符号从黄箭头出去，等于两个彩色箭头对调了。
 - 原因：`Puller.direct` 是逐字照抄原版 `Puller.as` 的（`gy` 分支 `fork -= 2`），
@@ -427,6 +442,7 @@ API，而且原版是 Flash Player 时代的 AS3，这条路比读源码更不�
 | `v1.5.4-qcartoon` | **闪光对准元件里的小圆圈**（BUG-42）：锚点改成 `Tile.SPARK` + `spark_center()`（按朝向绕图心旋转）——打点器 (9.67,7.5) 对转盘中心孔、分支器 (7.68,7.5) 对枢纽小圆，不再用格子中心 (8,8)；光斑按格子夹取不糊隔壁格 |
 | `v1.5.5-qcartoon` | **黄绿分支箭头颜色摆正**（BUG-43）：`design_build2.py` 的 `gy` 那对改成黄上绿下（对齐原版 `pull_gy_l.png`），重出两张图并入 `hdpack`；引擎不动（仍照抄 `Puller.as`）；`regress` 加"从素材采样箭头墨色 ↔ 引擎走向必须一致"（两对×翻转×四朝向） |
 | `v1.5.6-qcartoon` | **存档串带关卡号 + 存档框变真输入框**（BUG-44/BUG-45）：`save.json` 每关改存 `?lvl=N&code=...`，从主菜单 Load a level! 粘回来直接进对应关，老档裸码读入时自动补齐；解析统一到 `manufactoria/share.py`；存档框换成 `widgets.EditBox`（高 120、字号 7、滚动条、点击定位光标、拖选/Shift+方向键、Ctrl+A/C/X/V、合法字符白名单、不再点一下全选复制）；Load 按钮挪到返回键右边同高，IMPORTANT 上提 |
+| `v1.5.7-qcartoon` | **撤销/重做 + 剪贴板历史 + 滚动裁剪**（BUG-46/BUG-47/BUG-48）：`EditBox` 加快照式 undo/redo（连打/连删合一步，Ctrl+Z/Y、Ctrl+Shift+Z，换内容即清空）；`clipboard.py` 自记 12 条历史并用 `GetClipboardSequenceNumber` 每帧抓系统剪贴板变化，框里 Ctrl+Shift+V 开列表挑一条（上下/Enter/点击/Esc）；`draw.text` 排队时带上 `Canvas.clip`，`flush` 逐条还原裁剪，历史列表铺底前先落地已排队文字 |
 
 - 仓库在 2026-12-13 初始化，`v1.0.0-original` 是"美化前"的完整基线。
 - `v1.1.0-hd` 换掉的东西：主菜单 5 个按钮图标、10 个 AI 重绘机器人、10 张书架签条、

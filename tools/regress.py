@@ -16,7 +16,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import pygame  # noqa: E402
 
-from manufactoria import assets, custom, draw, levels, share  # noqa: E402
+from manufactoria import assets, clipboard, custom, draw, levels, share  # noqa: E402
 from manufactoria.engine import TIMEOUT, Bot, run as engine_run  # noqa: E402
 from manufactoria.game import Game  # noqa: E402
 from manufactoria.levels import BONUS_OFFSET, LEVELS  # noqa: E402
@@ -24,7 +24,7 @@ from manufactoria.levels import get as get_level  # noqa: E402
 from manufactoria.states import (BuildState, EndState, FailureState,  # noqa: E402
                                  InputState, MenuState, Runner, RunState,
                                  SaveLoadState, SliderBar, SuccessState, TabState,
-                                 menu_text_sizes, parse_share_string)
+                                 W, H, menu_text_sizes, parse_share_string)
 from manufactoria.tiles import (DOWN, LEFT, RIGHT, UP, Belt, BlueRedPuller,  # noqa: E402
                                 Board, Bridge, GreenYellowPuller)
 
@@ -1319,6 +1319,222 @@ def bug_45_edit_box():
           != (0xFF, 0xFF, 0xFF), surf.get_at((track.centerx, track.centery)))
 
 
+
+def _k(k, mod=0, uni=""):
+    """裸按键事件（不经过 Game，直接喂给输入框）。"""
+    return pygame.event.Event(pygame.KEYDOWN,
+                              {"key": k, "mod": mod, "scancode": None, "unicode": uni})
+
+
+class _FakeClip:
+    """替身 app：只实现输入框用到的那几个剪贴板接口，免得动真系统的剪贴板。"""
+
+    def __init__(self):
+        self.clip = ""
+        self.sets = []
+        self.mouse = (0, 0)
+
+    def clipboard_get(self):
+        return self.clip
+
+    def clipboard_set(self, text):
+        self.sets.append(text)
+        self.clip = text
+        return True
+
+
+def bug_46_clipboard_history():
+    """BUG-46：框里只能粘「刚刚拷的那一份」，没处挑更早的——系统 Win+V 面板在
+    本程序里靠不住（开关在系统设置里，程序读不到）。
+
+    现在自己记一份剪贴板历史：程序里复制的、粘进来的、系统剪贴板变过的都记一笔，
+    Ctrl+Shift+V 打开列表，上下选、Enter/点击粘贴、Esc 只收列表。
+    """
+    from manufactoria import widgets
+    from manufactoria.states import SHARE_CHARS
+    clipboard.clear_history()
+    app = _FakeClip()
+    box = widgets.EditBox(pygame.Rect(5, 5, 310, 120), size=7,
+                          allow=lambda ch: ch in SHARE_CHARS)
+
+    clipboard.remember("aaaa")
+    clipboard.remember("bbbb")
+    clipboard.remember("aaaa")
+    check("46", "历史最新的在最前、重复的挪到前面不重记",
+          clipboard.history()[:2] == ["aaaa", "bbbb"], clipboard.history()[:2])
+    clipboard.remember("   ")
+    check("46", "空串不进历史", len(clipboard.history()) == 2, clipboard.history())
+
+    box.focused = True
+    box.set_text("c11:6f3;")
+    box.handle(_k(pygame.K_c, pygame.KMOD_CTRL), app)
+    check("46", "程序里 Ctrl+C 的内容也进历史",
+          clipboard.history()[0] == "c11:6f3;", clipboard.history()[:1])
+
+    box.set_text("")
+    box.handle(_k(pygame.K_v, pygame.KMOD_CTRL | pygame.KMOD_SHIFT), app)
+    check("46", "Ctrl+Shift+V 打开剪贴板历史列表",
+          box.history_open() and len(box.history) >= 2, box.history)
+    box.handle(_k(pygame.K_DOWN), app)
+    check("46", "Down 在历史里往下选", box.hist_sel == 1, box.hist_sel)
+    box.handle(_k(pygame.K_UP), app)
+    want = box.history[0]
+    box.handle(_k(pygame.K_RETURN), app)
+    check("46", "Enter 把选中的那条粘进框、列表收起",
+          box.text == want and not box.history_open(), box.text)
+
+    box.set_text("x")
+    box.handle(_k(pygame.K_v, pygame.KMOD_CTRL | pygame.KMOD_SHIFT), app)
+    box.handle(_k(pygame.K_ESCAPE), app)
+    check("46", "Esc 只收列表、不往框里塞东西",
+          box.text == "x" and not box.history_open(), box.text)
+
+    box.set_text("")
+    box.handle(_k(pygame.K_v, pygame.KMOD_CTRL | pygame.KMOD_SHIFT), app)
+    rect, rh, rows = box._hist_rects()
+    want = box.history[1]
+    app.mouse = (rect.centerx, rect.y + 2 + rh + 2)
+    box.handle(pygame.event.Event(pygame.MOUSEBUTTONDOWN,
+                                  {"pos": app.mouse, "button": 1}), app)
+    check("46", "点历史里的某一行就粘那一条", box.text == want, box.text)
+
+    app.clip = "?lvl=9&code=c11:6f3;"
+    box.set_text("")
+    box.handle(_k(pygame.K_v, pygame.KMOD_CTRL), app)
+    check("46", "从系统剪贴板 Ctrl+V 进来的也留在历史里",
+          clipboard.history()[0] == "?lvl=9&code=c11:6f3;", clipboard.history()[:1])
+
+    box.set_text("")
+    box.history = None
+    box.handle(_k(pygame.K_v, pygame.KMOD_CTRL | pygame.KMOD_SHIFT), app=None)
+    check("46", "界面不给历史接口时退回全局历史，照样能挑",
+          box.history_open(), box.history)
+
+    # 界面级：列表开着时 Esc 是「收列表」，不能顺手退回上级界面
+    clipboard.clear_history()
+    clipboard.remember("?lvl=3&code=c11:6f3;")
+    g = new_game()
+    g.save.unlocked[2] = 1
+    open_level(g, 0, code="c12:6f3;")
+    g.set_state(SaveLoadState(g, 0))
+    g.state.box.open_history()
+    key(g, pygame.K_ESCAPE)
+    check("46", "列表开着时 Esc 不退出存档界面",
+          isinstance(g.state, SaveLoadState), type(g.state).__name__)
+    g.state.box.open_history()
+    g.state.draw(g.canvas)
+    rect, rh, rows = g.state.box._hist_rects()
+    px = g.canvas.get_at((rect.x + 2, rect.y + 2))[:3]
+    check("46", "历史列表真的画出来了（不透明底，压住下面的提示字）",
+          px in ((0x10, 0x10, 0x10), (0x30, 0x50, 0x90)), px)
+
+    if clipboard.sequence() is not None:       # 真 Windows 才有序号
+        clipboard.poll()
+        check("46", "剪贴板没动时 poll 不重复记", clipboard.poll() is False)
+
+
+def bug_47_undo_redo():
+    """BUG-47：编辑框没有 Ctrl+Z / Ctrl+Y。
+
+    现在每次改动前存一份快照：连着敲的字/连着退格合成一步，粘贴/剪切各算一步；
+    Ctrl+Z 撤、Ctrl+Y（或 Ctrl+Shift+Z）重做；重新灌内容时旧步数作废。
+    """
+    from manufactoria import widgets
+    from manufactoria.states import SHARE_CHARS
+    box = widgets.EditBox(pygame.Rect(5, 5, 310, 120), size=7,
+                          allow=lambda ch: ch in SHARE_CHARS)
+    box.focused = True
+    box.set_text("")
+    for ch in "abc":
+        box.insert(ch)
+    check("47", "连着敲的三个字算一步", len(box._undo) == 1, len(box._undo))
+    box.undo()
+    check("47", "一次撤销把刚敲的三个字收掉", box.text == "", box.text)
+    box.redo()
+    check("47", "重做放回来", box.text == "abc", box.text)
+
+    box.insert("ZZ", "paste")
+    check("47", "粘贴单独算一步，不跟打字合并", len(box._undo) == 2, len(box._undo))
+    box.undo()
+    check("47", "撤销粘贴只退回粘贴这一步", box.text == "abc", box.text)
+    box.undo()
+    check("47", "再撤一步回到空串", box.text == "", box.text)
+    box.redo()
+    box.redo()
+    check("47", "两次重做回到粘贴后的样子", box.text == "abcZZ", box.text)
+
+    for _ in range(3):
+        box.handle(_k(pygame.K_BACKSPACE), None)
+    check("47", "连按三次 Backspace 合一步", len(box._undo) == 3, len(box._undo))
+    box.undo()
+    check("47", "一次撤销把三次退格全收回来", box.text == "abcZZ", box.text)
+
+    g = new_game()
+    g.save.unlocked[2] = 1
+    open_level(g, 0, code="c12:6f3;")
+    g.set_state(SaveLoadState(g, 0))
+    st = g.state
+    st.box.set_text("")
+    g.state.handle(pygame.event.Event(pygame.TEXTINPUT, {"text": "a"}))
+    key(g, pygame.K_z, mod=pygame.KMOD_CTRL)
+    check("47", "界面里 Ctrl+Z 也管用", st.box.text == "", st.box.text)
+    key(g, pygame.K_y, mod=pygame.KMOD_CTRL)
+    check("47", "界面里 Ctrl+Y 也管用", st.box.text == "a", st.box.text)
+    key(g, pygame.K_z, mod=pygame.KMOD_CTRL | pygame.KMOD_SHIFT)
+    check("47", "Ctrl+Shift+Z 也当重做", st.box.text == "a", st.box.text)
+    st.box.set_text("?lvl=2&code=c11:6f3;")
+    check("47", "重新灌内容后旧的撤销步数作废",
+          not st.box.can_undo() and not st.box.can_redo(),
+          (len(st.box._undo), len(st.box._redo)))
+
+
+def bug_48_text_clip():
+    """BUG-48：框里内容一滚，上边的行跑到框外，压在提示文字上。
+
+    缩放 >1 时文字是排队到 flush 才画的，排队那会儿没把裁剪矩形带上，等真画的时候
+    裁剪早被还原成不裁剪了。现在排队时连裁剪一起记下，flush 里逐个还原。
+    """
+    g = Game(scale=3, headless=True)       # 先建一台，字体才会装上
+    old = draw.SCALE
+    draw.SCALE = 3
+
+    # 单元级：同一批排队文字，压在裁剪区上方的不能画出来，区里的照画
+    surf = pygame.Surface((320 * 3, 240 * 3))
+    surf.fill((0, 0, 0))
+    cv = draw.Canvas(surf, 3)
+    cv.set_clip(pygame.Rect(10, 10, 100, 20))
+    draw.text(cv, "GGGGGGGG", 12, 2, 10, (0xFF, 0xFF, 0xFF))     # 全在裁剪区上方
+    draw.text(cv, "HHHHHHHH", 12, 12, 10, (0xFF, 0xFF, 0xFF))    # 在裁剪区里
+    cv.set_clip(None)
+    draw.flush(surf)
+    draw.SCALE = old
+    above = surf.get_at((13 * 3, 4 * 3))[:3]
+    inside = any(surf.get_at((x, 14 * 3))[:3] != (0, 0, 0)
+                 for x in range(13 * 3, 30 * 3, 3))
+    check("48", "裁剪区上方的排队文字不画出来", above == (0, 0, 0), above)
+    check("48", "裁剪区里的排队文字照常画", inside)
+
+    # 界面级：滚到半行上时，框上方那条边框外面不该有字
+    g.set_state(SaveLoadState(g, None))
+    box = g.state.box
+    box.text = "?lvl=3&code=" + "c11:6f3;" * 200
+    box.scroll = 6.5                       # 故意停在半行上
+    draw.SCALE = 3
+    surf2 = pygame.Surface((W * 3, H * 3))
+    cv2 = draw.Canvas(surf2, 3)
+    g.state.draw(cv2)
+    draw.flush(surf2)
+    draw.SCALE = old
+    bg = tuple(draw.BG[:3])
+    band = [surf2.get_at((x, y))[:3]
+            for y in range(0, 5 * 3) for x in range(6 * 3, 314 * 3, 2)]
+    bad = [c for c in band if c != bg]
+    check("48", "滚到半行时框上方没有漏出来的字", not bad, (len(bad), bad[:3]))
+    ink = any(surf2.get_at((x, y))[:3] != bg
+              for y in range(7 * 3, 20 * 3) for x in range(6 * 3, 300 * 3, 2))
+    check("48", "框里还是正常有字", ink)
+
+
 def main():
     groups = [bug_01_malevo_reset, bug_02_empty_toast, bug_03_timeout, bug_04_garbage_tool,
               bug_05_drag_delete, bug_06_autosave, bug_07_success_dead_zone,
@@ -1333,7 +1549,8 @@ def main():
               bug_35_hdpack_components, bug_36_cursor_states, bug_37_cursor_hotspots,
               bug_38_select_toggle, bug_39_palette_boxes,
               bug_40_undo_roundtrip, bug_41_symbol_sparks, bug_42_spark_anchor,
-              bug_43_puller_arrow_colors, bug_44_save_share_strings, bug_45_edit_box]
+              bug_43_puller_arrow_colors, bug_44_save_share_strings, bug_45_edit_box,
+              bug_46_clipboard_history, bug_47_undo_redo, bug_48_text_clip]
     for fn in groups:
         print("\n== %s ==" % fn.__name__)
         try:
