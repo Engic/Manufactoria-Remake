@@ -23,7 +23,9 @@ from manufactoria.levels import BONUS_OFFSET, LEVELS  # noqa: E402
 from manufactoria.levels import get as get_level  # noqa: E402
 from manufactoria.states import (BuildState, EndState, FailureState,  # noqa: E402
                                  InputState, LevelEditState, MenuState, Runner, RunState,
-                                 draw_tape_panel,
+                                 draw_board_paper, draw_tape_panel, GRID_LINE,
+                                 NUM_LINES, NUM_LINE_H, TAPE_BAR_W, TAPE_DOT,
+                                 TAPE_GAP_X, TAPE_GAP_Y, GRID,
                                  SaveLoadState, SliderBar, SuccessState, TabState,
                                  W, H, menu_text_sizes, parse_share_string)
 from manufactoria.tiles import (DOWN, LEFT, RIGHT, UP, Belt, BlueRedPuller,  # noqa: E402
@@ -2011,6 +2013,99 @@ def bug_48_text_clip():
     check("48", "框里还是正常有字", ink)
 
 
+def bug_56_tape_boxes():
+    """BUG-56：数字框套在圆点框里、两框右边白留一大块、串只能 50 个、圆点行距太大、
+    打印臂是马赛克图标还跟圆点对不齐、棋盘格子线是纯黑。
+
+    现在：数字框在圆点框下方、两框同宽、中间只有一条分隔线；两框右侧都留滚动条窄条，
+    剩下的宽度全给内容（列数按宽度现算）；串任意长；行距 11（缝 2px）；打印臂现画——
+    四色转盘跟圆点一样大、盘心正对圆点中心，臂分四道出厚度、底下压一道淡影；格子线 50% 灰。
+    """
+    g = new_game()
+    st = LevelEditState(g, 0)
+    st.tape = "b" * 70
+    st.binary.on = True
+    g.state = st
+    pump(g, 1 / 60)
+
+    def px(x, y):
+        k = g.canvas.k
+        return tuple(g.canvas.surf.get_at((int(x * k), int(y * k)))[:3])
+
+    box = pygame.Rect(240, 10, 76, 205)
+    num_y = box.bottom - (NUM_LINES * NUM_LINE_H + 4)
+    check("56", "数字框在圆点框下方、同宽，中间只有一条分隔线",
+          px(box.x + 1, num_y) == draw.FIELD_LINE
+          and px(box.right - 2, num_y) == draw.FIELD_LINE
+          and px(box.right - 12, num_y + 2) == draw.FIELD_BG,
+          (px(box.x + 1, num_y), px(box.right - 2, num_y), px(box.right - 12, num_y + 2)))
+
+    cols = (box.w - 2 - TAPE_BAR_W) // TAPE_GAP_X
+    rightmost = box.x + 1 + (cols - 1) * TAPE_GAP_X + TAPE_DOT
+    check("56", "圆点按框宽排满，最后一列不挤滚动条条",
+          (box.w, cols) == (76, 6) and rightmost <= box.right - 2 - TAPE_BAR_W,
+          (cols, rightmost, box.right - 2 - TAPE_BAR_W))
+
+    st.tape = ""
+    for _ in range(120):
+        st.push_symbol("b")
+    check("56", "输入串可以任意长（不再卡 50 个）", len(st.tape) == 120, len(st.tape))
+
+    # 打印臂：四色转盘跟圆点一样大、盘心对圆点中心，臂有立体感、底下有影
+    plate = pygame.Surface((120 * 3, 40 * 3))
+    plate.fill(draw.FIELD_BG)
+    cv3 = draw.Canvas(plate, 3)
+    draw_tape_panel(cv3, 2, 2, [2], binary=False, w=76, h=30)
+
+    def centre(targets, tol=26):
+        if not isinstance(targets, list):
+            targets = [targets]
+        xs, ys = [], []
+        for x in range(0, 120 * 3):
+            for y in range(0, 40 * 3):
+                c = plate.get_at((x, y))[:3]
+                if any(all(abs(c[i] - t[i]) <= tol for i in range(3)) for t in targets):
+                    xs.append(x)
+                    ys.append(y)
+        if not xs:
+            return None
+        return ((min(xs) + max(xs)) / 2.0 / 3.0, (min(ys) + max(ys)) / 2.0 / 3.0)
+
+    dot = centre((0xFF, 0x60, 0x60))              # 红点（col 0）
+    quad = [draw.DISC_COLORS[i] for i in (1, 2, 3, 4)]
+    disc = centre(quad, 22)                       # 转盘四格合起来的包围盒中心
+    check("56", "打印臂的转盘盘心正对圆点中心（同一行、差一列）",
+          dot and disc and abs(dot[1] - disc[1]) <= 1.0
+          and abs((disc[0] - dot[0]) - TAPE_GAP_X) <= 1.0,
+          (dot, disc))
+    seen = [centre(draw.DISC_COLORS[i], 22) is not None for i in (1, 2, 3, 4)]
+    check("56", "转盘蓝红黄绿四色配齐", all(seen), seen)
+    arm_x = dot[0] + 24
+    arm_y = dot[1]
+    body = cv3.get_at((arm_x, arm_y))[:3]
+    below = [cv3.get_at((arm_x, arm_y + d))[:3] for d in (2, 3, 4)]
+    check("56", "臂是现画的（有本色与底边两道，不是一张马赛克）",
+          body == (0xC8, 0xC8, 0xC0) and (0x78, 0x78, 0x72) in below,
+          (body, below))
+    shadow = cv3.get_at((arm_x, arm_y + 5))[:3]
+    check("56", "臂底下压着一道淡影", shadow != draw.FIELD_BG and sum(shadow) < sum(draw.FIELD_BG),
+          shadow)
+
+    # 棋盘格子线：50% 灰，不再有纯黑线
+    plate2 = pygame.Surface((320 * 3, 240 * 3))
+    plate2.fill(draw.BG)
+    cv4 = draw.Canvas(plate2, 3)
+    bd = Board(5)
+    draw_board_paper(cv4, bd)
+    edge = cv4.get_at((bd.bx - 1, bd.by - 1))[:3]
+    inner = cv4.get_at((bd.bx - 1 + GRID, bd.by - 1))[:3]
+    blacks = sum(1 for i in range(0, bd.size + 1)
+                 for j in (0,) if cv4.get_at((bd.bx - 1 + i, bd.by - 1 + j))[:3] == (0, 0, 0))
+    check("56", "棋盘格子线是 50% 灰（外框与格线都不是纯黑）",
+          edge == GRID_LINE and inner == GRID_LINE and blacks == 0,
+          (edge, inner, blacks))
+
+
 def main():
     groups = [bug_01_malevo_reset, bug_02_empty_toast, bug_03_timeout, bug_04_garbage_tool,
               bug_05_drag_delete, bug_06_autosave, bug_07_success_dead_zone,
@@ -2029,7 +2124,8 @@ def main():
               bug_46_winv_paste, bug_47_undo_redo, bug_48_text_clip,
               bug_49_winv_stray_char,
               bug_50_solution_history, bug_52_save_file_only, bug_53_editor_layout,
-              bug_54_editor_polish, bug_55_tape_panel_binary]
+              bug_54_editor_polish, bug_55_tape_panel_binary,
+              bug_56_tape_boxes]
     for fn in groups:
         print("\n== %s ==" % fn.__name__)
         try:

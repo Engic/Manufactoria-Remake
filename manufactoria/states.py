@@ -85,18 +85,39 @@ POSITIONS = graph_positions()
 
 # ---------------------------------------------------------------- 公共绘制
 
+GRID_LINE = (0x80, 0x80, 0x80)     # 棋盘格子线：50% 灰（原素材是纯黑，太扎眼）
+_GRID_PLATE = {}
+
+
+def _grid_plate():
+    """grid.png 的黑线换成 50% 灰，纸色和左上角那圈淡阴影照旧（只改一次，缓存）。"""
+    plate = _GRID_PLATE.get("plate")
+    if plate is not None:
+        return plate
+    plate = assets.bg("grid.png").copy()
+    s = plate.surf
+    for py in range(s.get_height()):
+        for px_ in range(s.get_width()):
+            r, g_, b, a = s.get_at((px_, py))
+            if a > 200 and r + g_ + b < 120:       # 实心黑线（阴影的 alpha 很低，不动）
+                s.set_at((px_, py), GRID_LINE + (255,))
+    _GRID_PLATE["plate"] = plate
+    return plate
+
+
 def draw_board_paper(surf, board):
     """原版 BuildState 的底板：grid.png 只在盘面窗口里露出来，其余是 #a1a1a1。
 
     grid.png 的格子线画在每格右边/下边，所以最后一格的右/下线就是盘面外框；
     以前取到 size+2 宽、描边再画在 size+2 上，右边和下边就叠成 2px、比左边上边粗。
     现在素材只取到 size+1、描边也画在 size+1，四条外边线都是同一条 1px 线。
+    格子线是 50% 灰（`GRID_LINE`），不是素材里那种纯黑。
     """
-    plate = assets.bg("grid.png")     # 244x240，画在 (76,0)
+    plate = _grid_plate()             # 244x240，画在 (76,0)
     x, y, size = board.bx, board.by, board.size
     src = pygame.Rect(x - 1 - 76, y - 1, size + 1, size + 1)
     surf.blit(plate, (x - 1, y - 1), src)
-    draw.rect(surf, (0, 0, 0), (x - 1, y - 1, size + 1, size + 1), 1)
+    draw.rect(surf, GRID_LINE, (x - 1, y - 1, size + 1, size + 1), 1)
 
 
 def draw_tiles(surf, board, frame=0, highlight=None, skip=(), sel_color=None):
@@ -124,12 +145,12 @@ def draw_tiles(surf, board, frame=0, highlight=None, skip=(), sel_color=None):
         surf.blit(box_, (hx * GRID, hy * GRID))
 
 
-# 纸带圆点与行距：圆点直径 9，列距 10（只留一丝缝），行距 14（= 直径 + 半径）
+# 纸带圆点与行距：圆点直径 9，列距 10（只留一丝缝）、行距 11（缝 2px，行距只有半行）
 TAPE_DOT = 9
 TAPE_GAP_X = 10
-TAPE_GAP_Y = 14
-TAPE_COLS = 5
-TAPE_BAR_W = 9          # 纸带框右侧留出来给滚动条的窄条
+TAPE_GAP_Y = 11
+TAPE_COLS = 5           # 只给失败/成功页那排小纸带用，大框的列数按宽度现算
+TAPE_BAR_W = 8          # 纸带框/数字框右侧留出来给竖向滚动条的窄条
 NUM_LINES = 4           # 二进制数字框至少 4 行
 NUM_LINE_H = 9
 
@@ -184,8 +205,8 @@ def disc_index(i):
     return 0 if i >= 4 else i + 1
 
 
-def _tape_rows(data):
-    return max(1, (len(data) + TAPE_COLS - 1) // TAPE_COLS)
+def _tape_rows(data, cols=TAPE_COLS):
+    return max(1, (len(data) + cols - 1) // cols)
 
 
 def _scroll_bar(surf, track, total, visible):
@@ -196,9 +217,9 @@ def _scroll_bar(surf, track, total, visible):
 
 
 def _draw_binary_number(surf, box, data):
-    """二进制数字框：至少 4 行，超了右侧出滚动条、显示最后 4 行。"""
+    """二进制数字框：至少 4 行，右侧留给滚动条，剩下的宽度全用来排数字。"""
     text = binary_display(data, max_len=0)        # 框里给足 4 行，不必再截断
-    per = max(1, int((box.w - 4 - 7) / 4.0))     # 7 号字一个数字宽 4
+    per = max(1, int((box.w - 2 - TAPE_BAR_W) / 4.0))   # 7 号字一个数字宽 4
     # 尽量在 ":" 后面换行，一截数字不被劈开
     lines, cur = [], ""
     for seg in text.split(":"):
@@ -222,44 +243,44 @@ def _draw_binary_number(surf, box, data):
     for k, ln in enumerate(lines[-NUM_LINES:]):
         draw.text(surf, ln, box.x + 2, box.y + 2 + k * NUM_LINE_H, 7, draw.BLACK)
     if len(lines) > NUM_LINES:
-        _scroll_bar(surf, pygame.Rect(box.right - 8, box.y + 2, 6, box.h - 4),
+        _scroll_bar(surf, pygame.Rect(box.right - 2 - 6, box.y + 2, 6, box.h - 4),
                     len(lines), NUM_LINES)
 
 
 def draw_tape_panel(surf, x, y, data, binary=False, w=76, h=205):
-    """输入串纸带：编辑器那四个框共用同一套 1px 细框。
+    """输入串：上面一框放圆点、下面一框放二进制数字，两框同宽、中间就一条分隔线。
 
-    圆点列距 10、行距 14，框右侧留一条滚动条的位置；装不下就滚到看得见写字头，
-    圆点不会被下方的二进制数字框压住。binary 关在框底还有一块至少 4 行的数字框。
+    两个框右侧都留一条竖滚动条的窄条，剩下的宽度全给内容（列数按框宽现算，不在右边
+    白留一大块）；装不下就滚到看得见打印臂那一行，圆点不会被下面的数字框压住。
     """
     box = pygame.Rect(x, y, w, h)
     draw.field(surf, box)
-    inner = box.inflate(-2, -2)
     num = None
     if binary:
         nh = NUM_LINES * NUM_LINE_H + 4
-        num = pygame.Rect(inner.x + 2, inner.bottom - 2 - nh, inner.w - 8, nh)
-        draw.field(surf, num)
-    tape = pygame.Rect(inner.x + 1, inner.y + 1, inner.w - TAPE_BAR_W - 1,
-                       (num.top - 2 if num else inner.bottom) - (inner.y + 1))
-    rows = _tape_rows(data)
+        num = pygame.Rect(box.x, box.bottom - nh, box.w, nh)
+        draw.rect(surf, draw.FIELD_LINE, (num.x + 1, num.y, num.w - 2, 1))   # 中间就一条线
+    tape = pygame.Rect(box.x + 1, box.y + 1, box.w - 2 - TAPE_BAR_W,
+                       ((num.y - 1) if num is not None else (box.bottom - 1)) - (box.y + 1))
+    cols = max(1, tape.w // TAPE_GAP_X)
+    rows = _tape_rows(data, cols)
     vis = max(1, tape.h // TAPE_GAP_Y)
-    sc = max(0, rows - vis)                       # 滚到看得见写字头那一行
+    sc = max(0, rows - vis)                       # 滚到看得见打印臂那一行
     prev = surf.get_clip()
     surf.set_clip(tape)
-    for i in range(sc * TAPE_COLS, min(len(data), (sc + vis) * TAPE_COLS)):
-        col, row = i % TAPE_COLS, i // TAPE_COLS - sc
+    for i in range(sc * cols, min(len(data), (sc + vis) * cols)):
+        col, row = i % cols, i // cols - sc
         draw_symbol(surf, tape.x + col * TAPE_GAP_X, tape.y + row * TAPE_GAP_Y, data[i])
-    # 写字头：writehead.png 是 85x13 的高亮带 + 左端四色转盘，停在下一个空位
-    head = assets.image("Queue/writehead.png")
-    idx = min(len(data), 49)
-    hx, hy = idx % TAPE_COLS, idx // TAPE_COLS - sc
+    # 打印臂：四色转盘正压在下一个要打的位置上（盘心 = 圆点中心），臂往右铺开
+    idx = len(data)
+    hx, hy = idx % cols, idx // cols - sc
     if 0 <= hy < vis:
-        surf.blit(head, (tape.x + hx * TAPE_GAP_X, tape.y + hy * TAPE_GAP_Y - 2),
-                  (0, 0, 85, 13))
+        cx = tape.x + hx * TAPE_GAP_X + TAPE_DOT / 2.0
+        cy = tape.y + hy * TAPE_GAP_Y + TAPE_DOT / 2.0
+        draw.writehead(surf, cx, cy, max(1, tape.right - cx), TAPE_DOT)
     surf.set_clip(prev)
     if rows > vis:
-        _scroll_bar(surf, pygame.Rect(inner.right - TAPE_BAR_W + 2, tape.y, 6, tape.h),
+        _scroll_bar(surf, pygame.Rect(box.right - 2 - 6, tape.y + 1, 6, tape.h - 2),
                     rows, vis)
     if num is not None:
         _draw_binary_number(surf, num, data)
@@ -3010,8 +3031,7 @@ class LevelEditState(State):
             self.tape = test.accepts if test.mode == "output" else ""
 
     def push_symbol(self, letter):
-        if len(self.tape) >= 50:
-            return
+        # 串可以任意长（原版限 50 个，框装不下就滚）
         self.tape += letter
         if self.io_is_out == self.IN:
             self.commit_test()
