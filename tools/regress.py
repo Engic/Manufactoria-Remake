@@ -2555,6 +2555,97 @@ def bug_62_caret_clip():
     check("62", "描述框：超出一框内容的光标也裁在框里",
           all(c == BG for c in out2), out2[:3])
 
+def bug_63_save_level_order():
+    """BUG-63：存档里 solutions 的关卡次序乱（自定义关排在最前、官方关倒着来）；
+    自定义关删掉以后，名字还赖在 solutions 里，关卡列表里根本没这一关。"""
+    import json
+    from manufactoria.save import Save
+    from manufactoria.levels import CUSTOM_OFFSET, get as lv_get
+
+    path = os.path.join(os.path.dirname(TMP), "_regress_save63.json")
+    if os.path.exists(path):
+        os.remove(path)
+
+    sv = Save(path)
+    sv.unlocked = [0] * len(LEVELS)
+    sv.unlocked[0] = 1
+    sv.times, sv.parts, sv.solutions, sv.custom = {}, {}, {}, []
+    sv.scenes = [False] * 6
+
+    # 自定义关：槽 0 叫 Zeta，槽 3 叫 Alpha
+    sv.set_custom(0, custom.serialize("Zeta Level", "desc", custom.default_tests(), 8))
+    sv.set_custom(3, custom.serialize("Alpha Level", "desc", custom.default_tests(), 8))
+    custom.refresh(sv)
+
+    # 故意乱插：自定义关在前、官方关从大到小
+    sv.solutions = {}
+    for name in ("Zeta Level", "Alpha Level"):
+        sv.solutions[name] = [{"code": share.make(CUSTOM_OFFSET, "c12:6f3"), "ok": True}]
+    for lv in (LEVELS[5], LEVELS[3], LEVELS[0]):
+        sv.solutions[lv.name] = [{"code": share.make(lv.index, "c12:6f3"), "ok": True}]
+    sv.solutions["Ghost Level"] = [{"code": "c12:6f3", "ok": True}]     # 早就删干净的残渣
+    sv.write()
+
+    with open(path, "r", encoding="utf-8") as f:
+        d = json.load(f)
+    idx_of = {lv.name: lv.index for lv in LEVELS}
+    idx_of["Zeta Level"], idx_of["Alpha Level"] = CUSTOM_OFFSET, CUSTOM_OFFSET + 3
+    idx_of["Beta Level"] = CUSTOM_OFFSET + 3
+    keys = list(d["solutions"])
+    nums = [idx_of[k] for k in keys]
+    check("63", "落盘后 solutions 按关卡编号递增排列",
+          nums == sorted(nums), nums)
+    want = {LEVELS[i].name for i in (0, 3, 5)}
+    check("63", "官方关一条不少（0/3/5 那三关都在）", want <= set(keys), keys)
+    check("63", "已删自定义关的残渣（Ghost Level）被清掉",
+          "Ghost Level" not in keys, keys)
+    check("63", "自定义关排在官方关后面（槽 0 在槽 3 之前）",
+          keys.index(LEVELS[5].name) < keys.index("Zeta Level") < keys.index("Alpha Level"),
+          keys)
+
+    # 删掉槽 0 那一关：它的 solution 也得跟着消失（内存里、文件里都算）
+    sv.set_custom(0, "")
+    custom.refresh(sv)
+    check("63", "删掉自定义关：内存里的 solution 跟着没", "Zeta Level" not in sv.solutions,
+          list(sv.solutions))
+    with open(path, "r", encoding="utf-8") as f:
+        d2 = json.load(f)
+    check("63", "删掉自定义关：文件里也不留它", "Zeta Level" not in d2["solutions"],
+          list(d2["solutions"]))
+    check("63", "删掉槽 0 不影响槽 3 那一关的历史", "Alpha Level" in d2["solutions"],
+          list(d2["solutions"]))
+
+    # 同一个槽换成另一关：旧名字同样不许留
+    sv.set_custom(3, custom.serialize("Beta Level", "desc", custom.default_tests(), 8))
+    custom.refresh(sv)
+    with open(path, "r", encoding="utf-8") as f:
+        d3 = json.load(f)
+    check("63", "同槽换关：旧关名（Alpha Level）也清掉",
+          "Alpha Level" not in d3["solutions"], list(d3["solutions"]))
+
+    # 老存档读进来就带着乱次序与残渣：load 完就得是干净的，不用等下一次写
+    with open(path, "r", encoding="utf-8") as f:
+        raw = json.load(f)
+    raw["solutions"]["Beta Level"] = [{"code": share.make(CUSTOM_OFFSET + 3, "c12:6f3"),
+                                      "ok": True}]
+    raw["solutions"][LEVELS[0].name] = [{"code": "c12:6f3", "ok": True}]
+    raw["solutions"]["Dead Level"] = [{"code": "c12:6f3", "ok": True}]
+    raw["solutions"] = {k: raw["solutions"][k] for k in
+                        ["Dead Level", "Beta Level", LEVELS[0].name]}
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(raw, f, ensure_ascii=False)
+    sv2 = Save(path)
+    check("63", "读老存档也顺手收拾干净：残渣没了",
+          "Dead Level" not in sv2.solutions, list(sv2.solutions))
+    keys2 = list(sv2.solutions)
+    idx2 = [idx_of[k] for k in keys2]
+    check("63", "读老存档也是递增次序（残渣去掉，官方关在前）",
+          keys2 == [LEVELS[0].name, "Beta Level"] and idx2 == sorted(idx2),
+          (keys2, idx2))
+
+    if os.path.exists(path):
+        os.remove(path)
+
 def main():
     groups = [bug_01_malevo_reset, bug_02_empty_toast, bug_03_timeout, bug_04_garbage_tool,
               bug_05_drag_delete, bug_06_autosave, bug_07_success_dead_zone,
@@ -2576,7 +2667,8 @@ def main():
               bug_54_editor_polish, bug_55_tape_panel_binary,
               bug_56_tape_boxes, bug_57_tape_polish,
               bug_58_arm_lines_and_drag, bug_59_editor_fields,
-              bug_60_test_list_scroll, bug_61_scrollbar_style, bug_62_caret_clip]
+              bug_60_test_list_scroll, bug_61_scrollbar_style, bug_62_caret_clip,
+              bug_63_save_level_order]
     for fn in groups:
         print("\n== %s ==" % fn.__name__)
         try:

@@ -75,6 +75,7 @@ class Save:
         if isinstance(st, dict):
             self.settings.update({k: st[k] for k in DEFAULT_SETTINGS if k in st})
         self._upgrade_solutions()
+        self._tidy()                           # 老存档里可能留着已删自定义关的残渣
 
     def _reset(self):
         """回到刚开局的状态（只动会在存档里出现的那几项）。"""
@@ -83,6 +84,35 @@ class Save:
         self.times, self.parts, self.solutions = {}, {}, {}
         self.scenes, self.custom = [], []
         self.settings = dict(DEFAULT_SETTINGS)
+
+    # ---- 关卡与 solutions 的对齐 ----
+    def _index_of(self):
+        """关名 → 关卡编号：官方关用 `LEVELS` 的顺序，自定义关用 `CUSTOM_OFFSET + 槽位`。"""
+        idx_of = {lv.name: lv.index for lv in LEVELS}
+        for slot, code in enumerate(self.custom_codes()):
+            spec = custom.parse(code) if code else None
+            if spec:
+                idx_of.setdefault(spec[0].replace("_", " "), CUSTOM_OFFSET + slot)
+        return idx_of
+
+    def _tidy(self):
+        """把 `solutions` 收拾干净：删掉已经不存在了的关（自定义关被删/被换掉时最容易留渣），
+        再按关卡编号递增排序，存档里读起来就是 1、2、3… 一路往下。
+
+        只认「官方关 + 现在还在的自定义关」这两个来源，别的名字一律算残渣。
+        """
+        idx_of = self._index_of()
+        for name in [n for n in self.solutions if n not in idx_of]:
+            self.solutions.pop(name, None)
+            self.times.pop(name, None)
+            self.parts.pop(name, None)
+        order = sorted(self.solutions, key=lambda n: (idx_of[n], n))
+        self.solutions = {n: self.solutions[n] for n in order}
+        for attr in ("times", "parts"):         # 这两张表也跟着排，存档读起来一顺到底
+            d = getattr(self, attr)
+            known = sorted((n for n in d if n in idx_of), key=lambda n: (idx_of[n], n))
+            rest = [n for n in d if n not in idx_of]
+            setattr(self, attr, {n: d[n] for n in known + rest})
 
     def _upgrade_solutions(self):
         """老存档一关只存一条（裸机器码或分享串，没有 `?lvl=n&code=` 的也有）。
@@ -148,6 +178,7 @@ class Save:
         return share.code_of(entry.get("code", "")) if entry else ""
 
     def write(self):
+        self._tidy()
         data = {
             "version": "1.30l",
             "settings": dict(DEFAULT_SETTINGS, **self.settings),
