@@ -16,7 +16,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import pygame  # noqa: E402
 
-from manufactoria import custom, draw  # noqa: E402
+from manufactoria import assets, custom, draw  # noqa: E402
 from manufactoria.engine import TIMEOUT, Bot, run as engine_run  # noqa: E402
 from manufactoria.game import Game  # noqa: E402
 from manufactoria.levels import BONUS_OFFSET, LEVELS  # noqa: E402
@@ -633,6 +633,120 @@ def bug_33_end_state():
     check("33", "从书架进来回书架", isinstance(g.state, TabState), type(g.state).__name__)
 
 
+# ---------------------------------------------------------------- 高清素材 / 光标
+
+COMPONENTS = ["belt_l", "belt_r", "belt_u", "belt_d", "pipe", "shaft",
+              "push_b_l", "push_r_l", "push_g_l", "push_y_l",
+              "pull_rb_l", "pull_rb_r", "pull_gy_l", "pull_gy_r"]
+CURSOR_SLOTS = ["x", "clenched_hand", "open_hand", "select_cursor", "move_sprite"]
+
+
+def bug_35_hdpack_components():
+    """BUG-35：定稿的元件图停在 shots/design/ 里，从没进过 hdpack（游戏里还是 1 倍放大）。
+
+    钉住两件事：manifest 里有条目、帧排布与原版逐像素对得上（f 一致才不会被拉伸）。
+    """
+    import json
+    import os
+
+    from PIL import Image
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    with open(os.path.join(root, "hdpack", "manifest.json"), encoding="utf-8") as fh:
+        man = json.load(fh)
+    bad, stats = [], {}
+    for name in COMPONENTS:
+        rel = "Components/" + name + ".png"
+        if rel not in man:
+            bad.append(rel + " 没进包")
+            continue
+        f, aw, ah = man[rel]
+        p = os.path.join(root, "hdpack", rel)
+        w, h = Image.open(p).size
+        if abs(f - 34.13333) > 1e-4 or abs(w / float(aw) - f) > 1e-3 or abs(h / float(ah) - f) > 1e-3:
+            bad.append("%s f=%s %dx%d" % (rel, f, w, h))
+        with Image.open(os.path.join(root, "assets", rel)) as a:
+            if (aw, ah) != a.size:
+                bad.append("%s 逻辑尺寸不对 %s" % (rel, (aw, ah)))
+        stats[name] = (w, h)
+    check("35", "14 个元件全部进了 hdpack 且倍率一致", not bad, bad[:3])
+    check("35", "传送带拼回原版帧条（竖 512x2560 / 横 2560x512）",
+          stats.get("belt_l") == (512, 2560) and stats.get("belt_u") == (2560, 512),
+          (stats.get("belt_l"), stats.get("belt_u")))
+    check("35", "入口 8 帧 4x2、出口 6 帧 3x2",
+          stats.get("pipe") == (2048, 1024) and stats.get("shaft") == (1536, 1024),
+          (stats.get("pipe"), stats.get("shaft")))
+
+
+def bug_36_cursor_states():
+    """BUG-36：五个鼠标形象得按原版的时机切换（拿件 / 不可放置 / 准星 / 移动 / 指向）。"""
+    g = new_game()
+    b = open_level(g, 0)
+    b.board.put(12, 6, Belt(DOWN))
+    b.board.put(12, 7, Belt(DOWN))
+
+    g.mouse = (0, 235)                                    # 盘面外
+    check("36", "盘面外是指向手", b.cursor_name() == "point", b.cursor_name())
+
+    g.mouse = center((12, 6))                             # 选中工具压在有件的格子
+    check("36", "选择工具压在件上仍是准星", b.cursor_name() == "select", b.cursor_name())
+
+    b.tool = Belt                                         # 手里拿着件
+    g.mouse = center((12, 8))                             # 盘上的空格
+    check("36", "拿着件压在空格上是抓握", b.cursor_name() == "clench", b.cursor_name())
+
+    g.mouse = center((12, 6))                             # 拿着件压在已占用的格子上
+    check("36", "占用的格子显示不可放置", b.cursor_name() == "x", b.cursor_name())
+
+    b.tool = "select"
+    b.set_selection([(12, 6)])
+    g.mouse = center((12, 6))
+    check("36", "压在自己选中的格子是整组移动", b.cursor_name() == "move", b.cursor_name())
+    g.mouse = center((12, 8))
+    check("36", "选择工具空处是准星", b.cursor_name() == "select", b.cursor_name())
+    b.settle_selection()
+
+    # 真走一遍 game.draw()：光标是叠在界面上的最后一层，得真的落到鼠标位置上
+    g2 = new_game()
+    open_level(g2, 0)
+    g2.mouse = (150, 120)
+    g2.headless = True                        # 先要一张「没有光标」的底片
+    g2.draw()
+    before = region_bytes(g2, (135, 105, 40, 40))
+    g2.headless = False                       # draw() 里只有窗口模式才叠光标
+    g2.draw()
+    after = region_bytes(g2, (135, 105, 40, 40))
+    check("36", "draw() 把光标贴在鼠标点上",
+          sum(1 for x, y in zip(before, after) if x != y) > 200,
+          sum(1 for x, y in zip(before, after) if x != y))
+
+
+def bug_37_cursor_hotspots():
+    """BUG-37：光标热点必须落在图里的可见像素上（否则点哪都不对），手型热点在指尖。"""
+    import os
+
+    from manufactoria import cursors
+    bad = []
+    for name in cursors.SHEET:
+        img, hx, hy = cursors._prep(name, 3.0)
+        w, h = img.get_size()
+        if not (0 <= hx < w and 0 <= hy < h):
+            bad.append((name, "热点出界", (hx, hy), (w, h)))
+            continue
+        r = img.get_bounding_rect(min_alpha=40)
+        if not r.collidepoint(int(hx), int(hy)):
+            bad.append((name, "热点落在空白处", (hx, hy), tuple(r)))
+    check("37", "五个光标的热点都在实体上", not bad, bad)
+
+    # 手型：热点必须在整张图的上沿附近（指尖 / 指节），不是正中
+    img, hx, hy = cursors._prep("point", 3.0)
+    check("37", "指向手热点在指尖（上沿）", hy < img.get_height() * 0.35, (hx, hy))
+
+    g = new_game()
+    check("37", "光标素材都在 hdpack 里", all(
+        os.path.exists(os.path.join(assets.HD_DIR, "UI", n + ".png"))
+        for n in CURSOR_SLOTS), CURSOR_SLOTS)
+
+
 def main():
     groups = [bug_01_malevo_reset, bug_02_empty_toast, bug_03_timeout, bug_04_garbage_tool,
               bug_05_drag_delete, bug_06_autosave, bug_07_success_dead_zone,
@@ -643,7 +757,8 @@ def main():
               bug_22_window_aspect, bug_23_rigid_rotate, bug_24_rotate_revert,
               bug_25_move_blocked, bug_26_ctrl_select, bug_27_undo_atomic,
               bug_28_failure_right_label, bug_29_no_retry, bug_30_puller_swap,
-              bug_31_android_judge, bug_32_share_string, bug_33_end_state]
+              bug_31_android_judge, bug_32_share_string, bug_33_end_state,
+              bug_35_hdpack_components, bug_36_cursor_states, bug_37_cursor_hotspots]
     for fn in groups:
         print("\n== %s ==" % fn.__name__)
         try:

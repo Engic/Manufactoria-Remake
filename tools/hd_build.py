@@ -74,6 +74,10 @@ def source_for(rel):
         cands.append(os.path.join(HD, "gen", "bg", "failure.png"))   # 三张等高圆角卡片，4 倍现画
     if kind == "UI":
         cands.append(os.path.join(HD, "gen", "ui", name + ".png"))
+    if kind == "Components":
+        # 盘面元件（传送带 / 写入器 / 分支器 / 出入口）：tools/hd_merge_design.py 出的成品，
+        # 帧排布已经按原版拼好（belt 竖条 512x2560、pipe 8 帧 4x2 …），这里直接整张照搬
+        cands.append(os.path.join(HD, "gen", "comp", name + ".png"))
     if kind == "UI" and name in MENU_ICONS:
         cands.append(os.path.join(HD, "gen", "menu", name + ".png"))
     if rel in TEXTED:

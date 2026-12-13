@@ -33,10 +33,9 @@ python main.py                       # 自己环境里装了 pygame 也可以
 按 3 倍直接落到屏幕像素上，所以 `hdpack/` 里的高清素材能出细节，其余素材仍是原样最近邻放大
 （观感与像素版一致）。细节见 `hd/README.md` 第六批。
 
-不想装 Python 的话，直接发 `dist\Manufactoria.exe` 给人（14.7 MB 单文件，素材和解释器
-都在里面，对方双击就能玩）；存档会生成在 exe 旁边。打包细节见 `packaging\打包说明.md`。
-注意：**现有那个 exe 是美化前打的**，不含 `hdpack`。`spec` 和 `build_exe.ps1` 已经改好，
-下次重打包出来的就是带高清素材的版本。
+不想装 Python 的话，直接发 `dist\Manufactoria.exe` 给人（24.8 MB 单文件，素材、`hdpack`
+和解释器都在里面，对方双击就能玩）；存档会生成在 exe 旁边。打包细节见 `packaging\打包说明.md`。
+这个 exe 是 `v1.5.0` 重打的，**已经带上高清素材包**（传送带 / 写入器 / 分支器 / 出入口 / 光标都在里面）。
 
 ## 操作
 
@@ -119,15 +118,19 @@ manufactoria/
   engine.py             无头引擎：跑机器、恶意引擎分块扫描
   save.py               存档
   states.py             全部界面状态机
+  cursors.py            鼠标形象（指向 / 抓握 / 不可放置 / 准星 / 整组移动）
   game.py               窗口、缩放、主循环、剪贴板、--shot
+hdpack/                 高清素材包（tools/hd_build.py 从 hd/ 生成，manifest.json 记倍率）
 assets/                 原版素材（Components / Robots / UI / Queue / Backgrounds / Slides / sound）
 ref/                    官方源码副本（对照用，不参与运行）
 tools/selftest.py       语义与关卡自检
 tools/uitest.py         界面联动自检（合成鼠标/键盘事件）
 tools/regress.py        历史 bug 回归（每个出过的 bug 一条，编号见 TESTING.md）
 tools/run_tests.py      四套一键跑
+tools/hd_build.py       把 hd/ 各批高清素材镜像成 hdpack/
+tools/hd_merge_design.py 把 shots/design/ 的设计稿拼成原版帧排布送进 hd/gen/
 tools/shots.py          生成流程截图
-shots/                  截图
+shots/                  截图（design/ 是元件与光标的设计稿）
 ```
 
 ## 自检
@@ -136,7 +139,7 @@ shots/                  截图
 .\.venv\Scripts\python.exe tools\run_tests.py   # 四套全跑（改完代码必须跑这个）
 .\.venv\Scripts\python.exe tools\selftest.py    # 31 关表 / 元件语义 14 项 / 8191 条串端到端
 .\.venv\Scripts\python.exe tools\uitest.py      # 48 项界面联动（菜单→建造→放件→跑→成败→帮助→编辑器）
-.\.venv\Scripts\python.exe tools\regress.py     # 33 组历史 bug 回归（BUG-01…BUG-33）
+.\.venv\Scripts\python.exe tools\regress.py     # 36 组历史 bug 回归（BUG-01…BUG-37）
 .\.venv\Scripts\python.exe tools\shots.py       # 重新出 7 张流程截图
 ```
 
@@ -277,18 +280,29 @@ API，而且原版是 Flash Player 时代的 AS3，这条路比读源码更不�
 
 ## 版本管理
 
-当前版本：**`v1.4.1-qcartoon` 测试策略节点** —— 在 `v1.4.0` 封版基线上把**自动测试策略**立成项目硬规矩
-（见 `TESTING.md`）：任何出过的 bug 都要有用例钉住、改完代码四套全跑、改到功能就同步改用例。
-本节点新增 `tools/regress.py`（33 组 `BUG-nn` 历史 bug 回归，含像素级与端到端判定断言）与
-`tools/run_tests.py`（一键四套），并修掉一处新查出的解析缺陷：分享串 `code=c11:6f3;`
-（前面没有 `?`/`&`）以前被整串当成机器码。
-上一节点 `v1.4.0-qcartoon` 是 `v1.3` 系列的封版：31 个关卡图标按原版像素重画成 Q 版卡通，
-界面图标第二次统一重做，三个开关改成原版的"旋钮 + 双色指示灯"，返回键铺满所有界面左下角，
-失败判决页三栏等高、圆角按 4 倍现画、标签与正文统一由代码排版；盘面交互补齐原版手感
-（进盘面默认选择工具、点选/拖放/框选整组平移、WASD 与手持件同一套绝对朝向），
-并加了 undo / redo、隐藏关按原版条件出现。
-盘面上还没换掉的那批**元件与光标图**（传送带、写入器、分支器、出入口、5 个鼠标形象）
-已在 `shots/design/` 定稿，从下一个 patch 起分批并入 `hdpack`。
+当前版本：**`v1.5.0-qcartoon` 元素材节点** —— 盘面上那批定稿的元件与鼠标形象正式并入。
+
+本节点美化了这些图标（全部 512px，`f = 512/15 ≈ 34.13333`，与原版 15px 格同倍率）：
+
+- **传送带** 4 朝向外加 5 帧动画：45° 人字纹，一格内 4 个人字周期（128px 严格等距），
+  履带面按 1/5 节距循环滚动，格与格、帧与帧之间都接得上；
+- **写入器** 蓝 / 红 / 绿 / 黄四色：蛋形底板 + 带中心孔的四格色盘（红左上、蓝右上、黄左下、绿右下），
+  左端一个纯黑钝角等腰三角形箭头，没有多余箭杆；
+- **分支器** 蓝红 / 绿黄 × 左右两种：三根等长箭头（直行灰、上下分色）+ 中央枢纽，
+  右侧黑色输入圆筒直通中心（以前断在盘外）；
+- **机器人入口**（8 帧光圈收拢：第 0 帧关闭、第 7 帧全开）与 **出口**（6 帧）；
+- **5 个鼠标形象**：指向（用户线稿「指示」）、抓握（用户线稿「抓握」，抓握的手背那张）、
+  不可放置 X、选区准星、整组移动；
+
+其中光标是新代码：系统箭头藏起来，`manufactoria/cursors.py` 每帧把当前图按屏幕倍率贴到鼠标点上，
+热点落在指尖（手型）或图形中心（X / 准星 / 移动），状态切换照原版 `BuildState.updateCursor` +
+`SelectTool` 的时机。元件图靠 `tools/hd_merge_design.py` 拼回原版帧排布，`tools/hd_build.py`
+镜像进 `hdpack/`，游戏侧一行没改（`f` 与逻辑尺寸都由 manifest 算）。
+
+上一节点 `v1.4.1-qcartoon` 立起了自动测试规矩（`TESTING.md`：出过的 bug 都要有用例钉住、
+改完四套全跑、改到功能就同步改用例），新增 `tools/regress.py` 与 `tools/run_tests.py`。
+再往前 `v1.4.0-qcartoon` 是 `v1.3` 系列的封版：31 个关卡图标、界面图标、旋钮与双色指示灯、
+失败判决页三栏重排、盘面交互与 undo / redo。
 
 > **发布流程**：每个补丁都要提交、升 patch 号（`1.3.21` → `1.3.22` …）、打标签；
 > **但不重打包 `exe`**——`dist\Manufactoria.exe` 只在升次版本（`1.3` → `1.4`）时重出一次。
@@ -329,6 +343,7 @@ API，而且原版是 Flash Player 时代的 AS3，这条路比读源码更不�
 | `v1.3.28-qcartoon` | 两组按钮节距统一成 24（16 图标 + 8 缝）：CW 80 / Flip 104 / CCW 128、Undo 160 / Redo 184，组间留 32；playtest 里的点击坐标同步更新 |
 | `v1.4.0-qcartoon` | **次版本节点（封版，代码与 `v1.3.28` 一致）**：`v1.3` 这条 Q 版卡通风的连续美化到此结束，之后开 `1.4` 系列专做**盘面元件与鼠标光标**的高清化。此版不含新素材，只为给下一批资源一个干净的对照基线；按发布流程，`exe` 在 `1.4` 系列里重新打一次 |
 | `v1.4.1-qcartoon` | **自动测试策略落地**：新增 `TESTING.md`（三条硬规则 + bug→用例登记表 + 例外清单）、`tools/regress.py`（33 组历史 bug 回归）、`tools/run_tests.py`（一键四套）；修 `parse_share_string` 不认不带 `?`/`&` 的 `code=` 串（BUG-32） |
+| `v1.5.0-qcartoon` | **次版本节点（元素材并入）**：传送带 4 向×5 帧、写入器 4 色、分支器 4 张、出入口（8/6 帧）、5 个鼠标形象全部 512px 并入 `hdpack`；新增 `manufactoria/cursors.py`（系统箭头藏掉、自己画、热点在指尖）与 `tools/hd_merge_design.py`；`regress` 加 BUG-35/36/37 |
 
 - 仓库在 2026-12-13 初始化，`v1.0.0-original` 是"美化前"的完整基线。
 - `v1.1.0-hd` 换掉的东西：主菜单 5 个按钮图标、10 个 AI 重绘机器人、10 张书架签条、

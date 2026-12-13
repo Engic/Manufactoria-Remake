@@ -24,6 +24,76 @@
 320,
 240
 ],
+"Components/belt_d.png": [
+34.13333,
+75,
+15
+],
+"Components/belt_l.png": [
+34.13333,
+15,
+75
+],
+"Components/belt_r.png": [
+34.13333,
+15,
+75
+],
+"Components/belt_u.png": [
+34.13333,
+75,
+15
+],
+"Components/pipe.png": [
+34.13333,
+60,
+30
+],
+"Components/pull_gy_l.png": [
+34.13333,
+15,
+15
+],
+"Components/pull_gy_r.png": [
+34.13333,
+15,
+15
+],
+"Components/pull_rb_l.png": [
+34.13333,
+15,
+15
+],
+"Components/pull_rb_r.png": [
+34.13333,
+15,
+15
+],
+"Components/push_b_l.png": [
+34.13333,
+15,
+15
+],
+"Components/push_g_l.png": [
+34.13333,
+15,
+15
+],
+"Components/push_r_l.png": [
+34.13333,
+15,
+15
+],
+"Components/push_y_l.png": [
+34.13333,
+15,
+15
+],
+"Components/shaft.png": [
+34.13333,
+45,
+30
+],
 "Robots/academician.png": [
 34.13333,
 15,
@@ -214,6 +284,11 @@
 20,
 20
 ],
+"UI/clenched_hand.png": [
+36.55556,
+9,
+14
+],
 "UI/cog.png": [
 8.0,
 20,
@@ -324,10 +399,20 @@
 9,
 9
 ],
+"UI/move_sprite.png": [
+32.0,
+16,
+16
+],
 "UI/new.png": [
 8.0,
 20,
 20
+],
+"UI/open_hand.png": [
+36.55556,
+9,
+14
 ],
 "UI/output_tab.png": [
 8.0,
@@ -393,6 +478,11 @@
 8.0,
 15,
 15
+],
+"UI/select_cursor.png": [
+32.0,
+16,
+16
 ],
 "UI/select_icon.png": [
 8.0,
@@ -475,7 +565,7 @@
 20
 ],
 "UI/x.png": [
-8.0,
+46.54545,
 11,
 11
 ],

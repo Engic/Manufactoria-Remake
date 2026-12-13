@@ -176,6 +176,10 @@ class State:
     def draw(self, surf):
         pass
 
+    def cursor_name(self):
+        """要画哪个鼠标形象（见 cursors.SHEET）。默认是指向手。"""
+        return "point"
+
     # 便捷：把按钮列表画出来并返回被点的按钮
     def draw_buttons(self, surf, mouse):
         hit = None
@@ -527,6 +531,31 @@ class BuildState(State):
     def cell_at(self, pos):
         x, y = pos[0] // GRID, pos[1] // GRID
         return (x, y) if self.board.in_bounds(x, y) else None
+
+    def cursor_name(self):
+        """照原版 BuildState.updateCursor + SelectTool 的优先级挑光标。
+
+        - 正在框选 / 拖放整组 / 刚体转过的件还提在手上 → 抓握
+        - 选择工具：格子外是指向手，压在自己选中的格子上是整组移动，其余是准星
+        - 删格工具与拿着件：压在有元件的格子上（出入口除外）→ 不可放置
+        - 拿着件压在空格上 → 抓握；其余 → 指向手
+        """
+        if self.drag or self.sel_carry is not None:
+            return "clench"
+        cell = self.cell_at(self.app.mouse)
+        occ = self.board.get(*cell) if cell else None
+        solid = occ is not None and not isinstance(occ, (Source, Destination))
+        if self.tool == "select":
+            if cell is None:
+                return "point"
+            if self.sel and cell in self.sel:
+                return "move"
+            return "select"
+        if solid:
+            return "x"
+        if self.tool is None:                 # 删除模式，空格子上没什么可指
+            return "point"
+        return "clench" if cell else "point"
 
     def select_tool(self, cls):
         if self.tool is cls and cls != "select":

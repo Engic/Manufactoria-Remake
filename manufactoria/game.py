@@ -6,7 +6,7 @@ import sys
 
 import pygame
 
-from . import assets, audio, clipboard, custom, draw
+from . import assets, audio, clipboard, cursors, custom, draw
 from .levels import LEVELS, get as get_level
 from .save import Save
 from .states import BuildState, IntroState, MenuState, W, H
@@ -147,6 +147,7 @@ class Game:
                 pygame.display.set_icon(assets.bg("Manufactoria-icon.png").surf)
             except (pygame.error, OSError):
                 pass
+            cursors.hide_system()             # 系统箭头换成自己画的光标
         # 不再有 320x240 的中间小画布：所有绘制按 view 的比例直接落到屏幕像素上，
         # 高清素材才能真正显示出来（见 draw.Canvas）。
         self.raw_size = self.screen.get_size()   # 用户上一次报来的原始窗口尺寸（未夹）
@@ -352,6 +353,9 @@ class Game:
         if not getattr(self, "headless", False):
             self.screen.fill((0, 0, 0))         # 视口以外是黑边
         self.state.draw(self.canvas)
+        # 鼠标形象自己画（原版那五个光标）；窗口里系统箭头要藏掉，否则两个叠在一起
+        if not getattr(self, "headless", False):
+            cursors.draw(self.canvas, self.state.cursor_name(), self.mouse)
         draw.flush(self.view_surf)
         if pygame.display.get_surface() is not None and not getattr(self, "headless", False):
             pygame.display.flip()
