@@ -138,24 +138,31 @@ def draw_tape(surf, x, y, data, rows=10):
     """纸带：一行 5 个符号，间距 15，行高 20（原版 GAP_X/GAP_Y/OFF_X/OFF_Y）。"""
     for i, sym in enumerate(data[:rows * 5]):
         line, pos = divmod(i, 5)
-        draw_symbol(surf, x + 3 + pos * 15, y + 12 + line * 20, sym)
+        draw_symbol(surf, x + 3 + pos * 15, y + 4 + line * 20, sym)
 
 
 def draw_tape_panel(surf, x, y, data, binary=False):
-    surf.blit(assets.image("Queue/tape_engine.png"), (x, y))
+    """输入串纸带：和编辑器另外三个框同一个细边框，符号从框内 3px 处开始排。
+
+    原版用的是 tape_engine + shadowmask 两张图，自带很宽的边和阴影带，跟旁边的
+    输入框/列表/描述框一起看是四种不同风格；这里改成一个统一框，边窄了、留白也均。
+    """
+    box = pygame.Rect(x, y, 76, 205)            # 下沿留到 y+205，页签从 y+215 起，不压框
+    draw.field(surf, box)                       # 与另三个框完全一致的 1px 边框
+    inner = box.inflate(-2, -2)                 # 内容一律裁在边框里侧，不压住那 1px 边框
+    prev = surf.get_clip()
+    surf.set_clip(inner)
     draw_tape(surf, x, y, data)
-    # 写字头：writehead.png 是 3 帧 85x13 的盖戳动画，停在最后一个符号后面
+    # 写字头：writehead.png 是 3 帧 85x13 的盖戳动画（一条高亮带 + 左端的四色转盘），
+    # 停在最后一个符号后面，右端超出的部分由上面的裁剪砍掉
     head = assets.image("Queue/writehead.png")
     idx = min(len(data), 49)
     hx = (idx % 5) * 15 + 2
-    hy = (idx // 5) * 20 + 10
-    prev = surf.get_clip()
-    surf.set_clip(pygame.Rect(x, y, 76, 213))
+    hy = (idx // 5) * 20 + 6
     surf.blit(head, (x + hx, y + hy), (0, 0, 85, 13))
-    surf.set_clip(prev)
-    surf.blit(assets.image("Queue/shadowmask.png"), (x - 16, y + 7))   # 遮罩按原版最后画
     if binary:
-        surf.blit(assets.image("Queue/binaryBox.png"), (x + 5, y + 198))
+        surf.blit(assets.image("Queue/binaryBox.png"), (x + 5, y + 187))
+    surf.set_clip(prev)
 
 
 def mini_tape(surf, x, y, s):
@@ -1596,11 +1603,13 @@ class RunState(State):
         tests.extend(self.level.tests)
         self.tests = tests
         self.test_no = 0
-        # 左下角让出 (5,215) 给「返回」，滑块右移到 30
-        self.slider = SliderBar(30, 215)     # 原版默认 sliderPos=4 → timeScale 1.0
+        # 左下角：返回 (5..25) + 速度条 (28..73) + 暂停键 (73..93)。
+        # 13x13 盘面的纸边从 x=95 起，所以这一串到 93 为止，跟棋盘留 2px 不碰着；
+        # 暂停键紧贴速度条右端，中间不留空。
+        self.slider = SliderBar(28, 215)     # 原版默认 sliderPos=4 → timeScale 1.0
         self.back = draw.Button((5, 215, 20, 20), assets.ui("back.png"), "Back!",
                                 "Back to the machine! (ESC!)")
-        self.pause_rect = pygame.Rect(78, 215, 20, 20)
+        self.pause_rect = pygame.Rect(73, 215, 20, 20)
         self._speed = 4                      # 暂停前记下的档位，继续时还原
         self.tooltip = draw.Tooltip()
         self._pressed = False
@@ -1707,7 +1716,7 @@ class RunState(State):
             runner.draw(surf, self.app.frame)
         # 原版 RunState 底部：只有速度滑块和暂停按钮，没有别的字
         self.slider.draw(surf)
-        surf.blit(assets.ui("pause.png" if self.slider.scale > 0 else "play.png"), (78, 215))
+        surf.blit(assets.ui("pause.png" if self.slider.scale > 0 else "play.png"), (73, 215))
         self.back.draw(surf, self.app.mouse)
         self.tooltip.draw(surf, self.app.mouse)
 
@@ -1719,6 +1728,9 @@ class InputState(State):
 
     进界面时滑块在最左（暂停），右侧四个色按钮（热键 1–4）往纸带尾部 push，
     灰色的那个把最后一个符号删掉；速度照样能拖。机器人跑到终点或撞死就自动停。
+
+    左下第三个按钮是 Reset（不是 Run 界面那个暂停键）：把机器人送回入口重新跑，
+    纸带上**没吃完的**符号原样留着，速度也不动。
     """
 
     SYMBOLS = [(BLUE, "blue_up.png"), (RED, "red_up.png"),
@@ -1731,11 +1743,11 @@ class InputState(State):
         self.board = app.board.clone()
         self.runner = Runner(self.board, "")
         self.runner.sprite = assets.robot_icon(self.level.robot)
-        self.slider = SliderBar(30, 215, 0)     # 原版 InputState 用 SliderBar(3,215,0)：一开始停着
+        # 和 Run 界面同样的左下一串：返回 + 速度条 + 紧贴的按钮（这里是 Reset）
+        self.slider = SliderBar(28, 215, 0)     # 原版 InputState 一开始停在最左
         self.back = draw.Button((5, 215, 20, 20), assets.ui("back.png"), "Back!",
                                 "Back to the machine! (ESC!)")
-        self.pause_rect = pygame.Rect(78, 215, 20, 20)
-        self._speed = 4                        # 暂停前记下的档位，继续时还原
+        self.reset_rect = pygame.Rect(73, 215, 20, 20)
         self.tooltip = draw.Tooltip()
         self._pressed = False
         self.buttons = []
@@ -1747,13 +1759,9 @@ class InputState(State):
         self.buttons.append((pygame.Rect(304, y_grey, 16, 16), None,
                              draw.symbol_disc(0, 16), 5))
 
-    def _toggle_pause(self):
-        """暂停/继续：不动界面，只把 timescale 归零/还原。"""
-        if self.slider.scale > 0:
-            self._speed = self.slider.scale
-            self.slider.halt()
-        else:
-            self.slider.set_scale(self._speed)
+    def _reset(self):
+        """Reset：机器人回入口重跑，纸带上没吃完的符号留着，速度档位不动。"""
+        self._restart()
 
     def _restart(self):
         """机器跑完了还接着按键：带着现在的纸带重新放一个机器人，接着跑。"""
@@ -1768,7 +1776,7 @@ class InputState(State):
                 self.app.set_state(BuildState(self.app, self.index))
                 return
             if e.key == pygame.K_SPACE:
-                self._toggle_pause()
+                self._reset()
                 return
             if pygame.K_1 <= e.key <= pygame.K_5:
                 self._feed(e.key - pygame.K_0)
@@ -1776,8 +1784,8 @@ class InputState(State):
             if self.back.rect.collidepoint(self.app.mouse):
                 self.app.set_state(BuildState(self.app, self.index))
                 return
-            if self.pause_rect.collidepoint(self.app.mouse):
-                self._toggle_pause()
+            if self.reset_rect.collidepoint(self.app.mouse):
+                self._reset()
                 return
             for rect, color, _png, hot in self.buttons:
                 if rect.collidepoint(self.app.mouse):
@@ -1808,9 +1816,9 @@ class InputState(State):
         target = None
         if self.slider.rect.collidepoint(self.app.mouse):
             target = _Desc(self.slider.describe(False), self.slider.describe(True))
-        elif self.pause_rect.collidepoint(self.app.mouse):
-            target = _Desc("Pause!" if self.slider.scale > 0 else "Resume!",
-                           "Pause the machine, or set it going again! (Space!)")
+        elif self.reset_rect.collidepoint(self.app.mouse):
+            target = _Desc("Reset!", "Send the robot back to the entrance, "
+                                     "keeping what's left of the string! (Space!)")
         elif self.back.rect.collidepoint(self.app.mouse):
             target = _Desc("Back!", "Back to the machine! (ESC!)")
         else:
@@ -1833,7 +1841,7 @@ class InputState(State):
         draw_tiles(surf, self.board, self.app.frame)
         self.runner.draw(surf, self.app.frame)
         self.slider.draw(surf)
-        surf.blit(assets.ui("pause.png" if self.slider.scale > 0 else "play.png"), (78, 215))
+        surf.blit(assets.ui("rreset_button.png"), (73, 215))
         self.back.draw(surf, self.app.mouse)
         for rect, _color, disc, hot in self.buttons:
             surf.blit(disc, rect.topleft)
@@ -2766,13 +2774,14 @@ class LevelSelectState(State):
 class LevelEditState(State):
     """原版 LevelEditState：名字、描述、盘面大小、二进制开关、最多 8 条测试、纸带输入。
 
-    版面照原版重排过（2026-12）：上方名字框与下面两个框的外边界同宽 (5,10,200,22)；
-    描述框 (5,38,97,90) 与测试列表 (108,38,97,90) 同 y、同高、同宽；两个开关
-    Normal/Binary (38,167)、Filter/Output (141,167) 在同一横线上，各自落在所属框
-    正下方；± 在 (12,141)/(84,141) 与 (115,141)/(188,141)，标签行 y=129；
-    Reject/Accept 开关仍按 AS3 在 (260,120)；纸带 (240,10)；五个符号按钮
-    (207, 20+30i) 换成 Writer 转盘的样子；Input!/Output! 页签 (240,215)/(295,215)；
-    左下 Cancel/Test/Save 在 (5,215)/(30,215)/(55,215)。
+    版面（2026-12 重排）：名字框 (5,10,200,22) 与下面两个框的外边界同宽；描述框
+    (5,38,97,90) 与测试列表 (108,38,97,90) 同 y、同高、同宽，四个框共用同一套 1px
+    细边框；两个开关 Normal/Binary、Filter/Output 落在同一条横线 y=176 上，各在自己
+    框的正下方，Reject/Accept 开关（只有 Output+Filter 时才出现，那时纸带不画）也放在
+    y=176，三个开关的说明文字自然同高；两组 ± 都只留出「比两位数字略宽」的空当，
+    标签行 y=129、± 行 y=141；纸带 (240,10) 76x213；五个符号按钮 (207, 20+30i) 是
+    Writer 转盘的样子；Input!/Output! 页签 (240,215)/(296,215) 左右对称；左下
+    Cancel/Test/Save 在 (5,215)/(30,215)/(55,215)。
     """
 
     IN, OUT = False, True
@@ -2791,30 +2800,34 @@ class LevelEditState(State):
         self.desc_field = widgets.TextField(
             (5, 38, 97, 90), lv.desc if lv else "Level description!", size=8, multiline=True)
         self.dim = lv.dim if lv else 13
-        self.binary = widgets.Dial(38, 167, "Normal", "Binary", on=bool(lv and lv.binary), lamps="bg")
+        self.binary = widgets.Dial(38, 176, "Normal", "Binary", on=bool(lv and lv.binary), lamps="bg")
         self.io = ([t.copy() for t in lv.io] if lv else custom.default_tests())
         self.mode_out = self.FILTER
         self.accept = True
         self.io_is_out = self.IN
         self.tape = ""
-        self.output_dial = widgets.Dial(141, 167, "Filter", "Output",
+        self.output_dial = widgets.Dial(141, 176, "Filter", "Output",
                                         on=self.mode_out, lamps="bg")
-        self.accept_dial = widgets.Dial(260, 120, "Reject", "Accept", on=self.accept)
+        self.accept_dial = widgets.Dial(248, 176, "Reject", "Accept", on=self.accept)
         self.list = widgets.SelectField((108, 38, 97, 90), rows=8)
         self.list.load([t.name for t in self.io])
         self.list.selection = 0
         self.list.on_select = self.select_test
 
+        # 两组 ± 用同一个空当：中间只比两位数字宽一点（13 是最宽的情况）
+        gap = draw.text_w("13", 8) + 10
+        span = 9 + gap + 9
+        size_x, test_x = 53 - span // 2, 156 - span // 2
         self.buttons = {
-            "size_minus": pygame.Rect(12, 141, 9, 9),
-            "size_plus": pygame.Rect(84, 141, 9, 9),
-            "test_minus": pygame.Rect(115, 141, 9, 9),
-            "test_plus": pygame.Rect(188, 141, 9, 9),
+            "size_minus": pygame.Rect(size_x, 141, 9, 9),
+            "size_plus": pygame.Rect(size_x + 9 + gap, 141, 9, 9),
+            "test_minus": pygame.Rect(test_x, 141, 9, 9),
+            "test_plus": pygame.Rect(test_x + 9 + gap, 141, 9, 9),
             "cancel": pygame.Rect(5, 215, 20, 20),
             "test": pygame.Rect(30, 215, 20, 20),
             "save": pygame.Rect(55, 215, 20, 20),
             "in_tab": pygame.Rect(240, 215, 20, 20),
-            "out_tab": pygame.Rect(295, 215, 20, 20),
+            "out_tab": pygame.Rect(296, 215, 20, 20),
         }
         self.colors = [(207, 20 + 30 * i) for i in range(5)]
         # 原版 ColorButton 的 type 顺序：1 蓝 / 2 红 / 3 黄 / 4 绿（0 是灰色=删一个）。
@@ -3022,15 +3035,20 @@ class LevelEditState(State):
 
         draw.centered(surf, "LEVEL SIZE:", 53, 129, 8, draw.WHITE)
         digits = str(self.dim)
-        draw.text(surf, digits, 53 - draw.text_w(digits, 8) / 2, 141, 8, draw.WHITE)
-        surf.blit(assets.ui("minus_up.png"), (12, 141))
-        surf.blit(assets.ui("plus_up.png"), (84, 141))
+        r = self.buttons
+        mid = (r["size_minus"].right + r["size_plus"].x) / 2.0
+        draw.text(surf, digits, mid - draw.text_w(digits, 8) / 2, 141, 8, draw.WHITE)
+        surf.blit(assets.ui("minus_up.png"), r["size_minus"].topleft)
+        surf.blit(assets.ui("plus_up.png"), r["size_plus"].topleft)
         self.binary.draw(surf)
 
         draw.centered(surf, "TESTS:", 156, 129, 8, draw.WHITE)
         self.list.draw(surf)
-        surf.blit(assets.ui("minus_up.png"), (115, 141))
-        surf.blit(assets.ui("plus_up.png"), (188, 141))
+        surf.blit(assets.ui("minus_up.png"), r["test_minus"].topleft)
+        surf.blit(assets.ui("plus_up.png"), r["test_plus"].topleft)
+
+        # 背景图右列自带一条旧的队列装饰（左侧阴影 + 右侧亮边），跟现在统一的 1px 细框不搭，先盖平
+        draw.rect(surf, draw.BG, (234, 0, 86, 215), 0)
 
         show_tape = self.io_is_out == self.IN or self.mode_out == self.OUTPUT
         if show_tape:

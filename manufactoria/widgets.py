@@ -145,12 +145,7 @@ class TextField:
 
     # ---- 绘制 ----
     def draw(self, surf):
-        if self.size >= 12:                   # 名字框：灰底白框
-            draw.rect(surf, (0x88, 0x88, 0x88), self.rect)
-            draw.rect(surf, draw.WHITE, self.rect, 1)
-        else:
-            draw.rect(surf, (0x8C, 0x8C, 0x8C), self.rect)
-            draw.rect(surf, (0xB8, 0xB8, 0xB8), self.rect, 1)
+        draw.field(surf, self.rect)            # 四个框共用同一套细边框
         pad = 3
         width = self.rect.w - pad * 2
         lines = draw.wrap(self.text, width, self.size)
@@ -676,7 +671,7 @@ class SelectField:
 
     # ---- 绘制 ----
     def draw(self, surf):
-        draw.rect(surf, (0x76, 0x76, 0x76), self.rect)
+        draw.field(surf, self.rect)            # 和名字/描述/纸带同一个框
         for row in range(self.rows):
             index = self.page * self.rows + row
             rect = self.row_rect(row)
@@ -733,7 +728,9 @@ class Dial:
         off_lit = self.OFF_COLOR_BLUE if self.lamps == "bg" else self.OFF_COLOR
         surf.blit(assets.ui("%s_%s.png" % (pre, "on" if self.on else "off")),
                   (self.x, self.y))
-        draw.text(surf, self.off_text, self.x - 22, self.y - 15, 8,
+        # 说明文字贴着指示灯，左右各留 4px 不压到盘体（以前离了 15px，还挤在一起）
+        w_off = draw.text_w(self.off_text, 8)
+        draw.text(surf, self.off_text, self.x - 4 - w_off, self.y - 12, 8,
                   off_lit if not self.on else (0x60, 0x60, 0x60))
-        draw.text(surf, self.on_text, self.x + 20, self.y - 15, 8,
+        draw.text(surf, self.on_text, self.x + 34, self.y - 12, 8,
                   self.ON_COLOR if self.on else (0x60, 0x60, 0x60))

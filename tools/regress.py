@@ -374,8 +374,13 @@ def bug_17_input_state():
     check("17", "热键 5 删掉一个", str(st.runner.bot.tape) == "b", str(st.runner.bot.tape))
     click(g, 304 + 8, 32 + 30 + 8)         # 红色按钮
     check("17", "色按钮塞红", str(st.runner.bot.tape) == "br", str(st.runner.bot.tape))
+    # 空格在 Input 界面是 Reset（原版的 Halt!/暂停那套在沙盒里没有意义，见 BUG-54）
+    st.runner.age = 7.0
     key(g, pygame.K_SPACE)
-    check("17", "空格继续/暂停", st.slider.scale > 0, st.slider.scale)
+    check("17", "空格 = Reset，机器人回入口、速度不动",
+          isinstance(g.state, InputState) and g.state.runner.age < 0.5
+          and g.state.slider.scale == 0,
+          (g.state.runner.age, g.state.slider.scale))
 
 
 def bug_18_saveload():
@@ -1649,6 +1654,109 @@ def bug_53_editor_layout():
           [(tuple(r), c) for r, c, _a, _h in inp.buttons])
 
 
+def bug_54_editor_polish():
+    """BUG-54：编辑器版面最后一轮打磨——四个框四种边框、纸带内容溢出压住边框、
+    两组 ± 隔了 72px、拨盘贴着上面的框、说明文字离指示灯太远、左下三键戳进棋盘、
+    Input 界面的暂停键（原版根本没有这个键）。
+
+    现在：四个框都用 draw.field 的 1px 细边框；纸带内容裁在边框里侧；± 之间只留
+    比 "13" 略宽的空当且两组等宽；三个拨盘同一横线、在各自框下方、说明文字挨着
+    指示灯；左下 返回|速度条|按钮 一串到 93 为止（13x13 盘面纸边在 95）；Input 的
+    第三个按钮是 Reset。
+    """
+    g = new_game()
+    st = LevelEditState(g, 0)
+    st.tape = "b" * 50                       # 满 50 个，写字头一定被挤到框右边
+    g.state = st
+    pump(g, 1 / 60)
+
+    def px(x, y):
+        k = g.canvas.k
+        return tuple(g.canvas.surf.get_at((int(x * k), int(y * k)))[:3])
+
+    tape = pygame.Rect(240, 10, 76, 205)
+    for name, b in (("名字框", st.name_field.rect), ("描述框", st.desc_field.rect),
+                    ("测试列表", st.list.rect), ("输入串纸带", tape)):
+        check("54", "%s 是统一的 1px 细边框" % name, px(b.x, b.y) == draw.FIELD_LINE,
+              (tuple(b), px(b.x, b.y), draw.FIELD_LINE))
+    check("54", "名字框/描述框/纸带底色统一",
+          px(st.name_field.rect.x + 2, st.name_field.rect.bottom - 2) == draw.FIELD_BG
+          and px(st.desc_field.rect.x + 2, st.desc_field.rect.bottom - 2) == draw.FIELD_BG
+          and px(tape.x + 2, tape.bottom - 2) == draw.FIELD_BG,
+          (px(st.name_field.rect.x + 2, st.name_field.rect.bottom - 2),
+           px(tape.x + 2, tape.bottom - 2)))
+    check("54", "纸带内容不压住右边框（写字头超宽被裁掉）",
+          px(tape.right - 1, 40) == draw.FIELD_LINE, px(tape.right - 1, 40))
+    check("54", "纸带内容不压住上边框", px(tape.centerx, tape.y) == draw.FIELD_LINE,
+          px(tape.centerx, tape.y))
+
+    # ± 收紧：中间的空当够放下两位数字，两组一样宽，各自在框下居中
+    m, p_ = st.buttons["size_minus"], st.buttons["size_plus"]
+    tm, tp = st.buttons["test_minus"], st.buttons["test_plus"]
+    gap = p_.x - m.right
+    check("54", "size 的 ± 只隔一个三位数字宽", 0 < gap <= draw.text_w("13", 8) + 12, gap)
+    check("54", "两组 ± 的空当一样宽", (tp.x - tm.right) == gap, (gap, tp.x - tm.right))
+    check("54", "size 的 ± 在描述框下居中",
+          abs((m.x + p_.right) / 2 - st.desc_field.rect.centerx) <= 2,
+          ((m.x + p_.right) / 2, st.desc_field.rect.centerx))
+    check("54", "test 的 ± 在测试列表下居中",
+          abs((tm.x + tp.right) / 2 - st.list.rect.centerx) <= 2,
+          ((tm.x + tp.right) / 2, st.list.rect.centerx))
+
+    # 拨盘：统一横线、离开上面的框、说明文字贴着自己那圈指示灯
+    check("54", "三个拨盘同一横线",
+          st.binary.y == st.output_dial.y == st.accept_dial.y,
+          (st.binary.y, st.output_dial.y, st.accept_dial.y))
+    check("54", "拨盘离开上面的框（>=4px）",
+          st.binary.y - st.desc_field.rect.bottom >= 4,
+          (st.binary.y, st.desc_field.rect.bottom))
+    # 说明文字挂在指示灯外侧 4px：以往固定 x-22 / x+20，"Binary" 和 "Filter" 会互相压住
+    b_on = st.binary.x + 34 + draw.text_w(st.binary.on_text, 8)
+    f_off = st.output_dial.x - 4 - draw.text_w(st.output_dial.off_text, 8)
+    check("54", "Binary 与 Filter 的说明文字不再互相压住", b_on <= f_off, (b_on, f_off))
+    check("54", "三个拨盘的说明文字都在屏幕内",
+          all(0 <= d.x - 4 - draw.text_w(d.off_text, 8) and
+              d.x + 34 + draw.text_w(d.on_text, 8) <= W
+              for d in (st.binary, st.output_dial, st.accept_dial)),
+          [(d.x - 4 - draw.text_w(d.off_text, 8),
+            d.x + 34 + draw.text_w(d.on_text, 8)) for d in (st.binary, st.output_dial, st.accept_dial)])
+    check("54", "Reject/Accept 拨盘在输入串那一列里",
+          tape.x <= st.accept_dial.rect.centerx <= tape.right,
+          (tuple(st.accept_dial.rect), tuple(tape)))
+
+    # 左下三键：不戳进 13x13 盘面的纸边（纸边左沿 95）
+    open_level(g, 12)
+    inp = InputState(g, 12)
+    g.state = inp
+    left = inp.board.bx - 1
+    check("54", "Input 界面的 Reset 紧贴速度条、不留空也不重叠",
+          inp.reset_rect.x == inp.slider.rect.right, (tuple(inp.reset_rect), inp.slider.rect.right))
+    check("54", "Input 界面左下三键不压棋盘纸边",
+          inp.reset_rect.right <= left and inp.back.rect.right <= left,
+          (inp.reset_rect.right, inp.back.rect.right, left))
+    check("54", "Input 界面第三个按钮是 Reset（不是暂停）",
+          hasattr(inp, "reset_rect") and not hasattr(inp, "pause_rect"),
+          [a for a in dir(inp) if "reset" in a or "pause" in a])
+
+    tape_before = ["b", "r"]
+    inp.runner.bot.tape.data = list(tape_before)
+    inp.runner.age = 5.0
+    inp.slider.slider_x = 40
+    scale = inp.slider.scale
+    click(g, inp.reset_rect.centerx, inp.reset_rect.centery)
+    check("54", "点 Reset 机器人回入口、速度不动、剩余串还在",
+          g.state is inp and inp.runner.age < 0.5 and inp.slider.scale == scale
+          and list(inp.runner.bot.tape.data) == tape_before,
+          (inp.runner.age, inp.slider.scale, list(inp.runner.bot.tape.data)))
+
+    # Run 界面还是暂停键，只是跟着挪到 73
+    run = RunState(g, 0)
+    g.state = run
+    check("54", "Run 界面的第三键仍是暂停、也贴到速度条上",
+          run.pause_rect.x == run.slider.rect.right and run.pause_rect.right <= 95,
+          (tuple(run.pause_rect), run.slider.rect.right))
+
+
 def bug_49_winv_stray_char():
     """BUG-49：接住 Win+V 之后，框里还会多出一个字母 v（真窗口里量出来的）。
 
@@ -1801,7 +1909,8 @@ def main():
               bug_43_puller_arrow_colors, bug_44_save_share_strings, bug_45_edit_box,
               bug_46_winv_paste, bug_47_undo_redo, bug_48_text_clip,
               bug_49_winv_stray_char,
-              bug_50_solution_history, bug_52_save_file_only, bug_53_editor_layout]
+              bug_50_solution_history, bug_52_save_file_only, bug_53_editor_layout,
+              bug_54_editor_polish]
     for fn in groups:
         print("\n== %s ==" % fn.__name__)
         try:

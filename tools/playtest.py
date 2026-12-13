@@ -1406,18 +1406,22 @@ def play_save_load(game):
         bug("InputState 里滑块拉起来机器也不跑", game.state.runner.age)
     else:
         ok("InputState 里能调速让机器跑")
-    click(game, 86, 225)                    # 暂停键 (78,215)
-    if not isinstance(game.state, InputState) or game.state.slider.scale != 0:
-        bug("InputState 暂停键不是「暂停」而是跳走了",
-            (type(game.state).__name__, getattr(game.state, "slider", None) and
-             game.state.slider.scale))
+    st = game.state
+    before_tape = list(st.runner.bot.tape.data)
+    st.runner.age = 999.0
+    scale_before = st.slider.scale
+    click(game, 83, 225)                    # Reset 键 (73,215)
+    st = game.state
+    if not isinstance(st, InputState):
+        bug("InputState 的 Reset 键不是「重跑」而是跳走了", type(st).__name__)
+    elif st.runner.age > 0.5 or st.slider.scale != scale_before:
+        bug("InputState 的 Reset 没把机器人送回入口 / 动了速度",
+            (st.runner.age, st.slider.scale, scale_before))
+    elif list(st.runner.bot.tape.data) != before_tape:
+        bug("InputState 的 Reset 把没消耗完的输入串也吃掉了",
+            (before_tape, list(st.runner.bot.tape.data)))
     else:
-        ok("InputState 暂停键停下机器、留在本界面")
-    click(game, 86, 225)                    # 再点一下 → 继续
-    if not isinstance(game.state, InputState) or game.state.slider.scale <= 0:
-        bug("InputState 暂停键点第二下没继续", type(game.state).__name__)
-    else:
-        ok("InputState 再点一下继续跑")
+        ok("InputState 的 Reset 把机器人送回入口、保留剩余输入串、不动速度")
     # 机器人跑完（撞死/到达）之后，还能接着喂符号、机器人重新上线
     game.state.runner.done = True
     key(game, pygame.K_1)
