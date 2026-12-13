@@ -7,6 +7,7 @@
   4. hd/x8-tab/        10 张书架签条（矢量重画轮廓 + 重排文字，8 倍）
   5. hd/gen/keyed/     AI 重绘的 10 个机器人 + dial_on（512 方形透明）
   6. hd/gen/menu/      主菜单五个按钮图标（512 方形透明，统一底板版式）
+  7. hd/gen/bg/        失败判决页背景（三张等高圆角卡片，`tools/hd_failure_bg.py` 4 倍现画）
 
 manifest.json 记每张图的倍率 f = 高清宽 / 原图宽，运行时 draw.Canvas 用它
 把 320 空间坐标换算成高清像素。
@@ -69,6 +70,8 @@ def source_for(rel):
         cands.append(os.path.join(HD, "x8-tab", "UI", name + ".png"))
     if rel == os.path.join("Backgrounds", "Manufactoria.png"):
         cands.append(os.path.join(HD, "x8-logo", "Manufactoria.png"))
+    if rel == os.path.join("Backgrounds", "failure.png"):
+        cands.append(os.path.join(HD, "gen", "bg", "failure.png"))   # 三张等高圆角卡片，4 倍现画
     if kind == "UI":
         cands.append(os.path.join(HD, "gen", "ui", name + ".png"))
     if kind == "UI" and name in MENU_ICONS:
