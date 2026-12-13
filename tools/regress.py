@@ -975,7 +975,29 @@ def bug_41_symbol_sparks():
     check("41", "离开那格之后闪光消失", all(r.age - s[3] >= Runner.CELL_TIME for s in r.sparks),
           [(s[0], round(r.age - s[3], 2)) for s in r.sparks])
 
-    # 视觉：吃掉是收缩、写出是扩张（数格子里被打亮的像素）
+    # 视觉：吃掉是收缩、写出是扩张（光斑形状按 spark_scale 走）
+    from manufactoria.states import spark_scale, FLASH_COLORS, SYMBOL_COLORS
+
+    check("41", "「吃掉」光斑由满格收到中心",
+          spark_scale("eat", 0.0) == 1.0
+          and spark_scale("eat", 0.15) > spark_scale("eat", 0.85) > 0.0
+          and spark_scale("eat", 1.0) == 0.0,
+          [round(spark_scale("eat", u), 2) for u in (0.0, 0.15, 0.5, 0.85, 1.0)])
+    check("41", "「写出」光斑由中心扩到满格",
+          spark_scale("write", 0.0) == 0.0
+          and 0.0 < spark_scale("write", 0.15) < spark_scale("write", 0.85)
+          and spark_scale("write", 1.0) == 1.0,
+          [round(spark_scale("write", u), 2) for u in (0.0, 0.15, 0.5, 0.85, 1.0)])
+    # 用户要求"很显眼、色纯度高"：闪光色必须比纸带上的符号色更饱和更亮
+    sat = [max(FLASH_COLORS[i]) - min(FLASH_COLORS[i]) for i in (1, 2, 3, 4)]
+    pale = [max(SYMBOL_COLORS[i]) - min(SYMBOL_COLORS[i]) for i in (1, 2, 3, 4)]
+    check("41", "闪光色比符号色更饱和（四色都是）",
+          all(a >= 0xA0 and a > b for a, b in zip(sat, pale))
+          and all(max(FLASH_COLORS[i]) >= 0xC8 for i in (1, 2, 3, 4))
+          and min(FLASH_COLORS[0]) >= 0xE0,
+          {"flash": sat, "pale": pale})
+
+    # 视觉：整格底光（数格子里被打亮的像素）
     def lit(kind, u):
         rr = Runner(board, "")
         rr.sparks = [((12, y0 + 1), 1, kind, 0.0)]      # 1 = BLUE
@@ -988,10 +1010,9 @@ def bug_41_symbol_sparks():
                    for x in range(cell.left, cell.right)
                    if surf.get_at((x, y))[:3] != (0, 0, 0))
 
-    eat_early, eat_late = lit("eat", 0.15), lit("eat", 0.85)
-    write_early, write_late = lit("write", 0.15), lit("write", 0.85)
-    check("41", "「吃掉」是从满格收缩", eat_early > eat_late > 0, (eat_early, eat_late))
-    check("41", "「写出」是从中心扩张", 0 < write_early < write_late, (write_early, write_late))
+    eat_mid, write_mid = lit("eat", 0.5), lit("write", 0.5)
+    check("41", "闪光中途整格都亮（不靠小光斑找格子）",
+          eat_mid >= 190 and write_mid >= 190, (eat_mid, write_mid))
     check("41", "收缩到最后看不见", lit("eat", 1.0) == 0, lit("eat", 1.0))
     check("41", "扩张到最后占满一格", lit("write", 1.0) >= 200, lit("write", 1.0))
 

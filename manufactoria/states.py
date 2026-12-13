@@ -30,6 +30,16 @@ FLASH_TIME = 2.0
 SYMBOL_COLORS = [(0xAA, 0xAA, 0xAA), (0x80, 0x96, 0xFF), (0xFF, 0x60, 0x60),
                  (0xFF, 0xFD, 0x80), (0x60, 0xFF, 0x60)]
 
+# 吃/写符号的闪光用纯色高亮版（比纸带上的符号色更饱和、更亮）
+FLASH_COLORS = [(0xF5, 0xF5, 0xF5), (0x1E, 0x4B, 0xFF), (0xFF, 0x14, 0x14),
+                (0xFF, 0xC8, 0x00), (0x00, 0xD8, 0x18)]
+
+
+def spark_scale(kind, u):
+    """闪光光斑占一格的边长比：吃掉是 1→0 收缩，写出是 0→1 扩张。"""
+    u = 0.0 if u < 0.0 else (1.0 if u > 1.0 else u)
+    return (1.0 - u) if kind == "eat" else u
+
 
 # ---------------------------------------------------------------- 关卡图布局
 
@@ -1490,34 +1500,52 @@ class Runner:
 
         吃掉一个符号：满格的颜色光芒收缩到中心消失；
         写出一个符号：从中心一点扩到满格。时长 = 机器人从碰这格到离开这格。
+        这是"过一下"的高亮提示：整格底光 + 纯色光斑 + 固定半径白热芯，
+        要艳、要显眼，元件被盖住没关系（飞过去就没了）。
         """
         if not self.sparks:
             return
         k = surf.k if hasattr(surf, "k") else 1.0
         for (cx, cy), color, kind, born in self.sparks:
             u = (self.age - born) / self.CELL_TIME
+            s = spark_scale(kind, u)
             u = 0.0 if u < 0.0 else (1.0 if u > 1.0 else u)
-            s = (1.0 - u) if kind == "eat" else u
             if s <= 0.04:
                 continue
-            alpha = int(135 * (1.0 - u)) if kind == "eat" else int(40 + 85 * u)
-            if alpha <= 4:
-                continue
-            # 三层同色叠加做出柔光：外圈淡、芯里亮，不是一块实心色块
-            for frac, gain in ((1.0, 0.40), (0.74, 0.34), (0.46, 0.30)):
+            base = FLASH_COLORS[color]
+            # 整格底色：不管光斑收缩到多小，这一格始终整格发亮，一眼就能看见"这格动过"
+            # （内缩 1 逻辑像素，别把格子的黑框一起糊掉；两头各留一点淡入淡出，免得硬闪硬灭）
+            w = min(1.0, u / 0.10, (1.0 - u) / 0.18)
+            a_wash = int(185 * max(0.0, w))
+            if a_wash > 6:
+                inset = 1.0
+                wash = max(2, int(round((GRID - inset * 2) * k)))
+                sheet = pygame.Surface((wash, wash), pygame.SRCALPHA)
+                pygame.draw.rect(sheet, base + (a_wash,), pygame.Rect(0, 0, wash, wash))
+                surf.blit_raw(sheet, (cx * GRID + inset, cy * GRID + inset))
+            # 光斑本体：纯色，随 s 缩放；外面一层稍暗、里面一层接近纯色，整体是实打实的艳色
+            for frac, a, mix in ((1.00, 242, 0.00), (0.72, 255, 0.05)):
                 s2 = s * frac
                 if s2 <= 0.04:
                     continue
-                a = int(alpha * gain)
-                if a <= 3:
-                    continue
                 size = max(2, int(round(GRID * s2 * k)))
+                rgb = tuple(int(c + (255 - c) * mix) for c in base)
                 glow = pygame.Surface((size, size), pygame.SRCALPHA)
-                pygame.draw.rect(glow, SYMBOL_COLORS[color] + (a,),
+                pygame.draw.rect(glow, rgb + (a,),
                                  pygame.Rect(0, 0, size, size),
                                  border_radius=max(1, size // 5))
                 off = (GRID - GRID * s2) * 0.5
                 surf.blit_raw(glow, (cx * GRID + off, cy * GRID + off))
+            # 白热芯：固定小半径的亮点（不跟着 s 一起铺满整格，否则大片发白反而显得不艳）
+            hs = min(0.42 * s, 4.5 / GRID)
+            if hs > 0.12:
+                size = max(2, int(round(GRID * hs * k)))
+                rgb = tuple(int(c + (255 - c) * 0.85) for c in base)
+                hot = pygame.Surface((size, size), pygame.SRCALPHA)
+                pygame.draw.rect(hot, rgb + (255,), pygame.Rect(0, 0, size, size),
+                                 border_radius=max(1, size // 3))
+                off = (GRID - GRID * hs) * 0.5
+                surf.blit_raw(hot, (cx * GRID + off, cy * GRID + off))
 
     def draw(self, surf, frame):
         self._draw_sparks(surf)

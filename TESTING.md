@@ -124,7 +124,7 @@ Windows 下 `Bash` 工具不可用，多行 Python 用 `-c @'...'@` here-string�
 | BUG-38 | 选择工具点不掉：默认就在选择态、再点还是它，盘面永远可点（原版 `SelectTool` 是可 deselect 的） | `regress::bug_38_select_toggle`（toggle 进出空手态、空手态点盘面不选不改、光标与提示、数字 2、悬停气泡仍在）+ `playtest::play_tool_toggle` |
 | BUG-39 | 工具盘选择格跟别的格不是一个样子：激活态底板只有 1 像素黑框（别的格 2 像素），16x16 选中框图标用 `+2` 硬偏移、原图本身还偏左上 | `regress::bug_39_palette_boxes`（两张底板 8 倍进包、黑框等粗、图标居中且不贴边、两种状态下左右/上下边距相等） |
 | BUG-40 | 从运行/输入/帮助/存档界面回到盘面，撤销栈被重置（`BuildState.__init__` 每次重建 `[board.dump()]`），刚摆的元件退不回去 | `regress::bug_40_undo_roundtrip`（放件后 2 步可撤；进出 `RunState`/`InputState` 栈深不变、能撤能重做；`game.open_level()` 之后重置成 1 条） |
-| BUG-41 | 运行中吃掉/写出符号没有任何视觉反馈，玩家看不出这格动过 | `regress::bug_41_symbol_sparks`（写入器出 `write`、分支器出 `eat`、颜色取符号色、`CELL_TIME` 后消失；像素计数断言「吃」由满格收到无、「写」由中心涨到满格） |
+| BUG-41 | 运行中吃掉/写出符号没有任何视觉反馈，玩家看不出这格动过；且初版光斑太淡、色不纯，看不见 | `regress::bug_41_symbol_sparks`（写入器出 `write`、分支器出 `eat`、颜色取符号色、`CELL_TIME` 后消失；`spark_scale` 断言「吃」1→0、「写」0→1；闪光色饱和度必须高于纸带符号色；像素计数断言中途整格都亮（≥190），收缩到无、扩张到满格） |
 | E-ICON | `minus.png` 连竖线一起画、图标"好不好看" | 归入 E3（纯视觉审美，靠 `tools/design_*.py` 的参数与 `shots/design/` 对照图守） |
 
 ### 5.4 已知的薄弱点（下一步补）
