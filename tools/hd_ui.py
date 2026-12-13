@@ -267,15 +267,53 @@ def i_retry():
     return c
 
 
+def _wrench_head(cx, cy, axis_deg, R=3.05, jaw_out=1.95, jaw_in=0.85, notch=1.15, tip=0.55, steps=22):
+    """开口扳手头：后半是圆的，前方两条平钳口伸出，中间一道 U 形开口。"""
+    th = math.radians(axis_deg)
+    ux, uy = math.cos(th), math.sin(th)
+    nx, ny = -uy, ux
+
+    def P(a, b):
+        return (cx + a * ux + b * nx, cy + a * uy + b * ny)
+
+    a_edge = math.sqrt(max(0.01, R * R - jaw_out * jaw_out))
+    ang = math.degrees(math.atan2(-jaw_out, a_edge))
+    pts = [P(R + tip, jaw_out), P(R + tip, jaw_in), P(notch, jaw_in),
+           P(notch, -jaw_in), P(R + tip, -jaw_in), P(R + tip, -jaw_out)]
+    # 从右下沿后脑绕到右上（绕过整颗头，只留前面的开口）
+    span = 360 + 2 * ang
+    for i in range(steps + 1):
+        a = math.radians(ang - span * i / steps)
+        pts.append(P(R * math.cos(a), R * math.sin(a)))
+    return pts
+
+
 def i_edit():
+    """开口扳手（照 🛠️ 那个工具的造型）：斜柄 + 圆头 + 两条平钳口，中间是真正的 U 形开口。"""
     c = C(20, 20)
     plate(c)
-    # 呆扳手：斜把 + 上端开口钳口 + 下端圆环，粗描边
-    c.line([(5.4, 15.8), (10.6, 10.4)], INK, 5.2)
-    c.line([(5.4, 15.8), (10.6, 10.4)], (244, 244, 240), 3.0)
-    band(c, 12.6, 7.6, 4.7, 2.9, 338, 642, (244, 244, 240), INK, 1.3)
-    c.ell((3.4, 13.8, 7.4, 17.8), fill=(244, 244, 240), outline=INK, lw=1.2)
-    c.ell((4.8, 15.2, 6.0, 16.4), fill=(150, 150, 146), outline=INK, lw=0.7)
+    MET = (241, 241, 236)
+    c.line([(5.2, 15.4), (10.4, 10.2)], INK, 3.4)
+    c.line([(5.2, 15.4), (10.4, 10.2)], MET, 1.75)
+    c.line([(5.9, 14.4), (10.1, 10.0)], (255, 255, 252), 0.5)
+    c.poly(_wrench_head(12.1, 7.9, -45), fill=MET, outline=INK, lw=1.25)
+    return c
+
+
+def i_edit_cross():
+    """另一种造型：🛠️ 那对交叉的锤子 + 扳手（只做备选预览，未接进游戏）。"""
+    c = C(20, 20)
+    MET = (241, 241, 236)
+    # 锤子：木柄从左下到右上，锤头在右上
+    c.line([(5.0, 15.6), (12.6, 8.0)], (128, 88, 46), 3.2)
+    c.line([(5.0, 15.6), (12.6, 8.0)], (186, 136, 78), 1.8)
+    c.poly([(10.8, 4.9), (15.5, 4.4), (16.0, 7.4), (11.3, 7.9)],
+           fill=(172, 172, 168), outline=INK, lw=1.1)
+    # 扳手：柄从右下到左上，头在左上
+    c.line([(15.2, 15.6), (9.6, 10.0)], INK, 3.1)
+    c.line([(15.2, 15.6), (9.6, 10.0)], MET, 1.6)
+    c.poly(_wrench_head(8.0, 8.4, -45, R=2.75, jaw_out=1.6, jaw_in=0.52, notch=1.3),
+           fill=MET, outline=INK, lw=1.1)
     return c
 
 
