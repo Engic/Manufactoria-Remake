@@ -800,19 +800,29 @@ def play_tool_toggle(game):
 
 
 def play_window(game):
-    print("\n--- 窗口缩放：长宽比锁定（联动、无黑边）+ 鼠标换算 + 恢复默认尺寸 ---")
+    print("\n--- 窗口缩放：长宽比锁定（横纵联动）+ 鼠标换算 + 恢复默认尺寸 ---")
+    game.screen = pygame.Surface((960, 720))
+    game.layout()
+    if tuple(game.fit_size((1100, 720))) != (1100, 825) \
+            or tuple(game.fit_size((900, 720))) != (900, 675):
+        bug("横向拉伸/压缩没有带动高度",
+            (game.fit_size((1100, 720)), game.fit_size((900, 720))))
+    else:
+        ok("横向拉动时高度跟着联动（1100 宽→825 高；900 宽→675 高）")
+    if tuple(game.fit_size((960, 900))) != (1200, 900) \
+            or tuple(game.fit_size((960, 600))) != (800, 600):
+        bug("纵向拉伸/压缩没有带动宽度",
+            (game.fit_size((960, 900)), game.fit_size((960, 600))))
+    else:
+        ok("纵向拉动时宽度跟着联动（900 高→1200 宽；600 高→800 宽）")
     game.screen = pygame.Surface(game.fit_size((1200, 600)))
     game.layout()
     if tuple(game.screen.get_size()) != (1200, 900) or tuple(game.view) != (0, 0, 1200, 900) \
             or abs(game.scale - 3.75) > 1e-6:
-        bug("拉宽后窗口没联动变高/视口没铺满",
+        bug("缩放后视口没铺满",
             (game.screen.get_size(), tuple(game.view), round(game.scale, 3)))
     else:
-        ok("拉宽到 1200 宽，高度自动跟到 900，画面铺满无黑边")
-    if tuple(game.fit_size((600, 800))) != (1067, 800):
-        bug("拉高时宽度没联动", game.fit_size((600, 800)))
-    else:
-        ok("拉高到 800 高，宽度自动跟到 1067")
+        ok("缩放后画面铺满窗口，没有黑边")
     if game.to_logical((600, 450)) != (160, 120):
         bug("鼠标换算不对", game.to_logical((600, 450)))
     else:

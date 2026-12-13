@@ -188,6 +188,39 @@ class State:
 
 # ---------------------------------------------------------------- 主菜单
 
+# 左下说明区（x=5、y=165、宽 95、下沿 232）与悬停气泡共用的字号。
+# 原版每关各自缩字号，同一关里名字大、正文小、气泡又是另一个尺寸，看着乱；
+# 这里干脆全菜单统一：取"最长那段也整块放得下"的最大字号。
+_MENU_TXT = {}
+
+
+def _block_fits(s, x, y, width, max_y, size):
+    """text_block_fit 的判定条件（抄一遍，好在不画的时候先试字号）。"""
+    longest = max((draw.text_w(w, size) for para in s.split("\n") for w in para.split(" ")),
+                  default=0)
+    if longest > width:
+        return False
+    lines = draw.wrap(s, width, size)
+    return y + len(lines) * (draw.line_h(size) + 1) <= max_y + 0.5
+
+
+def menu_text_sizes():
+    """(名字字号, 说明字号)：全主菜单一套，按当前缩放缓存。"""
+    key = round(draw.SCALE, 3)
+    hit = _MENU_TXT.get(key)
+    if hit is not None:
+        return hit
+    main = [lv for lv in LEVELS if lv.index < MAIN_COUNT]
+    name_sz = 14
+    while name_sz > 8 and max(draw.text_w(lv.name, name_sz) for lv in main) > 95:
+        name_sz -= 1
+    fluff_sz = 9
+    while fluff_sz > 5 and not all(_block_fits(lv.fluff, 5, 165, 95, 232, fluff_sz) for lv in main):
+        fluff_sz -= 1
+    _MENU_TXT[key] = (name_sz, fluff_sz)
+    return _MENU_TXT[key]
+
+
 class MenuState(State):
     def enter(self):
         self.hovered = None
@@ -260,16 +293,17 @@ class MenuState(State):
                 hovered = idx
         self.hovered = hovered
 
-        # 左下信息栏（原版：名字 16 号、时间、零件数、世界观文案）
+        # 左下信息栏（原版：名字、时间、零件数、世界观文案）；字号全菜单统一
+        name_sz, fluff_sz = menu_text_sizes()
         if hovered is not None:
             lv = LEVELS[hovered]
-            draw.text(surf, lv.name, 5, 70, 16)
+            draw.text(surf, lv.name, 5, 70, name_sz)
             if self.app.save.unlocked[hovered] == BEATEN:
                 t = self.app.save.times.get(lv.name)
                 p = self.app.save.parts.get(lv.name)
-                draw.text(surf, "Best time: " + (render_time(t) if t else "(no record)"), 5, 95)
-                draw.text(surf, "Fewest parts: " + (str(p) if p else "(no record)"), 5, 115)
-            draw.text_block_fit(surf, lv.fluff, 5, 165, 95, 232, 9, 6)
+                draw.text(surf, "Best time: " + (render_time(t) if t else "(no record)"), 5, 95, fluff_sz)
+                draw.text(surf, "Fewest parts: " + (str(p) if p else "(no record)"), 5, 115, fluff_sz)
+            draw.text_block(surf, lv.fluff, 5, 165, 95, fluff_sz, max_y=232)
 
         draw.text(surf, "v1.30l!", 320 - draw.text_w("v1.30l!") - 2, 225)
 
@@ -283,6 +317,7 @@ class MenuState(State):
                 target = _Desc("Test robotic " + lv.name.lower().rstrip("!"), lv.fluff)
         else:
             target = next((b for b in self.buttons if b.hit(mouse)), None)
+        self.tooltip.size = fluff_sz        # 气泡字号跟着左下说明走，别一大一小
         self.tooltip.set(target)
         self.tooltip.update(self.app.dt)
         self.tooltip.draw(surf, mouse)

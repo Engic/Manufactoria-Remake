@@ -69,17 +69,21 @@ class Game:
             self.set_state(IntroState(self, 0, index=0))
 
     # ---- 状态 ----
-    def fit_size(self, size):
-        """把任意窗口尺寸夹成 4:3：横向纵向永远联动，画面才能铺满、不留黑边。
+    def fit_size(self, size, current=None):
+        """把窗口尺寸夹成 4:3：横向纵向永远联动，画面才能铺满、不留黑边。
 
-        谁被拉大了就保留谁，另一边跟着算：拉宽 → 高度跟上；拉高 → 宽度跟上。
+        按"这次哪个方向动得多"决定保谁：横向被拉伸/压缩就保留宽度、把高度算出来，
+        纵向同理。不能按 w/h 和 4:3 比大小，那样往里收的时候就完全不动了。
         """
+        if current is None:
+            current = self.screen.get_size()
         w, h = max(1, int(size[0])), max(1, int(size[1]))
-        if w / float(h) >= W / float(H):
+        cw, ch = int(current[0]), int(current[1])
+        if abs(w - cw) >= abs(h - ch):         # 横向主导（含两边一起动）
             h = int(round(w * H / float(W)))
-        else:
+        else:                                   # 纵向主导
             w = int(round(h * W / float(H)))
-        w = max(W // 2, w)                     # 别缩到看不清
+        w = max(W // 2, w)                      # 别缩到看不清
         return (w, max(H // 2, int(round(w * H / float(W)))))
 
     def layout(self, size=None):

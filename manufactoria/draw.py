@@ -326,10 +326,11 @@ class Tooltip:
     SHORT_TIME = 0.75
     LONG_TIME = 2.5
 
-    def __init__(self):
+    def __init__(self, size=8):
         self.target = None
         self.hover = 0.0
         self.text = ""
+        self.size = size          # 全游戏统一 8；主菜单会把它压到和左下说明同一个字号
 
     def set(self, target):
         if target is self.target:
@@ -358,7 +359,7 @@ class Tooltip:
     def draw(self, surf, mouse):
         if not self.text:
             return
-        size = 8
+        size = self.size
         lines = wrap(self.text, 118, size)
         w = max(text_w(ln, size) for ln in lines) + 4
         lh = line_h(size)
