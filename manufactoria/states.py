@@ -407,11 +407,11 @@ class BuildState(State):
         self.save_btn = draw.Button((53, 112, 20, 20), assets.ui("floppy.png"), "Save / Load!",
                                     "Copy this machine's code to the clipboard, or paste "
                                     "somebody else's code in!")
-        self.help_btn = draw.Button((3, 215, 20, 20), assets.ui("huh.png"), "Help!",
+        self.help_btn = draw.Button((54, 215, 20, 20), assets.ui("huh.png"), "Help!",
                                     "Confused about controls? Want advanced techniques? Well...")
         self.clear_btn = draw.Button((29, 215, 20, 20), assets.ui("clear.png"), "Clear!",
                                      "Erase the current machine! Destroy all parts! Permament! Be careful!")
-        self.menu_btn = draw.Button((54, 215, 20, 20), assets.ui("back.png"), "Main Menu!",
+        self.menu_btn = draw.Button((5, 215, 20, 20), assets.ui("back.png"), "Main Menu!",
                                     "Return to Main Menu! (Choose another level?)")
         self.buttons = [self.run_btn]
         # 原版：Input 按钮要 PROTO2（第 2 关）通关后才出现，而且自定义关没有
@@ -1340,11 +1340,11 @@ class SuccessState(State):
                       230, 222, 9, (0x10, 0x10, 0x10))
         # 原版：图标即按钮，说明只在悬浮气泡里
         surf.blit(assets.ui("run.png"), (107, 214))
-        surf.blit(assets.ui("back.png"), (191, 214))
+        surf.blit(assets.ui("back.png"), (5, 215))
         target = None
         if pygame.Rect(107, 214, 20, 20).collidepoint(self.app.mouse):
             target = _Desc("Re-run!", "Run the machine again! Marvel at your prowess!")
-        elif pygame.Rect(191, 214, 20, 20).collidepoint(self.app.mouse):
+        elif pygame.Rect(5, 215, 20, 20).collidepoint(self.app.mouse):
             target = _Desc("Back!", "Choose another level!")
         self.tooltip.set(target)
         self.tooltip.update(self.app.dt)
@@ -1745,7 +1745,7 @@ class TabState(State):
                 img = assets.ui("t%d.png" % i)
                 self.tabs.append((i, draw.Button((i * 50 + 10, 2, img.get_width(),
                                                   img.get_height()), img)))
-        self.back = _back_button(295, 215)
+        self.back = _back_button(5, 215)
         self.tooltip = draw.Tooltip()
 
     def handle(self, e):
@@ -1885,7 +1885,7 @@ class HelpState(State):
     def __init__(self, app, back=None):
         super().__init__(app)
         self.back_state = back
-        self.back = draw.Button((10, 215, 20, 20), assets.ui("back.png"), "Back!",
+        self.back = draw.Button((5, 215, 20, 20), assets.ui("back.png"), "Back!",
                                 "Go back to building your machine!")
         self.tooltip = draw.Tooltip()
 
@@ -1946,7 +1946,7 @@ class CreditsState(State):
 
     def __init__(self, app):
         super().__init__(app)
-        self.back = _back_button(295, 215)
+        self.back = _back_button(5, 215)
         self.tooltip = draw.Tooltip()
 
     def handle(self, e):
@@ -1978,7 +1978,7 @@ class CreditsState(State):
 
         draw.text_block_fit(surf, "Visit the website: pleasingfungus.com!", 150, 208, 140, 218,
                             8, 5, align="right")
-        draw.text(surf, "(C) Nicholas Feinberg, 2010", 5, 220)
+        draw.text(surf, "(C) Nicholas Feinberg, 2010", 32, 220)
 
         self.back.draw(surf, self.app.mouse)
         self.tooltip.set(self.back if self.back.hit(self.app.mouse) else None)
@@ -2010,7 +2010,7 @@ class LevelSelectState(State):
                                "Make a new level! Fill that empty slot in your life!")
         self.delete = draw.Button((280, 185, 20, 20), assets.ui("clear.png"), "Delete!",
                                   "Delete the selected level!")
-        self.back = _back_button(295, 215)
+        self.back = _back_button(5, 215)
         self.tooltip = draw.Tooltip()
         self.refresh()
 
