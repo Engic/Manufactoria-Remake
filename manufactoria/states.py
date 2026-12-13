@@ -376,9 +376,9 @@ class BuildState(State):
         if app.board is None or app.board.dim != self.level.dim:
             app.board = Board(self.level.dim)
         self.board = app.board
-        # 进盘面的默认工具：选择工具（第 2 关通关后才有）。以前默认 tool=None 是"删除模式"，
-        # 一进盘面随手点一下就把元件删了；没有选择工具时退而选传送带，也绝不默认成删除。
-        self.tool = "select" if app.save.is_beaten(1) else Belt
+        # 进盘面的默认工具：见 idle_tool()。以前默认 tool=None 是"删除模式"，
+        # 一进盘面随手点一下就把元件删了。
+        self.tool = self.idle_tool()
         self.facing = LEFT
         self.flip = False
         self.selected = None        # (x, y) 选中的主格（多选时是第一个）
@@ -454,25 +454,33 @@ class BuildState(State):
                                    "Rotate the current selection counterclockwise by 90 degrees!")
 
     # ---- 输入 ----
+    def idle_tool(self):
+        """空手时手里的东西：有选择工具就进选择模式，没有就退成传送带。
+
+        以前空手 = tool=None = 删除模式，点一下盘面就删件，太容易误删；
+        真正的删除只走垃圾工具（tool=None 只由它显式设置）。
+        """
+        return "select" if self.app.save.is_beaten(1) else Belt
+
     def cell_at(self, pos):
         x, y = pos[0] // GRID, pos[1] // GRID
         return (x, y) if self.board.in_bounds(x, y) else None
 
     def select_tool(self, cls):
         if self.tool is cls and cls != "select":
-            self.tool = None
+            self.tool = self.idle_tool()      # 再点一次 = 放下手里的件，回选择模式
             self.set_selection([])
             return
         self.tool = cls
         self.set_selection([])
 
     def pick_tool(self, cls):
-        """工具格点选。select 是选中工具，garbage 是「放下手上的件、进删除模式」。"""
+        """工具格点选。select 是选中工具，garbage 是「进删除模式」。"""
         if cls == "select":
-            self.tool = None if self.tool == "select" else "select"
+            self.tool = "select"              # 已经是它就是它，不再 toggle 成删除模式
             self.set_selection([])
         elif cls == "garbage":
-            self.tool = None                      # 原版 GarbageButton：放下手里的件
+            self.tool = None                  # 原版 GarbageButton
             self.set_selection([])
         else:
             self.select_tool(cls)
@@ -655,7 +663,7 @@ class BuildState(State):
                     self.board.remove(*cell)
                     self.set_selection([c for c in self.sel if c != cell])
                 else:
-                    self.tool = None
+                    self.tool = self.idle_tool()      # 点空地 = 放下手里的件，回选择模式
                     self.set_selection([])
                 return
             if e.button != 1:
@@ -669,19 +677,20 @@ class BuildState(State):
                 if b.rect.collidepoint(pos) and (self.tool or self.sel):
                     self.on_rotate(b)
                     return
-            # 工具格
+            # 工具格（藏起来的那格子点了也没反应）
             for rect, cls, need, hot in self.palette_hits:
                 if rect.collidepoint(pos):
-                    if cls in ("select", "garbage"):
-                        self.pick_tool(cls)
-                    elif tool_available(self.level, need):
+                    if cls == "select":
+                        if self.app.save.is_beaten(1):
+                            self.pick_tool(cls)
+                    elif cls == "garbage" or tool_available(self.level, need):
                         self.pick_tool(cls)
                     return
             cell = self.cell_at(pos)
             if cell is None:
-                # 点到盘面外面：手里拿着件就放下（回删除模式），选着东西就取消选择
+                # 点到盘面外面：手里拿着件就放下（回选择模式），选着东西就取消选择
                 if self.tool not in (None, "select"):
-                    self.tool = None
+                    self.tool = self.idle_tool()
                 self.set_selection([])
                 self.drag = None
                 return
@@ -865,26 +874,23 @@ class BuildState(State):
             draw.rect(surf, (0xE0, 0xE0, 0xE0), r, 1)
 
         for rect, cls, need, hot in self.palette_hits:
-            x, y = rect.x, rect.y
-            if cls in ("select", "garbage"):
+            # 本关没有的元件整个藏起来（连数字键帽也不画）——原版就是这样，
+            # 留一排灰格子加锁只会让新手莫名其妙
+            if cls in ("select", "garbage") or not tool_available(self.level, need):
                 continue
-            ok_av = tool_available(self.level, need)
-            box = assets.ui("selection_box.png" if ok_av and self.tool is cls else "nonselection_box.png")
+            x, y = rect.x, rect.y
+            box = assets.ui("selection_box.png" if self.tool is cls else "nonselection_box.png")
             surf.blit(box, (x, y))
-            if ok_av:
-                icon = brush_icon(cls, self.facing, self.flip, self.app.frame // 3)
-                surf.blit(icon, (x + 2, y + 2))
-            self.keycap(surf, x, y, hot, ok_av)
+            icon = brush_icon(cls, self.facing, self.flip, self.app.frame // 3)
+            surf.blit(icon, (x + 2, y + 2))
+            self.keycap(surf, x, y, hot, True)
 
-        # 选择工具 / 垃圾（垃圾就是删除模式，所以 tool=None 时它才是选中的那格）
-        select_rect = pygame.Rect(29, 76, 19, 19)
+        # 选择工具（第 2 关通关后才给）/ 垃圾（垃圾就是删除模式，所以 tool=None 时它才是选中的那格）
         if self.app.save.is_beaten(1):
             surf.blit(assets.ui("selection_box.png" if self.tool == "select" else "nonselection_box.png"),
-                      select_rect)
+                      (29, 76))
             surf.blit(assets.ui("select_icon.png"), (31, 78))
-        else:
-            surf.blit(assets.ui("nonselection_box.png"), select_rect)
-        self.keycap(surf, 29, 76, 2, self.app.save.is_beaten(1))
+            self.keycap(surf, 29, 76, 2, True)
 
         surf.blit(assets.ui("selection_box.png" if self.tool is None else "nonselection_box.png"),
                   (55, 76))
@@ -943,13 +949,12 @@ class BuildState(State):
         for rect, cls, need, hot in self.palette_hits:
             if rect.collidepoint(mouse):
                 if cls == "select":
-                    target = _Desc("Select!", "Pick up components to rotate or flip them!")
+                    if self.app.save.is_beaten(1):
+                        target = _Desc("Select!", "Pick up components to rotate or flip them!")
                 elif cls == "garbage":
                     target = _Desc("Garbage!", "Click to delete components!")
                 elif tool_available(self.level, need):
                     target = _Desc(cls.name, cls.desc)
-                else:
-                    target = _Desc("Locked!", "You don't have this part yet!")
                 break
         if target is None:
             cell = self.cell_at(mouse)

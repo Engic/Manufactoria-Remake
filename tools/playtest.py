@@ -752,6 +752,53 @@ def play_select_move(game):
         ok("整组里只要有一格放不下就整体不动")
 
 
+def play_tool_toggle(game):
+    print("\n--- 工具切换不再掉进删除模式 / 本关没有的元件藏起来 ---")
+    game.save.unlocked[0] = 2
+    game.save.unlocked[1] = 2
+    game.open_level(9, code="")
+    game.state.tool = "select"
+    click(game, 38, 85)                     # 再点一次选择工具
+    if game.state.tool != "select":
+        bug("再点选择工具掉进了删除模式", game.state.tool)
+    else:
+        ok("再点选择工具仍是选择模式")
+    game.state.tool = None
+    key(game, pygame.K_1)                   # 拿起带子
+    key(game, pygame.K_1)                   # 再按一次
+    if game.state.tool != "select":
+        bug("再按一次元件键没回选择模式", game.state.tool)
+    else:
+        ok("再按一次元件键回选择模式")
+    game.state.tool = "select"
+    key(game, pygame.K_3)                   # 垃圾仍是显式删除模式
+    if game.state.tool is not None:
+        bug("按 3 没进垃圾（删除）模式", game.state.tool)
+    else:
+        ok("按 3 进垃圾（删除）模式")
+    game.state.tool = Belt
+    click(game, 5, 500)                     # 点盘面外面 = 放下手里的件
+    if game.state.tool != "select":
+        bug("点盘面外面没回选择模式", game.state.tool)
+    else:
+        ok("点盘面外面回选择模式")
+
+    # 第 1 关只有传送带：其余格子连同数字键帽都该是空白背景
+    game.save.unlocked[0] = 1
+    game.open_level(0, code="")
+    game.state.draw(game.canvas)
+    bg = game.canvas.get_at((25, 14))[:3]
+    blank = [game.canvas.get_at(p)[:3] for p in ((10, 14), (10, 50), (37, 14), (63, 50))]
+    if any(c != bg for c in blank):
+        bug("第 1 关还画着本关没有的元件格", blank)
+    else:
+        ok("第 1 关只留可用的工具格", "背景 %s" % (bg,))
+    if game.canvas.get_at((10, 86))[:3] == bg:
+        bug("连传送带那格也被藏了")
+    else:
+        ok("传送带那格还在")
+
+
 def play_leave_keeps_machine(game):
     print("\n--- Esc 回主菜单再进关卡：机器该还在 ---")
     game.open_level(0, code="")
@@ -1250,6 +1297,7 @@ def main():
     play_wasd_poll(game)
     play_select_transform(game)
     play_select_move(game)
+    play_tool_toggle(game)
     play_leave_keeps_machine(game)
     play_stale_malevo(game)
     play_toast(game)
