@@ -10,7 +10,7 @@
            串   必须把纸带改写成这个串（output）
 
 一个关卡里可以混着三种测试，原版就是这样（`generateAcceptor` 逐条匹配输入串）。
-原版 `Level.fromString` 只要求 `;` 分成 6 段、测试 1..8 条；这里照样。
+原版 `Level.fromString` 只要求 `;` 分成 6 段、测试 1..8 条；这里不再封 8 条。
 """
 
 from .levels import CUSTOM_MAX, CUSTOM_OFFSET, FULL, Level, get
@@ -49,9 +49,10 @@ class TestString:
 
     @staticmethod
     def parse_many(chunks):
-        """原版 TestString.fromString：最多读 8 条，没有 ':' 的丢掉。"""
+        """TestString.fromString：没有 ':' 的丢掉；条数不设上限（原版封了 8 条，
+        现在列表能滚，多少条都装得下）。"""
         out = []
-        for chunk in chunks[:8]:
+        for chunk in chunks:
             if ":" not in chunk:
                 continue
             head, tail = chunk.split(":", 1)
@@ -120,7 +121,7 @@ def parse(code):
     if len(parts) < 6:
         return None
     io = TestString.parse_many(parts[2].split("|"))
-    if not io or len(io) > 8:
+    if not io:
         return None
     name = parts[0].replace("_", " ")
     desc = parts[1].replace("_", " ")

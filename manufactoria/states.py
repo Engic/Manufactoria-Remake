@@ -2978,9 +2978,7 @@ class LevelSelectState(State):
                 self.field.focus()
                 return
             picked = self.list.click(pos)
-            if picked == "page":
-                return
-            if isinstance(picked, int):
+            if picked == "bar" or isinstance(picked, int):
                 return
             if self.play.hit(pos):
                 self.start_level()
@@ -2996,6 +2994,12 @@ class LevelSelectState(State):
                 self.app.set_state(MenuState(self.app))
         elif e.type == pygame.KEYDOWN and e.key == pygame.K_ESCAPE:
             self.app.set_state(MenuState(self.app))
+        elif e.type == pygame.MOUSEMOTION:
+            self.list.move(self.app.mouse)
+        elif e.type == pygame.MOUSEBUTTONUP and e.button == 1:
+            self.list.release()
+        elif e.type == pygame.MOUSEWHEEL and self.list.rect.collidepoint(self.app.mouse):
+            self.list.wheel(e.y)
 
     def draw(self, surf):
         surf.blit(assets.bg("levelselect.png"), (0, 0))
@@ -3254,9 +3258,7 @@ class LevelEditState(State):
                     field.focus()          # handle() 里已经按点击处放好光标了
                     return
             picked = self.list.click(pos)
-            if picked == "page":
-                return
-            if isinstance(picked, int):
+            if picked == "bar" or isinstance(picked, int):
                 return
             if self.binary.hit(pos):
                 self.binary.click()
@@ -3283,15 +3285,15 @@ class LevelEditState(State):
                     self.load_current()
                 return
             if r["test_plus"].collidepoint(pos):
-                if len(self.io) < 8:
-                    self.commit_test()
-                    self.out_memo.clear()
-                    self.io.append(custom.TestString(
-                        "", "" if self.mode_out == self.OUTPUT else custom.ACCEPT,
-                        "Test %d" % (len(self.io) + 1)))
-                    self.list.load([t.name for t in self.io])
-                    self.list.selection = len(self.io) - 1
-                    self.load_current()
+                self.commit_test()                 # 条数不设上限，列表自己滚
+                self.out_memo.clear()
+                self.io.append(custom.TestString(
+                    "", "" if self.mode_out == self.OUTPUT else custom.ACCEPT,
+                    "Test %d" % (len(self.io) + 1)))
+                self.list.load([t.name for t in self.io])
+                self.list.selection = len(self.io) - 1
+                self.list.scroll_to_selection()
+                self.load_current()
                 return
             if r["in_tab"].collidepoint(pos):
                 self.toggle_to_input()
@@ -3312,9 +3314,13 @@ class LevelEditState(State):
         elif e.type == pygame.KEYDOWN and e.key == pygame.K_ESCAPE:
             self.to_select()
         elif e.type == pygame.MOUSEMOTION:
-            tape_panel_bar_move(240, 10, 76, 205, self.app.mouse)
+            if not self.list.move(self.app.mouse):
+                tape_panel_bar_move(240, 10, 76, 205, self.app.mouse)
         elif e.type == pygame.MOUSEBUTTONUP and e.button == 1:
+            self.list.release()
             tape_panel_bar_release(240, 10, 76, 205)
+        elif e.type == pygame.MOUSEWHEEL and self.list.rect.collidepoint(self.app.mouse):
+            self.list.wheel(e.y)
         elif e.type == pygame.MOUSEWHEEL:
             if self.io_is_out == self.IN or self.mode_out == self.OUTPUT:
                 from .tiles import SYMBOL_OF

@@ -828,81 +828,173 @@ class EditBox:
             draw.rect(surf, (0, 0, 0), (int(cx), int(cy), 1, int(self._lh) - 1))
 
 class SelectField:
-    """原版 SelectField：8 行条目 + 右侧滚动条。"""
+    """条目列表：rows 行可见 + 右侧细滚动条（跟纸带面板同款，没有上下箭头）。
+
+    条目想放多少放多少：滑块长度按「总条数 / 可见行数」算，滚轮滚、按住滑块拖、
+    点轨道空白处直接跳；选中行变了会自动滚到看得见的地方。
+    """
+
+    PAD = 2
+    BAR = 8                       # 滚动条宽（跟纸带面板的 TAPE_BAR_W 一样）
+    TRACK_COLOR = (0x5A, 0x5A, 0x5A)
+    THUMB_COLOR = (0xC8, 0xC8, 0xC8)
 
     def __init__(self, rect, rows=8):
         self.rect = pygame.Rect(rect)
         self.rows = rows
         self.items = []
-        self.page = 0
         self.selection = 0
+        self.scroll = 0.0         # 最上面那条是第几条（可带小数，拖滑块时用）
+        self._drag = None
+        self._grab = 0.0
         self.on_select = None
 
-    # ---- 数据 ----
+    # ---------------------------------------------------------------- 数据
     def load(self, items):
         self.items = list(items)
         if self.selection >= len(self.items):
             self.selection = max(0, len(self.items) - 1)
+        self._clamp()
+        self.scroll_to_selection()
 
-    def page_count(self):
-        return max(1, (len(self.items) + self.rows - 1) // self.rows)
+    @property
+    def max_scroll(self):
+        """最多能往下滚几条。"""
+        return max(0, len(self.items) - self.rows)
 
-    def row_rect(self, row):
-        inner_h = (self.rect.h - 4) / self.rows
-        return pygame.Rect(self.rect.x + 2, int(self.rect.y + 2 + row * inner_h),
-                           self.rect.w - 20, int(inner_h))
+    def _clamp(self):
+        top = float(self.max_scroll)
+        self.scroll = 0.0 if self.scroll < 0 else (top if self.scroll > top else self.scroll)
 
-    def scroll_rects(self):
-        bar_x = self.rect.right - 18
-        return (pygame.Rect(bar_x, self.rect.y + 2, 16, self.rect.h - 4),
-                pygame.Rect(bar_x, self.rect.y + 2, 16, 16),
-                pygame.Rect(bar_x, self.rect.bottom - 17, 16, 15))
+    def scroll_to_selection(self):
+        if self.selection < self.scroll:
+            self.scroll = float(self.selection)
+        elif self.selection >= self.scroll + self.rows:
+            self.scroll = float(self.selection - self.rows + 1)
+        self._clamp()
 
-    # ---- 交互 ----
+    # ---------------------------------------------------------------- 几何
+    @property
+    def inner_h(self):
+        return self.rect.h - 2 * self.PAD
+
+    @property
+    def row_h(self):
+        return self.inner_h / float(max(1, self.rows))
+
+    def body_rect(self):
+        """条目区：右侧一条留给滚动条，不管现在用不用的上。"""
+        return pygame.Rect(self.rect.x + self.PAD, self.rect.y + self.PAD,
+                           self.rect.w - 2 * self.PAD - self.BAR - 1, self.inner_h)
+
+    def track_rect(self):
+        return pygame.Rect(self.rect.right - self.BAR - 1, self.rect.y + self.PAD,
+                           self.BAR, self.inner_h)
+
+    def row_rect(self, index):
+        body = self.body_rect()
+        y = self.rect.y + self.PAD + (index - self.scroll) * self.row_h
+        return pygame.Rect(body.x, int(round(y)), body.w, int(round(self.row_h)))
+
+    def _thumb(self):
+        track = self.track_rect()
+        h = max(6, int(round(track.h * self.rows / float(max(1, len(self.items))))))
+        span = max(1, self.max_scroll)
+        y = track.y + int(round((track.h - h) * min(max(0.0, self.scroll), span) / span))
+        return pygame.Rect(track.x, y, track.w, h), span
+
+    def _scroll_from_y(self, y):
+        """轨道上的 y -> 偏移（0 = 最上面是第一条）。"""
+        track = self.track_rect()
+        thumb, span = self._thumb()
+        walk = max(1, track.h - thumb.h)
+        t = (y - self._grab * thumb.h - track.y) / float(walk)
+        t = 0.0 if t < 0 else (1.0 if t > 1 else t)
+        return t * span
+
+    # ---------------------------------------------------------------- 交互
     def click(self, pos):
-        """返回 'up' / 'down' / 选中的绝对行号 / None。"""
+        """返回选中的绝对行号；碰到滚动条返回 'bar'；别的地方 None。"""
         if not self.rect.collidepoint(pos):
             return None
-        _bar, up, down = self.scroll_rects()
-        if up.collidepoint(pos):
-            self.page = (self.page - 1) % self.page_count()
-            return "page"
-        if down.collidepoint(pos):
-            self.page = (self.page + 1) % self.page_count()
-            return "page"
-        if pos[0] > self.rect.right - 20:
+        track = self.track_rect()
+        if track.collidepoint(pos):
+            if self.max_scroll <= 0:
+                return None
+            thumb, _span = self._thumb()
+            if thumb.collidepoint(pos):
+                self._drag = "bar"
+                self._grab = (pos[1] - thumb.y) / float(max(1, thumb.h))
+            else:                            # 点轨道空白处 = 直接跳过去
+                self._drag = "bar"
+                self._grab = 0.5
+                self.scroll = self._scroll_from_y(pos[1])
+                self._clamp()
+            return "bar"
+        body = self.body_rect()
+        if not body.collidepoint(pos) or not self.items:
             return None
-        inner_h = (self.rect.h - 4) / self.rows
-        row = int((pos[1] - self.rect.y - 2) // inner_h)
-        row = max(0, min(self.rows - 1, row))
-        index = self.page * self.rows + row
-        if index >= len(self.items):
-            return None
+        index = int((pos[1] - body.y) // self.row_h + self.scroll)
+        index = max(0, min(len(self.items) - 1, index))
         self.selection = index
+        self.scroll_to_selection()
         if self.on_select:
             self.on_select(index)
         return index
 
-    # ---- 绘制 ----
+    def move(self, pos):
+        if self._drag == "bar":
+            self.scroll = self._scroll_from_y(pos[1])
+            self._clamp()
+            return True
+        return False
+
+    def release(self):
+        was = self._drag
+        self._drag = None
+        return bool(was)
+
+    def wheel(self, dy):
+        """滚轮：dy > 0 = 往上滚（看更前面的条目）。"""
+        if self.max_scroll <= 0:
+            return False
+        self.scroll -= dy
+        self._clamp()
+        return True
+
+    # ---------------------------------------------------------------- 绘制
     def draw(self, surf):
         draw.field(surf, self.rect)            # 和名字/描述/纸带同一个框
-        for row in range(self.rows):
-            index = self.page * self.rows + row
-            rect = self.row_rect(row)
-            selected = index == self.selection
-            color = (0xC0, 0xC0, 0xC0) if selected else ((0x88, 0x88, 0x88) if row % 2
+        body = self.body_rect()
+        old = surf.get_clip() if hasattr(surf, "get_clip") else None
+        try:                                   # 滚出去的行裁在框里
+            surf.set_clip(pygame.Rect(body.x, body.y, body.w, body.h))
+        except (AttributeError, pygame.error):
+            old = None
+        for i, label in enumerate(self.items):
+            rect = self.row_rect(i)
+            if rect.bottom <= body.y or rect.y >= body.bottom:
+                continue
+            selected = i == self.selection
+            color = (0xC0, 0xC0, 0xC0) if selected else ((0x88, 0x88, 0x88) if i % 2
                                                          else (0x99, 0x99, 0x99))
             draw.rect(surf, color, rect)
-            label = self.items[index] if index < len(self.items) else "-"
-            draw.text(surf, label[:16], rect.x + 2, rect.y + 1, 8,
+            text = label
+            while text and draw.text_w(text, 8) > rect.w - 4:
+                text = text[:-1]
+            draw.text(surf, text, rect.x + 2, rect.y + 1, 8,
                       (0x10, 0x10, 0x10) if selected else draw.WHITE)
-        bar, up, down = self.scroll_rects()
-        draw.rect(surf, (0xAA, 0xAA, 0xAA), bar)
-        surf.blit(assets.ui("scroll_up.png"), up.topleft)
-        surf.blit(assets.ui("scroll_down.png"), down.topleft)
-        num = str(self.page)
-        draw.text(surf, num, bar.x + (16 - draw.text_w(num, 8)) / 2,
-                  self.rect.centery - 4, 8, (0x10, 0x10, 0x10))
+        if old is not None:
+            try:
+                surf.set_clip(old)
+            except (AttributeError, pygame.error):
+                pass
+        if self.max_scroll > 0:                # 装不下才有滚动条：一条细轨 + 滑块
+            track = self.track_rect()
+            draw.rect(surf, self.TRACK_COLOR, track)
+            thumb, _span = self._thumb()
+            draw.rect(surf, self.THUMB_COLOR, thumb)
+
 
 
 class Dial:

@@ -2364,6 +2364,73 @@ def bug_59_editor_fields():
     check("59", "名字框回车 = 交卷并失焦", hits == [1] and not name.focused,
           (hits, name.focused))
 
+def bug_60_test_list_scroll():
+    """BUG-60：编辑器的测试列表明明有滚动条和上下箭头，却完全不能滚；测试最多 8 条。
+
+    现在：列表换成跟纸带面板同款的细滚动条（没有上下箭头），滚轮滚、按住滑块拖、
+    点轨道空白处直接跳；测试条数不设上限，存出来的关卡串也能带更多条。
+    """
+    g = new_game()
+    g.set_state(LevelEditState(g, 0))
+    g.advance(1 / 60)
+    st = g.state
+    lst = st.list
+    plus = st.buttons["test_plus"]
+
+    # 1) 条数上限放开：连加 11 次 → 一共 12 条，列表跟着滚到最后
+    for _ in range(11):
+        click(g, plus.centerx, plus.centery)
+    check("60", "测试条数不再卡在 8 条", len(st.io) == 12, len(st.io))
+    check("60", "加到最后一条时列表自动滚到最后",
+          abs(lst.scroll - lst.max_scroll) < 0.01 and lst.selection == 11,
+          (lst.scroll, lst.max_scroll, lst.selection))
+
+    # 2) 老控件（上下箭头）拆掉了，换成纸带同款细滚动条
+    check("60", "列表滚动条没有上下箭头（老 scroll_rects 已拆）",
+          not hasattr(lst, "scroll_rects"), hasattr(lst, "scroll_rects"))
+
+    # 3) 滚轮
+    lst.scroll = 0.0
+    lst.wheel(-3)
+    check("60", "滚轮能滚列表（往下 3 行）", abs(lst.scroll - 3) < 0.01, lst.scroll)
+    lst.wheel(1)
+    check("60", "往上滚一行", abs(lst.scroll - 2) < 0.01, lst.scroll)
+
+    # 4) 拖滑块 / 点轨道
+    track = lst.track_rect()
+    lst.click((track.centerx, track.y + 1))
+    check("60", "点轨道顶上回到第一条", lst.scroll < 0.5, lst.scroll)
+    thumb, _span = lst._thumb()
+    lst.click((track.centerx, thumb.y + max(1, thumb.h // 2)))
+    lst.move((track.centerx, track.bottom - 1))
+    check("60", "按住滑块拖到轨道底 = 滚到最后",
+          abs(lst.scroll - lst.max_scroll) < 0.01, (lst.scroll, lst.max_scroll))
+    lst.release()
+    moved = lst.move((track.centerx, track.y + 2))
+    check("60", "松手后鼠标再动也不跟着走",
+          not moved and abs(lst.scroll - lst.max_scroll) < 0.01, (moved, lst.scroll))
+
+    # 5) 画出来：深色轨道 + 浅色滑块，行都在框里
+    plate = pygame.Surface((320, 240))
+    plate.fill((0, 0, 0))
+    lst.draw(plate)
+    thumb, _span = lst._thumb()
+    check("60", "滚动条画在列表框里（深轨道 + 浅滑块）",
+          plate.get_at(track.center)[:3] != (0, 0, 0)
+          and plate.get_at(thumb.center)[:3] == lst.THUMB_COLOR,
+          (plate.get_at(track.center)[:3], plate.get_at(thumb.center)[:3]))
+    body = lst.body_rect()
+    check("60", "滚到底时最后一条落在框里、第一条在上方框外",
+          lst.row_rect(11).bottom <= body.bottom + 1 and lst.row_rect(0).y < body.y,
+          (lst.row_rect(0).y, body.y, lst.row_rect(11).bottom, body.bottom))
+
+    # 6) 12 条能存进关卡串、再解析回来
+    code = custom.serialize("T", "D", st.io, st.dim, st.binary.on)
+    spec = custom.parse(code)
+    check("60", "关卡串能带 12 条测试（解析端也不再封 8 条）",
+          spec is not None and len(spec[2]) == 12,
+          None if spec is None else len(spec[2]))
+
 def main():
     groups = [bug_01_malevo_reset, bug_02_empty_toast, bug_03_timeout, bug_04_garbage_tool,
               bug_05_drag_delete, bug_06_autosave, bug_07_success_dead_zone,
@@ -2384,7 +2451,8 @@ def main():
               bug_50_solution_history, bug_52_save_file_only, bug_53_editor_layout,
               bug_54_editor_polish, bug_55_tape_panel_binary,
               bug_56_tape_boxes, bug_57_tape_polish,
-              bug_58_arm_lines_and_drag, bug_59_editor_fields]
+              bug_58_arm_lines_and_drag, bug_59_editor_fields,
+              bug_60_test_list_scroll]
     for fn in groups:
         print("\n== %s ==" % fn.__name__)
         try:
