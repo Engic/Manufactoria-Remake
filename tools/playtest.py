@@ -994,6 +994,19 @@ def play_undo_redo(game):
     up(game, 12 * 16 + 8, 8 * 16 + 8)
     if game.board.parts_used() != 3:
         return bug("拖放没放上 3 节", game.board.parts_used())
+    click(game, 89, 180)                       # 旋转列正下方的 undo 按钮
+    up(game, 89, 180)
+    if game.board.parts_used() != 0:
+        bug("undo 按钮没生效", game.board.parts_used())
+    else:
+        ok("undo 按钮（CW/Flip/CCW 下面那个）能点")
+    click(game, 89, 204)                       # redo 按钮
+    up(game, 89, 204)
+    if game.board.parts_used() != 3:
+        bug("redo 按钮没生效", game.board.parts_used())
+    else:
+        ok("redo 按钮能点")
+
     st.do_undo()
     if game.board.parts_used() != 0:
         bug("一笔拖放没算成一步", game.board.parts_used())

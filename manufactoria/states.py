@@ -489,9 +489,10 @@ class BuildState(State):
                                      "Erase the current machine! Destroy all parts! Permament! Be careful!")
         self.menu_btn = draw.Button((5, 215, 20, 20), assets.ui("back.png"), "Main Menu!",
                                     "Return to Main Menu! (Choose another level?)")
-        self.undo_btn = draw.Button((3, 20, 20, 20), assets.ui("undo.png"), "Undo!",
+        # undo/redo：竖着排在右侧旋转列（CW / Flip / CCW）正下方的空白处
+        self.undo_btn = draw.Button((79, 170, 20, 20), assets.ui("undo.png"), "Undo!",
                                     "Step back one change! Back to how the level started, if you keep going.")
-        self.redo_btn = draw.Button((28, 20, 20, 20), assets.ui("redo.png"), "Redo!",
+        self.redo_btn = draw.Button((79, 194, 20, 20), assets.ui("redo.png"), "Redo!",
                                     "Put back the change you just undid!")
         self.buttons = [self.run_btn]
         # 原版：Input 按钮要 PROTO2（第 2 关）通关后才出现，而且自定义关没有
