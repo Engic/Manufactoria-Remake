@@ -79,14 +79,15 @@ POSITIONS = graph_positions()
 def draw_board_paper(surf, board):
     """原版 BuildState 的底板：grid.png 只在盘面窗口里露出来，其余是 #a1a1a1。
 
-    grid.png 的格子线画在每格右边/下边，取宽高各 +2 会把右侧边界外那一列也带进来，
-    看过去就是「右边几根横线多探出一点」。贴完把外边线重描一遍盖掉。
+    grid.png 的格子线画在每格右边/下边，所以最后一格的右/下线就是盘面外框；
+    以前取到 size+2 宽、描边再画在 size+2 上，右边和下边就叠成 2px、比左边上边粗。
+    现在素材只取到 size+1、描边也画在 size+1，四条外边线都是同一条 1px 线。
     """
     plate = assets.bg("grid.png")     # 244x240，画在 (76,0)
     x, y, size = board.bx, board.by, board.size
-    src = pygame.Rect(x - 1 - 76, y - 1, size + 2, size + 1)
+    src = pygame.Rect(x - 1 - 76, y - 1, size + 1, size + 1)
     surf.blit(plate, (x - 1, y - 1), src)
-    draw.rect(surf, (0, 0, 0), (x - 1, y - 1, size + 2, size + 1), 1)
+    draw.rect(surf, (0, 0, 0), (x - 1, y - 1, size + 1, size + 1), 1)
 
 
 def draw_tiles(surf, board, frame=0, highlight=None):
@@ -1439,8 +1440,6 @@ class FailureState(State):
             pos = self.app.mouse
             if pygame.Rect(5, 215, 20, 20).collidepoint(pos):
                 self.app.set_state(BuildState(self.app, self.index))
-            elif pygame.Rect(107, 219, 20, 20).collidepoint(pos):
-                self.app.set_state(BuildState(self.app, self.index))
             elif self.app.save.is_beaten(1) and pygame.Rect(191, 219, 20, 20).collidepoint(pos):
                 self.app.malevo = None
                 self.app.set_state(MalevolenceState(self.app, self.index))
@@ -1490,14 +1489,12 @@ class FailureState(State):
             # 接受/拒绝关：左栏是「你做了什么」，右栏是「本该怎么做」
             draw.centered(surf, "ACCEPTED" if self.accepted else "REJECTED", 159, 100, 16, pink)
             draw.centered(surf, self.right_label(), 262, 120, 16, mint)
-        # 原版 FailureState：StateTransitionButton(107, 219) Retry、(191, 219) Re-run
-        surf.blit(assets.ui("retry.png"), (107, 219))
+        # 原版这儿是 Retry(107,219) + Re-run(191,219)。Retry 干的事和「返回上层」一样，
+        # 所以只留左下角的返回键（回棋盘），右边保留 Re-run。
         surf.blit(assets.ui("back.png"), (5, 215))
         target = None
         if pygame.Rect(5, 215, 20, 20).collidepoint(self.app.mouse):
             target = _Desc("Back!", "Back to the machine! (ESC!)")
-        elif pygame.Rect(107, 219, 20, 20).collidepoint(self.app.mouse):
-            target = _Desc("Retry!", "Retry the level! Fix your mistakes! Win!")
         if self.app.save.is_beaten(1):
             surf.blit(assets.ui("run.png"), (191, 219))
             if pygame.Rect(191, 219, 20, 20).collidepoint(self.app.mouse):

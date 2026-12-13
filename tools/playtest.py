@@ -336,11 +336,11 @@ def play_endbuttons(game):
     wait_for(game, RunState, 20)
     if not wait_for(game, FailureState, 60):
         return bug("短机器没失败", type(game.state).__name__)
-    click(game, 117, 229)                   # Retry
+    click(game, 15, 225)                    # 左下角返回 → 回棋盘
     if not isinstance(game.state, BuildState):
-        bug("失败页点 Retry 没回盘面", type(game.state).__name__)
+        bug("失败页点返回没回盘面", type(game.state).__name__)
     else:
-        ok("失败页 Retry → 回盘面")
+        ok("失败页 返回 → 回盘面（只回棋盘，不回主菜单）")
     game.set_state(FailureState(game, 0, "", False, ""))
     click(game, 201, 229)                   # Re-run
     if not isinstance(game.state, MalevolenceState):
@@ -923,7 +923,7 @@ def play_save_load(game):
 
 
 def play_fail_buttons(game):
-    print("\n--- 失败界面：Retry / Re-run 两个按钮的位置 ---")
+    print("\n--- 失败界面：只留左下角返回 + Re-run ---")
     game.save.unlocked[1] = 2                        # Re-run 要 PROTO2 通关
     game.open_level(0, code="c12:6f3;c12:8f3;")     # 缺一节，必然失败
     game.malevo = None
@@ -931,20 +931,20 @@ def play_fail_buttons(game):
     wait_for(game, FailureState, 60)
     if not isinstance(game.state, FailureState):
         return bug("这台机器居然没失败", type(game.state).__name__)
-    # 按钮画在哪、能不能点：先看这张图上 (107..127, 219..239) 是不是真有按钮像素
+    # Retry 按钮已经取消：原来 (107,219) 那块不该再有图标像素
     surf = pygame.Surface((W, H)).convert()
     game.state.draw(draw.Canvas(surf, 1))     # 1 倍画布，坐标就是像素坐标
     hit = sum(1 for x in range(107, 127) for y in range(219, 239)
               if surf.get_at((x, y))[:3] != surf.get_at((106, 219))[:3])
-    if hit < 20:
-        bug("Retry 按钮没画在 (107,219)", hit)
+    if hit >= 20:
+        bug("Retry 按钮没删干净，还有 %d 个像素" % hit)
     else:
-        ok("Retry 按钮画在 (107,219)", "%d 个像素" % hit)
-    click(game, 117, 229)                   # Retry 中心
-    if not isinstance(game.state, BuildState):
-        bug("点 Retry 回不到盘面", type(game.state).__name__)
+        ok("失败页 Retry 按钮已取消", "%d 个像素" % hit)
+    click(game, 117, 229)                   # 老位置现在是空的：不该跳走
+    if not isinstance(game.state, FailureState):
+        bug("点失败页空白处居然跳走了", type(game.state).__name__)
         return
-    ok("点 Retry 回盘面改机器")
+    ok("点老 Retry 的位置不再有任何反应")
     game.open_level(0, code="c12:6f3;c12:8f3;")
     game.malevo = None
     key(game, pygame.K_r)
