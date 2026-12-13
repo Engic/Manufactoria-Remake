@@ -378,6 +378,18 @@ def level(index):
     return get(index)
 
 
+def tag(index):
+    """显示用的关卡编号后缀：`(lvl 1)`。编号从 1 数，跟玩家嘴里的「第几关」对上，
+    自定义关接着官方关往后排（官方 31 关 -> 自定义第 32 关起）。"""
+    return "(lvl %d)" % (index + 1) if index is not None else ""
+
+
+def label(index):
+    """名字后面缀上编号：`Robocats! (lvl 5)`。取不到关卡就返回空串。"""
+    lv = get(index)
+    return "%s %s" % (lv.name, tag(index)) if lv is not None else ""
+
+
 def malevo_strings(level_obj: Level):
     """按原版 MalevolenceState.engineerMalevolence 的顺序枚举测试串。
 

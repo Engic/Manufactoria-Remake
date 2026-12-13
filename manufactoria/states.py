@@ -14,7 +14,7 @@ from . import assets, audio, custom, draw, keys, share, widgets
 from .engine import ACCEPT, TIMEOUT_TICKS, TIMEOUT, Tape, malevo_scan, render_time
 from .levels import (BASIC, BONUS_OFFSET, COLOR, CUSTOM_MAX, CUSTOM_OFFSET, FINAL_LEVEL, FULL,
                      LEVELS, MAIN_COUNT, PROTO, TOOL_TIPS, WRITING, get as get_level,
-                     is_custom)
+                     is_custom, label, tag)
 from .save import BEATEN, LOCKED, UNLOCKED
 from .tiles import (GRID, LEFT, DOWN, UP, RIGHT, BLUE, RED, YELLOW, GREEN,
                     BluePusher, BlueRedPuller,
@@ -460,7 +460,7 @@ def menu_text_sizes():
         return hit
     main = [lv for lv in LEVELS if lv.index < MAIN_COUNT]
     name_sz = 14
-    while name_sz > 8 and max(draw.text_w(lv.name, name_sz) for lv in main) > 95:
+    while name_sz > 8 and max(draw.text_w(label(lv.index), name_sz) for lv in main) > 150:
         name_sz -= 1
     fluff_sz = 9
     while fluff_sz > 5 and not all(_block_fits(lv.fluff, 5, 165, 95, 232, fluff_sz) for lv in main):
@@ -550,7 +550,7 @@ class MenuState(State):
         name_sz, fluff_sz = menu_text_sizes()
         if hovered is not None:
             lv = LEVELS[hovered]
-            draw.text(surf, lv.name, 5, 70, name_sz)
+            draw.text(surf, label(hovered), 5, 70, name_sz)
             if self.app.save.unlocked[hovered] == BEATEN:
                 t = self.app.save.times.get(lv.name)
                 p = self.app.save.parts.get(lv.name)
@@ -565,9 +565,11 @@ class MenuState(State):
         if hovered is not None:
             lv = LEVELS[hovered]
             if self.app.save.unlocked[hovered] == LOCKED:
-                target = _Desc("Locked!", "These robots are not yet ready for testing.")
+                target = _Desc("Locked! " + tag(lv.index),
+                               "These robots are not yet ready for testing.")
             else:
-                target = _Desc("Test robotic " + lv.name.lower().rstrip("!"), lv.fluff)
+                target = _Desc("Test robotic " + lv.name.lower().rstrip("!") + " " + tag(lv.index),
+                               lv.fluff)
         else:
             target = next((b for b in self.buttons if b.hit(mouse)), None)
         self.tooltip.size = fluff_sz        # 气泡字号跟着左下说明走，别一大一小
@@ -1512,7 +1514,7 @@ class BuildState(State):
 
         # 关卡名 + 零件数（原版 nameAndParts）
         placed = self.board.parts_used() + (len(self.sel_carry) if self.sel_carry else 0)
-        title = "%s Parts Placed: %d" % (self.level.name, placed)
+        title = "%s Parts Placed: %d" % (label(self.level.index), placed)
         best = self.app.save.parts.get(self.level.name)
         if best:
             title += "; Best: %d" % best
@@ -2205,7 +2207,7 @@ class SuccessState(State):
         else:
             # 原版自定义关的成功页：左栏逐条列每个测试的用时，下面总计。
             # 这里没有逐测试计时，就把测试条数和盘面尺寸写清楚。
-            lines = ["CUSTOM LEVEL: %s" % self.level.name,
+            lines = ["CUSTOM LEVEL: %s" % label(self.level.index),
                      "TESTS PASSED: %d" % len(self.level.tests),
                      "GRID: %d x %d" % (self.level.dim, self.level.dim),
                      "BINARY: %s" % ("YES" if self.level.binary else "NO")]

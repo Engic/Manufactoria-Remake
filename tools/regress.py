@@ -19,7 +19,7 @@ import pygame  # noqa: E402
 from manufactoria import assets, clipboard, custom, draw, levels, share  # noqa: E402
 from manufactoria.engine import TIMEOUT, Bot, run as engine_run  # noqa: E402
 from manufactoria.game import Game  # noqa: E402
-from manufactoria.levels import BONUS_OFFSET, LEVELS  # noqa: E402
+from manufactoria.levels import BONUS_OFFSET, LEVELS, MAIN_COUNT  # noqa: E402
 from manufactoria.levels import get as get_level  # noqa: E402
 from manufactoria.states import (BuildState, EndState, FailureState,  # noqa: E402
                                  InputState, LevelEditState, MenuState, Runner, RunState,
@@ -2646,6 +2646,67 @@ def bug_63_save_level_order():
     if os.path.exists(path):
         os.remove(path)
 
+def bug_64_level_numbers():
+    """BUG-64：界面上只显示关卡名，看不出它是第几关（对着存档/编辑器核对时全靠猜）。"""
+    from manufactoria import draw as D
+    from manufactoria.levels import CUSTOM_OFFSET, LEVELS, label, tag
+    from manufactoria.states import BuildState, MenuState
+
+    check("64", "tag 从 1 数", tag(0) == "(lvl 1)" and tag(20) == "(lvl 21)", tag(20))
+    check("64", "label = 名字 + 编号", label(0) == LEVELS[0].name + " (lvl 1)", label(0))
+
+    # 主菜单：左下信息栏那行名字带编号，字号按「名字 + 编号」量
+    g = new_game()
+    for i in range(len(g.save.unlocked)):
+        g.save.unlocked[i] = 2
+    st = g.state
+    rect = next(r for i, r in st.levels if i == 17)
+    g.mouse = rect.center
+    st.draw(g.canvas)                       # 先记住悬停对象
+    g.dt = 0.8                              # 0.75s 起出短说明
+    st.draw(g.canvas)
+    check("64", "悬停气泡的标题带关卡编号",
+          "(lvl 18)" in (st.tooltip.text or ""), st.tooltip.text)
+    main = [lv for lv in LEVELS if lv.index < MAIN_COUNT]
+    sz = menu_text_sizes()[0]
+    check("64", "带编号的名字塞得进左栏（按 150px 量字号）",
+          max(D.text_w(label(lv.index), sz) for lv in main) <= 150,
+          (sz, round(max(D.text_w(label(lv.index), sz) for lv in main), 1)))
+
+    # 棋盘顶部标题
+    g = new_game()
+    b = open_level(g, 1)
+    got = []
+    old = D.centered
+    D.centered = lambda surf, text, *a, **k: got.append(text)
+    try:
+        b.draw(g.canvas)
+    finally:
+        D.centered = old
+    title = next((t for t in got if "Parts Placed" in t), "")
+    check("64", "棋盘顶部关卡名带编号", "(lvl 2)" in title, title)
+
+    # 自定义关：编号接着官方关往后排，成功页那行也带
+    from manufactoria import custom
+    from manufactoria.states import SuccessState
+    g = new_game()
+    g.save.set_custom(0, custom.serialize("My Level", "desc", custom.default_tests(), 8))
+    custom.refresh(g.save)
+    check("64", "自定义关编号接在官方关之后",
+          label(CUSTOM_OFFSET) == "My Level (lvl %d)" % (CUSTOM_OFFSET + 1), label(CUSTOM_OFFSET))
+    open_level(g, CUSTOM_OFFSET)          # 成功页要画盘面，先把板子建起来
+    g.malevo = {"total": 1, "trials": 1, "avg": "1:1", "slow": "1:1", "slowest": 1}
+    sst = SuccessState(g, CUSTOM_OFFSET)
+    texts = []
+    old_t = D.text
+    D.text = lambda surf, text, *a, **k: texts.append(text)
+    try:
+        sst.draw(g.canvas)
+    finally:
+        D.text = old_t
+    line = next((t for t in texts if "CUSTOM LEVEL" in t), "")
+    check("64", "自定义关成功页的关名带编号", "(lvl %d)" % (CUSTOM_OFFSET + 1) in line, line)
+
 def main():
     groups = [bug_01_malevo_reset, bug_02_empty_toast, bug_03_timeout, bug_04_garbage_tool,
               bug_05_drag_delete, bug_06_autosave, bug_07_success_dead_zone,
@@ -2668,7 +2729,7 @@ def main():
               bug_56_tape_boxes, bug_57_tape_polish,
               bug_58_arm_lines_and_drag, bug_59_editor_fields,
               bug_60_test_list_scroll, bug_61_scrollbar_style, bug_62_caret_clip,
-              bug_63_save_level_order]
+              bug_63_save_level_order, bug_64_level_numbers]
     for fn in groups:
         print("\n== %s ==" % fn.__name__)
         try:

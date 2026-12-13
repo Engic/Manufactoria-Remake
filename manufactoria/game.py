@@ -13,7 +13,7 @@ from .states import BuildState, IntroState, MenuState, W, H
 from .tiles import Board
 
 SCALE = 3
-PORT_VERSION = "1.6.0"        # 这个 Python 移植版自己的版本号（跟原版 1.30l 无关）
+PORT_VERSION = "1.6.1"        # 这个 Python 移植版自己的版本号（跟原版 1.30l 无关）
 
 # Windows 的 WM_SIZING：拖动窗口边框时系统先问"这个尺寸行不行"，可以在这里改。
 # 只有它能真正做到"拉横向纵向跟着动"——在事件循环里事后 set_mode 会被系统的
