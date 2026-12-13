@@ -441,12 +441,12 @@ def play_held_controls(game):
         bug("手持件点 CW 按钮没转", game.state.facing)
     else:
         ok("手持件点 CW 按钮能转")
-    click(game, 87, 152)                    # CCW：上 → 左
+    click(game, 87, 136)                    # CCW：上 → 左
     if game.state.facing != 0:
         bug("手持件点 CCW 按钮没转", game.state.facing)
     else:
         ok("手持件点 CCW 按钮能转")
-    click(game, 87, 120)                    # Flip：左 → 右
+    click(game, 87, 112)                    # Flip：左 → 右
     if game.state.facing != 2:
         bug("手持件点 Flip 按钮没反向", game.state.facing)
     else:
@@ -624,12 +624,12 @@ def play_select_transform(game):
         bug("CW 按钮没转选中件", game.board.get(10, 4).facing)
     else:
         ok("CW 按钮转选中件")
-    click(game, 87, 152)                    # CCW (79,144)
+    click(game, 87, 136)                    # CCW (79,128)
     if game.board.get(10, 4).facing != 2:
         bug("CCW 按钮没转选中件", game.board.get(10, 4).facing)
     else:
         ok("CCW 按钮转选中件")
-    click(game, 87, 120)                    # Flip (79,112)
+    click(game, 87, 112)                    # Flip (79,104)
     if game.board.get(10, 4).facing != 0:
         bug("Flip 按钮没翻选中件（朝右应翻成朝左）", game.board.get(10, 4).facing)
     else:
@@ -994,14 +994,14 @@ def play_undo_redo(game):
     up(game, 12 * 16 + 8, 8 * 16 + 8)
     if game.board.parts_used() != 3:
         return bug("拖放没放上 3 节", game.board.parts_used())
-    click(game, 89, 180)                       # 旋转列正下方的 undo 按钮
-    up(game, 89, 180)
+    click(game, 87, 168)                       # 旋转列正下方的 undo 按钮
+    up(game, 87, 168)
     if game.board.parts_used() != 0:
         bug("undo 按钮没生效", game.board.parts_used())
     else:
         ok("undo 按钮（CW/Flip/CCW 下面那个）能点")
-    click(game, 89, 204)                       # redo 按钮
-    up(game, 89, 204)
+    click(game, 87, 192)                       # redo 按钮
+    up(game, 87, 192)
     if game.board.parts_used() != 3:
         bug("redo 按钮没生效", game.board.parts_used())
     else:

@@ -490,11 +490,10 @@ class BuildState(State):
         self.menu_btn = draw.Button((5, 215, 20, 20), assets.ui("back.png"), "Main Menu!",
                                     "Return to Main Menu! (Choose another level?)")
         # undo/redo：和右侧旋转列同尺寸（16×16）、同款板子（黑边 + 内圈白边），
-        # 竖着排在 CW(80) / Flip(112) / CCW(144) 正下方。组内间距 4（比上面那组的
-        # 32 节距紧），与上组之间留 12，一眼能看出是另一组。
-        self.undo_btn = draw.Button((79, 172, 16, 16), assets.ui("undo.png"), "Undo!",
+        # 排在 CCW(128) 正下方：组内节距 24 和上面那组一样，与上组之间留 16。
+        self.undo_btn = draw.Button((79, 160, 16, 16), assets.ui("undo.png"), "Undo!",
                                     "Step back one change! Back to how the level started, if you keep going.")
-        self.redo_btn = draw.Button((79, 192, 16, 16), assets.ui("redo.png"), "Redo!",
+        self.redo_btn = draw.Button((79, 184, 16, 16), assets.ui("redo.png"), "Redo!",
                                     "Put back the change you just undid!")
         self.buttons = [self.run_btn]
         # 原版：Input 按钮要 PROTO2（第 2 关）通关后才出现，而且自定义关没有
@@ -507,12 +506,13 @@ class BuildState(State):
                              for x, y, cls, hot, need in PALETTE]
         self.palette_hits.append((pygame.Rect(29, 76, 19, 19), "select", PROTO, 2))
         self.palette_hits.append((pygame.Rect(55, 76, 19, 19), "garbage", PROTO, 3))
-        # 旋转/翻转（只在选中或拿着分支器时可用）
+        # 旋转/翻转（只在选中或拿着分支器时可用）。这一组和下面的 undo/redo 用
+        # 同一套节距 24（16 的图标 + 8 的缝），两组之间留 16 分出一组。
         self.cw_btn = draw.Button((79, 80, 16, 16), assets.ui("cw_button.png"), "Rotate CW!",
                                   "Rotate the current selection clockwise by 90 degrees!")
-        self.flip_btn = draw.Button((79, 112, 16, 16), assets.ui("flip_button.png"), "Flip!",
+        self.flip_btn = draw.Button((79, 104, 16, 16), assets.ui("flip_button.png"), "Flip!",
                                     "Flip the current selection horizontally!")
-        self.ccw_btn = draw.Button((79, 144, 16, 16), assets.ui("ccw_button.png"), "Rotate CCW!",
+        self.ccw_btn = draw.Button((79, 128, 16, 16), assets.ui("ccw_button.png"), "Rotate CCW!",
                                    "Rotate the current selection counterclockwise by 90 degrees!")
 
     # ---- 输入 ----
