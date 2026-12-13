@@ -1042,6 +1042,67 @@ def play_undo_redo(game):
         ok("redo 又回到转过之后的样子")
 
 
+def play_bonus_hidden(game):
+    print("\n--- 隐藏关：主线没全通之前菜单上不出现 ---")
+    from manufactoria.levels import BONUS_OFFSET, MAIN_COUNT
+    save = game.save
+    keep = list(save.unlocked)
+    try:
+        save.unlocked = [0] * len(LEVELS)
+        save.unlocked[0] = 1
+        game.set_state(MenuState(game))
+        shown = {i for i, _ in game.state.levels}
+        if any(i >= BONUS_OFFSET for i in shown):
+            bug("刚开局菜单上就有隐藏关", sorted(i for i in shown if i >= BONUS_OFFSET))
+        elif len(shown) != 28:
+            bug("主线关卡数不对", len(shown))
+        else:
+            ok("刚开局只显示主线的 %d 关，隐藏关一个都不露" % len(shown))
+
+        # 只打死主线最后一关之前的所有关（Engineers! 还没通）
+        for lv in LEVELS[:MAIN_COUNT]:
+            if lv.name != "Engineers!":
+                save.unlocked[lv.index] = 2
+        save.update_unlocks()
+        game.set_state(MenuState(game))
+        shown = {i for i, _ in game.state.levels}
+        if any(i >= BONUS_OFFSET for i in shown):
+            bug("Engineers! 没通隐藏关就出来了", sorted(i for i in shown if i >= BONUS_OFFSET))
+        else:
+            ok("主线差最后一关时隐藏关仍不出现")
+
+        for lv in LEVELS[:MAIN_COUNT]:
+            save.unlocked[lv.index] = 2
+        save.update_unlocks()
+        game.set_state(MenuState(game))
+        shown = {i for i, _ in game.state.levels}
+        bonus = sorted(i for i in shown if i >= BONUS_OFFSET)
+        if bonus != [BONUS_OFFSET, BONUS_OFFSET + 1, BONUS_OFFSET + 2]:
+            bug("主线全通后三个隐藏关没出来", bonus)
+        else:
+            ok("主线全通 → Seraphim/Ophanim/Metatron 一起出现在底下那排")
+
+        # 点到隐藏关能进去（Seraphim 是 UNLOCKED，能开）
+        game.save.unlocked[BONUS_OFFSET] = 1
+        x, y = POSITIONS[BONUS_OFFSET]
+        click(game, x + 9, y + 9)
+        if getattr(game.state, "index", None) != BONUS_OFFSET:
+            bug("隐藏关按钮点不进去", type(game.state).__name__)
+        else:
+            ok("Seraphim 解锁后能点进去")
+
+        save.unlocked[BONUS_OFFSET + 1] = 1
+        x, y = POSITIONS[BONUS_OFFSET + 1]
+        game.set_state(MenuState(game))
+        click(game, x + 9, y + 9)
+        if getattr(game.state, "index", None) != BONUS_OFFSET + 1:
+            bug("Ophanim 点不进去", type(game.state).__name__)
+        else:
+            ok("Ophanim 也能进")
+    finally:
+        save.unlocked = keep
+
+
 def play_leave_keeps_machine(game):
     print("\n--- Esc 回主菜单再进关卡：机器该还在 ---")
     game.open_level(0, code="")
@@ -1544,6 +1605,7 @@ def main():
     play_select_rotate(game)
     play_ctrl_select(game)
     play_undo_redo(game)
+    play_bonus_hidden(game)
     play_window(game)
     play_leave_keeps_machine(game)
     play_stale_malevo(game)

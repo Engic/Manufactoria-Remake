@@ -237,9 +237,14 @@ class MenuState(State):
                          (252, "credits_button.png", "Credits!", "WHO IS RESPONSIBLE FOR THIS? Find out!"),
                          (295, "window_default.png", "Default size!",
                           "Back to the normal window size (960x720)!")]]
+        # 原版 MenuState.deployButtons："add secret levels?" —— 只有 Seraphim 解锁之后
+        # （= 主线最后一关 Engineers! 通关）那一排隐藏关才建出来，之前菜单上根本看不到。
+        bonus_visible = bool(self.app.save.unlocked[BONUS_OFFSET])
         self.levels = []
         for idx, (x, y) in POSITIONS.items():
             if idx >= MAIN_COUNT + 3:
+                continue
+            if idx >= BONUS_OFFSET and not bonus_visible:
                 continue
             self.levels.append((idx, pygame.Rect(x, y, 19, 19)))
         self.tooltip = draw.Tooltip()
