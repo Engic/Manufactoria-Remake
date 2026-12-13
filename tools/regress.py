@@ -16,7 +16,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import pygame  # noqa: E402
 
-from manufactoria import assets, custom, draw  # noqa: E402
+from manufactoria import assets, custom, draw, levels, share  # noqa: E402
 from manufactoria.engine import TIMEOUT, Bot, run as engine_run  # noqa: E402
 from manufactoria.game import Game  # noqa: E402
 from manufactoria.levels import BONUS_OFFSET, LEVELS  # noqa: E402
@@ -1148,6 +1148,177 @@ def bug_43_puller_arrow_colors():
                   bx.facing == UP, (pair, bx.facing))
 
 
+def bug_44_save_share_strings():
+    """BUG-44：save.json 里每关存的是裸机器码，从主菜单 Load a level! 粘回去
+    不知道该进哪一关（只能落在第 1 关）。
+
+    现在每关都存完整分享串 `?lvl=N&code=...`；老存档的裸码读进来时补成新形状，
+    机器码本身不丢。整条走一遍真界面：通关存盘 → 重开 → 菜单 → 粘串 → 进对关。
+    """
+    g = new_game()
+    g.save.unlocked[2] = 1
+    open_level(g, 2, code="c11:6f3;c12:7f3;")
+    g.save.save_solution(2, g.board.dump())
+    want = "?lvl=3&code=c11:6f3;c12:7f3;"
+    check("44", "存档里每关存的是 ?lvl=n&code= 分享串",
+          g.save.solution(2) == want, g.save.solution(2))
+    check("44", "机器码本体没被包坏", share.code_of(g.save.solution(2)) == "c11:6f3;c12:7f3;",
+          share.code_of(g.save.solution(2)))
+
+    import json
+    with open(TMP, encoding="utf-8") as f:
+        disk = json.load(f)["solutions"]
+    check("44", "落盘的 save.json 也是分享串",
+          disk.get(LEVELS[2].name) == want, disk.get(LEVELS[2].name))
+
+    # 老存档：裸码要能读、能补成新形状（不丢码）
+    legacy = os.path.join(os.path.dirname(TMP), "_regress_legacy.json")
+    with open(legacy, "w", encoding="utf-8") as f:
+        json.dump({"solutions": {LEVELS[0].name: "c12:6f3;"}}, f)
+    old = Game(scale=1)
+    old.save.path = legacy
+    old.save.load()
+    check("44", "老存档的裸码读进来补成分享串",
+          old.save.solution(0) == "?lvl=1&code=c12:6f3;", old.save.solution(0))
+    open_level(old, 0)
+    check("44", "老存档的机器照样能装回盘面（分享串也能喂 board.load）",
+          old.board.parts_used() == 1, old.board.parts_used())
+    # 自定义关的解法也存裸码，迁移时要按关名认出是第几个自定义槽
+    legacy2 = os.path.join(os.path.dirname(TMP), "_regress_legacy_custom.json")
+    slot_code = custom.serialize("My Level", "d", custom.TestString.parse_many(["RBb:*", "RRb:*"]), 5)
+    with open(legacy2, "w", encoding="utf-8") as f:
+        json.dump({"custom": [slot_code], "custom_times": [],
+                   "solutions": {"My Level": "c11:6f3;"}}, f)
+    oldc = Game(scale=1)
+    oldc.save.path = legacy2
+    oldc.save.load()
+    check("44", "老存档里自定义关的裸码也补成分享串（认得自定义槽）",
+          oldc.save.solutions.get("My Level") ==
+          "?lvl=%d&code=c11:6f3;" % (levels.CUSTOM_OFFSET + 1),
+          oldc.save.solutions.get("My Level"))
+    os.remove(legacy2)
+
+    # 真正的路径：重开游戏 → 主菜单 → Load a level! → 粘这关的串 → 进第 3 关
+    fresh = Game(scale=1)
+    fresh.save.path = TMP
+    fresh.set_state(MenuState(fresh))
+    click(fresh, 176, 50)                       # 顶部 Load a level!
+    check("44", "菜单能进载入界面", isinstance(fresh.state, SaveLoadState),
+          type(fresh.state).__name__)
+    fresh.state.text = g.save.solution(2)
+    fresh.state.load_from()
+    check("44", "粘 save.json 里的串 → 直接进对应那一关",
+          isinstance(fresh.state, BuildState) and fresh.state.index == 2,
+          (type(fresh.state).__name__, getattr(fresh.state, "index", None)))
+    check("44", "机器按串重建好", fresh.board.parts_used() == 2, fresh.board.parts_used())
+
+
+def bug_45_edit_box():
+    """BUG-45：存档码框不是输入框——太小、字太大、点一下就全选复制、
+    只能在末尾加减字、超出框外看不见。
+
+    现在：高度翻倍、字号 7、右侧滚动条；能点哪就在哪插删，Ctrl+A/C/X/V、
+    Home/End/上下、Shift+方向键扩选；只收合法字符；点框不再自动拷贝。
+    Load 按钮挪到返回按钮右边并与之同高；IMPORTANT 文字上提给它让位。
+    """
+    from manufactoria.states import SHARE_CHARS
+
+    g = new_game()
+    g.save.unlocked[2] = 1
+    open_level(g, 0, code="c12:6f3;")
+    g.set_state(SaveLoadState(g, 0))
+    st = g.state
+    box = st.box
+
+    check("45", "输入框高度翻倍（60 → 120）", st.field.h == 120, st.field.h)
+    check("45", "输入框字号缩小到 7", box.size == 7, box.size)
+    box.text = "c11:6f3;" * 200         # 直接赋值（不是 set_text）也要重折行
+    check("45", "直接给 text 赋值也重折行，画得出字、行数跟得上",
+          len(box._lines) > 1 and box.overflow and
+          len(box._lines) == (len(box.text) + box._per - 1) // box._per,
+          (len(box._lines), box._per, box.overflow))
+    st.text = "c12:6f3;"                 # 还原，后面接着测编辑
+    check("45", "Load 按钮在返回按钮右边、同高", (
+        st.load_btn.x > st.back.x and st.load_btn.y == st.back.y
+        and st.load_btn.h == st.back.h
+        and st.load_btn.x < st.back.right + 8), (st.back, st.load_btn))
+    check("45", "IMPORTANT 文字在底部两颗按钮上方", st.important_y + 3 * 9 < st.back.y,
+          (st.important_y, st.back.y))
+
+    # 点框只放光标，不复制、不全选
+    st.text = "?lvl=1&code=c12:6f3;c12:7f3;"
+    click(g, st.field.x + box.PAD + box._cw * 5, st.field.y + box.PAD + 2)
+    check("45", "点框只定位光标（不全选、不复制）",
+          box.focused and box.caret == 5 and box.selection() is None,
+          (box.focused, box.caret, box.selection()))
+
+    # 任意位置插入 / 删除
+    box.caret = 5
+    box.insert("X")
+    check("45", "光标处能插字", st.text.startswith("?lvl=X1"), st.text[:12])
+    key(g, pygame.K_BACKSPACE)
+    check("45", "Backspace 删的是光标前那个", st.text.startswith("?lvl=1"), st.text[:12])
+    key(g, pygame.K_DELETE)
+    check("45", "Delete 删的是光标后那个", st.text.startswith("?lvl="), st.text[:12])
+
+    # 合法字符白名单
+    box.set_text("")
+    box.focused = True
+    for ch in "aZ0?&=;:|*_-^€":
+        box.handle(pygame.event.Event(pygame.TEXTINPUT, {"text": ch}), g)
+    check("45", "只收合法字符（^ 和 € 被挡掉）", box.text == "aZ0?&=;:|*_-",
+          box.text)
+    check("45", "白名单和 SHARE_CHARS 一致",
+          all(c in SHARE_CHARS for c in box.text), box.text)
+
+    # Ctrl+A / Ctrl+C / Ctrl+X / Ctrl+V
+    got = []
+    g.clipboard_set = lambda s: (got.append(s), True)[1]
+    g.clipboard_get = lambda: "?lvl=2&code=c11:6f3;"
+    key(g, pygame.K_a, mod=pygame.KMOD_CTRL)
+    check("45", "Ctrl+A 全选", box.selection() == (0, len(box.text)), box.selection())
+    key(g, pygame.K_c, mod=pygame.KMOD_CTRL)
+    check("45", "Ctrl+C 复制选中的内容", got and got[-1] == box.text, got[-1:])
+    key(g, pygame.K_x, mod=pygame.KMOD_CTRL)
+    check("45", "Ctrl+X 剪切掉选中的内容", box.text == "", box.text)
+    key(g, pygame.K_v, mod=pygame.KMOD_CTRL)
+    check("45", "Ctrl+V 粘贴进框里", box.text == "?lvl=2&code=c11:6f3;", box.text)
+
+    # 超长内容 → 出现滚动条，光标永远在可视区里
+    long_code = "".join("c%02d:%df3;" % (i % 13, i % 13) for i in range(240))
+    box.set_text(long_code)
+    check("45", "内容超出框高时出现滚动条", box.overflow, (len(box._lines), box._visible))
+    box.caret = 0
+    box.scroll_to_caret()
+    check("45", "光标跳到开头时滚回顶部", box.scroll == 0, box.scroll)
+    box.caret = len(box.text)
+    box.scroll_to_caret()
+    check("45", "光标跳到末尾时滚到底",
+          int(box.scroll) == len(box._lines) - box._visible, (box.scroll, len(box._lines)))
+    cy = box.caret_pos()[1]
+    check("45", "光标始终落在框里", st.field.top <= cy <= st.field.bottom - 6, cy)
+
+    # Shift+方向键扩选、Home/End 走行首行尾
+    box.set_text("?lvl=1&code=c12:6f3;")
+    box.caret = 0
+    box.anchor = None
+    key(g, pygame.K_RIGHT, mod=pygame.KMOD_SHIFT)
+    key(g, pygame.K_RIGHT, mod=pygame.KMOD_SHIFT)
+    check("45", "Shift+方向键扩选", box.selection() == (0, 2), box.selection())
+    key(g, pygame.K_END)
+    check("45", "End 走到行尾", box.caret == len(box.text), box.caret) if len(box._lines) == 1 else None
+    key(g, pygame.K_HOME)
+    check("45", "Home 走回行首", box.caret == 0, box.caret)
+
+    # 画一遍不该炸，且滚动条那条像素真的画出来了
+    surf = pygame.Surface((320, 240))
+    box.set_text(long_code)
+    box.draw(surf)
+    track, thumb = box._bar_rects()
+    check("45", "滚动条画在框内右侧", surf.get_at((track.centerx, track.centery))[:3]
+          != (0xFF, 0xFF, 0xFF), surf.get_at((track.centerx, track.centery)))
+
+
 def main():
     groups = [bug_01_malevo_reset, bug_02_empty_toast, bug_03_timeout, bug_04_garbage_tool,
               bug_05_drag_delete, bug_06_autosave, bug_07_success_dead_zone,
@@ -1162,7 +1333,7 @@ def main():
               bug_35_hdpack_components, bug_36_cursor_states, bug_37_cursor_hotspots,
               bug_38_select_toggle, bug_39_palette_boxes,
               bug_40_undo_roundtrip, bug_41_symbol_sparks, bug_42_spark_anchor,
-              bug_43_puller_arrow_colors]
+              bug_43_puller_arrow_colors, bug_44_save_share_strings, bug_45_edit_box]
     for fn in groups:
         print("\n== %s ==" % fn.__name__)
         try:

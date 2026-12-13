@@ -7,11 +7,10 @@
 """
 
 import random
-import re
 
 import pygame
 
-from . import assets, audio, custom, draw, keys, widgets
+from . import assets, audio, custom, draw, keys, share, widgets
 from .engine import ACCEPT, TIMEOUT_TICKS, TIMEOUT, Tape, malevo_scan, render_time
 from .levels import (BASIC, BONUS_OFFSET, COLOR, CUSTOM_MAX, CUSTOM_OFFSET, FINAL_LEVEL, FULL,
                      LEVELS, MAIN_COUNT, PROTO, TOOL_TIPS, WRITING, get as get_level,
@@ -2098,10 +2097,12 @@ class FailureState(State):
 
 # ---------------------------------------------------------------- 存档 / 分享码
 
-LEVEL_ARG = re.compile(r"[?&]lvl=(-?\d+)")
-# 原版是 input.lastIndexOf("code") 起截，所以「code=...」前面不一定有 ? 或 &；
-# 以前这里要求 [?&]，于是单单一句 code=c11:6f3; 会被当成裸机器码整串塞进盘面。
-CODE_ARG = re.compile(r"(?:^|[?&])code=([^&\s]*)")
+# 解析在 `share.py`（存档层也要用，不能反向依赖 states）
+
+# 存档码输入框只收这些字符（机器码的 ident/坐标/朝向、分享串的 ?&=、自定义关的 ;|*_）
+SHARE_CHARS = frozenset(
+    "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+    "?&=;:,.|*_-+/")
 
 
 def parse_share_string(text):
@@ -2110,29 +2111,16 @@ def parse_share_string(text):
     关卡号是 1 起（原版 `lvl=(FlxG.level+1)`），返回的 level 是 0 起；没写 lvl 就是 None。
     没有 'code=' 时整串都当机器码，方便直接粘 'c11:6f3;'。
     """
-    s = "".join((text or "").split())
-    if not s:
-        return None, ""
-    lvl = None
-    m = LEVEL_ARG.search(s)
-    if m:
-        try:
-            lvl = int(m.group(1)) - 1
-        except ValueError:
-            lvl = None
-    m = CODE_ARG.search(s)
-    code = m.group(1) if m else s
-    if not code.endswith(";"):
-        code += ";"
-    return lvl, code
+    return share.parse(text)
 
 
 class SaveLoadState(State):
     """原版 States/SaveLoadState.as：一个大输入框 + 剪贴板 + OVERWRITE 拨盘。
 
     原版的输入框里是 `?lvl=N&code=...`（浏览器地址栏用的分享串）。这里照样：
-    - 点一下框内 = 全选并复制到剪贴板；
-    - Ctrl+C / Ctrl+V 也行，Enter 或底部 Load 按钮把串解析出来载入；
+    - 框是真正能编辑的（`widgets.EditBox`）：点击定位光标、拖选、Ctrl+A/C/X/V、
+      Backspace/Delete、Home/End、超出时右侧滚动条；只收合法字符；
+    - Enter 或底部 Load 按钮把串解析出来载入；
     - 串里带 lvl=N 就切到那一关（只允许已解锁的关，和原版一致）。
 
     `index` 为 None 时（从主菜单进来）没有当前关卡，框是空的，专门用来粘别人的串。
@@ -2141,29 +2129,45 @@ class SaveLoadState(State):
     def __init__(self, app, index=None):
         super().__init__(app)
         self.index = index
-        self.text = ""
         self.copied_hint = 0.0
         self.overwrite = True
         self.tooltip = draw.Tooltip()
-        self.field = pygame.Rect(5, 5, 310, 60)
-        self.dial = pygame.Rect(260, 210, 30, 25)
+        # 输入框高度按用户要求翻倍（原版 60 → 120），字号缩小到 7 以便一行塞更多字；
+        # 内容超出时框里出滚动条，框本身可以像记事本一样编辑。
+        self.field = pygame.Rect(5, 5, 310, 120)
+        self.box = widgets.EditBox(
+            self.field, size=7, max_len=4000,
+            allow=lambda ch: ch in SHARE_CHARS,
+            placeholder="Paste a level code here, like ?lvl=3&code=c12:6f3;")
+        self.dial = pygame.Rect(262, 200, 30, 25)
         self.back = pygame.Rect(5, 215, 20, 20)
-        self.load_btn = pygame.Rect(180, 110, 20, 20)
+        # 载入按钮挪到返回按钮右边，和它同高同 y（原来孤零零待在框里）
+        self.load_btn = pygame.Rect(28, 215, 20, 20)
+        self.hint_y = 130
+        self.important_y = 156
         if index is not None:
-            self.text = self.share_string(index)
+            self.box.set_text(self.share_string(index))
+
+    # 老代码/测试都直接读写 state.text，这里让它就是框里的文字
+    @property
+    def text(self):
+        return self.box.text
+
+    @text.setter
+    def text(self, value):
+        self.box.set_text(value)
 
     def share_string(self, index):
-        text = "?lvl=%d&code=%s" % (index + 1, self.app.board.dump())
+        ctm = None
         slot = custom.slot_of(index)
         if slot is not None:                 # 原版：自定义关把整关串一起带上
-            code = self.app.save.custom_codes()[slot]
-            if code:
-                text += "&ctm=" + code
-        return text
+            ctm = self.app.save.custom_codes()[slot] or None
+        return share.make(index, self.app.board.dump(), ctm)
 
     def enter(self):
         if self.index is not None:
-            self.text = self.share_string(self.index)
+            self.box.set_text(self.share_string(self.index))
+        self.box.focused = True       # 进来就能直接敲，不用先点一下
 
     # ---- 载入 ----
     def load_from(self):
@@ -2211,48 +2215,35 @@ class SaveLoadState(State):
             self.app.set_state(BuildState(self.app, self.index))
 
     def copy_out(self):
-        if self.app.clipboard_set(self.text):
+        """把选区（没选区就是整串）复制到剪贴板。"""
+        got = self.box.selected_text() or self.box.text
+        if got and self.app.clipboard_set(got):
             self.copied_hint = 2.0
-        else:
-            self.app.say("No clipboard available.", 2.0)
+            return True
+        self.app.say("No clipboard available.", 2.0)
+        return False
 
     def paste_in(self):
+        """在光标处粘贴（替换选区）。老入口保留着，playtest 还在用。"""
         got = self.app.clipboard_get()
-        if got:
-            self.text = got
-            self.copied_hint = 0.0
-        else:
+        if not got:
             self.app.say("The clipboard is empty.", 2.0)
+            return False
+        self.box.insert(got)
+        self.copied_hint = 0.0
+        return True
 
     # ---- 事件 ----
     def handle(self, e):
+        # Esc / Enter 是界面级的，先于输入框处理（否则会被框全吃掉）
         if e.type == pygame.KEYDOWN:
-            mod = getattr(e, "mod", 0)
-            ctrl = mod & pygame.KMOD_CTRL
             if e.key == pygame.K_ESCAPE:
                 self.go_back()
                 return
             if e.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
                 self.load_from()
                 return
-            if ctrl and e.key == pygame.K_c:
-                self.copy_out()
-                return
-            if ctrl and e.key == pygame.K_v:
-                self.paste_in()
-                return
-            if ctrl and e.key == pygame.K_a:
-                self.copy_out()
-                return
-            if e.key == pygame.K_BACKSPACE:
-                self.text = self.text[:-1]
-                self.copied_hint = 0.0
-                return
-            uni = getattr(e, "unicode", "") or ""
-            if uni and uni.isprintable() and len(uni) == 1 and uni not in "\r\n\t":
-                if len(self.text) < 400:
-                    self.text += uni
-                    self.copied_hint = 0.0
+        if self.box.handle(e, self.app):
             return
 
         if e.type == pygame.MOUSEBUTTONDOWN and e.button == 1:
@@ -2263,8 +2254,6 @@ class SaveLoadState(State):
                 self.load_from()
             elif self.dial.collidepoint(pos):
                 self.overwrite = not self.overwrite
-            elif self.field.collidepoint(pos):
-                self.copy_out()
 
     def update(self, dt):
         if self.copied_hint > 0:
@@ -2272,7 +2261,9 @@ class SaveLoadState(State):
         mouse = self.app.mouse
         target = None
         if self.field.collidepoint(mouse):
-            target = _Desc("Copy!", "Click the box to select it all and copy it to the clipboard!")
+            target = _Desc("Edit the code!",
+                           "Click to put the cursor, drag or Shift+arrows to select. "
+                           "Ctrl+A/C/X/V work like any text box. Enter loads it.")
         elif self.dial.collidepoint(mouse):
             target = _Desc("Overwrite: %s" % ("YES" if self.overwrite else "NO"),
                            "Save/Load codes will PERMAMENTLY OVERWRITE your solution "
@@ -2287,21 +2278,15 @@ class SaveLoadState(State):
     # ---- 绘制 ----
     def draw(self, surf):
         surf.fill(draw.BG)
-        draw.rect(surf, (0xFF, 0xFF, 0xFF), self.field)
-        draw.rect(surf, (0x40, 0x40, 0x40), self.field, 1)
-        shown = self.text or "Paste a level code here, like ?lvl=3&code=c12:6f3;"
-        body_color = (0x10, 0x10, 0x10) if self.text else (0x80, 0x80, 0x80)
-        draw.text_block(surf, shown, self.field.x + 4, self.field.y + 5,
-                        self.field.w - 8, 8, body_color)
+        self.box.draw(surf)
         draw.text_block(surf,
                         "Copy this string and send it to others to share your machine! "
-                        "Paste codes into this box, then press Enter to load. "
-                        "Ctrl+C copies, Ctrl+V pastes.",
-                        5, 70, 290, 9, (0x20, 0x20, 0x20))
+                        "Edit or paste a code into the box, then press Enter to load.",
+                        5, self.hint_y, 310, 8, (0x20, 0x20, 0x20))
         draw.text_block(surf,
                         "IMPORTANT: Save/Load codes will PERMAMENTLY OVERWRITE your "
                         "solution unless you hit THIS TOGGLE. OVERWRITE?",
-                        28, 184, 210, 9, (0x20, 0x20, 0x20))
+                        5, self.important_y, 236, 9, (0x20, 0x20, 0x20))
         surf.blit(assets.ui("run.png"), self.load_btn.topleft)
         surf.blit(assets.ui("dial_on.png" if self.overwrite else "dial_off.png"),
                   self.dial.topleft)
@@ -2312,7 +2297,7 @@ class SaveLoadState(State):
                       widgets.Dial.ON_COLOR if self.overwrite else (0x60, 0x60, 0x60))
         surf.blit(assets.ui("back.png"), self.back.topleft)
         if self.copied_hint > 0:
-            draw.centered(surf, "Copied to clipboard!", 160, 150, 10, draw.DARK_GREEN)
+            draw.centered(surf, "Copied to clipboard!", 160, 190, 10, draw.DARK_GREEN)
         self.tooltip.draw(surf, self.app.mouse)
 
 

@@ -141,7 +141,7 @@ shots/                  截图（design/ 是元件与光标的设计稿）
 .\.venv\Scripts\python.exe tools\run_tests.py   # 四套全跑（改完代码必须跑这个）
 .\.venv\Scripts\python.exe tools\selftest.py    # 31 关表 / 元件语义 14 项 / 8191 条串端到端
 .\.venv\Scripts\python.exe tools\uitest.py      # 48 项界面联动（菜单→建造→放件→跑→成败→帮助→编辑器）
-.\.venv\Scripts\python.exe tools\regress.py     # 42 组历史 bug 回归（BUG-01…BUG-43）
+.\.venv\Scripts\python.exe tools\regress.py     # 44 组历史 bug 回归（BUG-01…BUG-45）
 .\.venv\Scripts\python.exe tools\shots.py       # 重新出 7 张流程截图
 ```
 
@@ -282,7 +282,20 @@ API，而且原版是 Flash Player 时代的 AS3，这条路比读源码更不�
 
 ## 版本管理
 
-当前版本：**`v1.5.5-qcartoon` 黄绿分支的箭头颜色摆正** —— 只改美术摆位，一行引擎代码没动。
+当前版本：**`v1.5.6-qcartoon` 存档串带上关卡号 + 存档框变成真输入框**
+
+- **每关存档改存完整分享串**（`?lvl=N&code=...`）：以前 save.json 里只有裸机器码，
+  从主菜单的 "Load a level!" 粘回去不知道该进哪关，只能落在第 1 关。现在串里自带
+  `lvl=`，粘回来自动进对应关卡；老存档的裸码读进来时补成新形状（机器码不丢）。
+  解析/拼接统一到新模块 `manufactoria/share.py`（叶子模块，存档层也能用，不成环）。
+- **存档码框换成真输入框**（`widgets.EditBox`）：高度翻倍 60→120、字号 8→7、
+  超出时右侧出滚动条（可拖可滚轮）；点击定位光标、拖选、Shift+方向键扩选、
+  Ctrl+A/C/X/V、Backspace/Delete、Home/End/上下；只收合法字符
+  （`SHARE_CHARS` 白名单）；进界面即可直接敲。点框**不再**自动全选复制。
+- **底部按钮重排**：Load 挪到返回按钮右边、与它同高同 y；IMPORTANT 那段文字上提
+  （184 → 156），给底部两颗按钮让位。
+
+上一节点 `v1.5.5-qcartoon` 把黄绿分支的两颗箭头颜色摆正。
 
 - 现象：黄符号从绿箭头出去、绿符号从黄箭头出去，等于两个彩色箭头对调了。
 - 原因：`Puller.direct` 是逐字照抄原版 `Puller.as` 的（`gy` 分支 `fork -= 2`），
@@ -413,6 +426,7 @@ API，而且原版是 Flash Player 时代的 AS3，这条路比读源码更不�
 | `v1.5.3-qcartoon` | **闪光提到高亮**：整格底光（内缩 1 像素、两头淡入淡出）+ `FLASH_COLORS` 纯色调色板（本体接近不透明）+ 固定 4.5 像素白热芯；形状逻辑抽成 `states.spark_scale()`；`regress` 加"闪光色饱和度高于符号色""中途整格都亮"断言 |
 | `v1.5.4-qcartoon` | **闪光对准元件里的小圆圈**（BUG-42）：锚点改成 `Tile.SPARK` + `spark_center()`（按朝向绕图心旋转）——打点器 (9.67,7.5) 对转盘中心孔、分支器 (7.68,7.5) 对枢纽小圆，不再用格子中心 (8,8)；光斑按格子夹取不糊隔壁格 |
 | `v1.5.5-qcartoon` | **黄绿分支箭头颜色摆正**（BUG-43）：`design_build2.py` 的 `gy` 那对改成黄上绿下（对齐原版 `pull_gy_l.png`），重出两张图并入 `hdpack`；引擎不动（仍照抄 `Puller.as`）；`regress` 加"从素材采样箭头墨色 ↔ 引擎走向必须一致"（两对×翻转×四朝向） |
+| `v1.5.6-qcartoon` | **存档串带关卡号 + 存档框变真输入框**（BUG-44/BUG-45）：`save.json` 每关改存 `?lvl=N&code=...`，从主菜单 Load a level! 粘回来直接进对应关，老档裸码读入时自动补齐；解析统一到 `manufactoria/share.py`；存档框换成 `widgets.EditBox`（高 120、字号 7、滚动条、点击定位光标、拖选/Shift+方向键、Ctrl+A/C/X/V、合法字符白名单、不再点一下全选复制）；Load 按钮挪到返回键右边同高，IMPORTANT 上提 |
 
 - 仓库在 2026-12-13 初始化，`v1.0.0-original` 是"美化前"的完整基线。
 - `v1.1.0-hd` 换掉的东西：主菜单 5 个按钮图标、10 个 AI 重绘机器人、10 张书架签条、

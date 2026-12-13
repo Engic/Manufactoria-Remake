@@ -3,7 +3,8 @@
 import json
 import os
 
-from .levels import BONUS_OFFSET, CUSTOM_MAX, LEVELS, MAIN_COUNT, get
+from . import custom, share
+from .levels import BONUS_OFFSET, CUSTOM_MAX, CUSTOM_OFFSET, LEVELS, MAIN_COUNT, get
 
 LOCKED, UNLOCKED, BEATEN = 0, 1, 2
 
@@ -37,6 +38,22 @@ class Save:
         self.solutions = dict(d.get("solutions", {}))
         self.scenes = list(d.get("scenes", []))
         self.custom = list(d.get("custom", []))
+        self._upgrade_solutions()
+
+    def _upgrade_solutions(self):
+        """老存档里存的是裸机器码（没有 ?lvl=n&code=），从菜单的 Load a level! 粘回去
+        只能落在第 1 关。读进来时补成分享串，下次写盘就是新形状（机器码不丢）。"""
+        idx_of = {lv.name: lv.index for lv in LEVELS}
+        for slot, code in enumerate(self.custom_codes()):       # 自定义关也要认名字
+            spec = custom.parse(code) if code else None
+            if spec:
+                idx_of.setdefault(spec[0].replace("_", " "), CUSTOM_OFFSET + slot)
+        for name, code in list(self.solutions.items()):
+            if not code or share.is_share(code):
+                continue
+            idx = idx_of.get(name)
+            if idx is not None and code.strip():
+                self.solutions[name] = share.make(idx, code)
 
     def write(self):
         data = {
@@ -74,7 +91,7 @@ class Save:
         lv = get(index)
         if lv is None or index >= len(self.unlocked):     # 自定义关不进官方进度
             if solution and lv is not None:
-                self.solutions[lv.name] = solution
+                self.solutions[lv.name] = share.make(index, solution)
             return
         self.unlocked[index] = BEATEN
         name = lv.name
@@ -83,18 +100,21 @@ class Save:
         if parts and (name not in self.parts or parts < self.parts[name]):
             self.parts[name] = parts
         if solution:
-            self.solutions[name] = solution
+            self.solutions[name] = share.make(index, solution)
         self.update_unlocks()
         self.write()
 
     def save_solution(self, index, solution):
+        """存这一关的机器。**存的是完整分享串**（`?lvl=n&code=...`），
+        这样复制出去、从菜单的 Load a level! 粘回来能直接进对应的关卡。"""
         lv = get(index)
         if lv is None:
             return
-        self.solutions[lv.name] = solution
+        self.solutions[lv.name] = share.make(index, solution or "")
         self.write()
 
     def solution(self, index):
+        """这一关的分享串（老存档可能是裸码，用 share.code_of() 取机器码）。"""
         lv = get(index)
         return self.solutions.get(lv.name, "") if lv is not None else ""
 

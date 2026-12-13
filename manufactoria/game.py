@@ -6,7 +6,7 @@ import sys
 
 import pygame
 
-from . import assets, audio, clipboard, cursors, custom, draw
+from . import assets, audio, clipboard, cursors, custom, draw, share
 from .levels import LEVELS, get as get_level
 from .save import Save
 from .states import BuildState, IntroState, MenuState, W, H
@@ -284,7 +284,7 @@ class Game:
         self.board = Board(lv.dim)
         saved = code if code is not None else self.save.solution(index)
         if saved:
-            self.board.load(saved)
+            self.board.load(share.code_of(saved))
         self.malevo = None
         self.set_state(BuildState(self, index))
 

@@ -58,8 +58,9 @@ def up(game, x, y):
     game.state.handle(pygame.event.Event(pygame.MOUSEBUTTONUP, {"pos": (x, y), "button": 1}))
 
 
-def key(game, k):
-    game.state.handle(pygame.event.Event(pygame.KEYDOWN, {"key": k, "unicode": "", "mod": 0}))
+def key(game, k, mod=0, uni=""):
+    game.state.handle(pygame.event.Event(pygame.KEYDOWN,
+                                         {"key": k, "unicode": uni, "mod": mod}))
 
 
 def tick(game, seconds, dt=1 / 60):
@@ -1254,20 +1255,27 @@ def play_save_load(game):
     else:
         ok("Save/Load 框里是 ?lvl=1&code=... 分享串", game.state.text)
 
-    # 点框 = 复制（这台机器没剪贴板时只该提示，不能崩）
+    # 点框只放光标（不再自动全选复制）；Ctrl+A 再 Ctrl+C 才复制
     click(game, 100, 30)
-    if game.state.copied_hint <= 0 and not game.toast:
-        bug("点分享框既没复制也没提示")
+    if not game.state.box.focused or game.state.box.caret == len(game.state.text):
+        bug("点框没有把光标放到点的地方", (game.state.box.focused, game.state.box.caret))
     else:
-        ok("点分享框会复制到剪贴板（或给出提示）")
+        ok("点框 = 把光标放在点的位置（不自动拷贝）", game.state.box.caret)
+    key(game, pygame.K_a, mod=pygame.KMOD_CTRL)
+    key(game, pygame.K_c, mod=pygame.KMOD_CTRL)
+    if game.state.box.selected_text() != game.state.text:
+        bug("Ctrl+A 没全选", game.state.box.selected_text()[:20])
+    else:
+        ok("Ctrl+A 全选、Ctrl+C 复制（没剪贴板就提示）")
 
-    # 粘一个别人给的串：第 2 关（已解锁）
+    # 粘一个别人给的串：先全选再粘（否则就是插在光标处，标准输入框行为）
     game.clipboard_get = lambda: "?lvl=2&code=c11:6f3;c12:7f3;"
+    key(game, pygame.K_a, mod=pygame.KMOD_CTRL)
     game.state.paste_in()
-    if "lvl=2" not in game.state.text:
-        bug("Ctrl+V 粘贴没把串放进框里", game.state.text)
+    if game.state.text != "?lvl=2&code=c11:6f3;c12:7f3;":
+        bug("全选后粘贴没替换掉框里的内容", game.state.text)
     else:
-        ok("粘贴把别人的串放进了框里")
+        ok("全选后粘贴 = 整串替换")
     game.state.load_from()
     if not isinstance(game.state, BuildState) or game.state.index != 1:
         bug("载入串没切到第 2 关", type(game.state).__name__)
@@ -1317,16 +1325,17 @@ def play_save_load(game):
     game.state.overwrite = False
     game.state.text = "c12:6f3;c12:7f3;"
     game.state.load_from()
-    if game.save.solution(0) != "c12:6f3;":
+    from manufactoria import share
+    if share.code_of(game.save.solution(0)) != "c12:6f3;":
         bug("OVERWRITE 关着还是把旧 solution 覆盖了", game.save.solution(0))
     else:
         ok("OVERWRITE 关着时旧 solution 保住了")
 
-    # 点 Load 按钮也能载（不是只有回车）
+    # 点 Load 按钮也能载（不是只有回车）；按钮挪到返回按钮右边了
     game.open_level(0, code="")
     click(game, 63, 122)
     game.state.text = "c12:6f3;"
-    click(game, 190, 120)                   # Load! (180,110)
+    click(game, *(game.state.load_btn.center))
     if game.board.parts_used() != 1:
         bug("点 Load 按钮没载入", game.board.parts_used())
     else:
@@ -1342,7 +1351,7 @@ def play_save_load(game):
     else:
         ok("主菜单有 Load a level 入口")
         game.state.text = "?lvl=3&code=c11:6f3;c11:7f3;c11:8f3;"
-        click(game, 190, 120)
+        click(game, *(game.state.load_btn.center))
         if isinstance(game.state, BuildState) and game.state.index == 2 \
                 and game.board.parts_used() == 3:
             ok("主菜单粘串 → 直接进第 3 关，机器重建好了", game.board.dump())
