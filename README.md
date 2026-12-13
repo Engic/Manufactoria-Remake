@@ -127,7 +127,8 @@ ref/                    官方源码副本（对照用，不参与运行）
 tools/selftest.py       语义与关卡自检
 tools/uitest.py         界面联动自检（合成鼠标/键盘事件）
 tools/regress.py        历史 bug 回归（每个出过的 bug 一条，编号见 TESTING.md）
-tools/run_tests.py      四套一键跑
+tools/run_tests.py      五套一键跑
+tools/winv.py           Win+V 粘贴的真窗口端到端（唯一要真窗口的一套）
 tools/hd_build.py       把 hd/ 各批高清素材镜像成 hdpack/
 tools/hd_merge_design.py 把 shots/design/ 的设计稿拼成原版帧排布送进 hd/gen/
 tools/hd_palette.py     工具盘底板与选中框图标（8 倍重画，等粗黑框 + 居中图标）
@@ -145,8 +146,8 @@ shots/                  截图（design/ 是元件与光标的设计稿）
 .\.venv\Scripts\python.exe tools\shots.py       # 重新出 7 张流程截图
 ```
 
-四套当前全绿。测试策略与「bug → 用例」登记表见 [TESTING.md](TESTING.md)：
-任何出过的 bug 都要有用例钉住，改完代码四套全跑，改到哪个功能就同步改用例。
+五套当前全绿。测试策略与「bug → 用例」登记表见 [TESTING.md](TESTING.md)：
+任何出过的 bug 都要有用例钉住，改完代码五套全跑，改到哪个功能就同步改用例。
 
 ## 与原版的已知差异
 
@@ -282,7 +283,25 @@ API，而且原版是 Flash Player 时代的 AS3，这条路比读源码更不�
 
 ## 版本管理
 
-当前版本：**`v1.5.8-qcartoon` 存档界面：IMPORTANT 下压、OVERWRITE 开关挪到它右边**
+当前版本：**`v1.5.9-qcartoon` 存档框：Win+V 选中的那条能直接落进框里，拆掉自记的剪贴板历史**
+
+- **Win+V 现在真的管用**。以前按 Win+V 挑完一条，框里什么也没有——根子不在本作：
+  Windows 挑条目时会临时换掉剪贴板内容，再发一对「合成」的 Ctrl+V，但消息里的
+  扫描码位全是 0，SDL 靠扫描码认键，认不出来就把这对键丢了（SDL 2.30.3 才修，
+  `libsdl-org/SDL#9613`；pygame 2.6.1 带的是 SDL 2.28）。现在自己在窗口过程里认这种
+  键（`game.is_winv_paste_key`），**当场**把剪贴板读下来（晚一步系统就换回去了），
+  交给事件循环塞进拿焦点的框（`Game.paste_to_focus`）。
+- 顺带修掉一个连带毛病：SDL 虽然丢掉那个键，却照样替它翻译出一个字母 `v`，粘进来
+  就变成 `v?lvl=...`。窗口过程现在把紧跟的那一枚合成字符也吞掉（`WinVPasteTap`），
+  只吞一枚、遇到别的按键就作废，不会误吞用户后敲的字。
+- **拆掉程序自记的 12 条剪贴板历史**（v1.5.7 里那套 `Ctrl+Shift+V` 列表）：它只记得
+  程序启动后进过剪贴板的东西，比系统面板差得远。框下的提示改成直接说 Win+V 可用。
+- **测试**：`regress` 的 BUG-46 从「内置历史」改写成 Win+V 判定与落地（含「旧接口不许
+  长回来」一条），并新增 BUG-49 钉住那枚合成 `v` 被吞掉；新加**第五套 `tools/winv.py`**，
+  用真窗口 `PostMessage` 复现合成的 Ctrl+V 走完整条链路——这条链路 headless 里没有窗口
+  过程，前四套替不了它。
+
+上一节点 `v1.5.8-qcartoon` 存档界面：IMPORTANT 下压、OVERWRITE 开关挪到它右边
 
 - IMPORTANT 那段从 y=156 压到 172（离底下两颗按钮只剩 10 像素），底下不再空一大片。
 - OVERWRITE 开关（`dial` + No/Yes 两颗灯）从右下角挪到 (252,176)，和 IMPORTANT 摆成
@@ -452,6 +471,7 @@ API，而且原版是 Flash Player 时代的 AS3，这条路比读源码更不�
 | `v1.5.6-qcartoon` | **存档串带关卡号 + 存档框变真输入框**（BUG-44/BUG-45）：`save.json` 每关改存 `?lvl=N&code=...`，从主菜单 Load a level! 粘回来直接进对应关，老档裸码读入时自动补齐；解析统一到 `manufactoria/share.py`；存档框换成 `widgets.EditBox`（高 120、字号 7、滚动条、点击定位光标、拖选/Shift+方向键、Ctrl+A/C/X/V、合法字符白名单、不再点一下全选复制）；Load 按钮挪到返回键右边同高，IMPORTANT 上提 |
 | `v1.5.7-qcartoon` | **撤销/重做 + 剪贴板历史 + 滚动裁剪**（BUG-46/BUG-47/BUG-48）：`EditBox` 加快照式 undo/redo（连打/连删合一步，Ctrl+Z/Y、Ctrl+Shift+Z，换内容即清空）；`clipboard.py` 自记 12 条历史并用 `GetClipboardSequenceNumber` 每帧抓系统剪贴板变化，框里 Ctrl+Shift+V 开列表挑一条（上下/Enter/点击/Esc）；`draw.text` 排队时带上 `Canvas.clip`，`flush` 逐条还原裁剪，历史列表铺底前先落地已排队文字 |
 | `v1.5.8-qcartoon` | **存档界面排版**：IMPORTANT 156→172（压到按钮上方 10px），OVERWRITE 开关 262,200 → 252,176，与 IMPORTANT 同横带、紧贴其右；`bug_45` 补三条「开关在文字右侧 / 同一横带 / 文字到按钮不留大片空」 |
+| `v1.5.9-qcartoon` | **Win+V 直通输入框**（BUG-46 改写 / BUG-49）：窗口过程认系统合成的 Ctrl+V（lParam=1、无扫描码，SDL 2.28 会丢），当场读剪贴板再落到焦点框，并吞掉 SDL 顺带翻译出的那枚 `v`；拆掉 v1.5.7 自记的 12 条剪贴板历史；新增第五套 `tools/winv.py`（真窗口 `PostMessage` 端到端） |
 
 - 仓库在 2026-12-13 初始化，`v1.0.0-original` 是"美化前"的完整基线。
 - `v1.1.0-hd` 换掉的东西：主菜单 5 个按钮图标、10 个 AI 重绘机器人、10 张书架签条、

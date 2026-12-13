@@ -21,6 +21,71 @@ WM_SIZING = 0x0214
 WMSZ = {"left": 1, "right": 2, "top": 3, "topleft": 4, "topright": 5,
         "bottom": 6, "bottomleft": 7, "bottomright": 8}
 
+# Win+V 里挑一条时的「合成 Ctrl+V」。系统顺手把剪贴板临时换成那条，再发一对
+# WM_KEYDOWN/WM_KEYUP，但 lParam 只剩 1（扫描码位全是 0）。SDL 靠扫描码认键，
+# 认不出来就直接丢掉——所以这种键在 pygame 里根本收不到（SDL 2.30.3 才修，
+# 见 libsdl-org/SDL#9613；pygame 2.6.1 带的是 SDL 2.28）。只能自己在窗口过程里接。
+WM_KEYDOWN = 0x0100
+WM_KEYUP = 0x0101
+WM_SYSKEYDOWN = 0x0104
+WM_SYSKEYUP = 0x0105
+VK_CONTROL = 0x11
+VK_V = 0x56
+
+
+WM_CHAR = 0x0102
+
+
+def is_winv_paste_key(msg, wparam, lparam):
+    """这条窗口消息是不是 Win+V 合成的那个 V 键（按下或抬起）。
+
+    按下的 lParam 是 1；抬起的是 0xC0000001。两种都得认，不然 SDL 会拿这半个键
+    自己去翻译出个 'v' 字符钉在框里。
+    """
+    if msg not in (WM_KEYDOWN, WM_KEYUP, WM_SYSKEYDOWN, WM_SYSKEYUP):
+        return False
+    if int(lparam) not in (1, 0xC0000001):     # 正常按键的 lParam 带扫描码
+        return False
+    return int(wparam) == VK_V
+
+
+class WinVPasteTap:
+    """窗口过程里认 Win+V 的那个小状态机。
+
+    认出合成键：当场读剪贴板（系统随后就换回去了，晚一步就是旧内容），记进
+    `pending` 等事件循环落地；同时把这一对键连同它翻译出来的那个 WM_CHAR 一起
+    吞掉——SDL 认不出键码会丢掉 KEYDOWN，却照样把键翻译成 'v' 字符送进输入框。
+    吞字符只吞紧跟的一枚，来下一个真按键就作废，免得误吞用户后来敲的字。
+    """
+
+    def __init__(self, read_clipboard):
+        self.read_clipboard = read_clipboard
+        self.pending = None
+        self.eat_char = False
+
+    def feed(self, msg, wparam, lparam):
+        """喂一条窗口消息；返回 True 表示这条不用再给 SDL/DefWindowProc。"""
+        if is_winv_paste_key(msg, wparam, lparam):
+            if msg in (WM_KEYDOWN, WM_SYSKEYDOWN):
+                try:
+                    got = self.read_clipboard()
+                except Exception:               # noqa: BLE001
+                    got = ""
+                if got:
+                    self.pending = got
+                    self.eat_char = True
+            return True
+        if msg == WM_CHAR and self.eat_char:
+            self.eat_char = False               # 只吞这一枚
+            return True
+        if msg in (WM_KEYDOWN, WM_SYSKEYDOWN, WM_SYSKEYUP):
+            self.eat_char = False               # 来了别的按键，作废
+        return False
+
+    def take(self):
+        got, self.pending = self.pending, None
+        return got
+
 
 def fit_aspect_rect(edge, box, nonclient=(0, 0)):
     """把候选窗口矩形（left, top, right, bottom）改成客户区 4:3。
@@ -92,6 +157,11 @@ def install_aspect_hook(game):
         WNDPROC = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_uint,
                                      ctypes.c_void_p, ctypes.c_void_p)
 
+        tap = getattr(game, "wm_tap", None)
+        if tap is None:
+            tap = WinVPasteTap(clipboard.get_text)
+            game.wm_tap = tap
+
         def proc(h, msg, wparam, lparam):
             if msg == WM_SIZING:
                 try:
@@ -102,6 +172,11 @@ def install_aspect_hook(game):
                     return 1                   # TRUE：就用这个矩形
                 except Exception:               # noqa: BLE001  钩子里绝不能抛出去
                     pass
+            if tap is not None and tap.feed(msg, wparam, lparam):
+                got = tap.take()               # 读到的先放兜里，交给事件循环落地
+                if got:
+                    game.wm_paste = got
+                return 0
             return _call_prev(prev_addr, h, msg, wparam, lparam)
 
         new = WNDPROC(proc)
@@ -174,6 +249,8 @@ class Game:
         self.time = 0.0
         self.mouse = (0, 0)
         self.running = True
+        self.wm_paste = None              # 窗口过程里接到的 Win+V 内容，等事件循环落地
+        self.wm_tap = WinVPasteTap(clipboard.get_text)   # 窗口过程用的那个状态机
         self.state = MenuState(self)
         self.state.enter()
         if level is not None and get_level(level) is not None:
@@ -305,9 +382,13 @@ class Game:
     def clipboard_get(self):
         return clipboard.get_text()
 
-    def clipboard_history(self):
-        """最近复制过/粘过的几段文字（含从系统剪贴板里抓到的，最新在前）。"""
-        return clipboard.history()
+    def paste_to_focus(self, text):
+        """把一截文字塞进当前界面里正在编辑的框（没有就丢掉）。"""
+        box = getattr(self.state, "box", None)
+        if box is not None and getattr(box, "focused", False):
+            box.insert(text, "paste")
+            return True
+        return False
 
     # ---- 主循环 ----
     def handle_events(self):
@@ -338,6 +419,9 @@ class Game:
             if getattr(e, "pos", None):
                 self.mouse = self.to_logical(e.pos)
             self.state.handle(e)
+        if self.wm_paste:                       # Win+V 挑的那条：送到正在编辑的框里
+            got, self.wm_paste = self.wm_paste, None
+            self.paste_to_focus(got)
 
     def advance(self, dt):
         """按固定 dt 走一帧（主循环和无头测试共用同一套计时/提示逻辑）。"""
@@ -352,7 +436,6 @@ class Game:
 
     def update(self):
         self.mouse = self.to_logical(pygame.mouse.get_pos())
-        clipboard.poll()                       # 系统剪贴板变了就记进历史里
         self.advance(min(self.clock.tick(60) / 1000.0, 0.05))
 
     def draw(self):

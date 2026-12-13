@@ -8,33 +8,35 @@
 1. **任何 bug 都要有用例钉住。** 无论从什么途径、在什么时候发现（自测、实操、乱点、用户报告、
    对着原版 AS3 看出来的），除「非真人用户实际使用否则无法自动判定」的那一类以外，都必须构造
    合适的用例去覆盖它——单元测试、界面联动测试、端到端跑机器，按 bug 性质挑一种。
-2. **改完代码，四套全跑。** 每一次改动之后都要跑一遍全套，确保没有把以前修掉的 bug 再放回来。
+2. **改完代码，五套全跑。** 每一次改动之后都要跑一遍全套，确保没有把以前修掉的 bug 再放回来。
    一键入口：
 
    ```
    .\.venv\Scripts\python.exe tools\run_tests.py
    ```
 
-   想单跑某一套就是 `tools/selftest.py` / `uitest.py` / `regress.py` / `playtest.py`。
+   想单跑某一套就是 `tools/selftest.py` / `uitest.py` / `regress.py` / `playtest.py` / `winv.py`。
 3. **改动要连带检查用例。** 任何改动先问一句「这牵扯到哪条现有用例」：
    - 牵扯到 → **同步改那条用例**，保证原本会被它咬住的 bug 不会因为这次改动而逃过测试；
    - 某功能被改掉或取消，导致用例在测一个**根本不存在的功能** → 删掉这条用例（版本管理里能回溯）。
      注意：只有「测不存在的东西」才算多余；某次运行没报错、或者用例一时没咬住，都不算多余。
 
-## 二、四套测试与分工
+## 二、五套测试与分工
 
 | 套件 | 文件 | 跑什么 | 适合放什么 |
 | --- | --- | --- | --- |
 | 语义/数据 | `tools/selftest.py` | 31 关表、元件语义 14 项、8191 条串端到端、MALEVOLENCE 空串安全 | 不碰界面的纯逻辑、关卡数据 |
 | 界面联动 | `tools/uitest.py` | 48 项：菜单→建造→放件→跑→成败→帮助→序章→书架→编辑器→判定表→序列化 | 合成鼠标/键盘事件能走完的界面链路 |
-| 历史 bug 回归 | `tools/regress.py` | 47 组 `BUG-nn`，每组一个 `check`，编号与第五节登记表一一对应 | **出过的每一个 bug**，默认落这里 |
+| 历史 bug 回归 | `tools/regress.py` | 49 组 `BUG-nn`，每组一个 `check`，编号与第五节登记表一一对应 | **出过的每一个 bug**，默认落这里 |
 | 实操 | `tools/playtest.py` | 13 个真人脚本场景 + 3000 次乱点 | 只有「像人一样连着点」才会暴露的崩法 |
+| 真窗口 | `tools/winv.py` | Win+V 合成的 Ctrl+V 走完「窗口过程 → 读剪贴板 → 落进框」 | 只有真窗口才有窗口过程的那类事（Win32 消息、系统剪贴板时序） |
 
 约定：新 bug 的用例一律先写进 `tools/regress.py`（编号顺延，函数名 `bug_nn_英文短语`），
 只有当它本质上是关卡数据或纯引擎语义时才写进 `selftest.py`；界面链路的顺带覆盖留在 `uitest.py`。
 `playtest.py` 只加"脚本场景"，不用来钉具体 bug（乱点撞到的崩溃会先缩成 regress 的用例）。
 
-无头注意：四套都在 `SDL_VIDEODRIVER=dummy` 下跑；本机没有 numpy，别在用例里引。
+无头注意：前四套都在 `SDL_VIDEODRIVER=dummy` 下跑；`winv.py` 反过来要真窗口，`run_tests.py`
+跑它时会把 `SDL_VIDEODRIVER` 摘掉，没有显示环境时它自己 SKIP（不算红）。本机没有 numpy，别在用例里引。
 Windows 下 `Bash` 工具不可用，多行 Python 用 `-c @'...'@` here-string。
 
 ## 三、发现 bug 之后的标准动作
@@ -42,7 +44,7 @@ Windows 下 `Bash` 工具不可用，多行 Python 用 `-c @'...'@` here-string�
 1. 先复现，写一条**会红的**用例（红了才证明它真能咬住这个 bug）。
 2. 修到用例变绿。
 3. 在 `tools/regress.py` 里给这条用例编号（`BUG-nn`），在第五节登记：症状、根因、用例名。
-4. 四套全跑一遍（`run_tests.py`）。
+4. 五套全跑一遍（`run_tests.py`）。
 5. 提交时 commit message 里带上 `BUG-nn`，方便日后 `git log` 反查。
 
 ## 四、「自动测不出来」的例外（要登记，不许默认豁免）
@@ -129,9 +131,10 @@ Windows 下 `Bash` 工具不可用，多行 Python 用 `-c @'...'@` here-string�
 | BUG-43 | 黄绿分支的两颗彩色箭头摆反了：黄符号从绿箭头出去、绿符号从黄箭头出去（引擎照抄原版 `Puller.as` 的 `fork -= 2`，颜色↔箭头全靠美术摆位；原版 `pull_gy_l.png` 是黄上绿下，我们做成了绿上黄下） | `regress::bug_43_puller_arrow_colors`（从 `hdpack` 素材上采样上下两箭头的墨色 → 断言 `pull_gy_l` 黄上绿下、`pull_rb_l` 蓝上红下；再对两对×翻转×四朝向共 16 组，要求机器人带着该颜色就从画着这颜色的箭头出去；反向确认非本对颜色走灰箭头） |
 | BUG-44 | `save.json` 里每关只存裸机器码，没有 `?lvl=n&code=`，从主菜单的 Load a level! 粘回去不知道该进哪关（只能落在第 1 关） | `regress::bug_44_save_share_strings`（存档值是分享串、落到磁盘也是、裸码不丢、老档裸码读入后补齐、菜单粘串进对关并重建机器） |
 | BUG-45 | 存档码框不像输入框：只有 60 高、字大、点一下就全选复制、只能在末尾加减字、超出框外看不见；Load 按钮位置孤立 | `regress::bug_45_edit_box`（高 120/字号 7/Load 与返回同高居右/IMPORTANT 在按钮上方；点框只定位光标、任意位置插删、合法字符白名单、Ctrl+A/C/X/V、Shift 扩选、Home/End、溢出出滚动条且光标始终在框内、滚动条真的画出来）+ `playtest::play_save_load`（点框不全选、Ctrl+A+C、全选后粘贴替换、Load 按钮可点）；排版另锁三条：OVERWRITE 开关在 IMPORTANT 右侧、两者同一横带、文字底边到按钮顶边 ≤14px |
-| BUG-46 | 存档框只能粘剪贴板里「刚拷的那一份」；系统 Win+V 历史面板在本程序里靠不住（开关在系统设置，程序读不到也弹不出） | `regress::bug_46_clipboard_history`（历史最新在前/去重/空串不入；Ctrl+C 与 Ctrl+V 都记一笔；Ctrl+Shift+V 开列表、上下选、Enter 粘、Esc 只收列表不粘、点行粘那一条；无 app 接口时退回全局历史；列表开着时 Esc 不退界面；列表真画出来且不透明）+ `clipboard::poll` 用 `GetClipboardSequenceNumber` 每帧比一次，没变不重复记 |
+| BUG-46 | 存档框里选不了剪贴板里更早的一条：Win+V 挑完什么也没进来（系统挑条目时发的是合成 Ctrl+V，lParam 只剩 1、扫描码位全 0，SDL 2.28 认不出就把这对键丢掉；SDL 2.30.3 才修，`libsdl-org/SDL#9613`） | `regress::bug_46_winv_paste`（合成键判定；`wm_paste` → 事件循环 → 落进焦点框；落地后清空不重复粘；框没焦点就丢；非存档界面静默丢弃；旧的内置历史接口不许长回来）+ `winv::真窗口`（PostMessage 复现整条链路）。v1.5.7 那套自记 12 条历史（`Ctrl+Shift+V`）已按用户要求拆除，旧用例随之删除 |
 | BUG-47 | 编辑框没有 Ctrl+Z / Ctrl+Y，改错了只能手打回去 | `regress::bug_47_undo_redo`（连打三字合一步、撤销后能重做；粘贴单独一步、两步撤销回空、两次重做复原；连按三次 Backspace 合一步；界面里 Ctrl+Z/Y 与 Ctrl+Shift+Z 都管用；`set_text` 换内容后旧步数作废） |
 | BUG-48 | 框里内容一滚，上边的行跑到框外、压在下面的提示文字上（缩放 >1 时文字排队到 `flush` 才画，排队没带裁剪矩形） | `regress::bug_48_text_clip`（单元级：同批排队文字里，压在裁剪区上方的像素不许出现、区内的照画；界面级：滚到半行时框上方那条边框外全是底色、框里仍有字） |
+| BUG-49 | 接住 Win+V 之后框里还多一个字母 `v`（SDL 认不出那个键码却照样替它翻译出一枚 `WM_CHAR`，`v` 落在粘贴内容前面） | `regress::bug_49_winv_stray_char`（合成键接住后只吞紧跟的一枚字符、第二枚放行；来别的按键就作废；剪贴板空时不记内容；带扫描码的普通 V 键与普通字符都不归它管）+ `winv::真窗口`（框里内容与剪贴板整串逐字相等） |
 | E-ICON | `minus.png` 连竖线一起画、图标"好不好看" | 归入 E3（纯视觉审美，靠 `tools/design_*.py` 的参数与 `shots/design/` 对照图守） |
 
 ### 5.4 已知的薄弱点（下一步补）
@@ -149,8 +152,9 @@ $ .\.venv\Scripts\python.exe tools\run_tests.py
   OK   uitest.py
   OK   regress.py
   OK   playtest.py
+  OK   winv.py
 
-四套全绿。
+全绿。
 ```
 
 红了就单跑那一套看 `[FAIL]` 行；`regress.py` 的每行都带 `BUG-nn`，直接对第五节的表。

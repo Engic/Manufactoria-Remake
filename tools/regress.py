@@ -1351,94 +1351,92 @@ class _FakeClip:
         return True
 
 
-def bug_46_clipboard_history():
-    """BUG-46：框里只能粘「刚刚拷的那一份」，没处挑更早的——系统 Win+V 面板在
-    本程序里靠不住（开关在系统设置里，程序读不到）。
+def bug_46_winv_paste():
+    """BUG-46：Win+V 面板里挑的那条送不进输入框。
 
-    现在自己记一份剪贴板历史：程序里复制的、粘进来的、系统剪贴板变过的都记一笔，
-    Ctrl+Shift+V 打开列表，上下选、Enter/点击粘贴、Esc 只收列表。
+    根子不在本作：点 Win+V 里的条目时，系统把剪贴板临时换成那条，再发一对合成的
+    WM_KEYDOWN/WM_KEYUP（Ctrl、V），但 lParam 里只剩 1、扫描码位全是 0；SDL 靠扫描码
+    认键，认不出来就把这对键丢掉（SDL 2.30.3 才修，见 libsdl-org/SDL#9613；pygame
+    2.6.1 带的是 2.28）。所以本作自己认这种键、当场读剪贴板，再交给事件循环落到
+    拿焦点的框里。真窗口那条链路由 tools/winv.py 验，这里盯判定与落地。
+
+    顺带：原先自作主张记的 12 条内置历史已经拆掉，不许再长回来。
     """
-    from manufactoria import widgets
-    from manufactoria.states import SHARE_CHARS
-    clipboard.clear_history()
-    app = _FakeClip()
-    box = widgets.EditBox(pygame.Rect(5, 5, 310, 120), size=7,
-                          allow=lambda ch: ch in SHARE_CHARS)
+    from manufactoria import game as gamemod
+    check("46", "lParam=1 的 V 键认成 Win+V", gamemod.is_winv_paste_key(0x0100, 0x56, 1))
+    check("46", "带扫描码的正常 V 键不算Win+V",
+          not gamemod.is_winv_paste_key(0x0100, 0x56, 0x002F0001))
+    check("46", "合成 Ctrl 键本身不算", not gamemod.is_winv_paste_key(0x0100, 0x11, 1))
+    check("46", "抬起的合成键（lParam=0xC0000001）也认、普通 KEYUP 不认",
+          gamemod.is_winv_paste_key(0x0101, 0x56, 0xC0000001)
+          and not gamemod.is_winv_paste_key(0x0101, 0x56, 0x002F0001)
+          and gamemod.is_winv_paste_key(0x0104, 0x56, 1))
 
-    clipboard.remember("aaaa")
-    clipboard.remember("bbbb")
-    clipboard.remember("aaaa")
-    check("46", "历史最新的在最前、重复的挪到前面不重记",
-          clipboard.history()[:2] == ["aaaa", "bbbb"], clipboard.history()[:2])
-    clipboard.remember("   ")
-    check("46", "空串不进历史", len(clipboard.history()) == 2, clipboard.history())
-
-    box.focused = True
-    box.set_text("c11:6f3;")
-    box.handle(_k(pygame.K_c, pygame.KMOD_CTRL), app)
-    check("46", "程序里 Ctrl+C 的内容也进历史",
-          clipboard.history()[0] == "c11:6f3;", clipboard.history()[:1])
-
-    box.set_text("")
-    box.handle(_k(pygame.K_v, pygame.KMOD_CTRL | pygame.KMOD_SHIFT), app)
-    check("46", "Ctrl+Shift+V 打开剪贴板历史列表",
-          box.history_open() and len(box.history) >= 2, box.history)
-    box.handle(_k(pygame.K_DOWN), app)
-    check("46", "Down 在历史里往下选", box.hist_sel == 1, box.hist_sel)
-    box.handle(_k(pygame.K_UP), app)
-    want = box.history[0]
-    box.handle(_k(pygame.K_RETURN), app)
-    check("46", "Enter 把选中的那条粘进框、列表收起",
-          box.text == want and not box.history_open(), box.text)
-
-    box.set_text("x")
-    box.handle(_k(pygame.K_v, pygame.KMOD_CTRL | pygame.KMOD_SHIFT), app)
-    box.handle(_k(pygame.K_ESCAPE), app)
-    check("46", "Esc 只收列表、不往框里塞东西",
-          box.text == "x" and not box.history_open(), box.text)
-
-    box.set_text("")
-    box.handle(_k(pygame.K_v, pygame.KMOD_CTRL | pygame.KMOD_SHIFT), app)
-    rect, rh, rows = box._hist_rects()
-    want = box.history[1]
-    app.mouse = (rect.centerx, rect.y + 2 + rh + 2)
-    box.handle(pygame.event.Event(pygame.MOUSEBUTTONDOWN,
-                                  {"pos": app.mouse, "button": 1}), app)
-    check("46", "点历史里的某一行就粘那一条", box.text == want, box.text)
-
-    app.clip = "?lvl=9&code=c11:6f3;"
-    box.set_text("")
-    box.handle(_k(pygame.K_v, pygame.KMOD_CTRL), app)
-    check("46", "从系统剪贴板 Ctrl+V 进来的也留在历史里",
-          clipboard.history()[0] == "?lvl=9&code=c11:6f3;", clipboard.history()[:1])
-
-    box.set_text("")
-    box.history = None
-    box.handle(_k(pygame.K_v, pygame.KMOD_CTRL | pygame.KMOD_SHIFT), app=None)
-    check("46", "界面不给历史接口时退回全局历史，照样能挑",
-          box.history_open(), box.history)
-
-    # 界面级：列表开着时 Esc 是「收列表」，不能顺手退回上级界面
-    clipboard.clear_history()
-    clipboard.remember("?lvl=3&code=c11:6f3;")
     g = new_game()
     g.save.unlocked[2] = 1
     open_level(g, 0, code="c12:6f3;")
     g.set_state(SaveLoadState(g, 0))
-    g.state.box.open_history()
-    key(g, pygame.K_ESCAPE)
-    check("46", "列表开着时 Esc 不退出存档界面",
-          isinstance(g.state, SaveLoadState), type(g.state).__name__)
-    g.state.box.open_history()
-    g.state.draw(g.canvas)
-    rect, rh, rows = g.state.box._hist_rects()
-    px = g.canvas.get_at((rect.x + 2, rect.y + 2))[:3]
-    check("46", "历史列表真的画出来了（不透明底，压住下面的提示字）",
-          px in ((0x10, 0x10, 0x10), (0x30, 0x50, 0x90)), px)
 
-    if clipboard.sequence() is not None:       # 真 Windows 才有序号
-        clipboard.poll()
-        check("46", "剪贴板没动时 poll 不重复记", clipboard.poll() is False)
+    code = "?lvl=3&code=c11:6f3;"
+    g.state.box.set_text("")                   # 进来时框里带着本关的码，先清干净
+    g.wm_paste = code                          # 窗口过程里接到的就是这一坨
+    g.handle_events()
+    check("46", "窗口过程接到的 Win+V 内容落进存档框",
+          g.state.box.text == code, g.state.box.text)
+    check("46", "落地之后兜里清空，不会下一秒再粘一遍", g.wm_paste is None, g.wm_paste)
+
+    g.wm_paste = "abc"
+    g.handle_events()
+    check("46", "第二次粘贴追加在后面", g.state.box.text == code + "abc", g.state.box.text)
+
+    g.state.box.focused = False
+    g.wm_paste = "zzz"
+    g.handle_events()
+    check("46", "框没焦点就丢掉，不硬塞", g.state.box.text == code + "abc", g.state.box.text)
+    g.state.box.focused = True
+
+    g.set_state(MenuState(g))                   # 没有编辑框的界面上也不能炸
+    g.wm_paste = "whatever"
+    g.handle_events()
+    check("46", "不在存档界面时 Win+V 静默丢弃", g.wm_paste is None, g.wm_paste)
+
+    from manufactoria import clipboard, widgets
+    check("46", "内置剪贴板历史已拆掉（不留旧接口）",
+          not hasattr(clipboard, "remember") and not hasattr(clipboard, "history")
+          and not hasattr(widgets.EditBox, "history_open"), "still there")
+
+
+def bug_49_winv_stray_char():
+    """BUG-49：接住 Win+V 之后，框里还会多出一个字母 v（真窗口里量出来的）。
+
+    SDL 认不出那个合成 V 键的键码，却照样替它翻译出一个 WM_CHAR，'v' 就落在粘贴
+    内容前面。所以窗口过程除了吞掉这一对键，还要吞掉紧跟的那一枚合成字符；只吞
+    一枚，来别的按键就作废，免得把用户后来敲的字也吃掉。
+    """
+    from manufactoria.game import WM_CHAR, WM_KEYDOWN, WM_KEYUP, WinVPasteTap
+    tap = WinVPasteTap(lambda: "?lvl=7&code=c12:6f3;")
+
+    check("49", "合成的 V 键按下被接住", tap.feed(WM_KEYDOWN, 0x56, 1))
+    check("49", "接住时当场读到剪贴板内容", tap.take() == "?lvl=7&code=c12:6f3;", tap.pending)
+    check("49", "接住之后准备好吞一枚合成字符", tap.eat_char)
+    check("49", "紧跟的 'v' 字符被吞掉", tap.feed(WM_CHAR, ord("v"), 0x002F0001))
+    check("49", "只吞一枚，第二个字符照常放行",
+          not tap.feed(WM_CHAR, ord("x"), 0x002D0001))
+    check("49", "抬起的合成分键也被接住", tap.feed(WM_KEYUP, 0x56, 0xC0000001))
+
+    tap2 = WinVPasteTap(lambda: "abc")
+    tap2.feed(WM_KEYDOWN, 0x56, 1)
+    tap2.feed(WM_KEYDOWN, 0x41, 1)             # 别的按键打断了这一对
+    check("49", "来了别的按键就作废，不吞用户后来的字符",
+          not tap2.feed(WM_CHAR, ord("a"), 0x001E0001))
+
+    tap3 = WinVPasteTap(lambda: "")            # 剪贴板是空的
+    check("49", "剪贴板空着时也接住键、但不记内容",
+          tap3.feed(WM_KEYDOWN, 0x56, 1) and tap3.take() is None and not tap3.eat_char)
+
+    tap4 = WinVPasteTap(lambda: "x")
+    check("49", "带扫描码的普通 V 键不归它管", not tap4.feed(WM_KEYDOWN, 0x56, 0x002F0001))
+    check("49", "普通字符也不归它管", not tap4.feed(WM_CHAR, ord("v"), 0x002F0001))
 
 
 def bug_47_undo_redo():
@@ -1558,7 +1556,8 @@ def main():
               bug_38_select_toggle, bug_39_palette_boxes,
               bug_40_undo_roundtrip, bug_41_symbol_sparks, bug_42_spark_anchor,
               bug_43_puller_arrow_colors, bug_44_save_share_strings, bug_45_edit_box,
-              bug_46_clipboard_history, bug_47_undo_redo, bug_48_text_clip]
+              bug_46_winv_paste, bug_47_undo_redo, bug_48_text_clip,
+              bug_49_winv_stray_char]
     for fn in groups:
         print("\n== %s ==" % fn.__name__)
         try:

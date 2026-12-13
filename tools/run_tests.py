@@ -3,8 +3,11 @@
 
     .\.venv\Scripts\python.exe tools\run_tests.py
 
-四套：selftest（语义/关卡数据）、uitest（界面链路）、regress（历史 bug 回归）、
-playtest（实操脚本 + 乱点）。任何一套红了就整体算红。
+五套：selftest（语义/关卡数据）、uitest（界面链路）、regress（历史 bug 回归）、
+playtest（实操脚本 + 乱点）、winv（Win+V 粘贴，真窗口）。任何一套红了就整体算红。
+
+前四套用无头驱动；winv 要真窗口，所以跑它时把 SDL_VIDEODRIVER 摘掉
+（CI 之类没有显示的环境里它会自己 SKIP，不算红）。
 """
 
 import os
@@ -12,7 +15,8 @@ import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SUITES = ["selftest.py", "uitest.py", "regress.py", "playtest.py"]
+SUITES = ["selftest.py", "uitest.py", "regress.py", "playtest.py", "winv.py"]
+NEEDS_WINDOW = {"winv.py"}          # 这几套要真窗口，不能塞 dummy 驱动
 
 
 def main():
@@ -22,7 +26,10 @@ def main():
     bad = []
     for name in SUITES:
         print("\n" + "=" * 60 + "\n" + name + "\n" + "=" * 60)
-        rc = subprocess.call([sys.executable, os.path.join(HERE, name)], env=env)
+        use = dict(env)
+        if name in NEEDS_WINDOW:
+            use.pop("SDL_VIDEODRIVER", None)
+        rc = subprocess.call([sys.executable, os.path.join(HERE, name)], env=use)
         if rc != 0:
             bad.append(name)
     print("\n" + "=" * 60)
@@ -31,7 +38,7 @@ def main():
     if bad:
         print("\n有 %d 套没过：%s" % (len(bad), ", ".join(bad)))
         return 1
-    print("\n四套全绿。")
+    print("\n全绿。")
     return 0
 
 

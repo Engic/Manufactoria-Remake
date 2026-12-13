@@ -10,7 +10,7 @@ import random
 
 import pygame
 
-from . import assets, audio, clipboard, custom, draw, keys, share, widgets
+from . import assets, audio, custom, draw, keys, share, widgets
 from .engine import ACCEPT, TIMEOUT_TICKS, TIMEOUT, Tape, malevo_scan, render_time
 from .levels import (BASIC, BONUS_OFFSET, COLOR, CUSTOM_MAX, CUSTOM_OFFSET, FINAL_LEVEL, FULL,
                      LEVELS, MAIN_COUNT, PROTO, TOOL_TIPS, WRITING, get as get_level,
@@ -2221,7 +2221,6 @@ class SaveLoadState(State):
         """把选区（没选区就是整串）复制到剪贴板。"""
         got = self.box.selected_text() or self.box.text
         if got and self.app.clipboard_set(got):
-            clipboard.remember(got)
             self.copied_hint = 2.0
             return True
         self.app.say("No clipboard available.", 2.0)
@@ -2233,17 +2232,12 @@ class SaveLoadState(State):
         if not got:
             self.app.say("The clipboard is empty.", 2.0)
             return False
-        clipboard.remember(got)
         self.box.insert(got, "paste")
         self.copied_hint = 0.0
         return True
 
     # ---- 事件 ----
     def handle(self, e):
-        # 历史列表开着时，Esc 只是收列表、Enter 是选中那条，不能漏给界面
-        if self.box.history_open():
-            self.box.handle(e, self.app)
-            return
         # Esc / Enter 是界面级的，先于输入框处理（否则会被框全吃掉）
         if e.type == pygame.KEYDOWN:
             if e.key == pygame.K_ESCAPE:
@@ -2273,7 +2267,7 @@ class SaveLoadState(State):
             target = _Desc("Edit the code!",
                            "Click to put the cursor, drag or Shift+arrows to select. "
                            "Ctrl+A/C/X/V work like any text box, Ctrl+Z/Y undo/redo, "
-                           "Ctrl+Shift+V picks an older clipboard entry. Enter loads it.")
+                           "and Win+V picks an older one straight into the box. Enter loads it.")
         elif self.dial.collidepoint(mouse):
             target = _Desc("Overwrite: %s" % ("YES" if self.overwrite else "NO"),
                            "Save/Load codes will PERMAMENTLY OVERWRITE your solution "
@@ -2308,7 +2302,6 @@ class SaveLoadState(State):
         surf.blit(assets.ui("back.png"), self.back.topleft)
         if self.copied_hint > 0:
             draw.centered(surf, "Copied to clipboard!", 160, 190, 10, draw.DARK_GREEN)
-        self.box.draw_popup(surf)              # 历史列表最后画，压住下面那些提示字
         self.tooltip.draw(surf, self.app.mouse)
 
 

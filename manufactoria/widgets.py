@@ -191,7 +191,6 @@ class EditBox:
     PAD = 3
     BAR = 4                     # 滚动条宽（逻辑像素）
     SEL_COLOR = (0x60, 0x80, 0xC0, 0x70)
-    HIST_ROWS = 6               # 剪贴板历史一次列几条
     TYPING_GAP = 800            # 连续打字/连删合成一步 undo 的时间窗（毫秒）
 
     def __init__(self, rect, text="", size=7, allow=None, max_len=4000,
@@ -216,8 +215,6 @@ class EditBox:
         self._redo = []
         self._last_kind = None
         self._last_ms = 0
-        self.history = None              # 打开剪贴板历史时是那几条文字
-        self.hist_sel = 0
         self._cache()
 
     # ---------------------------------------------------------------- 文本
@@ -417,9 +414,6 @@ class EditBox:
         self._clamp_scroll()
 
     # ---------------------------------------------------------------- 剪贴板
-    # Windows 自带的 Win+V 面板程序管不了（开关在系统设置里），所以自己留一份
-    # 最近用过的文字：程序里复制的、粘进来的、系统剪贴板变过的都记，Ctrl+Shift+V
-    # 打开列表挑一条粘。
     def _clip_get(self, app):
         if app is not None and hasattr(app, "clipboard_get"):
             return app.clipboard_get()
@@ -429,54 +423,6 @@ class EditBox:
         if app is not None and hasattr(app, "clipboard_set"):
             return app.clipboard_set(s)
         return clipboard.set_text(s)
-
-    def _clip_history(self, app):
-        if app is not None and hasattr(app, "clipboard_history"):
-            return app.clipboard_history()
-        return clipboard.history()
-
-    def _clip_remember(self, app, s):
-        return clipboard.remember(s)
-
-    def history_open(self):
-        return self.history is not None
-
-    def _hist_rects(self):
-        items = self.history or []
-        rows = max(1, min(len(items), self.HIST_ROWS))
-        rh = int(self._lh) + 2
-        return pygame.Rect(self.rect.x, self.rect.bottom + 2, self.rect.w,
-                           rows * rh + 4), rh, rows
-
-    def open_history(self, app=None, items=None):
-        got = list(items) if items is not None else list(self._clip_history(app))
-        if not got:
-            return False
-        self.history = got[:self.HIST_ROWS]
-        self.hist_sel = 0
-        return True
-
-    def close_history(self):
-        self.history = None
-
-    def move_history(self, step):
-        if not self.history:
-            return False
-        n = len(self.history)
-        self.hist_sel = (self.hist_sel + step) % n
-        return True
-
-    def choose_history(self, i=None, app=None):
-        if not self.history:
-            return False
-        i = self.hist_sel if i is None else i
-        i = max(0, min(i, len(self.history) - 1))
-        got = self.history[i]
-        self.close_history()
-        if self.insert(got, "paste"):
-            self._clip_remember(app, got)
-            return True
-        return False
 
     def _move(self, to, extend):
         old = self.caret
@@ -493,14 +439,6 @@ class EditBox:
         """返回 True 表示这个事件被输入框吃掉了。"""
         if e.type == pygame.MOUSEBUTTONDOWN and e.button == 1:
             pos = app.mouse if app is not None else e.pos
-            if self.history is not None:       # 历史列表开着：先看点在不在列表上
-                rect, rh, rows = self._hist_rects()
-                if rect.collidepoint(pos):
-                    row = int((pos[1] - rect.y - 2) // rh)
-                    if 0 <= row < rows:
-                        return self.choose_history(row, app)
-                    return True
-                self.close_history()           # 点别处就收起来，接着按正常点法走
             if not self.rect.collidepoint(pos):
                 self.focused = False
                 self.anchor = None
@@ -564,20 +502,6 @@ class EditBox:
         shift = bool(mod & pygame.KMOD_SHIFT)
         key = e.key
 
-        if self.history is not None:           # 历史列表开着时只认这几个键
-            if key == pygame.K_ESCAPE:
-                self.close_history()
-                return True
-            if key in (pygame.K_UP, pygame.K_DOWN):
-                self.move_history(-1 if key == pygame.K_UP else 1)
-                return True
-            if key in (pygame.K_RETURN, pygame.K_KP_ENTER):
-                return self.choose_history(None, app)
-            if key in (pygame.K_HOME, pygame.K_END):
-                self.hist_sel = 0 if key == pygame.K_HOME else len(self.history) - 1
-                return True
-            self.close_history()               # 别的键：收起列表，照常处理
-
         if ctrl and key == pygame.K_z and not shift:
             self.undo()
             return True
@@ -585,10 +509,7 @@ class EditBox:
             self.redo()
             return True
         if ctrl and shift and key == pygame.K_v:
-            if not self.open_history(app):
-                self._last_kind = "noop"
-                return True                    # 历史是空的：吃掉这个键，别插进脏东西
-            return True
+            return True                        # Ctrl+Shift+V 没用，吃掉别外泄
         if ctrl and key == pygame.K_a:
             self.select_all()
             return True
@@ -598,7 +519,6 @@ class EditBox:
                 sel = self.text                    # 没选中就整串（这框主要用来搬存档码）
             if sel:
                 self._clip_set(app, sel)
-                self._clip_remember(app, sel)
             if key == pygame.K_x:
                 if self.selection():
                     self.delete_selection("cut")
@@ -608,7 +528,6 @@ class EditBox:
         if ctrl and key == pygame.K_v:
             got = self._clip_get(app)
             if got:
-                self._clip_remember(app, got)
                 self.insert(got, "paste")
             return True
         if key == pygame.K_BACKSPACE:
@@ -698,27 +617,6 @@ class EditBox:
         if self.focused:                        # 光标（图片里那根竖线）
             cx, cy = self._caret_xy()
             draw.rect(surf, (0, 0, 0), (int(cx), int(cy), 1, int(self._lh) - 1))
-
-    def draw_popup(self, surf):
-        """剪贴板历史列表（贴在框下面）。单独一个方法，让界面最后再画它，压在别的字上面。"""
-        if not self.history:
-            return
-        if isinstance(surf, draw.Canvas) and draw.SCALE > 1.05:
-            # 缩放模式下文字是排队到最后才画的。先把已经排队的字落到画布上，
-            # 否则底板会先铺、提示文字后到，从列表里透出来。
-            draw.flush(surf.surf)
-        rect, rh, rows = self._hist_rects()
-        draw.rect(surf, (0x10, 0x10, 0x10), rect)
-        draw.rect(surf, (0xC0, 0xC0, 0xC0), rect, 1)
-        for i in range(rows):
-            y = rect.y + 2 + i * rh
-            if i == self.hist_sel:
-                draw.rect(surf, (0x30, 0x50, 0x90), (rect.x + 1, y, rect.w - 2, rh))
-            s = self.history[i]
-            if len(s) > 48:
-                s = s[:47] + ".."
-            draw.text(surf, s, rect.x + 4, y + 1, self.size, (0xF0, 0xF0, 0xF0))
-
 
 class SelectField:
     """原版 SelectField：8 行条目 + 右侧滚动条。"""
