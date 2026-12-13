@@ -139,6 +139,7 @@ Windows 下 `Bash` 工具不可用，多行 Python 用 `-c @'...'@` here-string�
 | BUG-52 | 存档叫 `save.json` 容易跟别的软件撞名、误读别人的进度；每关留几条历史写死在代码里（60）改不了，也不能说不限 | `regress::bug_52_save_file_only`（存档名 `Manufactoria-Save.json`、边上摆一份别人的 `save.json` 绝不读它且原文件不动、没有自己的存档就新建并写默认 60、`settings.max_history` 写 2 只留 2 条、写 0 不设上限（120 条全留）、写 100000 照用、负数/字符串回落 60） |
 | BUG-53 | 关卡编辑器版面散（两个开关一高一低、描述框与测试列表不等高不同宽、名字框对不齐）；输入串五个按钮还是原版小圆片 | `regress::bug_53_editor_layout`（描述框与列表同 y/同高/同宽、两框不重叠、名字框宽 = 两框外边界、两开关同横线且各在自己框下方、五个转盘各自的彩色格位置与色值（蓝右上/红左上/黄左下/绿右下）、删除四格全灰、编辑器与 Input 界面共用同一套） |
 | BUG-54 | 编辑器四个框四种边框、纸带写字头（85px 宽）压住边框、两组 `-`/`+` 隔 72px、拨盘贴着上面的框且说明文字离指示灯太远还互相压住、左下三键戳进 13×13 盘面的纸边、Input 界面挂着原版根本没有的暂停键 | `regress::bug_54_editor_polish`（四框边框/底色都是 `draw.field` 的色值、满 50 符号时写字头不压右边框与上边框、± 空当一致且在框下居中、三拨盘同横线且离开上面的框、`Binary` 与 `Filter` 文字不重叠且都在屏内、Accept 拨盘在纸带列里、Reset 紧贴速度条且三键不超过 95、Reset 回入口/不动速度/留剩余串、Run 仍是暂停）+ `playtest::InputState 的 Reset` + `uitest::编辑器按钮点击` |
+| BUG-55 | 二进制关的 `binaryBox` 永远是空的（数字从没画）；编辑器的 Output+Filter 页右列框整个消失、Reject/Accept 开关悬在灰底上；开关两段说明文字隔了半个屏幕；五个符号按钮离框太远；Run/Input 的纸带框贴死窗口左上角、宽度跟下面三键对不齐 | `regress::bug_55_tape_panel_binary`（`binary_display` 空串 0 / `bbr`=6 / 符号表 10 / `bgyr`=`1:0:0` / 33 位接回高位得 `20` / 40 位收成 11 字带 `...`；Filter 页框的三条边仍在、开关中心正对框中线；三个开关的 `label_positions()` 间隙 = 一个空格、整串居中；五个按钮与框缝隙 ≤5px；Input 的框 (5,10) 宽 88、与 `back.x`/`reset.right` 对齐；(0,0) 是底色；binary 关底部有墨、非 binary 关没有）+ `uitest::编辑器按钮点击（新坐标 228）` |
 | E-ICON | `minus.png` 连竖线一起画、图标"好不好看" | 归入 E3（纯视觉审美，靠 `tools/design_*.py` 的参数与 `shots/design/` 对照图守） |
 
 ### 5.4 已知的薄弱点（下一步补）

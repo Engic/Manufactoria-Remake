@@ -723,14 +723,21 @@ class Dial:
     def click(self):
         self.toggle()
 
+    def label_positions(self):
+        """两段说明文字的左边 x：off 与 on 只隔一个空格，整串在开关正上方居中。"""
+        w_off = draw.text_w(self.off_text, 8)
+        gap = draw.text_w(" ", 8)
+        total = w_off + gap + draw.text_w(self.on_text, 8)
+        x0 = self.x + 15 - total / 2.0
+        return x0, x0 + w_off + gap
+
     def draw(self, surf):
         pre = "dialb" if self.lamps == "bg" else "dial"
         off_lit = self.OFF_COLOR_BLUE if self.lamps == "bg" else self.OFF_COLOR
         surf.blit(assets.ui("%s_%s.png" % (pre, "on" if self.on else "off")),
                   (self.x, self.y))
-        # 说明文字贴着指示灯，左右各留 4px 不压到盘体（以前离了 15px，还挤在一起）
-        w_off = draw.text_w(self.off_text, 8)
-        draw.text(surf, self.off_text, self.x - 4 - w_off, self.y - 12, 8,
+        x_off, x_on = self.label_positions()
+        draw.text(surf, self.off_text, x_off, self.y - 12, 8,
                   off_lit if not self.on else (0x60, 0x60, 0x60))
-        draw.text(surf, self.on_text, self.x + 34, self.y - 12, 8,
+        draw.text(surf, self.on_text, x_on, self.y - 12, 8,
                   self.ON_COLOR if self.on else (0x60, 0x60, 0x60))

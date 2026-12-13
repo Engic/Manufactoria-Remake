@@ -141,13 +141,49 @@ def draw_tape(surf, x, y, data, rows=10):
         draw_symbol(surf, x + 3 + pos * 15, y + 4 + line * 20, sym)
 
 
-def draw_tape_panel(surf, x, y, data, binary=False):
+def binary_display(data):
+    """BinaryHelper.updateValue：把纸带上这一串读成二进制显示用的数字。
+
+    g/y 是分隔符，把串切成几截；每截里 b=1、r=0，从**尾部**开始读（最后一个是低位），
+    几截用 ":" 连起来。超过 32 位的截拆成高/低两半再接回去（原版 ASSUMPTION 那段）。
+    整截里有非二进制符号才给 "(?)"，正常的分隔之后是遇不到的。
+    """
+    from .tiles import LETTER_OF
+    s = "".join(ch if isinstance(ch, str) else LETTER_OF[ch] for ch in data)
+    parts = s.split("g") if "g" in s else [s]
+    segs = []
+    for chunk in parts:
+        segs.extend(chunk.split("y"))
+    out = []
+    for seg in segs:
+        lo = hi = 0
+        for i in range(1, min(len(seg), 31) + 1):
+            if seg[-i] == "b":
+                lo |= 1 << (i - 1)
+        for i in range(32, len(seg) + 1):
+            if seg[-i] == "b":
+                hi |= 1 << (i - 32)
+        val = str(lo) if not hi else str(hi) + str(lo)
+        out.append(val)
+    text = out[0] if out else "0"
+    for extra in out[1:]:
+        if extra:
+            text += ":" + extra
+    MAX = 11
+    if len(text) > MAX:                          # 太长就在中间收成 "..."（原版 MAX_LENGTH = 11）
+        keep = MAX - 3
+        text = text[:keep - keep // 2] + "..." + text[-(keep // 2):]
+    return text
+
+
+def draw_tape_panel(surf, x, y, data, binary=False, w=76, h=205):
     """输入串纸带：和编辑器另外三个框同一个细边框，符号从框内 3px 处开始排。
 
     原版用的是 tape_engine + shadowmask 两张图，自带很宽的边和阴影带，跟旁边的
     输入框/列表/描述框一起看是四种不同风格；这里改成一个统一框，边窄了、留白也均。
+    binary=True 的关卡下方还有一个二进制数字框（binaryBox.png），把串读成数字显示出来。
     """
-    box = pygame.Rect(x, y, 76, 205)            # 下沿留到 y+205，页签从 y+215 起，不压框
+    box = pygame.Rect(x, y, w, h)               # 下沿留到 y+h，页签从 y+215 起，不压框
     draw.field(surf, box)                       # 与另三个框完全一致的 1px 边框
     inner = box.inflate(-2, -2)                 # 内容一律裁在边框里侧，不压住那 1px 边框
     prev = surf.get_clip()
@@ -161,7 +197,12 @@ def draw_tape_panel(surf, x, y, data, binary=False):
     hy = (idx // 5) * 20 + 6
     surf.blit(head, (x + hx, y + hy), (0, 0, 85, 13))
     if binary:
-        surf.blit(assets.image("Queue/binaryBox.png"), (x + 5, y + 187))
+        # 二进制数字框（68x13）横向居中贴在框底，留 5px
+        box_img = assets.image("Queue/binaryBox.png")
+        bx = x + (w - box_img.get_width()) // 2
+        by = y + h - 18
+        surf.blit(box_img, (bx, by))
+        draw.text(surf, binary_display(data), bx + 3, by + 2.5, 7, draw.BLACK)
     surf.set_clip(prev)
 
 
@@ -1708,8 +1749,8 @@ class RunState(State):
     def draw(self, surf):
         surf.fill(draw.BG)
         runner = self.runner
-        draw_tape_panel(surf, 0, 0, runner.bot.tape.data if runner else [],
-                        binary=self.level.binary)
+        draw_tape_panel(surf, 5, 10, runner.bot.tape.data if runner else [],
+                        binary=self.level.binary, w=88)
         draw_board_paper(surf, self.board)
         draw_tiles(surf, self.board, self.app.frame)
         if runner:
@@ -1836,7 +1877,8 @@ class InputState(State):
 
     def draw(self, surf):
         surf.fill(draw.BG)
-        draw_tape_panel(surf, 0, 0, self.runner.bot.tape.data, binary=self.level.binary)
+        draw_tape_panel(surf, 5, 10, self.runner.bot.tape.data,
+                        binary=self.level.binary, w=88)
         draw_board_paper(surf, self.board)
         draw_tiles(surf, self.board, self.app.frame)
         self.runner.draw(surf, self.app.frame)
@@ -2808,7 +2850,8 @@ class LevelEditState(State):
         self.tape = ""
         self.output_dial = widgets.Dial(141, 176, "Filter", "Output",
                                         on=self.mode_out, lamps="bg")
-        self.accept_dial = widgets.Dial(248, 176, "Reject", "Accept", on=self.accept)
+        # Reject/Accept 塞进右列那个框里：水平跟另两个开关同一条线，竖直正对框的中线
+        self.accept_dial = widgets.Dial(263, 176, "Reject", "Accept", on=self.accept)
         self.list = widgets.SelectField((108, 38, 97, 90), rows=8)
         self.list.load([t.name for t in self.io])
         self.list.selection = 0
@@ -2829,7 +2872,7 @@ class LevelEditState(State):
             "in_tab": pygame.Rect(240, 215, 20, 20),
             "out_tab": pygame.Rect(296, 215, 20, 20),
         }
-        self.colors = [(207, 20 + 30 * i) for i in range(5)]
+        self.colors = [(220, 20 + 30 * i) for i in range(5)]     # 贴着右列框左边
         # 原版 ColorButton 的 type 顺序：1 蓝 / 2 红 / 3 黄 / 4 绿（0 是灰色=删一个）。
         # 别写成 "brgy"[i-1]——那个串的第 3 位是 g，黄绿会反过来。
         self.color_letters = ("", "b", "r", "y", "g")
@@ -3050,13 +3093,17 @@ class LevelEditState(State):
         # 背景图右列自带一条旧的队列装饰（左侧阴影 + 右侧亮边），跟现在统一的 1px 细框不搭，先盖平
         draw.rect(surf, draw.BG, (234, 0, 86, 215), 0)
 
+        # 右列那个框常驻（Output+Filter 页里放的是 Reject/Accept 开关），
+        # 五个符号按钮就在框左边，编辑哪条纸带都得看得见、点得着
         show_tape = self.io_is_out == self.IN or self.mode_out == self.OUTPUT
         if show_tape:
             from .tiles import SYMBOL_OF
             draw_tape_panel(surf, 240, 10, [SYMBOL_OF[ch] for ch in self.tape],
                             binary=self.binary.on)
-            for i, (x, y) in enumerate(self.colors):
-                surf.blit(draw.symbol_disc(i, 16), (x, y))
+        else:
+            draw.field(surf, pygame.Rect(240, 10, 76, 205))
+        for i, (x, y) in enumerate(self.colors):
+            surf.blit(draw.symbol_disc(i, 16), (x, y))
 
         self.output_dial.on = self.mode_out
         self.output_dial.draw(surf)

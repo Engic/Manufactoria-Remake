@@ -1710,16 +1710,13 @@ def bug_54_editor_polish():
     check("54", "拨盘离开上面的框（>=4px）",
           st.binary.y - st.desc_field.rect.bottom >= 4,
           (st.binary.y, st.desc_field.rect.bottom))
-    # 说明文字挂在指示灯外侧 4px：以往固定 x-22 / x+20，"Binary" 和 "Filter" 会互相压住
-    b_on = st.binary.x + 34 + draw.text_w(st.binary.on_text, 8)
-    f_off = st.output_dial.x - 4 - draw.text_w(st.output_dial.off_text, 8)
-    check("54", "Binary 与 Filter 的说明文字不再互相压住", b_on <= f_off, (b_on, f_off))
+    # 说明文字的两段之间只隔一个空格、整串在开关上方居中（细节见 BUG-55）
+    spans = []
+    for d in (st.binary, st.output_dial, st.accept_dial):
+        x_off, x_on = d.label_positions()
+        spans.append((x_off, x_on + draw.text_w(d.on_text, 8)))
     check("54", "三个拨盘的说明文字都在屏幕内",
-          all(0 <= d.x - 4 - draw.text_w(d.off_text, 8) and
-              d.x + 34 + draw.text_w(d.on_text, 8) <= W
-              for d in (st.binary, st.output_dial, st.accept_dial)),
-          [(d.x - 4 - draw.text_w(d.off_text, 8),
-            d.x + 34 + draw.text_w(d.on_text, 8)) for d in (st.binary, st.output_dial, st.accept_dial)])
+          all(0 <= a and b <= W for a, b in spans), spans)
     check("54", "Reject/Accept 拨盘在输入串那一列里",
           tape.x <= st.accept_dial.rect.centerx <= tape.right,
           (tuple(st.accept_dial.rect), tuple(tape)))
@@ -1755,6 +1752,113 @@ def bug_54_editor_polish():
     check("54", "Run 界面的第三键仍是暂停、也贴到速度条上",
           run.pause_rect.x == run.slider.rect.right and run.pause_rect.right <= 95,
           (tuple(run.pause_rect), run.slider.rect.right))
+
+
+def bug_55_tape_panel_binary():
+    """BUG-55：编辑器的 Output+Filter 页那个框整个不见了、Reject/Accept 开关悬在灰底上；
+    开关的两段说明文字隔了半个屏幕；五个符号按钮离框老远；Run/Input 的纸带框贴死
+    窗口左上角、宽度跟下面三个按钮对不齐；二进制关那一格数字框从来是空的。
+
+    现在：右列那个框常驻（Filter 页里放开关），Reject/Accept 塞在框里、正对框的中线；
+    说明文字只隔一个空格、整串在开关正上方居中；五个按钮贴着框左边；Run/Input 的
+    纸带框 (5,10) 宽 88（= 左下三键 5..93）；binary 关和编辑器的 Binary 档都会把串
+    读成数字写进 binaryBox（BinaryHelper.updateValue：b=1 r=0 从尾部读、g/y 分段）。
+    """
+    from manufactoria.states import binary_display
+    from manufactoria.tiles import BLUE, RED
+    from manufactoria.widgets import Dial
+
+    # 二进制读数（原版 BinaryHelper）
+    check("55", "空串读 0", binary_display("") == "0", binary_display(""))
+    check("55", "b=1 r=0 从尾部读（bbr = 6）", binary_display("bbr") == "6", binary_display("bbr"))
+    check("55", "符号表也能读（蓝红蓝红 = 10）",
+          binary_display([BLUE, RED, BLUE, RED]) == "10",
+          binary_display([BLUE, RED, BLUE, RED]))
+    check("55", "g/y 分段，几截用冒号连", binary_display("bgyr") == "1:0:0",
+          binary_display("bgyr"))
+    check("55", "超过 32 位接回高位（b + 32 个 r = 20）",
+          binary_display("b" + "r" * 32) == "20", binary_display("b" + "r" * 32))
+    long_val = binary_display("b" * 40)
+    check("55", "太长中间收成 …（最多 11 个字符）",
+          len(long_val) == 11 and "..." in long_val, long_val)
+
+    g = new_game()
+    st = LevelEditState(g, 0)
+    st.io_is_out = st.OUT
+    st.mode_out = st.FILTER
+    g.state = st
+    pump(g, 1 / 60)
+
+    def px(x, y):
+        k = g.canvas.k
+        return tuple(g.canvas.surf.get_at((int(x * k), int(y * k)))[:3])
+
+    out_box = pygame.Rect(240, 10, 76, 205)
+    check("55", "Output+Filter 页那个框还在", px(out_box.x, out_box.y) == draw.FIELD_LINE
+          and px(out_box.right - 1, out_box.y) == draw.FIELD_LINE
+          and px(out_box.x, out_box.bottom - 1) == draw.FIELD_LINE,
+          (px(out_box.x, out_box.y), px(out_box.right - 1, out_box.y)))
+    check("55", "Reject/Accept 开关在框里、正对框的中线",
+          out_box.x < st.accept_dial.x
+          and st.accept_dial.rect.right < out_box.right
+          and abs(st.accept_dial.rect.centerx - out_box.centerx) <= 1,
+          (tuple(st.accept_dial.rect), out_box.centerx))
+
+    # 说明文字：off 与 on 之间只有一个空格，整串在开关上方居中
+    for name, d in (("Normal/Binary", st.binary), ("Filter/Output", st.output_dial),
+                    ("Reject/Accept", st.accept_dial)):
+        x_off, x_on = d.label_positions()
+        gap = x_on - (x_off + draw.text_w(d.off_text, 8))
+        total = x_on - x_off + draw.text_w(d.on_text, 8)
+        check("55", "%s 的两段文字只隔一个空格" % name,
+              abs(gap - draw.text_w(" ", 8)) < 0.5, (gap, draw.text_w(" ", 8)))
+        check("55", "%s 的文字整串在开关上方居中" % name,
+              abs((x_off + total / 2.0) - (d.x + 15)) <= 0.5,
+              (x_off + total / 2.0, d.x + 15))
+
+    check("55", "五个符号按钮贴着右列框左边（缝隙 <= 5px）",
+          all(240 - (x + 16) <= 5 for x, _y in st.colors), st.colors)
+
+    # Run / Input 的纸带框：离窗口边留白，宽度对齐下面三个键
+    open_level(g, 12)
+    inp = InputState(g, 12)
+    g.state = inp
+    pump(g, 1 / 60)
+    check("55", "Input 的纸带框不贴窗口左上角",
+          px(0, 0) == draw.BG and px(3, 6) == draw.BG, (px(0, 0), px(3, 6)))
+    check("55", "Input 的纸带框 (5,10)，宽 88 = 左下三键总宽",
+          px(5, 10) == draw.FIELD_LINE and px(5 + 88 - 1, 10) == draw.FIELD_LINE
+          and inp.back.rect.x == 5 and inp.reset_rect.right == 5 + 88,
+          (px(5, 10), px(5 + 87, 10), inp.reset_rect.right))
+    check("55", "二进制关的 Input 界面把数字写进框里（底部那条不是空的）",
+          BinaryHelperArea(g, 5, 10, 88).has_ink(), "binaryBox 空白")
+    check("55", "非二进制关不画数字框", not _bin_box_present(g, 0), "")
+
+
+def BinaryHelperArea(g, x, y, w):
+    """量一下二进制数字框那一条里有没有字（框底 13px 高那格）。"""
+    class _Area:
+        def has_ink(self):
+            by = y + 205 - 18 + 1
+            n = 0
+            for px_ in range(x + 3, x + w - 3):
+                for py in range(by, by + 11):
+                    k = g.canvas.k
+                    c = g.canvas.surf.get_at((int(px_ * k), int(py * k)))[:3]
+                    if sum(c) < 300:                # 数字是黑的，框底是浅灰
+                        n += 1
+            return n > 12
+    return _Area()
+
+
+def _bin_box_present(g, index):
+    open_level(g, index)
+    inp = InputState(g, index)
+    g.state = inp
+    pump(g, 1 / 60)
+    if inp.level.binary:
+        return True
+    return BinaryHelperArea(g, 5, 10, 88).has_ink()
 
 
 def bug_49_winv_stray_char():
@@ -1910,7 +2014,7 @@ def main():
               bug_46_winv_paste, bug_47_undo_redo, bug_48_text_clip,
               bug_49_winv_stray_char,
               bug_50_solution_history, bug_52_save_file_only, bug_53_editor_layout,
-              bug_54_editor_polish]
+              bug_54_editor_polish, bug_55_tape_panel_binary]
     for fn in groups:
         print("\n== %s ==" % fn.__name__)
         try:
