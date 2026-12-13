@@ -235,6 +235,15 @@ def i_stop():
     return c
 
 
+def i_pause():
+    """暂停：两根竖条，和 run 的三角同一套 plate + 粗描边。"""
+    c = C(20, 20)
+    plate(c)
+    for x in (5.0, 10.9):
+        c.rrect((x, 4.6, x + 4.4, 15.4), 0.8, fill=(246, 246, 243), outline=INK, lw=1.5)
+    return c
+
+
 def i_clear():
     c = C(20, 20)
     plate(c)
@@ -452,15 +461,24 @@ def i_select_icon():
 
 
 def i_sliderbar():
+    """原版 Buttons/SliderBar：顶部 0 / 1 / 8 / 50 四个数字 + 短刻度，下面一条粗导轨。
+
+    刻度中心对齐滑块第 0/4/18/36 档（slider_x = x+1+档位，推钮宽 7 → 中心 x+4.5+档位）。
+    """
     c = C(45, 20)
-    c.grad_box((0.4, 0.4, 44.6, 19.6), 0.8, (140, 140, 138), (120, 120, 118))
-    c.rrect((0.4, 0.4, 44.6, 19.6), 0.8, outline=INK, lw=1.1)
-    # 顶部刻度
-    for i, x in enumerate((3.2, 5.4, 7.6, 23.0, 25.2, 38.0, 40.2)):
-        c.line([(x, 2.2), (x, 6.0)], (58, 58, 56), 0.9, cap=False)
-    # 凹槽
-    c.rrect((2.6, 9.0, 42.4, 12.6), 0.5, fill=(94, 94, 92), outline=INK, lw=1.0)
-    c.line([(2.6, 15.6), (42.4, 15.6)], (48, 48, 46), 1.0, cap=False)
+    c.grad_box((0.4, 0.4, 44.6, 19.6), 1.4, (168, 168, 165), (130, 130, 127))
+    c.rrect((0.4, 0.4, 44.6, 19.6), 1.4, outline=INK, lw=1.1)
+    marks = ((4.5, "0"), (8.5, "1"), (22.5, "8"), (40.5, "50"))
+    for cx, label in marks:
+        c.text((cx if label != "50" else 39.0, 5.1), label, 6.0, INK)
+    # 数字下的短刻度线
+    for cx, _ in marks:
+        c.line([(cx, 7.4), (cx, 8.8)], (44, 44, 42), 1.0, cap=False)
+    # 导轨：一条贯穿全宽的粗黑线（推钮就压在上面走）
+    c.rrect((2.2, 8.8, 42.8, 10.8), 0.5, fill=(52, 52, 50))
+    # 下方浅槽 + 槽底细线
+    c.rrect((2.2, 10.8, 42.8, 15.5), 0, fill=(116, 116, 113))
+    c.line([(2.2, 15.5), (42.8, 15.5)], (44, 44, 42), 0.9, cap=False)
     return c
 
 
@@ -613,6 +631,7 @@ ICONS = {
     "run": i_run,
     "play": i_play,
     "stop": i_stop,
+    "pause": i_pause,
     "clear": i_clear,
     "back": i_back,
     "retry": i_retry,

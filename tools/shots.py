@@ -157,6 +157,12 @@ def main():
     game.mouse = (300, 220)
     save(game, "17_credits.png")
 
+    # 重置进度确认（左下角也要有返回键）
+    from manufactoria.states import ConfirmResetState
+    game.set_state(ConfirmResetState(game))
+    game.mouse = (290, 120)
+    save(game, "24_confirm_reset.png")
+
     pygame.quit()
 
 

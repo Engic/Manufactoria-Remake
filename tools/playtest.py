@@ -396,7 +396,7 @@ def play_run_ui(game):
     if abs(game.state.slider.scale - 1) > 0.01:
         bug("按 1 没切成 1 倍速", game.state.slider.scale)
     # 点滑块条最右端 → 原版 timescales 最高档 50x
-    click(game, 3 + 45 - 4, 225)
+    click(game, 30 + 45 - 4, 225)
     if game.state.slider.scale < 20:
         bug("拖到最右没上高速", game.state.slider.scale)
     # 拖到最左 → timeScale 0，机器冻结（原版的暂停）
@@ -895,11 +895,31 @@ def play_save_load(game):
         bug("InputState 里滑块拉起来机器也不跑", game.state.runner.age)
     else:
         ok("InputState 里能调速让机器跑")
-    click(game, 63, 225)                    # Halt (53,215)
-    if not isinstance(game.state, BuildState):
-        bug("InputState 的 Halt 按钮回不去盘面", type(game.state).__name__)
+    click(game, 86, 225)                    # 暂停键 (78,215)
+    if not isinstance(game.state, InputState) or game.state.slider.scale != 0:
+        bug("InputState 暂停键不是「暂停」而是跳走了",
+            (type(game.state).__name__, getattr(game.state, "slider", None) and
+             game.state.slider.scale))
     else:
-        ok("InputState 的 Halt 按钮回盘面")
+        ok("InputState 暂停键停下机器、留在本界面")
+    click(game, 86, 225)                    # 再点一下 → 继续
+    if not isinstance(game.state, InputState) or game.state.slider.scale <= 0:
+        bug("InputState 暂停键点第二下没继续", type(game.state).__name__)
+    else:
+        ok("InputState 再点一下继续跑")
+    # 机器人跑完（撞死/到达）之后，还能接着喂符号、机器人重新上线
+    game.state.runner.done = True
+    key(game, pygame.K_1)
+    if game.state.runner.done or game.state.runner.bot.tape.data[-1:] != [BLUE]:
+        bug("InputState 跑完以后再按键，机器人没重新上线",
+            (game.state.runner.done, game.state.runner.bot.tape.data))
+    else:
+        ok("InputState 跑完还能继续输入，机器人重新上线")
+    click(game, 15, 225)                    # 返回 (5,215)
+    if not isinstance(game.state, BuildState):
+        bug("InputState 的返回按钮回不去盘面", type(game.state).__name__)
+    else:
+        ok("InputState 的返回按钮回盘面")
 
 
 def play_fail_buttons(game):

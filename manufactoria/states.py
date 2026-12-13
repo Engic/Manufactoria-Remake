@@ -1019,7 +1019,12 @@ class RunState(State):
         tests.extend(self.level.tests)
         self.tests = tests
         self.test_no = 0
-        self.slider = SliderBar(3, 215)      # 原版默认 sliderPos=4 → timeScale 1.0
+        # 左下角让出 (5,215) 给「返回」，滑块右移到 30
+        self.slider = SliderBar(30, 215)     # 原版默认 sliderPos=4 → timeScale 1.0
+        self.back = draw.Button((5, 215, 20, 20), assets.ui("back.png"), "Back!",
+                                "Back to the machine! (ESC!)")
+        self.pause_rect = pygame.Rect(78, 215, 20, 20)
+        self._speed = 4                      # 暂停前记下的档位，继续时还原
         self.tooltip = draw.Tooltip()
         self._pressed = False
         self.runner = None
@@ -1038,16 +1043,28 @@ class RunState(State):
     def enter(self):
         audio.loop("run.wav", 0.35)      # 原版的机器运转声
 
+    def _toggle_pause(self):
+        """暂停/继续：不动界面，只把 timescale 归零/还原。"""
+        if self.slider.scale > 0:
+            self._speed = self.slider.scale
+            self.slider.halt()
+        else:
+            self.slider.set_scale(self._speed)
+
     def handle(self, e):
         if e.type == pygame.KEYDOWN:
             if e.key == pygame.K_ESCAPE:
                 self.app.set_state(BuildState(self.app, self.index))
+            elif e.key == pygame.K_SPACE:
+                self._toggle_pause()
             elif e.key in (pygame.K_1, pygame.K_2, pygame.K_3):
                 # 原版没有这三档，是这里加的便利键；正路是拖滑块或 A/D
                 self.slider.set_scale({pygame.K_1: 1, pygame.K_2: 2, pygame.K_3: 4}[e.key])
         elif e.type == pygame.MOUSEBUTTONDOWN and e.button == 1:
-            if pygame.Rect(53, 215, 20, 20).collidepoint(self.app.mouse):
+            if self.back.rect.collidepoint(self.app.mouse):
                 self.app.set_state(BuildState(self.app, self.index))
+            elif self.pause_rect.collidepoint(self.app.mouse):
+                self._toggle_pause()
             else:
                 self.slider.press(self.app.mouse)
         elif e.type == pygame.MOUSEMOTION:
@@ -1059,11 +1076,14 @@ class RunState(State):
         kb = pygame.key.get_pressed()
         self.slider.update(dt, left=keys.held("a") or kb[pygame.K_LEFT],
                            right=keys.held("d") or kb[pygame.K_RIGHT])
-        # 原版 Tooltip：滑块与停止按钮都要能悬浮出说明
+        # 原版 Tooltip：滑块与暂停按钮都要能悬浮出说明
         if self.slider.rect.collidepoint(self.app.mouse):
             self.tooltip.set(_Desc(self.slider.describe(False), self.slider.describe(True)))
-        elif pygame.Rect(53, 215, 20, 20).collidepoint(self.app.mouse):
-            self.tooltip.set(_Desc("Halt!", "Halt test run, and return to setup!"))
+        elif self.pause_rect.collidepoint(self.app.mouse):
+            self.tooltip.set(_Desc("Pause!" if self.slider.scale > 0 else "Resume!",
+                                   "Pause the machine, or set it going again! (Space!)"))
+        elif self.back.rect.collidepoint(self.app.mouse):
+            self.tooltip.set(_Desc("Back!", "Back to the machine! (ESC!)"))
         else:
             self.tooltip.set(None)
         self.tooltip.update(dt)
@@ -1108,9 +1128,10 @@ class RunState(State):
         draw_tiles(surf, self.board, self.app.frame)
         if runner:
             runner.draw(surf, self.app.frame)
-        # 原版 RunState 底部：只有速度滑块和 Halt 按钮，没有别的字
+        # 原版 RunState 底部：只有速度滑块和暂停按钮，没有别的字
         self.slider.draw(surf)
-        surf.blit(assets.ui("stop.png"), (53, 215))
+        surf.blit(assets.ui("pause.png" if self.slider.scale > 0 else "play.png"), (78, 215))
+        self.back.draw(surf, self.app.mouse)
         self.tooltip.draw(surf, self.app.mouse)
 
 
@@ -1133,7 +1154,11 @@ class InputState(State):
         self.board = app.board.clone()
         self.runner = Runner(self.board, "")
         self.runner.sprite = assets.robot_icon(self.level.robot)
-        self.slider = SliderBar(3, 215, 0)      # 原版 InputState 用 SliderBar(3,215,0)：一开始停着
+        self.slider = SliderBar(30, 215, 0)     # 原版 InputState 用 SliderBar(3,215,0)：一开始停着
+        self.back = draw.Button((5, 215, 20, 20), assets.ui("back.png"), "Back!",
+                                "Back to the machine! (ESC!)")
+        self.pause_rect = pygame.Rect(78, 215, 20, 20)
+        self._speed = 4                        # 暂停前记下的档位，继续时还原
         self.tooltip = draw.Tooltip()
         self._pressed = False
         self.buttons = []
@@ -1142,18 +1167,38 @@ class InputState(State):
             self.buttons.append((pygame.Rect(304, y + i * 30, 16, 16), color, assets.ui(png), i + 1))
         y_grey = 32 + len(self.SYMBOLS) * 30
         self.buttons.append((pygame.Rect(304, y_grey, 16, 16), None, assets.ui("grey_up.png"), 5))
-        self.stop_rect = pygame.Rect(53, 215, 20, 20)
+
+    def _toggle_pause(self):
+        """暂停/继续：不动界面，只把 timescale 归零/还原。"""
+        if self.slider.scale > 0:
+            self._speed = self.slider.scale
+            self.slider.halt()
+        else:
+            self.slider.set_scale(self._speed)
+
+    def _restart(self):
+        """机器跑完了还接着按键：带着现在的纸带重新放一个机器人，接着跑。"""
+        tape = list(self.runner.bot.tape.data)
+        self.runner = Runner(self.board, "")
+        self.runner.bot.tape.data = tape
+        self.runner.sprite = assets.robot_icon(self.level.robot)
 
     def handle(self, e):
         if e.type == pygame.KEYDOWN:
             if e.key == pygame.K_ESCAPE:
                 self.app.set_state(BuildState(self.app, self.index))
                 return
+            if e.key == pygame.K_SPACE:
+                self._toggle_pause()
+                return
             if pygame.K_1 <= e.key <= pygame.K_5:
                 self._feed(e.key - pygame.K_0)
         elif e.type == pygame.MOUSEBUTTONDOWN and e.button == 1:
-            if self.stop_rect.collidepoint(self.app.mouse):
+            if self.back.rect.collidepoint(self.app.mouse):
                 self.app.set_state(BuildState(self.app, self.index))
+                return
+            if self.pause_rect.collidepoint(self.app.mouse):
+                self._toggle_pause()
                 return
             for rect, color, _png, hot in self.buttons:
                 if rect.collidepoint(self.app.mouse):
@@ -1168,7 +1213,7 @@ class InputState(State):
     def _feed(self, hot):
         """点色按钮：原版 FastColorButton.onClick → queue.push(type, true) / queue.pull。"""
         if self.runner.done:
-            return
+            self._restart()                  # 跑完了还能接着喂：机器人重新上线
         if hot >= 1 and hot <= len(self.SYMBOLS):
             self.runner.bot.tape.push(self.SYMBOLS[hot - 1][0])
         elif self.runner.bot.tape.data:
@@ -1178,16 +1223,17 @@ class InputState(State):
         kb = pygame.key.get_pressed()
         self.slider.update(dt, left=keys.held("a") or kb[pygame.K_LEFT],
                            right=keys.held("d") or kb[pygame.K_RIGHT])
-        if self.runner.done:
-            self.slider.halt()               # 原版 quiteDone() 时 slider.halt()
-        else:
+        if not self.runner.done:
             self.runner.step(dt * self.slider.scale)
 
         target = None
         if self.slider.rect.collidepoint(self.app.mouse):
             target = _Desc(self.slider.describe(False), self.slider.describe(True))
-        elif self.stop_rect.collidepoint(self.app.mouse):
-            target = _Desc("Halt!", "Halt test run, and return to setup!")
+        elif self.pause_rect.collidepoint(self.app.mouse):
+            target = _Desc("Pause!" if self.slider.scale > 0 else "Resume!",
+                           "Pause the machine, or set it going again! (Space!)")
+        elif self.back.rect.collidepoint(self.app.mouse):
+            target = _Desc("Back!", "Back to the machine! (ESC!)")
         else:
             for rect, color, _png, hot in self.buttons:
                 if rect.collidepoint(self.app.mouse):
@@ -1208,7 +1254,8 @@ class InputState(State):
         draw_tiles(surf, self.board, self.app.frame)
         self.runner.draw(surf, self.app.frame)
         self.slider.draw(surf)
-        surf.blit(assets.ui("stop.png"), (53, 215))
+        surf.blit(assets.ui("pause.png" if self.slider.scale > 0 else "play.png"), (78, 215))
+        self.back.draw(surf, self.app.mouse)
         for rect, _color, png, hot in self.buttons:
             surf.blit(png, rect.topleft)
             cap = assets.ui("hotkey.png")
@@ -1235,6 +1282,15 @@ class MalevolenceState(State):
         self.timer = 0.0
         self.result = None
         self.trials_hint = 0
+        self.back = draw.Button((5, 215, 20, 20), assets.ui("back.png"), "Back!",
+                                "Give up on this test! (ESC!)")
+
+    def handle(self, e):
+        if e.type == pygame.MOUSEBUTTONDOWN and e.button == 1:
+            if self.back.rect.collidepoint(self.app.mouse):
+                self.app.set_state(BuildState(self.app, self.index))
+        elif e.type == pygame.KEYDOWN and e.key == pygame.K_ESCAPE:
+            self.app.set_state(BuildState(self.app, self.index))
 
     def update(self, dt):
         self.timer += dt
@@ -1258,6 +1314,7 @@ class MalevolenceState(State):
         else:
             draw.centered(surf, "THE MALEVOLENCE ENGINE HAS FOUND NO FLAW!", 160, 100, 8,
                           (0x40, 0, 0))
+        self.back.draw(surf, self.app.mouse)
 
 
 # ---------------------------------------------------------------- 成功 / 失败
@@ -1787,6 +1844,8 @@ class IntroState(State):
         self.slides = DECKS[deck]
         self.page = 0
         self._plates = {}
+        self.back = draw.Button((5, 215, 20, 20), assets.ui("back.png"), "Back!",
+                                "Leave the slides! (ESC!)")
 
     def plate(self):
         name = self.slides[min(self.page, len(self.slides) - 1)]
@@ -1808,7 +1867,10 @@ class IntroState(State):
 
     def handle(self, e):
         if e.type == pygame.MOUSEBUTTONDOWN and e.button == 1:
-            self.next()
+            if self.back.rect.collidepoint(self.app.mouse):
+                self.exit()
+            else:
+                self.next()
         elif e.type == pygame.KEYDOWN:
             ch = keys.letter(e)
             if e.key == pygame.K_ESCAPE:
@@ -1835,6 +1897,7 @@ class IntroState(State):
         else:
             surf.blit(glow, (0, 0))
         surf.blit(self.plate(), SLIDE_POS)
+        self.back.draw(surf, self.app.mouse)
         draw.centered(surf, DECK_TIP, 160, 226, 8, (0xFF, 0xFF, 0xFF))
 
 
@@ -1845,6 +1908,8 @@ class EndState(State):
         super().__init__(app)
         self.page = 0
         self.from_tabs = from_tabs
+        self.back = draw.Button((5, 215, 20, 20), assets.ui("back.png"), "Back!",
+                                "Done reading! (ESC!)")
 
     def exit(self):
         self.app.save.mark_scene(SCENE_LETTER)
@@ -1853,6 +1918,9 @@ class EndState(State):
 
     def handle(self, e):
         if e.type == pygame.MOUSEBUTTONDOWN and e.button == 1:
+            if self.back.rect.collidepoint(self.app.mouse):
+                self.exit()
+                return
             self.page += 1
             if self.page > 1:
                 self.exit()
@@ -1870,6 +1938,7 @@ class EndState(State):
     def draw(self, surf):
         surf.blit(assets.image("Slides/letter_flat.png"), (0, 0))
         surf.blit(assets.image("Slides/lettertext%d.png" % self.page), (80, 20))
+        self.back.draw(surf, self.app.mouse)
         draw.centered(surf, DECK_TIP, 160, 226, 8, (0xFF, 0xFF, 0xFF))
 
 
@@ -2432,9 +2501,16 @@ class LevelEditState(State):
 
 
 class ConfirmResetState(State):
+    def __init__(self, app):
+        super().__init__(app)
+        self.back = draw.Button((5, 215, 20, 20), assets.ui("back.png"), "Back!",
+                                "Keep my progress! (ESC!)")
+
     def handle(self, e):
         if e.type == pygame.MOUSEBUTTONDOWN:
-            if pygame.Rect(100, 120, 50, 20).collidepoint(self.app.mouse):
+            if self.back.rect.collidepoint(self.app.mouse):
+                self.app.set_state(MenuState(self.app))
+            elif pygame.Rect(100, 120, 50, 20).collidepoint(self.app.mouse):
                 self.app.save = type(self.app.save)(self.app.save.path)
                 self.app.save.unlocked = [0] * len(LEVELS)
                 self.app.save.unlocked[0] = 1
@@ -2459,3 +2535,4 @@ class ConfirmResetState(State):
             draw.centered(surf, label, rect[0] + rect[2] / 2.0,
                           rect[1] + (rect[3] - draw.line_h(9)) / 2.0, 9,
                           (0xFF, 0xFF, 0xFF))
+        self.back.draw(surf, self.app.mouse)
