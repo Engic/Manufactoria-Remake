@@ -447,9 +447,16 @@ class BuildState(State):
         self.buttons = []
         self.palette_hits = []
         self.autosave = 0.0
-        # undo/redo：整盘存档码快照，底 = 刚进关卡时的机器
-        self.undo_stack = [self.board.dump()]
-        self.redo_stack = []
+        # undo/redo：整盘存档码快照，底 = 第一次进这一关时的机器。
+        # 进出运行/自编输入/帮助/存档这些下级界面不会重置它——只有从菜单重新进关才重来
+        # （`Game.open_level()` 负责把这一关的栈清掉）。
+        keep = app.undo_keep.get(index)
+        if keep is None:
+            self.undo_stack = [self.board.dump()]
+            self.redo_stack = []
+        else:
+            self.undo_stack, self.redo_stack = keep
+        app.undo_keep[index] = (self.undo_stack, self.redo_stack)
 
     def update(self, dt):
         # 原版 BuildState 每 15 秒自动存一次机器
@@ -1400,6 +1407,9 @@ class SliderBar:
 class Runner:
     """一个带纸带的机器人在盘面上跑（原版 Robot.as 的动画版）。"""
 
+    # 走过一格要多久（游戏秒）：闪烁的持续时间就是它——机器人碰这个格子到离开这个格子
+    CELL_TIME = GRID / ROBOT_SPEED
+
     def __init__(self, board, test):
         from .engine import Bot
         self.board = board
@@ -1410,6 +1420,8 @@ class Runner:
         self.flash = FLASH_TIME
         self.done = False
         self.sprite = assets.robot_icon("minirobo")
+        # 吃/写符号的格子闪光：[(格子, 颜色, "eat"/"write", 出生的 age)]
+        self.sparks = []
         board.source.opened = True
         board.source.direct(self.bot)     # 入口先把朝向设成向下
         board.source.opened = False
@@ -1425,6 +1437,7 @@ class Runner:
 
     def step(self, dt):
         self.age += dt
+        self.sparks = [s for s in self.sparks if self.age - s[3] < self.CELL_TIME]
         if self.spin > 0:
             self.spin = max(0.0, self.spin - dt)
             return
@@ -1450,7 +1463,14 @@ class Runner:
                 self.bot.die(False)
                 self.t = 0.0
                 break
+            tape = self.bot.tape.data
+            before, head = len(tape), (tape[0] if tape else None)
             tile.direct(self.bot)
+            after = len(self.bot.tape.data)
+            if after > before:                       # 打点器：尾部多了一个符号
+                self.sparks.append(((nx, ny), self.bot.tape.data[-1], "write", self.age))
+            elif after < before and head is not None:  # 分支器：吃掉了头上那个符号
+                self.sparks.append(((nx, ny), head, "eat", self.age))
             if self.bot.dead:
                 self.t = 0.0
                 break
@@ -1465,7 +1485,42 @@ class Runner:
             py += dy * self.t * GRID
         return px, py
 
+    def _draw_sparks(self, surf):
+        """吃/写符号的格子闪光（画在机器人下面）。
+
+        吃掉一个符号：满格的颜色光芒收缩到中心消失；
+        写出一个符号：从中心一点扩到满格。时长 = 机器人从碰这格到离开这格。
+        """
+        if not self.sparks:
+            return
+        k = surf.k if hasattr(surf, "k") else 1.0
+        for (cx, cy), color, kind, born in self.sparks:
+            u = (self.age - born) / self.CELL_TIME
+            u = 0.0 if u < 0.0 else (1.0 if u > 1.0 else u)
+            s = (1.0 - u) if kind == "eat" else u
+            if s <= 0.04:
+                continue
+            alpha = int(135 * (1.0 - u)) if kind == "eat" else int(40 + 85 * u)
+            if alpha <= 4:
+                continue
+            # 三层同色叠加做出柔光：外圈淡、芯里亮，不是一块实心色块
+            for frac, gain in ((1.0, 0.40), (0.74, 0.34), (0.46, 0.30)):
+                s2 = s * frac
+                if s2 <= 0.04:
+                    continue
+                a = int(alpha * gain)
+                if a <= 3:
+                    continue
+                size = max(2, int(round(GRID * s2 * k)))
+                glow = pygame.Surface((size, size), pygame.SRCALPHA)
+                pygame.draw.rect(glow, SYMBOL_COLORS[color] + (a,),
+                                 pygame.Rect(0, 0, size, size),
+                                 border_radius=max(1, size // 5))
+                off = (GRID - GRID * s2) * 0.5
+                surf.blit_raw(glow, (cx * GRID + off, cy * GRID + off))
+
     def draw(self, surf, frame):
+        self._draw_sparks(surf)
         img = self.sprite
         px, py = self.render_pos()
         if self.spin > 0:
@@ -2850,6 +2905,7 @@ class LevelEditState(State):
         self.app.board = Board(lv.dim)
         self.app.malevo = None
         self.app.level_entry = "select"
+        self.app.undo_keep.pop(self.index, None)   # 编辑器试玩 = 一块全新的空盘
         self.app.set_state(BuildState(self.app, self.index))
 
     # ---- 事件 ----

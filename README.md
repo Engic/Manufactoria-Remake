@@ -140,7 +140,7 @@ shots/                  截图（design/ 是元件与光标的设计稿）
 .\.venv\Scripts\python.exe tools\run_tests.py   # 四套全跑（改完代码必须跑这个）
 .\.venv\Scripts\python.exe tools\selftest.py    # 31 关表 / 元件语义 14 项 / 8191 条串端到端
 .\.venv\Scripts\python.exe tools\uitest.py      # 48 项界面联动（菜单→建造→放件→跑→成败→帮助→编辑器）
-.\.venv\Scripts\python.exe tools\regress.py     # 38 组历史 bug 回归（BUG-01…BUG-39）
+.\.venv\Scripts\python.exe tools\regress.py     # 40 组历史 bug 回归（BUG-01…BUG-41）
 .\.venv\Scripts\python.exe tools\shots.py       # 重新出 7 张流程截图
 ```
 
@@ -281,7 +281,24 @@ API，而且原版是 Flash Player 时代的 AS3，这条路比读源码更不�
 
 ## 版本管理
 
-当前版本：**`v1.5.1-qcartoon` 工具盘收尾** —— 选择格与别的格统一，选择工具可切空手态。
+当前版本：**`v1.5.2-qcartoon` 撤销栈与符号闪光** —— 上下级界面往返不再丢撤销历史，运行中吃/写符号会闪一下。
+
+两处改动：
+
+- **撤销栈跨界面保留**（BUG-40）：以前 `BuildState.__init__` 每次都重建
+  `undo_stack = [board.dump()]`，而运行 / 输入 / 帮助 / 存档 / 失败 / 成功 / 结局页返回盘面
+  都是新造一个 `BuildState`，于是刚摆的元件一进运行界面再回来就撤不回去了。现在
+  `Game.undo_keep` 按关卡号暂存 `(undo_stack, redo_stack)`，`BuildState` 存在这对 list 就直接复用
+  同一个对象；`Game.open_level()` 与编辑器试玩 `EditorState.test_level()` 开头清掉该项。
+  语义：**从菜单／过场／载入进关 = 撤销的新起点**；盘面 ↔ 任何下级界面往返，里程碑不变，
+  可以一路撤回到"从上层进关"那一刻。
+- **运行中符号闪光**（BUG-41）：`Runner` 在机器人进入新格时比对纸带长度——变长说明这一格写出了符号
+  （取纸带尾部颜色），变短且有吃头说明这一格吃掉了符号（取吃头颜色）。光斑画在机器人下面，
+  从碰到该格持续到离开该格（`CELL_TIME = 16 / 30 ≈ 0.53` 游戏秒，随速度滑块缩放）：
+  **吃掉 = 满格收缩到格心消失**（不透明度 `135·(1-u)` 起），**写出 = 格心扩张到满格**
+  （`40 + 85u`）。三层同色叠加成柔光，不会糊成一块实心色块。
+
+上一节点 `v1.5.1-qcartoon` 是工具盘收尾：选择格与别的格统一，选择工具可切空手态。
 
 两处改动：
 
@@ -359,6 +376,7 @@ API，而且原版是 Flash Player 时代的 AS3，这条路比读源码更不�
 | `v1.4.1-qcartoon` | **自动测试策略落地**：新增 `TESTING.md`（三条硬规则 + bug→用例登记表 + 例外清单）、`tools/regress.py`（33 组历史 bug 回归）、`tools/run_tests.py`（一键四套）；修 `parse_share_string` 不认不带 `?`/`&` 的 `code=` 串（BUG-32） |
 | `v1.5.0-qcartoon` | **次版本节点（元素材并入）**：传送带 4 向×5 帧、写入器 4 色、分支器 4 张、出入口（8/6 帧）、5 个鼠标形象全部 512px 并入 `hdpack`；新增 `manufactoria/cursors.py`（系统箭头藏掉、自己画、热点在指尖）与 `tools/hd_merge_design.py`；`regress` 加 BUG-35/36/37 |
 | `v1.5.1-qcartoon` | **工具盘收尾**：两张底板统一 2 像素黑框（`tools/hd_palette.py`，8 倍重画），选中框图标重画并改用 `draw.blit_center()` 真居中（BUG-39）；选择工具可 toggle 成空手态 `NO_TOOL`——盘面左键不接、只剩悬停气泡，再点回来（BUG-38） |
+| `v1.5.2-qcartoon` | **撤销栈跨界面保留**（BUG-40）：`Game.undo_keep` 按关卡暂存撤销/重做两栈，`BuildState` 复用同一对 list，`open_level()` / 编辑器试玩清项——盘面↔下级界面往返可一路撤回进关时；**运行中符号闪光**（BUG-41）：`Runner` 比对纸带长度，吃掉＝满格收缩到格心、写出＝格心扩张到满格，颜色取符号色，时长 `CELL_TIME = 16/30` |
 
 - 仓库在 2026-12-13 初始化，`v1.0.0-original` 是"美化前"的完整基线。
 - `v1.1.0-hd` 换掉的东西：主菜单 5 个按钮图标、10 个 AI 重绘机器人、10 张书架签条、

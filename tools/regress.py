@@ -888,6 +888,114 @@ def bug_39_palette_boxes():
         check("39", "%s 态图标上下居中" % state, abs(top - bottom) <= 1, (top, bottom))
 
 
+def bug_40_undo_roundtrip():
+    """BUG-40：从运行/自编输入界面回到盘面，undo/redo 被重置了，回不去刚才那几步。
+
+    规矩：从菜单进关 = undo 的新起点；从盘面进任何下级界面再回来，栈原样保留。
+    """
+    g = new_game()
+    b = open_level(g, 0)
+    empty = g.board.dump()
+    b.select_tool(Belt)
+    click(g, *center((12, 6)))
+    release(g, *center((12, 6)))
+    placed = g.board.dump()
+    if placed == empty:
+        check("40", "带子没放上，测不了 undo", False, placed)
+        return
+    depth = len(b.undo_stack)
+    check("40", "放一件之后 undo 栈有两步", b.can_undo() and depth >= 2, depth)
+
+    g.set_state(RunState(g, 0))
+    key(g, pygame.K_ESCAPE)
+    check("40", "运行界面 ESC 回到盘面", isinstance(g.state, BuildState), type(g.state))
+    check("40", "回来之后 undo 栈没被重置",
+          len(g.state.undo_stack) == depth, (depth, len(g.state.undo_stack)))
+    check("40", "回来之后还能 undo", g.state.can_undo())
+    g.state.do_undo()
+    check("40", "undo 真的退回到放件之前", g.board.dump() == empty, g.board.dump())
+    g.state.do_redo()
+    check("40", "redo 也还在", g.board.dump() == placed, g.board.dump())
+
+    depth = len(g.state.undo_stack)
+    g.set_state(InputState(g, 0))
+    key(g, pygame.K_ESCAPE)
+    check("40", "自编输入界面回来 undo 栈不变",
+          isinstance(g.state, BuildState) and len(g.state.undo_stack) == depth,
+          len(getattr(g.state, "undo_stack", [])))
+    check("40", "自编输入回来还能 undo", g.state.can_undo())
+
+    g.open_level(0)
+    check("40", "从菜单重新进关 = undo 栈重置成一条",
+          len(g.state.undo_stack) == 1 and not g.state.can_undo(),
+          len(g.state.undo_stack))
+
+
+def bug_41_symbol_sparks():
+    """BUG-41：跑机器时吃掉/写出符号的格子没有任何提示，看不见机器在动纸带。
+
+    现在该格闪一下符号颜色的光：吃掉 = 满格收缩到中心，写出 = 从中心扩到满格，
+    时长 = 机器人从碰这格到离开这格（Runner.CELL_TIME）。
+    """
+    from manufactoria.tiles import BluePusher, DOWN as _DOWN
+
+    g = new_game()
+    b = open_level(g, 0)
+    board = b.board
+    y0 = board.y0
+    board.put(12, y0 + 1, BluePusher(_DOWN))        # 写一个蓝符号
+    board.put(12, y0 + 2, BlueRedPuller(_DOWN))     # 再把它吃掉
+    board.put(12, y0 + 3, Belt(_DOWN))
+
+    r = Runner(board, "")
+    r.spin = 0.0                                    # 跳过出生时的那一圈转
+
+    def step_until(cell, limit=3.0):
+        dt = 1 / 60.0
+        for _ in range(int(limit / dt)):
+            r.step(dt)
+            if r.cell == cell:
+                return True
+        return False
+
+    ok = step_until((12, y0 + 1))
+    got = [(c, k, col) for c, col, k, _born in r.sparks]
+    check("41", "走到写入器时闪出「写」的蓝光",
+          ok and ((12, y0 + 1), "write", 1) in got, got)
+
+    ok = step_until((12, y0 + 2))
+    got = [(c, k, col) for c, col, k, _born in r.sparks]
+    check("41", "走到分支器时闪出「吃」的蓝光",
+          ok and ((12, y0 + 2), "eat", 1) in got, got)
+
+    # 时长：过了一格的时间就必须消失（机器人已经离开那格）
+    born = min(s[3] for s in r.sparks)
+    for _ in range(int(Runner.CELL_TIME / (1 / 60.0)) + 4):
+        r.step(1 / 60.0)
+    check("41", "离开那格之后闪光消失", all(r.age - s[3] >= Runner.CELL_TIME for s in r.sparks),
+          [(s[0], round(r.age - s[3], 2)) for s in r.sparks])
+
+    # 视觉：吃掉是收缩、写出是扩张（数格子里被打亮的像素）
+    def lit(kind, u):
+        rr = Runner(board, "")
+        rr.sparks = [((12, y0 + 1), 1, kind, 0.0)]      # 1 = BLUE
+        rr.age = u * Runner.CELL_TIME
+        surf = pygame.Surface((320, 240))
+        surf.fill((0, 0, 0))
+        rr._draw_sparks(draw.Canvas(surf, 1.0))
+        cell = pygame.Rect(12 * 16, (y0 + 1) * 16, 16, 16)
+        return sum(1 for y in range(cell.top, cell.bottom)
+                   for x in range(cell.left, cell.right)
+                   if surf.get_at((x, y))[:3] != (0, 0, 0))
+
+    eat_early, eat_late = lit("eat", 0.15), lit("eat", 0.85)
+    write_early, write_late = lit("write", 0.15), lit("write", 0.85)
+    check("41", "「吃掉」是从满格收缩", eat_early > eat_late > 0, (eat_early, eat_late))
+    check("41", "「写出」是从中心扩张", 0 < write_early < write_late, (write_early, write_late))
+    check("41", "收缩到最后看不见", lit("eat", 1.0) == 0, lit("eat", 1.0))
+    check("41", "扩张到最后占满一格", lit("write", 1.0) >= 200, lit("write", 1.0))
+
+
 def main():
     groups = [bug_01_malevo_reset, bug_02_empty_toast, bug_03_timeout, bug_04_garbage_tool,
               bug_05_drag_delete, bug_06_autosave, bug_07_success_dead_zone,
@@ -900,7 +1008,8 @@ def main():
               bug_28_failure_right_label, bug_29_no_retry, bug_30_puller_swap,
               bug_31_android_judge, bug_32_share_string, bug_33_end_state,
               bug_35_hdpack_components, bug_36_cursor_states, bug_37_cursor_hotspots,
-              bug_38_select_toggle, bug_39_palette_boxes]
+              bug_38_select_toggle, bug_39_palette_boxes,
+              bug_40_undo_roundtrip, bug_41_symbol_sparks]
     for fn in groups:
         print("\n== %s ==" % fn.__name__)
         try:

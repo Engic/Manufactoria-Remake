@@ -164,6 +164,9 @@ class Game:
         self.editor_slot = 0
         self.board = None
         self.malevo = None
+        # 每一关的 undo/redo 栈：{关卡号: (undo_stack, redo_stack)}。
+        # 进关时清一次（open_level），从运行/自编输入等下级界面回到盘面时接着用。
+        self.undo_keep = {}
         self.toast = None
         self.toast_timer = 0.0
         self.dt = 0.0
@@ -277,6 +280,7 @@ class Game:
         lv = get_level(index)
         if lv is None:
             return
+        self.undo_keep.pop(index, None)     # 从菜单进关 = undo 的新起点
         self.board = Board(lv.dim)
         saved = code if code is not None else self.save.solution(index)
         if saved:
