@@ -13,6 +13,7 @@ from .states import BuildState, IntroState, MenuState, W, H
 from .tiles import Board
 
 SCALE = 3
+PORT_VERSION = "1.6.0"        # 这个 Python 移植版自己的版本号（跟原版 1.30l 无关）
 
 # Windows 的 WM_SIZING：拖动窗口边框时系统先问"这个尺寸行不行"，可以在这里改。
 # 只有它能真正做到"拉横向纵向跟着动"——在事件循环里事后 set_mode 会被系统的
@@ -199,7 +200,7 @@ class Game:
         pygame.init()
         # 按住一个键要像正常输入框那样自动重复：系统默认的 500ms 起、~31 次/秒
         pygame.key.set_repeat(400, 40)
-        pygame.display.set_caption("Manufactoria 1.30l — Python port")
+        pygame.display.set_caption("Manufactoria 1.30l — Python port v%s" % PORT_VERSION)
         # 关掉 SDL 的文本输入：默认开着时，中文输入法会把字母键吞进 IME，
         # KEYDOWN 根本不进游戏（WASD 像坏了一样，还随 CapsLock 时灵时不灵）。
         # 只有 SaveLoadState 那个输入框才需要它。
