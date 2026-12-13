@@ -70,8 +70,10 @@ def main():
     click(game, x + 9, y + 9)
     check("主菜单点关卡 → 进入建造", isinstance(game.state, BuildState), type(game.state).__name__)
 
-    # 2. 进盘面默认拿着的就是传送带（不再是"删除模式"——以前随手一点就把件删了）
-    check("进盘面默认拿着传送带", game.state.tool is Belt, game.state.tool)
+    # 2. 进盘面默认是选择模式（选择工具一直都有，也不用担心"删除模式"误删）
+    check("进盘面默认是选择工具", game.state.tool == "select", game.state.tool)
+    key(game, pygame.K_1)                      # 拿传送带
+    check("按 1 拿起传送带", game.state.tool is Belt, game.state.tool)
     key(game, pygame.K_s)                      # 原版默认朝向是「左」，按 S 转成「下」
     for cy in (6, 7, 8):
         click(game, 12 * 16 + 8, cy * 16 + 8)

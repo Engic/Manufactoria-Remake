@@ -434,6 +434,9 @@ class BuildState(State):
         self.buttons = []
         self.palette_hits = []
         self.autosave = 0.0
+        # undo/redo：整盘存档码快照，底 = 刚进关卡时的机器
+        self.undo_stack = [self.board.dump()]
+        self.redo_stack = []
 
     def update(self, dt):
         # 原版 BuildState 每 15 秒自动存一次机器
@@ -481,11 +484,16 @@ class BuildState(State):
                                      "Erase the current machine! Destroy all parts! Permament! Be careful!")
         self.menu_btn = draw.Button((5, 215, 20, 20), assets.ui("back.png"), "Main Menu!",
                                     "Return to Main Menu! (Choose another level?)")
+        self.undo_btn = draw.Button((3, 20, 20, 20), assets.ui("undo.png"), "Undo!",
+                                    "Step back one change! Back to how the level started, if you keep going.")
+        self.redo_btn = draw.Button((28, 20, 20, 20), assets.ui("redo.png"), "Redo!",
+                                    "Put back the change you just undid!")
         self.buttons = [self.run_btn]
         # 原版：Input 按钮要 PROTO2（第 2 关）通关后才出现，而且自定义关没有
         if self.app.save.is_beaten(1) and not is_custom(self.index):
             self.buttons.append(self.input_btn)
-        self.buttons += [self.save_btn, self.help_btn, self.clear_btn, self.menu_btn]
+        self.buttons += [self.save_btn, self.help_btn, self.clear_btn, self.menu_btn,
+                         self.undo_btn, self.redo_btn]
         # 工具格：位置固定，先把命中区域建好（不用等第一次绘制）
         self.palette_hits = [(pygame.Rect(x, y, 19, 19), cls, need, hot)
                              for x, y, cls, hot, need in PALETTE]
@@ -501,12 +509,12 @@ class BuildState(State):
 
     # ---- 输入 ----
     def idle_tool(self):
-        """空手时手里的东西：有选择工具就进选择模式，没有就退成传送带。
+        """空手时手里的东西：选择模式（选择工具一直都有，不按通关解锁）。
 
         以前空手 = tool=None = 删除模式，点一下盘面就删件，太容易误删；
         真正的删除只走垃圾工具（tool=None 只由它显式设置）。
         """
-        return "select" if self.app.save.is_beaten(1) else Belt
+        return "select"
 
     def cell_at(self, pos):
         x, y = pos[0] // GRID, pos[1] // GRID
@@ -766,9 +774,20 @@ class BuildState(State):
                         p.facing = (p.facing + delta) % 4
 
     def handle(self, e):
+        self._on_event(e)
+        self.maybe_commit()          # 每个动作结束后看一眼：盘面变了就记一步
+
+    def _on_event(self, e):
         pos = self.app.mouse
         if e.type == pygame.KEYDOWN:
             ch = keys.letter(e)          # 认物理键：大写、Caps Lock、Shift 都算
+            if pygame.key.get_mods() & pygame.KMOD_CTRL:
+                if ch == "z":
+                    self.do_undo()
+                    return
+                if ch == "y":
+                    self.do_redo()
+                    return
             face = {"a": LEFT, "w": UP, "d": RIGHT, "s": DOWN}.get(ch)
             if face is not None:
                 # 和手里拿着件时的 WASD 同一套：W 朝上、A 朝左、S 朝下、D 朝右（绝对朝向，
@@ -809,7 +828,7 @@ class BuildState(State):
                     if hot == n and tool_available(self.level, need):
                         self.pick_tool(cls)
                 # 数字 2/3 是选择工具和垃圾（第 2 关通关后才给）
-                if n == 2 and self.app.save.is_beaten(1):
+                if n == 2:
                     self.pick_tool("select")
                 elif n == 3:
                     self.pick_tool("garbage")
@@ -840,8 +859,7 @@ class BuildState(State):
             for rect, cls, need, hot in self.palette_hits:
                 if rect.collidepoint(pos):
                     if cls == "select":
-                        if self.app.save.is_beaten(1):
-                            self.pick_tool(cls)
+                        self.pick_tool(cls)
                     elif cls == "garbage" or tool_available(self.level, need):
                         self.pick_tool(cls)
                     return
@@ -954,6 +972,57 @@ class BuildState(State):
             self.app.say("No room there!", 1.2)
 
 
+    # ---- undo / redo ----
+    def selecting(self):
+        """正在选/正在拖：这一段里不许 undo/redo，也不记中间步骤。"""
+        return bool(self.sel) or self.sel_carry is not None
+
+    def maybe_commit(self):
+        """把当前盘面记成一步。选择/拖放/框选过程中不记——整段只算一个原子操作。"""
+        if self.selecting() or self.drag or self.dragging:
+            return
+        cur = self.board.dump()
+        if cur != self.undo_stack[-1]:
+            self.undo_stack.append(cur)
+            self.redo_stack.clear()
+
+    def _restore(self, code):
+        for c in [c for c, t in self.board.cells.items()
+                  if not isinstance(t, (Source, Destination))]:
+            del self.board.cells[c]
+        self.board.load(code)
+        self.selected = None
+
+    def can_undo(self):
+        return not self.selecting() and len(self.undo_stack) > 1
+
+    def can_redo(self):
+        return not self.selecting() and bool(self.redo_stack)
+
+    def do_undo(self):
+        if self.selecting():
+            self.app.say("Finish selecting first!", 1.0)
+            return
+        self.maybe_commit()
+        if len(self.undo_stack) < 2:
+            self.app.say("Nothing to undo!", 1.0)
+            return
+        self.redo_stack.append(self.undo_stack.pop())
+        self._restore(self.undo_stack[-1])
+        self.app.malevo = None
+
+    def do_redo(self):
+        if self.selecting():
+            self.app.say("Finish selecting first!", 1.0)
+            return
+        if not self.redo_stack:
+            self.app.say("Nothing to redo!", 1.0)
+            return
+        code = self.redo_stack.pop()
+        self.undo_stack.append(code)
+        self._restore(code)
+        self.app.malevo = None
+
     def on_rotate(self, b):
         if b is self.cw_btn:
             self.rotate(1)
@@ -980,6 +1049,10 @@ class BuildState(State):
             self.app.board = Board(self.level.dim)
             self.board = self.app.board
             self.set_selection([])
+        elif b is self.undo_btn:
+            self.do_undo()
+        elif b is self.redo_btn:
+            self.do_redo()
         elif b is self.save_btn:
             # 原版 StateTransitionButton(53, 112, SaveLoadState)
             self.settle_selection()
@@ -1091,12 +1164,11 @@ class BuildState(State):
             surf.blit(icon, (x + 2, y + 2))
             self.keycap(surf, x, y, hot, True)
 
-        # 选择工具（第 2 关通关后才给）/ 垃圾（垃圾就是删除模式，所以 tool=None 时它才是选中的那格）
-        if self.app.save.is_beaten(1):
-            surf.blit(assets.ui("selection_box.png" if self.tool == "select" else "nonselection_box.png"),
-                      (29, 76))
-            surf.blit(assets.ui("select_icon.png"), (31, 78))
-            self.keycap(surf, 29, 76, 2, True)
+        # 选择工具（一直都有）/ 垃圾（垃圾就是删除模式，所以 tool=None 时它才是选中的那格）
+        surf.blit(assets.ui("selection_box.png" if self.tool == "select" else "nonselection_box.png"),
+                  (29, 76))
+        surf.blit(assets.ui("select_icon.png"), (31, 78))
+        self.keycap(surf, 29, 76, 2, True)
 
         surf.blit(assets.ui("selection_box.png" if self.tool is None else "nonselection_box.png"),
                   (55, 76))
@@ -1157,8 +1229,7 @@ class BuildState(State):
         for rect, cls, need, hot in self.palette_hits:
             if rect.collidepoint(mouse):
                 if cls == "select":
-                    if self.app.save.is_beaten(1):
-                        target = _Desc("Select!", "Pick up components to rotate or flip them!")
+                    target = _Desc("Select!", "Pick up components to rotate or flip them!")
                 elif cls == "garbage":
                     target = _Desc("Garbage!", "Click to delete components!")
                 elif tool_available(self.level, need):

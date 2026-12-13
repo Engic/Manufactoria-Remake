@@ -979,6 +979,69 @@ def play_ctrl_select(game):
         pygame.key.get_mods = old_mods
 
 
+def play_undo_redo(game):
+    print("\n--- undo / redo：进关状态为底、一笔拖放算一步、多选整段算一步 ---")
+    game.save.unlocked[0] = 2
+    game.save.unlocked[1] = 2
+    game.open_level(0, code="")
+    st = game.state
+    base = game.board.dump()
+    st.tool = Belt
+
+    click(game, 12 * 16 + 8, 6 * 16 + 8)       # 按住往下拖，一笔放 3 节带子
+    move(game, 12 * 16 + 8, 7 * 16 + 8)
+    move(game, 12 * 16 + 8, 8 * 16 + 8)
+    up(game, 12 * 16 + 8, 8 * 16 + 8)
+    if game.board.parts_used() != 3:
+        return bug("拖放没放上 3 节", game.board.parts_used())
+    st.do_undo()
+    if game.board.parts_used() != 0:
+        bug("一笔拖放没算成一步", game.board.parts_used())
+    else:
+        ok("一次拖动放的 3 节带子 = 一步，undo 全回去了")
+    st.do_undo()
+    if game.board.parts_used() != 0 or game.board.dump() != base:
+        bug("undo 到底了还在动", game.board.parts_used())
+    else:
+        ok("一直 undo 到底 = 刚进关卡时的状态")
+    st.do_redo()
+    if game.board.parts_used() != 3:
+        bug("redo 没把 3 节带子放回来", game.board.parts_used())
+    else:
+        ok("redo 把上一步恢复回来")
+
+    # 多选：选择→刚体转→取消选择 只算一步
+    game.open_level(9, code="c10:4f1;c11:4f1;c10:5f1;")
+    st = game.state
+    st.tool = "select"
+    before = game.board.dump()
+    st.set_selection([(10, 4), (11, 4), (10, 5)])
+    key(game, pygame.K_e)                      # 整组转 90°
+    if not st.selecting() or st.can_undo():
+        bug("选择状态下还能 undo", (st.selecting(), st.can_undo()))
+    else:
+        ok("选择状态下 undo 是禁用的")
+    st.do_undo()
+    if not st.selecting():
+        bug("选择状态下 do_undo 把选区清了", st.sel)
+    click(game, 300, 200)                      # 点盘外 = 取消选择，落盘并提交
+    up(game, 300, 200)
+    after = game.board.dump()
+    if after == before:
+        return bug("整组转完和转之前一样？", after)
+    st.do_undo()
+    if game.board.dump() != before:
+        bug("多选那一段没算成一个原子操作",
+            (before, after, game.board.dump()))
+    else:
+        ok("选择→整组转→取消选择 只算一步，undo 回到选之前")
+    st.do_redo()
+    if game.board.dump() != after:
+        bug("redo 没恢复整组转过的结果", game.board.dump())
+    else:
+        ok("redo 又回到转过之后的样子")
+
+
 def play_leave_keeps_machine(game):
     print("\n--- Esc 回主菜单再进关卡：机器该还在 ---")
     game.open_level(0, code="")
@@ -1480,6 +1543,7 @@ def main():
     play_tool_toggle(game)
     play_select_rotate(game)
     play_ctrl_select(game)
+    play_undo_redo(game)
     play_window(game)
     play_leave_keeps_machine(game)
     play_stale_malevo(game)
