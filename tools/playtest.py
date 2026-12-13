@@ -872,6 +872,11 @@ def play_select_rotate(game):
         bug("放不下时没退回原位", sorted(game.board.cells))
     else:
         ok("放不下时整组退回转之前的位置")
+    if [game.board.cells[c].facing for c in ((13, 3), (14, 3))] != [2, 2]:
+        bug("退回原位了但朝向还是转过的",
+            {c: game.board.cells[c].facing for c in ((13, 3), (14, 3))})
+    else:
+        ok("退回时朝向也一起还原（不是转了 90° 的样子）")
 
 
 def play_leave_keeps_machine(game):

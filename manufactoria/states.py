@@ -248,7 +248,9 @@ class MenuState(State):
                 if (pidx >= BONUS_OFFSET) != (idx >= BONUS_OFFSET):
                     continue
                 px, py = POSITIONS[pidx]
-                pc = (px + 10, py + 10)
+                # 中心必须和 core 用同一套算法（19px 图标 +9），原来这里写成 +10，
+                # 于是每一段"水平"连线都歪了 1px，看着就是全部有点斜。
+                pc = (px + 9, py + 9)
                 col = (0x36, 0xF0, 0x36) if self.app.save.unlocked[pidx] == BEATEN else (0xCF, 0xCF, 0xCF)
                 draw.line(surf, col, core, pc, 3)
 
@@ -518,7 +520,10 @@ class BuildState(State):
         for c, _t in items:
             self.board.cells.pop(c, None)
         self.sel_carry = items
-        self.sel_home = [(c, t) for c, t in items]
+        # 原位快照连朝向一起记：刚体转向是直接改 part.facing 的，退回时必须
+        # 把朝向也还原，否则位置回来了、每个件还是转过的样子。
+        self.sel_home = [(c, t, [getattr(p, "facing", None) for p in self._each_part(t)])
+                         for c, t in items]
         self.set_selection([c for c, _t in items])
 
     def carry_ok(self):
@@ -543,7 +548,10 @@ class BuildState(State):
             for c, t in items:
                 self.board.cells[c] = t
         else:
-            for c, t in home:
+            for c, t, facings in home:
+                for p, f in zip(self._each_part(t), facings):
+                    if f is not None and hasattr(p, "facing"):
+                        p.facing = f
                 self.board.cells[c] = t
             self.app.say("No room there!", 1.2)
         self.sel_carry = None
