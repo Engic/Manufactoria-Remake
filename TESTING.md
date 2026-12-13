@@ -1,0 +1,142 @@
+# 自动测试策略
+
+本文件是项目长期的测试约束 + 「出过的 bug → 钉住它的用例」登记表。
+改代码前先看第二、三节，加完用例回这里登记。
+
+## 一、三条硬规则
+
+1. **任何 bug 都要有用例钉住。** 无论从什么途径、在什么时候发现（自测、实操、乱点、用户报告、
+   对着原版 AS3 看出来的），除「非真人用户实际使用否则无法自动判定」的那一类以外，都必须构造
+   合适的用例去覆盖它——单元测试、界面联动测试、端到端跑机器，按 bug 性质挑一种。
+2. **改完代码，四套全跑。** 每一次改动之后都要跑一遍全套，确保没有把以前修掉的 bug 再放回来。
+   一键入口：
+
+   ```
+   .\.venv\Scripts\python.exe tools\run_tests.py
+   ```
+
+   想单跑某一套就是 `tools/selftest.py` / `uitest.py` / `regress.py` / `playtest.py`。
+3. **改动要连带检查用例。** 任何改动先问一句「这牵扯到哪条现有用例」：
+   - 牵扯到 → **同步改那条用例**，保证原本会被它咬住的 bug 不会因为这次改动而逃过测试；
+   - 某功能被改掉或取消，导致用例在测一个**根本不存在的功能** → 删掉这条用例（版本管理里能回溯）。
+     注意：只有「测不存在的东西」才算多余；某次运行没报错、或者用例一时没咬住，都不算多余。
+
+## 二、四套测试与分工
+
+| 套件 | 文件 | 跑什么 | 适合放什么 |
+| --- | --- | --- | --- |
+| 语义/数据 | `tools/selftest.py` | 31 关表、元件语义 14 项、8191 条串端到端、MALEVOLENCE 空串安全 | 不碰界面的纯逻辑、关卡数据 |
+| 界面联动 | `tools/uitest.py` | 48 项：菜单→建造→放件→跑→成败→帮助→序章→书架→编辑器→判定表→序列化 | 合成鼠标/键盘事件能走完的界面链路 |
+| 历史 bug 回归 | `tools/regress.py` | 33 组 `BUG-nn`，每组一个 `check`，编号与第五节登记表一一对应 | **出过的每一个 bug**，默认落这里 |
+| 实操 | `tools/playtest.py` | 13 个真人脚本场景 + 3000 次乱点 | 只有「像人一样连着点」才会暴露的崩法 |
+
+约定：新 bug 的用例一律先写进 `tools/regress.py`（编号顺延，函数名 `bug_nn_英文短语`），
+只有当它本质上是关卡数据或纯引擎语义时才写进 `selftest.py`；界面链路的顺带覆盖留在 `uitest.py`。
+`playtest.py` 只加"脚本场景"，不用来钉具体 bug（乱点撞到的崩溃会先缩成 regress 的用例）。
+
+无头注意：四套都在 `SDL_VIDEODRIVER=dummy` 下跑；本机没有 numpy，别在用例里引。
+Windows 下 `Bash` 工具不可用，多行 Python 用 `-c @'...'@` here-string。
+
+## 三、发现 bug 之后的标准动作
+
+1. 先复现，写一条**会红的**用例（红了才证明它真能咬住这个 bug）。
+2. 修到用例变绿。
+3. 在 `tools/regress.py` 里给这条用例编号（`BUG-nn`），在第五节登记：症状、根因、用例名。
+4. 四套全跑一遍（`run_tests.py`）。
+5. 提交时 commit message 里带上 `BUG-nn`，方便日后 `git log` 反查。
+
+## 四、「自动测不出来」的例外（要登记，不许默认豁免）
+
+只有下面这些才允许不写用例，且必须在本节列出来，说明为什么：
+
+| # | 内容 | 为什么测不了 |
+| --- | --- | --- |
+| E1 | 中文输入法抢占 WASD（原 bug #21，`SaveLoadState` 之外关掉 `start_text_input()`） | 取决于用户机器上装了什么 IME、什么时候激活；pygame 的 dummy 驱动下没有 IME 事件可造。已用「事件级兜底」的方式缓解（`keys.held` 每帧轮询），只能真人验。 |
+| E2 | 手感类：拖滑块的速度曲线、连续拖放跟手程度、光标大小与热点是否"顺手" | 属于主观手感，没有可断言的量。能自动化的部分（档位数、0=暂停、比例表、热点坐标）已经进 BUG-16 与 `uitest`。 |
+| E3 | 纯视觉审美：`hd/gen/ui/minus.png` 以前把竖线也画了、图标风格是否"好看" | 出图对不对是生成脚本的事（`tools/design_*.py` 有确定性输出）；「好不好看」只能人看。要防回归就固定脚本参数 + 保留 `shots/design/` 对照图，而不是断言像素。 |
+
+其余一切——包括热区错位、按钮画的位置和点的地方不一致、颜色对调、朝向语义、
+窗口长宽比、存档码解析、判定表写反——都属于**可自动判定**，必须有用例。
+
+## 五、bug → 用例登记表
+
+`BUG-nn` 是 `tools/regress.py` 里的编号（函数名 `bug_nn_*`）。
+`SEL-*` / `UT-*` / `PT-*` 表示这条 bug 由 selftest / uitest / playtest 覆盖。
+
+### 5.1 交互与状态机（`PLAYTEST.md` 的 23 条 + README 版本表里的修复项）
+
+| 编号 | 症状 / 根因 | 钉住它的用例 |
+| --- | --- | --- |
+| BUG-01 | 改完机器按 R，MALEVOLENCE 还用上一轮的恶意结果（`BuildState.enter` 没清 `app.malevo`） | `regress::bug_01_malevo_reset` |
+| BUG-02 | 空盘按 R 的提示永不消失（只赋 `app.toast`、没给 `toast_timer`） | `regress::bug_02_empty_toast` |
+| BUG-03 | 动画硬编码 300 tick 上限：长机器被误判"到不了"、死循环反而能一直等 | `regress::bug_03_timeout` |
+| BUG-04 | 点垃圾桶再点格子崩 `TypeError: 'str' object is not callable`（`"garbage"` 当元件类调） | `regress::bug_04_garbage_tool` |
+| BUG-05 | 空着手拖鼠标删不掉沿途元件（`MOUSEMOTION` 只处理了手持件） | `regress::bug_05_drag_delete` |
+| BUG-06 | 盘面改到一半按 Esc 丢机器（只有点 Main Menu 才 `save_solution`） | `regress::bug_06_autosave` |
+| BUG-07 | 成功页 (231,214) 一块看不见的死热区 | `regress::bug_07_success_dead_zone` |
+| BUG-08 | 选中元件后空格翻不动 | `regress::bug_08_space_flip` |
+| BUG-09 | 选中元件后 A/D 没反应（改的是手里待放件的朝向） | `regress::bug_09_wasd_abs` |
+| BUG-10 | `hmirror` 语义错：朝上/朝下的带子也被翻；分支器该翻 `flip` 而不是转朝向 | `regress::bug_10_hmirror` |
+| BUG-11 | 选中框误用 `selection_box.png`，元件被实心白盖住（改半透明灰罩） | `regress::bug_11_select_highlight`（像素断言） |
+| BUG-12 | 手持件时 CW/CCW/Flip 三个按钮按不动（`rotate()` 只认 puller） | `regress::bug_12_held_buttons` |
+| BUG-13 | 缺原版 WASDHint：第 1/2 关手持件时鼠标四周该浮出 A/W/D/S 键帽 | `regress::bug_13_wasd_hint`（像素比对） |
+| BUG-14 | 键位吃大小写：Caps Lock / Shift 下 WASD 全废 | `regress::bug_14_uppercase` |
+| BUG-15 | 失败页按钮画在 y=184、热区在 y=219，点哪儿都没用 | `regress::bug_15_failure_hotzone` |
+| BUG-16 | 速度条做成 3 档、不能暂停（原版 37 档、最左 = 0 = 暂停） | `regress::bug_16_slider` |
+| BUG-17 | Input 按钮做成了"粘机器码"，原版是自编输入沙盒 | `regress::bug_17_input_state` |
+| BUG-18 | Save/Load 没界面、粘不了别人分享串、只认裸机器码 | `regress::bug_18_saveload` |
+| BUG-19 | 主菜单没有"载入别人的串"入口 | `regress::bug_19_menu_load_entry` |
+| BUG-20 | 隐藏关在打通 Engineers! 之前就出现在菜单上 | `regress::bug_20_bonus_visible` |
+| BUG-21 | 主菜单关卡名与气泡字号各画各的（`menu_text_sizes()`） | `regress::bug_21_menu_text_size` |
+| BUG-22 | 拉窗口留黑边、长宽比不锁（`fit_size` / `WM_SIZING`） | `regress::bug_22_window_aspect` |
+| BUG-23 | 整组刚体旋转绕包围盒中心取整，奇偶不一致时各件挤成一团 | `regress::bug_23_rigid_rotate` |
+| BUG-24 | 整组转完放不下时，位置退回去了、朝向没回去 | `regress::bug_24_rotate_revert` |
+| BUG-25 | 整组拖放落不下时出现半截落盘 | `regress::bug_25_move_blocked` |
+| BUG-26 | Ctrl 加减选（含拉框）完全没有 | `regress::bug_26_ctrl_select` |
+| BUG-27 | 一笔拖放被记成好几步，undo 一次只退一格 | `regress::bug_27_undo_atomic` |
+| BUG-28 | 失败页右栏"本该怎样"写反（`ACCEPT!`/`REJECT!` 颠倒） | `regress::bug_28_failure_right_label` |
+| BUG-29 | 失败页留了个和返回键重复的 Retry，热区还错位 | `regress::bug_29_no_retry` |
+| BUG-30 | 分支器 `_r` 版本只换色不换向、翻转没真的对调两条走向 | `regress::bug_30_puller_swap`（含端到端 ACCEPT/REJECT） |
+| BUG-31 | `Androids!` 判定式对不上官方 AS3 | `regress::bug_31_android_judge`（0–10 长度全枚举对拍） |
+| BUG-32 | 分享串 `code=c11:6f3;`（前面没有 `?`/`&`）被整串当机器码 | `regress::bug_32_share_string` |
+| BUG-33 | 结尾信不管从书架还是刚通关进来都回主菜单 | `regress::bug_33_end_state` |
+
+### 5.2 MALEVOLENCE 与引擎
+
+| 编号 | 症状 / 根因 | 钉住它的用例 |
+| --- | --- | --- |
+| SEL-03 | 恶意引擎扫到空串崩：RC Cars `s[1:]+s[0]`、Milidogs `s[-1]`、Robomecha `s[-1]+s[:-1]` | `selftest::所有关卡 × MALEVOLENCE 全部测试串（含空串）判定不崩`、`selftest::31 关空盘面跑完 MALEVOLENCE 扫描不崩` |
+| SEL-01 | 分支器翻转后红蓝走向必须对调（老断言过弱：两边都 REJECT 就当成通过） | `regress::bug_30_puller_swap` 为准；`selftest` 里那条保留作粗筛 |
+| SEL-02 | 元件语义 14 项：传送带三格、断档、出轨、打点尾插、分支吃色/异色不消耗/空带直行、桥纵向/朝向编码 | `selftest`（`三根向下的传送带 → 接受` … `桥的朝向编码可逆`） |
+
+### 5.3 界面与素材（`hd/README.md` 第八批 + 版本表里的修复型条目）
+
+| 编号 | 症状 / 根因 | 钉住它的用例 |
+| --- | --- | --- |
+| UT-01 | 编辑器 Filter/Output 拨盘点了没反应（`commit_test()` 把 `updateTest(resetOutput)` 写在了别的分支、`tape=""` 不看当前页） | `uitest::拨盘能拨到 Output`、`拨盘不冲掉输入串`、`拨回 Filter 写成 x` |
+| UT-02 | 编辑器黄/绿按钮对调（`"brgy"[i-1]` 顺序错） | `uitest::黄/绿按钮没对调` |
+| UT-03 | 成功页热区错位、失败页缺返回键（v1.3.8） | `uitest::过关进入成功界面` + `regress::bug_07`、`bug_15` |
+| UT-04 | 菜单连线父中心 `+10` → 连到格子边缘外 | `uitest::菜单进关卡列表` / 菜单渲染；连线几何无独立断言（可后续加强） |
+| UT-05 | 存档码往返、官方格式解析、序列化 | `selftest::存档码往返`、`官方格式存档码可解析`、`uitest::序列化往返` |
+| E-ICON | `minus.png` 连竖线一起画、图标"好不好看" | 归入 E3（纯视觉审美，靠 `tools/design_*.py` 的参数与 `shots/design/` 对照图守） |
+
+### 5.4 已知的薄弱点（下一步补）
+
+- `UT-04` 菜单连线只有"能渲染"，没有"父中心落在格子边上"的几何断言。
+- `selftest` 里 `存档码往返` 用的还是 3 根带子的盘面，可以加一个含分支器/桥/打点器的往返。
+- `bug_13_wasd_hint` 用的是"画与不画差异像素数"，够咬住"没画"，但不检查键帽位置是否贴对。
+
+## 六、跑测试的典型输出
+
+```
+$ .\.venv\Scripts\python.exe tools\run_tests.py
+...
+  OK   selftest.py
+  OK   uitest.py
+  OK   regress.py
+  OK   playtest.py
+
+四套全绿。
+```
+
+红了就单跑那一套看 `[FAIL]` 行；`regress.py` 的每行都带 `BUG-nn`，直接对第五节的表。

@@ -1960,7 +1960,9 @@ class FailureState(State):
 # ---------------------------------------------------------------- 存档 / 分享码
 
 LEVEL_ARG = re.compile(r"[?&]lvl=(-?\d+)")
-CODE_ARG = re.compile(r"[?&]code=([^&\s]*)")
+# 原版是 input.lastIndexOf("code") 起截，所以「code=...」前面不一定有 ? 或 &；
+# 以前这里要求 [?&]，于是单单一句 code=c11:6f3; 会被当成裸机器码整串塞进盘面。
+CODE_ARG = re.compile(r"(?:^|[?&])code=([^&\s]*)")
 
 
 def parse_share_string(text):

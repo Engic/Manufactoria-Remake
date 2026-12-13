@@ -124,6 +124,8 @@ assets/                 原版素材（Components / Robots / UI / Queue / Backgr
 ref/                    官方源码副本（对照用，不参与运行）
 tools/selftest.py       语义与关卡自检
 tools/uitest.py         界面联动自检（合成鼠标/键盘事件）
+tools/regress.py        历史 bug 回归（每个出过的 bug 一条，编号见 TESTING.md）
+tools/run_tests.py      四套一键跑
 tools/shots.py          生成流程截图
 shots/                  截图
 ```
@@ -131,12 +133,15 @@ shots/                  截图
 ## 自检
 
 ```
-.venv\Scripts\python.exe tools\selftest.py   # 31 关表 / 元件语义 14 项 / 8191 条串端到端
-.venv\Scripts\python.exe tools\uitest.py     # 18 项界面联动（菜单→建造→放件→跑→成败→帮助）
-.venv\Scripts\python.exe tools\shots.py      # 重新出 7 张流程截图
+.\.venv\Scripts\python.exe tools\run_tests.py   # 四套全跑（改完代码必须跑这个）
+.\.venv\Scripts\python.exe tools\selftest.py    # 31 关表 / 元件语义 14 项 / 8191 条串端到端
+.\.venv\Scripts\python.exe tools\uitest.py      # 48 项界面联动（菜单→建造→放件→跑→成败→帮助→编辑器）
+.\.venv\Scripts\python.exe tools\regress.py     # 33 组历史 bug 回归（BUG-01…BUG-33）
+.\.venv\Scripts\python.exe tools\shots.py       # 重新出 7 张流程截图
 ```
 
-两套自检当前全绿。
+四套当前全绿。测试策略与「bug → 用例」登记表见 [TESTING.md](TESTING.md)：
+任何出过的 bug 都要有用例钉住，改完代码四套全跑，改到哪个功能就同步改用例。
 
 ## 与原版的已知差异
 
@@ -272,12 +277,16 @@ API，而且原版是 Flash Player 时代的 AS3，这条路比读源码更不�
 
 ## 版本管理
 
-当前版本：**`v1.4.0-qcartoon` 美化版（Q 版卡通）** —— `v1.3` 系列的收尾节点：31 个关卡图标按原版像素重画成 Q 版卡通，
+当前版本：**`v1.4.1-qcartoon` 测试策略节点** —— 在 `v1.4.0` 封版基线上把**自动测试策略**立成项目硬规矩
+（见 `TESTING.md`）：任何出过的 bug 都要有用例钉住、改完代码四套全跑、改到功能就同步改用例。
+本节点新增 `tools/regress.py`（33 组 `BUG-nn` 历史 bug 回归，含像素级与端到端判定断言）与
+`tools/run_tests.py`（一键四套），并修掉一处新查出的解析缺陷：分享串 `code=c11:6f3;`
+（前面没有 `?`/`&`）以前被整串当成机器码。
+上一节点 `v1.4.0-qcartoon` 是 `v1.3` 系列的封版：31 个关卡图标按原版像素重画成 Q 版卡通，
 界面图标第二次统一重做，三个开关改成原版的"旋钮 + 双色指示灯"，返回键铺满所有界面左下角，
 失败判决页三栏等高、圆角按 4 倍现画、标签与正文统一由代码排版；盘面交互补齐原版手感
 （进盘面默认选择工具、点选/拖放/框选整组平移、WASD 与手持件同一套绝对朝向），
 并加了 undo / redo、隐藏关按原版条件出现。
-本节点只是把 `v1.3` 这条线封版并升次版本号，代码与 `v1.3.28` 完全一致；
 盘面上还没换掉的那批**元件与光标图**（传送带、写入器、分支器、出入口、5 个鼠标形象）
 已在 `shots/design/` 定稿，从下一个 patch 起分批并入 `hdpack`。
 
@@ -319,6 +328,7 @@ API，而且原版是 Flash Player 时代的 AS3，这条路比读源码更不�
 | `v1.3.27-qcartoon` | 量出 CW / Flip / CCW 在内侧还有一圈近白的高光边（128 版里约 4px），补进 undo / redo 底板；同时把这一对的组内间距收紧到 4（组间 12） |
 | `v1.3.28-qcartoon` | 两组按钮节距统一成 24（16 图标 + 8 缝）：CW 80 / Flip 104 / CCW 128、Undo 160 / Redo 184，组间留 32；playtest 里的点击坐标同步更新 |
 | `v1.4.0-qcartoon` | **次版本节点（封版，代码与 `v1.3.28` 一致）**：`v1.3` 这条 Q 版卡通风的连续美化到此结束，之后开 `1.4` 系列专做**盘面元件与鼠标光标**的高清化。此版不含新素材，只为给下一批资源一个干净的对照基线；按发布流程，`exe` 在 `1.4` 系列里重新打一次 |
+| `v1.4.1-qcartoon` | **自动测试策略落地**：新增 `TESTING.md`（三条硬规则 + bug→用例登记表 + 例外清单）、`tools/regress.py`（33 组历史 bug 回归）、`tools/run_tests.py`（一键四套）；修 `parse_share_string` 不认不带 `?`/`&` 的 `code=` 串（BUG-32） |
 
 - 仓库在 2026-12-13 初始化，`v1.0.0-original` 是"美化前"的完整基线。
 - `v1.1.0-hd` 换掉的东西：主菜单 5 个按钮图标、10 个 AI 重绘机器人、10 张书架签条、

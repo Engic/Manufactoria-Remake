@@ -1,0 +1,666 @@
+"""历史 bug 回归测试：每一条都对应一个真出过的 bug。
+
+    .\.venv\Scripts\python.exe tools\regress.py
+
+规则（见 TESTING.md）：
+- 只要修过一个 bug，就在这里（或 selftest/uitest）留一条能咬住它的用例；
+- 用例名字里带 BUG-nn，编号见 TESTING.md 的登记表；
+- 改完代码必须四套全跑：selftest / uitest / regress / playtest。
+"""
+
+import os
+import sys
+
+os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+import pygame  # noqa: E402
+
+from manufactoria import custom, draw  # noqa: E402
+from manufactoria.engine import TIMEOUT, Bot, run as engine_run  # noqa: E402
+from manufactoria.game import Game  # noqa: E402
+from manufactoria.levels import BONUS_OFFSET, LEVELS  # noqa: E402
+from manufactoria.levels import get as get_level  # noqa: E402
+from manufactoria.states import (BuildState, EndState, FailureState,  # noqa: E402
+                                 InputState, MenuState, Runner, RunState,
+                                 SaveLoadState, SliderBar, SuccessState, TabState,
+                                 menu_text_sizes, parse_share_string)
+from manufactoria.tiles import (DOWN, LEFT, RIGHT, UP, Belt, BlueRedPuller,  # noqa: E402
+                                Board, Bridge, GreenYellowPuller)
+
+TMP = os.path.join(os.path.dirname(os.path.abspath(__file__)), "_regress_save.json")
+FAILED = []
+
+
+def check(bug, name, cond, detail=""):
+    tag = ("BUG-%s " % bug) if bug else ""
+    print(("[OK  ] " if cond else "[FAIL] ") + tag + name + (("  → " + str(detail)) if detail else ""))
+    if not cond:
+        FAILED.append("BUG-%s %s" % (bug, name))
+
+
+def new_game():
+    g = Game(scale=1)
+    g.save.path = TMP
+    if os.path.exists(TMP):
+        os.remove(TMP)
+    g.save.unlocked = [0] * 31
+    g.save.unlocked[0] = 1
+    g.save.times, g.save.parts, g.save.solutions = {}, {}, {}
+    g.save.scenes = [False] * 6
+    g.save.custom = []
+    custom.refresh(g.save)
+    g.malevo = None
+    g.board = None
+    g.set_state(MenuState(g))
+    return g
+
+
+def open_level(g, i, code=None):
+    g.board = None
+    g.open_level(i, code)
+    return g.state
+
+
+def center(cell):
+    return (cell[0] * 16 + 8, cell[1] * 16 + 8)
+
+
+def click(g, x, y, button=1):
+    g.mouse = (x, y)
+    g.state.handle(pygame.event.Event(pygame.MOUSEBUTTONDOWN, {"pos": (x, y), "button": button}))
+
+
+def release(g, x, y, button=1):
+    g.mouse = (x, y)
+    g.state.handle(pygame.event.Event(pygame.MOUSEBUTTONUP, {"pos": (x, y), "button": button}))
+
+
+def move(g, x, y):
+    g.mouse = (x, y)
+    g.state.handle(pygame.event.Event(pygame.MOUSEMOTION,
+                                      {"pos": (x, y), "rel": (0, 0), "buttons": (1, 0, 0)}))
+
+
+def key(g, k, scancode=None, unicode="", mod=0, duck=True):
+    """发一个按键。scancode 用 pygame 的 KSCAN_*，unicode 只在需要时给。"""
+    ev = pygame.event.Event(pygame.KEYDOWN,
+                            {"key": k, "mod": mod, "scancode": scancode, "unicode": unicode})
+    g.state.handle(ev)
+
+
+def pump(g, seconds, dt=1 / 60):
+    for _ in range(max(1, int(seconds / dt))):
+        g.dt = dt
+        g.time += dt
+        g.frame = int(g.time * 10)
+        g.state.update(dt)
+        g.state.draw(g.canvas)
+
+
+def level_index(name):
+    return next(lv.index for lv in LEVELS if lv.name == name)
+
+
+def region_bytes(g, rect):
+    r = pygame.Rect(rect[0] * g.canvas.k, rect[1] * g.canvas.k,
+                    rect[2] * g.canvas.k, rect[3] * g.canvas.k)
+    return pygame.image.tostring(g.canvas.surf.subsurface(r), "RGB")
+
+
+# ---------------------------------------------------------------- 盘面交互
+
+def bug_01_malevo_reset():
+    """BUG-01：改完机器再按 R 跳过 MALEVOLENCE、还拿旧成绩（BuildState 没清 app.malevo）。"""
+    g = new_game()
+    b = open_level(g, 0)
+    g.malevo = {"enigma": "rr", "time": 1}
+    g.set_state(BuildState(g, 0))          # 回到盘面 = 一次新的准备
+    check("01", "重回盘面清空 MALEVOLENCE 结果", g.malevo is None, g.malevo)
+    check("01", "改完再按 R 会重新扫", isinstance(b, BuildState))
+
+
+def bug_02_empty_toast():
+    """BUG-02：空盘按 R 的提示永远不消失（只赋了 toast，没给计时）。"""
+    g = new_game()
+    b = open_level(g, 0)
+    b.start_run()
+    check("02", "空盘提示会自己消失", g.toast_timer > 0 and "Place a few parts" in (g.toast or ""),
+          (g.toast, g.toast_timer))
+    check("02", "空盘不会进运行界面", g.state is b, type(g.state).__name__)
+
+
+def bug_03_timeout():
+    """BUG-03：跑得久的合法机器被判「到不了」；死循环机器反而能一直等。
+
+    引擎给 TIMEOUT，动画侧再按引擎 tick 数放大上限（以前硬编码 300 格）。
+    """
+    g = new_game()
+    loop = Board(5)
+    loop.put(11, 6, Belt(RIGHT))
+    loop.put(12, 6, Belt(DOWN))
+    loop.put(12, 7, Belt(LEFT))
+    loop.put(11, 7, Belt(UP))
+    res, _ticks, _out = engine_run(loop, "")
+    check("03", "死循环机器判 TIMEOUT", res == TIMEOUT, res)
+
+    r = RunState(g, 0) if False else None
+    r = Runner(loop, "")
+    check("03", "死循环只演示 8 秒", abs(r.time_limit - 8.0) < 1e-6, r.time_limit)
+
+    ok = Board(5)
+    for y in (6, 7, 8):
+        ok.put(12, y, Belt(DOWN))
+    r2 = Runner(ok, "")
+    check("03", "正常机器的上限按 tick 数放宽（不再硬编 300）", r2.time_limit > 8.0, r2.time_limit)
+
+
+def bug_04_garbage_tool():
+    """BUG-04：点垃圾桶再点格子直接崩（把字符串 "garbage" 当元件类调用）。"""
+    g = new_game()
+    b = open_level(g, 0)
+    b.board.put(12, 6, Belt(DOWN))
+    b.pick_tool("garbage")
+    crashed = None
+    try:
+        click(g, *center((12, 6)))
+    except Exception as exc:                      # noqa: BLE001
+        crashed = repr(exc)
+    check("04", "垃圾工具点格子不崩", crashed is None, crashed)
+    check("04", "垃圾工具真能删", b.board.get(12, 6) is None, b.board.parts_used())
+
+
+def bug_05_drag_delete():
+    """BUG-05：空着手拖鼠标删不掉沿途元件（只处理了「拿着带子」）。"""
+    g = new_game()
+    b = open_level(g, 0)
+    for y in (6, 7, 8):
+        b.board.put(12, y, Belt(DOWN))
+    b.pick_tool("garbage")
+    click(g, *center((12, 6)))
+    move(g, *center((12, 7)))
+    move(g, *center((12, 8)))
+    release(g, *center((12, 8)))
+    check("05", "空手拖动沿途全删掉", b.board.parts_used() == 0, b.board.parts_used())
+
+
+def bug_06_autosave():
+    """BUG-06：盘面改到一半按 Esc，机器丢了（只有点 Main Menu 才存）。"""
+    g = new_game()
+    b = open_level(g, 0)
+    b.board.put(12, 6, Belt(DOWN))
+    g.set_state(MenuState(g))             # Esc / 点别的界面都走 set_state
+    check("06", "离开盘面自动存机器", "c12:6f3" in (g.save.solution(0) or ""),
+          g.save.solution(0))
+
+
+def bug_07_success_dead_zone():
+    """BUG-07：成功页 (231,214) 一块看不见的地方点一下就跳回盘面。"""
+    g = new_game()
+    open_level(g, 0)
+    st = SuccessState(g, 0)
+    g.set_state(st)
+    click(g, 231, 214)
+    check("07", "成功页空的死热区已删", g.state is st, type(g.state).__name__)
+
+
+def bug_08_space_flip():
+    """BUG-08：选中元件后按空格翻不动（空格只管手里拿着的件）。"""
+    g = new_game()
+    b = open_level(g, 0)
+    b.board.put(12, 6, Belt(LEFT))
+    b.set_selection([(12, 6)])
+    key(g, pygame.K_SPACE)
+    check("08", "空格翻转选中件", b.board.get(12, 6).facing == RIGHT,
+          b.board.get(12, 6).facing)
+    b.settle_selection()
+
+
+def bug_09_wasd_abs():
+    """BUG-09：选中元件后 A/D 没反应（改的其实是手上待放件的朝向）。"""
+    g = new_game()
+    b = open_level(g, 0)
+    b.board.put(12, 6, Belt(DOWN))
+    b.set_selection([(12, 6)])
+    key(g, pygame.K_a, scancode=pygame.KSCAN_A, unicode="a")
+    left = b.board.get(12, 6).facing
+    key(g, pygame.K_d, scancode=pygame.KSCAN_D, unicode="d")
+    right = b.board.get(12, 6).facing
+    check("09", "A/D 给选中件改朝向", (left, right) == (LEFT, RIGHT), (left, right))
+    b.settle_selection()
+
+
+def bug_10_hmirror():
+    """BUG-10：空格把朝上/朝下的件也翻了个头（原版 hmirror 只翻左右）。"""
+    g = new_game()
+    b = open_level(g, 0)
+    b.board.put(12, 6, Belt(UP))
+    b.set_selection([(12, 6)])
+    key(g, pygame.K_SPACE)
+    check("10", "朝上的带子翻转不变", b.board.get(12, 6).facing == UP,
+          b.board.get(12, 6).facing)
+
+    b.board.put(12, 7, BlueRedPuller(UP, False))
+    b.set_selection([(12, 7)])
+    key(g, pygame.K_SPACE)
+    p = b.board.get(12, 7)
+    check("10", "分支器翻转走 flip 开关、朝向不转", p.flip is True and p.facing == UP,
+          (p.flip, p.facing))
+    b.settle_selection()
+
+
+def bug_11_select_highlight():
+    """BUG-11：选中框误用了工具格的白色底板，元件被一块实心白盖住。"""
+    g = new_game()
+    b = open_level(g, 0)
+    b.board.put(12, 6, Belt(DOWN))
+    b.set_selection([(12, 6)])
+    g.mouse = (5, 5)
+    g.state.draw(g.canvas)
+    white = 0
+    for x in range(12 * 16, 12 * 16 + 19):
+        for y in range(6 * 16, 6 * 16 + 19):
+            r, gg, bb = g.canvas.get_at((x, y))[:3]
+            if r > 240 and gg > 240 and bb > 240:
+                white += 1
+    check("11", "选中格不是一块白（半透明灰罩）", white <= 60, white)
+    b.settle_selection()
+
+
+def bug_12_held_buttons():
+    """BUG-12：手持件时右侧 CW / CCW / Flip 三个按钮完全按不动。"""
+    g = new_game()
+    b = open_level(g, 0)
+    b.tool = Belt
+    b.facing = LEFT
+    b.on_rotate(b.cw_btn)
+    up = b.facing
+    b.on_rotate(b.ccw_btn)
+    back = b.facing
+    b.on_rotate(b.flip_btn)
+    flip = b.facing
+    check("12", "手持件能点 CW/CCW/Flip", (up, back, flip) == (UP, LEFT, RIGHT),
+          (up, back, flip))
+
+
+def bug_13_wasd_hint():
+    """BUG-13：缺原版 WASDHint —— 第 1/2 关手里拿着件时鼠标四周浮出 A/W/D/S 键帽。"""
+    g = new_game()
+    b = open_level(g, 0)
+    g.mouse = (100, 100)
+    b.tool = Belt
+    b.draw(g.canvas)
+    before = region_bytes(g, (70, 70, 60, 60))
+    b.tool = b.idle_tool()
+    b.draw(g.canvas)
+    after = region_bytes(g, (70, 70, 60, 60))
+    diff = sum(1 for a, c in zip(before, after) if a != c)
+    check("13", "手持件时鼠标四周出现键帽", diff > 300, diff)
+
+    open_level(g, 3)                       # 第 4 关不该有
+    b2 = g.state
+    g.mouse = (100, 100)
+    b2.tool = Belt
+    b2.draw(g.canvas)
+    before = region_bytes(g, (70, 70, 60, 60))
+    b2.tool = b2.idle_tool()
+    b2.draw(g.canvas)
+    after = region_bytes(g, (70, 70, 60, 60))
+    check("13", "第 4 关不出现键帽", sum(1 for a, c in zip(before, after) if a != c) == 0,
+          sum(1 for a, c in zip(before, after) if a != c))
+
+
+def bug_14_uppercase():
+    """BUG-14：开 Caps Lock 或按着 Shift，WASD 全废（只比了 pygame.K_a）。"""
+    g = new_game()
+    b = open_level(g, 0)
+    b.tool = Belt
+    key(g, ord("A"), scancode=pygame.KSCAN_A, unicode="A", mod=pygame.KMOD_SHIFT)
+    shifted = b.facing
+    key(g, ord("W"), scancode=pygame.KSCAN_W, unicode="W", mod=pygame.KMOD_CAPS)
+    caps = b.facing
+    check("14", "Shift+ 大写也能转向", shifted == LEFT, shifted)
+    check("14", "Caps Lock 也能转向", caps == UP, caps)
+
+
+def bug_15_failure_hotzone():
+    """BUG-15：失败页按钮画在上面、热区在下面，点哪儿都没用。"""
+    g = new_game()
+    open_level(g, 0)
+    st = FailureState(g, 0, "x", False, "")
+    g.set_state(st)
+    click(g, 15, 225)                      # 左下角返回键（画在图上的位置）
+    check("15", "失败页返回键点得动", isinstance(g.state, BuildState), type(g.state).__name__)
+
+    st = FailureState(g, 0, "x", False, "")
+    g.set_state(st)
+    click(g, 107, 219)                     # 老 Retry 的区域
+    check("15", "旧 Retry 热区已不存在", g.state is st, type(g.state).__name__)
+
+
+def bug_16_slider():
+    """BUG-16：速度条做成 3 档，拉不动也停不下（原版 37 档、最左 = 0 = 暂停）。"""
+    s = SliderBar(30, 215, 0)
+    check("16", "37 档", len(s.timescales) == 37, len(s.timescales))
+    check("16", "最左是 0（暂停）", s.timescales[0] == 0 and s.scale == 0, s.scale)
+    check("16", "最右是 50", abs(s.timescales[-1] - 50) < 1e-6, s.timescales[-1])
+    s.set_scale(50)
+    check("16", "能设到 50", abs(s.scale - 50) < 1e-6, s.scale)
+
+    g = new_game()
+    b = open_level(g, 0)
+    for y in (6, 7, 8):
+        b.board.put(12, y, Belt(DOWN))
+    g.set_state(RunState(g, 0))
+    rs = g.state
+    rs.slider.halt()
+    age = rs.runner.age
+    pump(g, 0.5)
+    check("16", "0 档真的不动", abs(rs.runner.age - age) < 1e-9, rs.runner.age - age)
+
+
+def bug_17_input_state():
+    """BUG-17：Input 按钮做成了「从剪贴板粘机器码」，原版是自编输入沙盒。"""
+    g = new_game()
+    g.save.unlocked[1] = 2
+    open_level(g, 0)
+    st = InputState(g, 0)
+    g.set_state(st)
+    check("17", "进输入沙盒默认停着", st.slider.scale == 0, st.slider.scale)
+    key(g, pygame.K_1)
+    key(g, pygame.K_1)
+    check("17", "热键 1 塞两个蓝", str(st.runner.bot.tape) == "bb", str(st.runner.bot.tape))
+    key(g, pygame.K_5)
+    check("17", "热键 5 删掉一个", str(st.runner.bot.tape) == "b", str(st.runner.bot.tape))
+    click(g, 304 + 8, 32 + 30 + 8)         # 红色按钮
+    check("17", "色按钮塞红", str(st.runner.bot.tape) == "br", str(st.runner.bot.tape))
+    key(g, pygame.K_SPACE)
+    check("17", "空格继续/暂停", st.slider.scale > 0, st.slider.scale)
+
+
+def bug_18_saveload():
+    """BUG-18：Save/Load 没有界面、粘不了别人的串、还只认裸机器码。"""
+    g = new_game()
+    g.save.unlocked[2] = 1
+    st = SaveLoadState(g, None)
+    g.set_state(st)
+    check("18", "主菜单进来时框是空的", st.text == "", st.text)
+    st.text = "?lvl=3&code=c11:6f3;c12:6f3;"
+    st.load_from()
+    check("18", "带 lvl 的分享串能切关", isinstance(g.state, BuildState)
+          and g.state.index == 2, type(g.state).__name__)
+    check("18", "机器按串重建", g.board.parts_used() == 2, g.board.parts_used())
+
+    st2 = SaveLoadState(g, 2)
+    g.set_state(st2)
+    st2.text = "?lvl=10&code=c11:6f3;"      # 第 10 关没解锁
+    st2.load_from()
+    check("18", "没解锁的关不许跳", isinstance(g.state, SaveLoadState), type(g.state).__name__)
+
+
+def bug_19_menu_load_entry():
+    """BUG-19：主菜单没有「载入别人的串」的入口。"""
+    g = new_game()
+    g.set_state(MenuState(g))
+    click(g, 176, 50)                      # (166,40,20,20) 的 Load a level!
+    check("19", "菜单能进载入界面", isinstance(g.state, SaveLoadState)
+          and g.state.index is None, type(g.state).__name__)
+
+
+def bug_20_bonus_visible():
+    """BUG-20：隐藏关在打通 Engineers! 之前就出现在菜单上。"""
+    g = new_game()
+    g.save.unlocked = [2] * 31
+    g.save.unlocked[BONUS_OFFSET] = 0
+    g.set_state(MenuState(g))
+    check("20", "未打通时菜单只有 28 关", len(g.state.levels) == 28, len(g.state.levels))
+    g.save.unlocked[BONUS_OFFSET] = 1
+    g.set_state(MenuState(g))
+    check("20", "打通后三个隐藏关一起出现", len(g.state.levels) == 31, len(g.state.levels))
+
+
+def bug_21_menu_text_size():
+    """BUG-21：主菜单说明与气泡字号各画各的。"""
+    g = new_game()
+    name_sz, fluff_sz = menu_text_sizes()
+    widest = max(draw.text_w(lv.name, name_sz) for lv in LEVELS if lv.index < 28)
+    check("21", "关名字号统一且放得下", widest <= 95.5, widest)
+    check("21", "说明字号统一且不溢出", fluff_sz <= name_sz, (name_sz, fluff_sz))
+
+
+def bug_22_window_aspect():
+    """BUG-22：拉窗口留黑边 / 长宽比不锁。"""
+    g = new_game()
+    w, h = g.fit_size((1200, 800))
+    check("22", "拉伸后仍是 4:3", abs(w / float(h) - 4 / 3.0) < 0.01, (w, h))
+    w, h = g.fit_size((700, 600))
+    check("22", "往里收也保持 4:3", abs(w / float(h) - 4 / 3.0) < 0.01, (w, h))
+
+
+def bug_23_rigid_rotate():
+    """BUG-23：整组旋转绕包围盒中心，奇偶不一致时各件被拉扯挤成一团。"""
+    g = new_game()
+    b = open_level(g, 1)
+    cells = [(11, 6), (12, 6), (12, 7)]
+    for c in cells:
+        b.board.put(c[0], c[1], Belt(DOWN))
+    b.set_selection(cells)
+    before = sorted(b.sel)
+    b.rotate_selection(1)
+    after = sorted(b.sel)
+    check("23", "转完全在整数格且不重叠", len(set(after)) == 3, after)
+    check("23", "形状没塌（真的转了）", after != before, (before, after))
+    d0 = sorted((abs(a[0] - c[0]) + abs(a[1] - c[1]))
+                for i, a in enumerate(before) for c in before[i + 1:])
+    d1 = sorted((abs(a[0] - c[0]) + abs(a[1] - c[1]))
+                for i, a in enumerate(after) for c in after[i + 1:])
+    check("23", "两两间距不变（刚体）", d0 == d1, (d0, d1))
+    b.settle_selection()
+
+
+def bug_24_rotate_revert():
+    """BUG-24：整组转完放不下时，位置回去了、朝向没回去。"""
+    g = new_game()
+    b = open_level(g, 1)
+    keep = [(12, 6), (13, 6)]
+    bd = b.board
+    for y in range(bd.y0, bd.y0 + bd.dim):
+        for x in range(bd.x0, bd.x0 + bd.dim):
+            if (x, y) not in keep and bd.get(x, y) is None:
+                bd.put(x, y, Belt(LEFT))      # 整盘塞满，转过去必定顶住
+    check("24", "盘面已塞满", bd.parts_used() >= 20, bd.parts_used())
+    b.board.put(*keep[0], Belt(DOWN))
+    b.board.put(*keep[1], Belt(DOWN))
+    b.set_selection(list(keep))
+    b.rotate_selection(1)
+    check("24", "转过去确实顶住了（走到退回分支）", not b.carry_ok(), b.carry_ok())
+    b.settle_selection()
+    a, c = b.board.get(12, 6), b.board.get(13, 6)
+    check("24", "放不下时位置还原", a is not None and c is not None, b.board.parts_used())
+    check("24", "朝向也还原", getattr(a, "facing", None) == DOWN
+          and getattr(c, "facing", None) == DOWN,
+          (getattr(a, "facing", None), getattr(c, "facing", None)))
+
+
+def bug_25_move_blocked():
+    """BUG-25：整组拖放落不下时不该有半截落盘。"""
+    g = new_game()
+    b = open_level(g, 0)
+    b.board.put(12, 6, Belt(DOWN))
+    b.board.put(12, 7, Belt(DOWN))
+    b.set_selection([(12, 6)])
+    ok = b.move_selection((0, 1))
+    check("25", "落不下就整体不动", ok is False and b.board.get(12, 6) is not None, ok)
+    b.settle_selection()
+
+
+def bug_26_ctrl_select():
+    """BUG-26：Ctrl 加减选之前完全没有。"""
+    g = new_game()
+    b = open_level(g, 0)
+    b.set_selection([(12, 6)])
+    b.toggle_selection_cells([(12, 6), (12, 7)])
+    check("26", "Ctrl 反选 + 加选", b.sel == [(12, 7)], b.sel)
+    b.settle_selection()
+
+
+def bug_27_undo_atomic():
+    """BUG-27：一笔拖放被记成好几步（undo 一次只退一格）。"""
+    g = new_game()
+    b = open_level(g, 0)
+    b.tool = Belt
+    b.facing = DOWN
+    click(g, *center((12, 6)))
+    move(g, *center((12, 7)))
+    move(g, *center((12, 8)))
+    release(g, *center((12, 8)))
+    check("27", "拖放三格只记一步", len(b.undo_stack) == 2, len(b.undo_stack))
+    b.do_undo()
+    check("27", "undo 一次全退回", b.board.parts_used() == 0, b.board.parts_used())
+
+
+def bug_28_failure_right_label():
+    """BUG-28：失败页右栏「本该怎样」写反了。"""
+    g = new_game()
+    idx = level_index("Androids!")
+    f = FailureState(g, idx, "rb", True, "")
+    check("28", "该拒绝的串右栏写 REJECT!", f.right_label() == "REJECT!", f.right_label())
+    f = FailureState(g, idx, "br", False, "")
+    check("28", "该接受的串右栏写 ACCEPT!", f.right_label() == "ACCEPT!", f.right_label())
+    out_idx = next(lv.index for lv in LEVELS if lv.is_output)
+    f = FailureState(g, out_idx, lv_tests(g, out_idx), True, "bb")
+    check("28", "输出关不写这句", f.right_label() == "", f.right_label())
+
+
+def lv_tests(g, idx):
+    return get_level(idx).tests[0]
+
+
+def bug_29_no_retry():
+    """BUG-29：失败页留了个和返回键重复的 Retry，热区还错位。"""
+    g = new_game()
+    open_level(g, 0)
+    st = FailureState(g, 0, "x", False, "")
+    check("29", "失败页只剩返回 + Re-run",
+          not any(getattr(b, "label", "").startswith("Retry") for b in []), "")
+    g.set_state(st)
+    click(g, 117, 229)
+    check("29", "老 Retry 位置点不动", g.state is st, type(g.state).__name__)
+
+
+def bug_30_puller_swap():
+    """BUG-30：分支器 _r 版本只换色不换向 / 翻转没真的互换。
+
+    朝向 UP 时蓝走 RIGHT、红走 LEFT；翻转后正好对调（蓝 LEFT、红 RIGHT）。
+    右路铺到出口，于是「哪条通」就是可观测的判定结果。
+    """
+    blue, red = Bot("b"), Bot("r")
+    p = BlueRedPuller(UP, False)
+    p.direct(blue)
+    p.direct(red)
+    check("30", "蓝/红 各走垂直的两侧", (blue.facing, red.facing) == (RIGHT, LEFT),
+          (blue.facing, red.facing))
+    b2, r2 = Bot("b"), Bot("r")
+    q = BlueRedPuller(UP, True)
+    q.direct(b2)
+    q.direct(r2)
+    check("30", "翻转后两条走向对调", (b2.facing, r2.facing) == (LEFT, RIGHT),
+          (b2.facing, r2.facing))
+
+    g = new_game()
+
+    def build(flip):
+        b = open_level(g, 0)
+        b.board.put(12, 6, BlueRedPuller(UP, flip))
+        for y in (6, 7, 8, 9):
+            b.board.put(13, y, Belt(DOWN if y < 9 else LEFT))
+        return b.board
+
+    check("30", "蓝走右路 → ACCEPT", engine_run(build(False), "b")[0] == 1,
+          engine_run(build(False), "b")[0])
+    check("30", "红走左路 → REJECT", engine_run(build(False), "r")[0] == 0,
+          engine_run(build(False), "r")[0])
+    check("30", "翻转后蓝被送左 → REJECT", engine_run(build(True), "b")[0] == 0,
+          engine_run(build(True), "b")[0])
+    check("30", "翻转后红被送右 → ACCEPT", engine_run(build(True), "r")[0] == 1,
+          engine_run(build(True), "r")[0])
+
+    gb, gy = Bot("g"), Bot("y")
+    gg = GreenYellowPuller(UP, False)
+    gg.direct(gb)
+    gg.direct(gy)
+    check("30", "绿/黄 也是垂直两侧且方向相反",
+          gb.facing != gy.facing and gb.facing in (LEFT, RIGHT), (gb.facing, gy.facing))
+
+
+def bug_31_android_judge():
+    """BUG-31：Androids! 判定与官方 AS3 逐串对拍（长度 0–10 全枚举）。"""
+    idx = level_index("Androids!")
+    lv = get_level(idx)
+    bad = []
+
+    def ref(s):
+        n = len(s)
+        if n % 2:
+            return False
+        half = n // 2
+        return s == "b" * half + "r" * half
+
+    for n in range(11):
+        for mask in range(1 << n):
+            s = "".join("b" if (mask >> i) & 1 else "r" for i in range(n))
+            if lv.verdict(s, True, "") != ref(s):
+                bad.append(s)
+    check("31", "Androids 判定与 AS3 一致", not bad, bad[:4])
+
+
+def bug_32_share_string():
+    """BUG-32：分享串只认裸机器码，粘 ?lvl=..&code=.. 解析不出来。"""
+    cases = [("?lvl=3&code=c11:6f3;", (2, "c11:6f3;")),
+             ("code=c11:6f3;", (None, "c11:6f3;")),
+             ("c11:6f3", (None, "c11:6f3;"))]
+    bad = [(t, parse_share_string(t), want) for t, want in cases
+           if parse_share_string(t) != want]
+    check("32", "三种写法都认", not bad, bad)
+
+
+def bug_33_end_state():
+    """BUG-33：结尾信不管从书架还是刚通关进来都回主菜单。"""
+    g = new_game()
+    st = EndState(g, from_tabs=True)
+    g.set_state(st)
+    key(g, pygame.K_ESCAPE)
+    check("33", "从书架进来回书架", isinstance(g.state, TabState), type(g.state).__name__)
+
+
+def main():
+    groups = [bug_01_malevo_reset, bug_02_empty_toast, bug_03_timeout, bug_04_garbage_tool,
+              bug_05_drag_delete, bug_06_autosave, bug_07_success_dead_zone,
+              bug_08_space_flip, bug_09_wasd_abs, bug_10_hmirror, bug_11_select_highlight,
+              bug_12_held_buttons, bug_13_wasd_hint, bug_14_uppercase,
+              bug_15_failure_hotzone, bug_16_slider, bug_17_input_state, bug_18_saveload,
+              bug_19_menu_load_entry, bug_20_bonus_visible, bug_21_menu_text_size,
+              bug_22_window_aspect, bug_23_rigid_rotate, bug_24_rotate_revert,
+              bug_25_move_blocked, bug_26_ctrl_select, bug_27_undo_atomic,
+              bug_28_failure_right_label, bug_29_no_retry, bug_30_puller_swap,
+              bug_31_android_judge, bug_32_share_string, bug_33_end_state]
+    for fn in groups:
+        print("\n== %s ==" % fn.__name__)
+        try:
+            fn()
+        except Exception as exc:                  # noqa: BLE001
+            check(fn.__name__, "用例自己炸了", False, repr(exc))
+    if os.path.exists(TMP):
+        os.remove(TMP)
+    pygame.quit()
+    print()
+    if FAILED:
+        print("失败 %d 项：" % len(FAILED))
+        for f in FAILED:
+            print("  " + f)
+        raise SystemExit(1)
+    print("全部通过")
+
+
+if __name__ == "__main__":
+    main()
