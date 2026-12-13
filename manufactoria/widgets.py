@@ -13,161 +13,375 @@ from . import assets, clipboard, draw
 
 
 class TextField:
-    """可聚焦的输入框。点击即聚焦并全选（原版 LevelSelectState 就是这么干的）。"""
+    """可聚焦的输入框（名字框 / 描述框 / 分享串框共用），编辑行为按正常输入框来。
+
+    早先这版是 "点一下＝全选，光标永远在末尾" 的简化复刻，改名和写描述时很难受
+    （点了中间也插不进字、光标位置也不对）。现在跟 SaveLoadState 那种框一样：
+
+    - 点一下按点击处放光标，按住拖选、Shift+点/Shift+方向键扩选，双击不用管；
+    - Ctrl+A 全选、Ctrl+C/X/V 复制剪切粘贴，Backspace/Delete 只删选中的或光标旁那一个；
+    - Home/End 走行首行尾（Ctrl 走整串首尾），上下键按视觉行走，多行时回车换行；
+    - 没有滚动条：超出框能装下的容量就不收新字，画的时候也裁在边框里侧，
+      所以字永远出不了框。
+
+    `align="center"`（名字框）时每行按行宽居中，光标和选区也跟着居中算。
+    """
+
+    PAD = 3
+    SEL_COLOR = (0x60, 0x80, 0xC0, 0xA0)
+    TEXT_INPUT = False       # 由 Game.set_state 按界面开关：开着时字符只从 TEXTINPUT 来
 
     def __init__(self, rect, text="", size=8, max_len=138, align="left",
                  multiline=False, allow=None):
         self.rect = pygame.Rect(rect)
-        self.text = text or ""
         self.size = size
-        self.max_len = max_len
         self.align = align
         self.multiline = multiline
+        self.max_len = max_len
         self.allow = allow or (lambda ch: ch.isprintable() and ch not in ";|")
         self.focused = False
-        self.cursor = len(self.text)
-        self.select_all = False
         self.on_enter = None
         self.on_change = None
+        self.on_focus = None         # 拿到焦点时通知别人（同一页两个框要互斥失焦）
+        self._text = text or ""
+        self._drag = None            # None / "caret"
+        self._grab = 0               # 按下时光标的位置（拖选时当锚点）
+        self._cache()
+        self.caret = len(self._text)
+        self.anchor = None
 
-    # ---- 状态 ----
+    # ---------------------------------------------------------------- 文本
+    @property
+    def text(self):
+        return self._text
+
+    @text.setter
+    def text(self, s):
+        """直接赋值也要重折行：否则行缓存停在旧串，画出来是一片空白。"""
+        self._text = s or ""
+        if getattr(self, "_cw", None):
+            self._wrap()
+            self.caret = min(self.caret, len(self._text))
+            self.anchor = None
+
+    @property
+    def cap(self):
+        """框里最多能装几个字：每行字数 × 能看的行数，再压到 max_len。"""
+        return min(self.max_len if self.max_len else 10 ** 9, self._per * self._rows)
+
+    # ---------------------------------------------------------------- 几何
+    def _cache(self):
+        """等宽字体，直接按字宽算每行几个字、框里能看几行。"""
+        self._lh = draw.line_h(self.size) + 1
+        self._cw = max(1.0, draw.text_w("0" * 10, self.size) / 10.0)
+        self._per = max(1, int((self.rect.w - 2 * self.PAD) // self._cw))
+        rows = max(1, int((self.rect.h - 2 * self.PAD) // self._lh))
+        self._rows = rows if self.multiline else 1
+        self._wrap()
+
+    def _wrap(self):
+        """按字宽硬折行，显式的 \n 另起一行（空串有一行空行，光标才好画）。"""
+        per, text, n = self._per, self._text, len(self._text)
+        lines, a, i = [], 0, 0
+        while i < n:
+            if text[i] == "\n":
+                lines.append((a, i))
+                i += 1
+                a = i
+                continue
+            if i - a >= per:
+                lines.append((a, i))
+                a = i
+                continue
+            i += 1
+        lines.append((a, n))
+        self._lines = lines
+
+    def _line_of(self, i):
+        i = max(0, min(i, len(self._text)))
+        for k, (a, b) in enumerate(self._lines):
+            if a <= i < b:
+                return k
+        # 落在末尾/空行：取最后一条能容纳它的行（自动折行边界停在上一行末尾）
+        for k in range(len(self._lines) - 1, -1, -1):
+            a, b = self._lines[k]
+            if a <= i <= b:
+                return k
+        return max(0, len(self._lines) - 1)
+
+    def _line_x0(self, k):
+        """这一行正文的起始 x（居中时按行宽算偏移）。"""
+        a, b = self._lines[k]
+        x = self.rect.x + self.PAD
+        if self.align == "center":
+            x += (self.rect.w - 2 * self.PAD - (b - a) * self._cw) / 2.0
+        return x
+
+    def _caret_xy(self):
+        k = self._line_of(self.caret)
+        return (self._line_x0(k) + (self.caret - self._lines[k][0]) * self._cw,
+                self.rect.y + self.PAD + k * self._lh)
+
+    def caret_pos(self):
+        """光标在 320 空间里的像素位置（测试和无头渲染都用得到）。"""
+        return self._caret_xy()
+
+    def _pos_to_caret(self, pos):
+        k = int((pos[1] - self.rect.y - self.PAD) // self._lh)
+        k = max(0, min(k, len(self._lines) - 1))
+        a, b = self._lines[k]
+        col = int(round((pos[0] - self._line_x0(k)) / self._cw))
+        return max(a, min(a + max(0, col), b))
+
+    # ---------------------------------------------------------------- 选区
+    def selection(self):
+        if self.anchor is None or self.anchor == self.caret:
+            return None
+        return (min(self.anchor, self.caret), max(self.anchor, self.caret))
+
+    def selected_text(self):
+        sel = self.selection()
+        return self._text[sel[0]:sel[1]] if sel else ""
+
+    def select_all(self):
+        self.anchor, self.caret = 0, len(self._text)
+
+    def _changed(self):
+        self.caret = max(0, min(self.caret, len(self._text)))
+        if self.on_change:
+            self.on_change(self._text)
+
+    # ---------------------------------------------------------------- 编辑
     def hit(self, pos):
         return self.rect.collidepoint(pos)
 
-    def focus(self, select=True):
+    def focus(self, select=False):
+        if self.on_focus:
+            self.on_focus()
         self.focused = True
-        self.cursor = len(self.text)
-        self.select_all = bool(select and self.text)
+        self.caret = len(self._text)
+        self.anchor = 0 if (select and self._text) else None
 
     def blur(self):
         self.focused = False
-        self.select_all = False
+        self.anchor = None
+        self._drag = None
 
     def set_text(self, s, keep_cursor=False):
-        self.text = s or ""
+        self._text = s or ""
+        self._wrap()
         if not keep_cursor:
-            self.cursor = len(self.text)
-        self.select_all = False
+            self.caret = len(self._text)
+        self.caret = max(0, min(self.caret, len(self._text)))
+        self.anchor = None
 
-    def _changed(self):
-        self.cursor = min(self.cursor, len(self.text))
-        if self.on_change:
-            self.on_change(self.text)
+    def _move(self, to, extend):
+        old = self.caret
+        self.caret = max(0, min(to, len(self._text)))
+        if extend:
+            if self.anchor is None:
+                self.anchor = old
+        else:
+            self.anchor = None
 
-    # ---- 事件 ----
-    def handle(self, e, app=None):
-        if e.type == pygame.MOUSEBUTTONDOWN and e.button == 1:
-            if self.hit(app.mouse if app else e.pos):
-                self.focus(select=True)
-            else:
-                self.blur()
+    def delete_selection(self):
+        sel = self.selection()
+        if not sel:
             return False
+        self._text = self._text[:sel[0]] + self._text[sel[1]:]
+        self.caret = sel[0]
+        self.anchor = None
+        self._wrap()
+        self._changed()
+        return True
+
+    def insert(self, s, kind=None):
+        """插入一截字（打一个字、粘一段都走这里）。框装不下就把多的丢掉。"""
+        s = "".join(ch for ch in (s or "") if ch == "\n" or self.allow(ch))
+        if not self.multiline:
+            s = s.replace("\n", " ")
+        sel = self.selection()
+        room = self.cap - (len(self._text) - (sel[1] - sel[0] if sel else 0))
+        if room <= 0 or not s:
+            return False
+        s = s[:room]
+        if sel:
+            self._text = self._text[:sel[0]] + s + self._text[sel[1]:]
+            self.caret = sel[0] + len(s)
+        else:
+            self.caret = max(0, min(self.caret, len(self._text)))
+            self._text = self._text[:self.caret] + s + self._text[self.caret:]
+            self.caret += len(s)
+        self.anchor = None
+        self._wrap()
+        self._changed()
+        return True
+
+    # ---------------------------------------------------------------- 事件
+    def handle(self, e, app=None):
+        """返回 True 表示这个事件被输入框吃掉了。"""
+        mpos = app.mouse if app is not None else getattr(e, "pos", (0, 0))
+
+        if e.type == pygame.MOUSEBUTTONDOWN and e.button == 1:
+            if not self.rect.collidepoint(mpos):
+                if self.focused:
+                    self.blur()
+                return False
+            shift = bool(getattr(e, "mod", 0) & pygame.KMOD_SHIFT)
+            if not self.focused and self.on_focus:
+                self.on_focus()
+            self.focused = True
+            self.caret = self._pos_to_caret(mpos)
+            self._grab = self.caret
+            self.anchor = self._grab if shift else None
+            self._drag = "caret"
+            return True
+
+        if e.type == pygame.MOUSEBUTTONUP and e.button == 1:
+            self._drag = None
+            return False
+
+        if e.type == pygame.MOUSEMOTION:
+            if self._drag == "caret" and getattr(e, "buttons", (0,))[0]:
+                self.caret = self._pos_to_caret(mpos)
+                self.anchor = self._grab if self.caret != self._grab else None
+                return True
+            return False
+
+        if e.type == pygame.TEXTINPUT:
+            if not self.focused:
+                return False
+            self.insert(e.text)
+            return True
+
         if e.type != pygame.KEYDOWN or not self.focused:
             return False
 
         mod = getattr(e, "mod", 0)
         ctrl = bool(mod & pygame.KMOD_CTRL)
-        if e.key == pygame.K_ESCAPE:
+        shift = bool(mod & pygame.KMOD_SHIFT)
+        key = e.key
+
+        if key == pygame.K_ESCAPE:
             self.blur()
             return True
-        if e.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
+        if key in (pygame.K_RETURN, pygame.K_KP_ENTER):
+            if self.multiline and not ctrl:
+                self.insert("\n")
+                return True
             self.blur()
             if self.on_enter:
                 self.on_enter()
             return True
-        if ctrl and e.key == pygame.K_a:
-            self.select_all = True
+        if ctrl and key == pygame.K_a:
+            self.select_all()
             return True
-        if ctrl and e.key in (pygame.K_c, pygame.K_x):
-            if app is not None:
-                text = self.text if self.select_all else self.text[:self.cursor]
-                app.clipboard_set(text)
-            if e.key == pygame.K_x and self.select_all:
-                self.text = ""
-                self.cursor = 0
-                self.select_all = False
-                self._changed()
-            return True
-        if ctrl and e.key == pygame.K_v:
-            if app is not None:
-                got = app.clipboard_get()
-                if got:
-                    self.set_text(got[:self.max_len])
+        if ctrl and key in (pygame.K_c, pygame.K_x):
+            sel = self.selected_text()
+            if not sel and key == pygame.K_c:
+                sel = self._text                  # 没选中就整串（分享串框要这个）
+            if sel:
+                if app is not None and hasattr(app, "clipboard_set"):
+                    app.clipboard_set(sel)
+                else:
+                    clipboard.set_text(sel)
+            if key == pygame.K_x:
+                if not self.delete_selection():
+                    self._text = ""
+                    self.caret = 0
+                    self._wrap()
                     self._changed()
             return True
-        if e.key == pygame.K_BACKSPACE:
-            if self.select_all:
-                self.text = ""
-            elif self.cursor > 0:
-                self.text = self.text[:self.cursor - 1] + self.text[self.cursor:]
-                self.cursor -= 1
-            self.select_all = False
-            self._changed()
-            return True
-        if e.key == pygame.K_DELETE:
-            if self.select_all:
-                self.text = ""
+        if ctrl and key == pygame.K_v:
+            got = ""
+            if app is not None and hasattr(app, "clipboard_get"):
+                got = app.clipboard_get()
             else:
-                self.text = self.text[:self.cursor] + self.text[self.cursor + 1:]
-            self.select_all = False
-            self._changed()
+                got = clipboard.get_text()
+            if got:
+                self.insert(got)
             return True
-        if e.key == pygame.K_LEFT:
-            self.cursor = max(0, self.cursor - 1)
-            self.select_all = False
+        if key == pygame.K_BACKSPACE:
+            if not self.delete_selection() and self.caret > 0:
+                self._text = self._text[:self.caret - 1] + self._text[self.caret:]
+                self.caret -= 1
+                self.anchor = None
+                self._wrap()
+                self._changed()
             return True
-        if e.key == pygame.K_RIGHT:
-            self.cursor = min(len(self.text), self.cursor + 1)
-            self.select_all = False
+        if key == pygame.K_DELETE:
+            if not self.delete_selection() and self.caret < len(self._text):
+                self._text = self._text[:self.caret] + self._text[self.caret + 1:]
+                self.anchor = None
+                self._wrap()
+                self._changed()
             return True
-        if e.key == pygame.K_HOME:
-            self.cursor = 0
+        if key in (pygame.K_LEFT, pygame.K_RIGHT):
+            step = -1 if key == pygame.K_LEFT else 1
+            sel = self.selection()
+            if sel and not shift:                 # 无 Shift 的方向键先收掉选区
+                self._move(sel[0] if step < 0 else sel[1], False)
+                return True
+            self._move(self.caret + step, shift)
             return True
-        if e.key == pygame.K_END:
-            self.cursor = len(self.text)
+        if key in (pygame.K_UP, pygame.K_DOWN):
+            step = -1 if key == pygame.K_UP else 1
+            k0 = self._line_of(self.caret)
+            col = self.caret - self._lines[k0][0]
+            k = max(0, min(k0 + step, len(self._lines) - 1))
+            a, b = self._lines[k]
+            self._move(min(a + col, b), shift)
+            return True
+        if key in (pygame.K_HOME, pygame.K_END):
+            if ctrl:
+                self._move(0 if key == pygame.K_HOME else len(self._text), shift)
+            else:
+                a, b = self._lines[self._line_of(self.caret)]
+                self._move(a if key == pygame.K_HOME else b, shift)
+            return True
+        if key == pygame.K_TAB:
+            self.blur()
             return True
 
+        if self.TEXT_INPUT:
+            return True                           # 字从 TEXTINPUT 来，KEYDOWN 的 unicode 别再用
         uni = getattr(e, "unicode", "") or ""
         if len(uni) != 1 or not self.allow(uni):
             return True
-        if not self.multiline and uni in "\n\r\t":
-            return True
-        if self.select_all:
-            self.text = ""
-            self.cursor = 0
-            self.select_all = False
-        if len(self.text) >= self.max_len:
-            return True
-        self.text = self.text[:self.cursor] + uni + self.text[self.cursor:]
-        self.cursor += 1
-        self._changed()
+        self.insert(uni)
         return True
 
-    # ---- 绘制 ----
+    # ---------------------------------------------------------------- 绘制
     def draw(self, surf):
         draw.field(surf, self.rect)            # 四个框共用同一套细边框
-        pad = 3
-        width = self.rect.w - pad * 2
-        lines = draw.wrap(self.text, width, self.size)
-        lh = draw.line_h(self.size) + 1
-        max_lines = max(1, int((self.rect.h - pad * 2) // lh))
-        if len(lines) > max_lines:            # 太多行就滚到底，保证光标看得见
-            lines = lines[-max_lines:]
-        for i, ln in enumerate(lines):
-            ty = self.rect.y + pad + i * lh
-            if self.align == "center":
-                draw.text(surf, ln, self.rect.x + (self.rect.w - draw.text_w(ln, self.size)) / 2,
-                          ty, self.size, draw.WHITE)
-            else:
-                draw.text(surf, ln, self.rect.x + pad, ty, self.size, draw.WHITE)
-        if not self.focused:
-            return
-        # 光标：把 text[:cursor] 折行后放在最后一行的末尾
-        before = draw.wrap(self.text[:self.cursor], width, self.size) or [""]
-        cx = self.rect.x + pad + draw.text_w(before[-1], self.size)
-        row = min(len(before) - 1, max_lines - 1)
-        cy = self.rect.y + pad + max(0, row) * lh
-        draw.rect(surf, draw.WHITE, (int(cx), int(cy), 1, int(lh)))
+        inner = pygame.Rect(self.rect.x + self.PAD, self.rect.y + self.PAD,
+                            self.rect.w - 2 * self.PAD, self.rect.h - 2 * self.PAD)
+        old = surf.get_clip() if hasattr(surf, "get_clip") else None
+        try:
+            surf.set_clip(inner)               # 装不下的内容裁在边框里侧
+        except (AttributeError, pygame.error):
+            old = None
+        sel = self.selection()
+        for k, (a, b) in enumerate(self._lines[:self._rows]):
+            ty = self.rect.y + self.PAD + k * self._lh
+            x0 = self._line_x0(k)
+            if sel:
+                sa, sb = max(sel[0], a), min(sel[1], b)
+                if sa < sb:
+                    band = pygame.Surface((max(1, int((sb - sa) * self._cw)),
+                                           max(1, int(self._lh))), pygame.SRCALPHA)
+                    band.fill(self.SEL_COLOR)
+                    surf.blit(band, (x0 + (sa - a) * self._cw, ty))
+            if b > a:
+                draw.text(surf, self._text[a:b], x0, ty, self.size, draw.WHITE)
+        if self.focused:                       # 光标：真按光标位置画
+            cx, cy = self._caret_xy()
+            draw.rect(surf, draw.WHITE, (int(cx), int(cy), 1, max(1, int(self._lh) - 1)))
+        if old is not None:
+            try:
+                surf.set_clip(old)
+            except (AttributeError, pygame.error):
+                pass
 
 
 class EditBox:

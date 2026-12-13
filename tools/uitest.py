@@ -217,11 +217,12 @@ def main():
 
     editor = game.state
     click(game, 100, 20)                               # 名字框
+    game.state.handle(pygame.event.Event(pygame.KEYDOWN,   # Ctrl+A 全选，再整体覆盖
+                                         {"key": pygame.K_a, "unicode": "", "mod": pygame.KMOD_CTRL}))
     for ch in "Test Level":
         game.state.handle(pygame.event.Event(pygame.KEYDOWN,
                                              {"key": pygame.K_a, "unicode": ch, "mod": 0}))
-    check("名字能输入", editor.name_field.text == "Level Name!Test Level"
-          or editor.name_field.text == "Test Level", editor.name_field.text)
+    check("名字能输入", editor.name_field.text == "Test Level", editor.name_field.text)
     editor.name_field.set_text("Robofriends!")
 
     click(game, 155, 60)                               # 测试列表第 1 行

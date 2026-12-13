@@ -2284,6 +2284,86 @@ def view_num_y():
     return 215 - (NUM_LINES * NUM_LINE_H + 4) + 6
 
 
+def bug_59_editor_fields():
+    """BUG-59：关卡名字框/描述框几乎没法编辑——点中间插不进字，名字框连光标都画错位。
+
+    现在两个框共用正常的输入框内核（跟存档码框同一套编辑行为）：点哪光标落在哪、
+    拖选/Shift 扩选、Backspace 只删选中的那段、中间插字、Enter 交卷/换行。
+    没有滚动条：装不下的内容裁在边框里侧，输入到容量上限就不收，字永远出不了框。
+    """
+    g = new_game()
+    g.set_state(LevelEditState(g, 0))
+    g.advance(1 / 60)
+    st = g.state
+    name, desc = st.name_field, st.desc_field
+    ty = name.rect.y + name.PAD + 2
+
+    def x0_of():
+        return name._line_x0(0)
+
+    # 1) 光标按点击处落位（名字框是居中的，也要算准），插字插在光标处
+    name.set_text("abcdef")
+    click(g, x0_of() + 3 * name._cw, ty)
+    check("59", "名字框点哪光标落在哪（居中时也准）", name.caret == 3, name.caret)
+    key(g, pygame.K_x, unicode="x")
+    check("59", "中间能插字（不再只能往末尾加）", name.text == "abcxdef", name.text)
+
+    # 2) 画出来的光标跟算出来的位置一致（原来画的是「文字末尾」）
+    name.set_text("abcdef")
+    name.caret = 2
+    cx, _ = name.caret_pos()
+    check("59", "光标画在光标处、不在文字末尾",
+          abs(cx - (x0_of() + 2 * name._cw)) < 0.6 and abs(cx - name.caret_pos()[0]) < 0.01,
+          (cx, x0_of(), name._cw))
+
+    # 3) 拖选 + 只删选中的那段
+    name.set_text("abcdef")
+    click(g, x0_of() + 1 * name._cw, ty)
+    move(g, x0_of() + 4 * name._cw, ty)
+    release(g, x0_of() + 4 * name._cw, ty)
+    check("59", "按住拖出一段选区", name.selected_text() == "bcd", name.selected_text())
+    key(g, pygame.K_BACKSPACE)
+    check("59", "Backspace 只删选中的那段", name.text == "aef", name.text)
+
+    # 4) 描述框折行、写满就不再收（容量 = 每行字数 × 能看的行数）
+    desc.set_text("")
+    desc.focus()
+    cap = desc.cap
+    for _ in range(cap + 25):
+        key(g, pygame.K_a, unicode="a")
+    check("59", "容量 = 每行字数 × 能看的行数（再压到 max_len）",
+          cap == min(desc.max_len, desc._per * desc._rows) and len(desc.text) == cap,
+          (cap, desc._per, desc._rows, len(desc.text)))
+
+    # 5) 装不下的内容裁在边框里侧：框外边一个白像素都不许有
+    plate = pygame.Surface((320, 240))       # regress 里 SCALE=1，直接画逻辑尺寸就行
+    plate.fill((0, 0, 0))
+    desc.set_text("W" * cap)
+    desc.focused = True
+    desc.draw(plate)
+    inside = any(sum(plate.get_at((x, y))[:3]) > 600
+                 for y in range(desc.rect.y + 3, desc.rect.y + 12)
+                 for x in range(desc.rect.x + 3, desc.rect.right - 3))
+    below = [plate.get_at((x, y))[:3]
+             for y in range(desc.rect.bottom, desc.rect.bottom + 4)
+             for x in range(desc.rect.x, desc.rect.right)]
+    check("59", "框里画得下、框外一个白像素都没有（裁在边框里侧）",
+          inside and all(c != (0xFF, 0xFF, 0xFF) for c in below), (inside, below[:3]))
+
+    # 6) Enter：描述框换行、名字框交卷并失焦
+    desc.set_text("ab")
+    desc.caret = 2
+    desc.focus()
+    key(g, pygame.K_RETURN)
+    check("59", "描述框回车 = 换行（不结束编辑）", desc.text == "ab\n" and desc.focused,
+          (repr(desc.text), desc.focused))
+    hits = []
+    name.on_enter = lambda: hits.append(1)
+    name.focus()
+    key(g, pygame.K_RETURN)
+    check("59", "名字框回车 = 交卷并失焦", hits == [1] and not name.focused,
+          (hits, name.focused))
+
 def main():
     groups = [bug_01_malevo_reset, bug_02_empty_toast, bug_03_timeout, bug_04_garbage_tool,
               bug_05_drag_delete, bug_06_autosave, bug_07_success_dead_zone,
@@ -2304,7 +2384,7 @@ def main():
               bug_50_solution_history, bug_52_save_file_only, bug_53_editor_layout,
               bug_54_editor_polish, bug_55_tape_panel_binary,
               bug_56_tape_boxes, bug_57_tape_polish,
-              bug_58_arm_lines_and_drag]
+              bug_58_arm_lines_and_drag, bug_59_editor_fields]
     for fn in groups:
         print("\n== %s ==" % fn.__name__)
         try:

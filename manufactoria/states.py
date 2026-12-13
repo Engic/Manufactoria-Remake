@@ -2975,7 +2975,7 @@ class LevelSelectState(State):
         if e.type == pygame.MOUSEBUTTONDOWN and e.button == 1:
             pos = self.app.mouse
             if self.field.hit(pos):
-                self.field.focus(select=True)
+                self.field.focus()
                 return
             picked = self.list.click(pos)
             if picked == "page":
@@ -3052,6 +3052,8 @@ class LevelEditState(State):
             align="center")
         self.desc_field = widgets.TextField(
             (5, 38, 97, 90), lv.desc if lv else "Level description!", size=8, multiline=True)
+        self.name_field.on_focus = self.desc_field.blur    # 两个框只有一个拿焦点
+        self.desc_field.on_focus = self.name_field.blur
         self.dim = lv.dim if lv else 13
         self.binary = widgets.Dial(38, 176, "Normal", "Binary", on=bool(lv and lv.binary), lamps="bg")
         self.io = ([t.copy() for t in lv.io] if lv else custom.default_tests())
@@ -3231,8 +3233,13 @@ class LevelEditState(State):
 
     # ---- 事件 ----
     def handle(self, e):
-        for field in (self.name_field, self.desc_field):
+        fields = (self.name_field, self.desc_field)
+        for field in fields:
             if field.handle(e, self.app):
+                if field.focused:                 # 两个框只有一个能拿着焦点
+                    for other in fields:
+                        if other is not field:
+                            other.blur()
                 return
         if e.type == pygame.KEYDOWN and pygame.K_1 <= e.key <= pygame.K_5:
             self.press_color(e.key - pygame.K_1)      # 热键跟按钮上的数字一致，按住会连发
@@ -3244,7 +3251,7 @@ class LevelEditState(State):
                     return
             for field in (self.name_field, self.desc_field):
                 if field.hit(pos):
-                    field.focus(select=True)
+                    field.focus()          # handle() 里已经按点击处放好光标了
                     return
             picked = self.list.click(pos)
             if picked == "page":
