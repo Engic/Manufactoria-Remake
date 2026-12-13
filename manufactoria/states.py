@@ -284,7 +284,8 @@ def _drag_to(view, pos):
     track, thumb, span = bar
     room = max(1, track.h - thumb.h)
     frac = (pos[1] - track.y - grab) / float(room)
-    view[which] = max(0, min(span, int(round(frac * span))))
+    # 滑块越往下 = 越靠内容末尾（偏移 0 = 最新那行在底下），跟绘制时的滑块位置同一套方向
+    view[which] = max(0, min(span, span - int(round(frac * span))))
 
 
 def tape_panel_bar_press(x, y, w, h, binary, pos):

@@ -2260,8 +2260,8 @@ def bug_58_arm_lines_and_drag():
     up = tape_panel_bar_move(5, 10, 88, 205, (track.centerx, track.y + 1))
     at_top = view["tape"]
     tape_panel_bar_release(5, 10, 88, 205)
-    check("58", "按住滚动条往下拖 = 看更新的行（滚到最下），往上拖回到最上面",
-          hit and moved and at_bottom == span and up and at_top == 0,
+    check("58", "按住滚动条往下拖 = 看更新的行（偏移归 0），往上拖回到最早的行（偏移 = 可滚行数）",
+          hit and moved and at_bottom == 0 and up and at_top == span,
           (hit, at_bottom, span, at_top))
     check("58", "拖完松手就不再跟着鼠标走",
           not view.get("drag")
@@ -2272,11 +2272,12 @@ def bug_58_arm_lines_and_drag():
     draw_tape_panel(cv4, 5, 10, data, binary=True, w=88)
     ntrack, nthumb, nspan = view["num_bar"]
     nhit = tape_panel_bar_press(5, 10, 88, 205, True, (ntrack.centerx, ntrack.y + 1))
+    jumped = view["num"]                     # 按在轨道顶上 = 直接跳到最早的行
     tape_panel_bar_move(5, 10, 88, 205, (ntrack.centerx, ntrack.bottom - 1))
-    nval = view["num"]
+    nval = view["num"]                       # 再往下拖 = 回到最新的行
     tape_panel_bar_release(5, 10, 88, 205)
-    check("58", "点数字框滚动条空白处直接跳过去（一路到底）",
-          nhit and nval == nspan, (nhit, nval, nspan))
+    check("58", "点数字框滚动条空白处直接跳过去，再往下拖回最新的行",
+          nhit and jumped == nspan and nval == 0, (nhit, jumped, nval, nspan))
 
 
 def view_num_y():
