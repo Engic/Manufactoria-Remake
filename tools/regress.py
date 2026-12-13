@@ -1244,6 +1244,14 @@ def bug_45_edit_box():
         and st.load_btn.x < st.back.right + 8), (st.back, st.load_btn))
     check("45", "IMPORTANT 文字在底部两颗按钮上方", st.important_y + 3 * 9 < st.back.y,
           (st.important_y, st.back.y))
+    check("45", "OVERWRITE 开关紧贴 IMPORTANT 那段的右侧（两者是一回事）",
+          st.dial.x >= 5 + st.important_w + 4 and st.dial.right <= 315,
+          (st.dial, st.important_w))
+    check("45", "开关和 IMPORTANT 摆在同一横带里，不上下错开",
+          st.important_y - 4 <= st.dial.y and st.dial.bottom <= st.important_y + 40,
+          (st.dial.y, st.dial.bottom, st.important_y))
+    check("45", "IMPORTANT 往按钮方向压下来，不在底下留一片空",
+          0 < st.back.y - (st.important_y + 33) <= 14, (st.important_y + 33, st.back.y))
 
     # 点框只放光标，不复制、不全选
     st.text = "?lvl=1&code=c12:6f3;c12:7f3;"

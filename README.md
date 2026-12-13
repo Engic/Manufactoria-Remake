@@ -282,7 +282,15 @@ API，而且原版是 Flash Player 时代的 AS3，这条路比读源码更不�
 
 ## 版本管理
 
-当前版本：**`v1.5.7-qcartoon` 存档框的撤销/重做、剪贴板历史、滚动不再漏字**
+当前版本：**`v1.5.8-qcartoon` 存档界面：IMPORTANT 下压、OVERWRITE 开关挪到它右边**
+
+- IMPORTANT 那段从 y=156 压到 172（离底下两颗按钮只剩 10 像素），底下不再空一大片。
+- OVERWRITE 开关（`dial` + No/Yes 两颗灯）从右下角挪到 (252,176)，和 IMPORTANT 摆成
+  同一横带、紧贴它的右侧——那两样本来讲的就是同一件事（码会覆盖你的解）。
+- 老测试里「IMPORTANT 在按钮上方」继续留着，另加三条锁住新关系：开关在文字右侧、
+  两者同一横带、文字底边到按钮顶边不超过 14 像素。
+
+上一节点 `v1.5.7-qcartoon` 存档框的撤销/重做、剪贴板历史、滚动不再漏字
 
 - **Ctrl+Z / Ctrl+Y 撤销重做**：每次改动前存一份（文本、光标、选区）快照；连着敲的
   字、连着退格按 800ms 窗口合成一步，粘贴/剪切各算一步；Ctrl+Shift+Z 也当重做；
@@ -443,6 +451,7 @@ API，而且原版是 Flash Player 时代的 AS3，这条路比读源码更不�
 | `v1.5.5-qcartoon` | **黄绿分支箭头颜色摆正**（BUG-43）：`design_build2.py` 的 `gy` 那对改成黄上绿下（对齐原版 `pull_gy_l.png`），重出两张图并入 `hdpack`；引擎不动（仍照抄 `Puller.as`）；`regress` 加"从素材采样箭头墨色 ↔ 引擎走向必须一致"（两对×翻转×四朝向） |
 | `v1.5.6-qcartoon` | **存档串带关卡号 + 存档框变真输入框**（BUG-44/BUG-45）：`save.json` 每关改存 `?lvl=N&code=...`，从主菜单 Load a level! 粘回来直接进对应关，老档裸码读入时自动补齐；解析统一到 `manufactoria/share.py`；存档框换成 `widgets.EditBox`（高 120、字号 7、滚动条、点击定位光标、拖选/Shift+方向键、Ctrl+A/C/X/V、合法字符白名单、不再点一下全选复制）；Load 按钮挪到返回键右边同高，IMPORTANT 上提 |
 | `v1.5.7-qcartoon` | **撤销/重做 + 剪贴板历史 + 滚动裁剪**（BUG-46/BUG-47/BUG-48）：`EditBox` 加快照式 undo/redo（连打/连删合一步，Ctrl+Z/Y、Ctrl+Shift+Z，换内容即清空）；`clipboard.py` 自记 12 条历史并用 `GetClipboardSequenceNumber` 每帧抓系统剪贴板变化，框里 Ctrl+Shift+V 开列表挑一条（上下/Enter/点击/Esc）；`draw.text` 排队时带上 `Canvas.clip`，`flush` 逐条还原裁剪，历史列表铺底前先落地已排队文字 |
+| `v1.5.8-qcartoon` | **存档界面排版**：IMPORTANT 156→172（压到按钮上方 10px），OVERWRITE 开关 262,200 → 252,176，与 IMPORTANT 同横带、紧贴其右；`bug_45` 补三条「开关在文字右侧 / 同一横带 / 文字到按钮不留大片空」 |
 
 - 仓库在 2026-12-13 初始化，`v1.0.0-original` 是"美化前"的完整基线。
 - `v1.1.0-hd` 换掉的东西：主菜单 5 个按钮图标、10 个 AI 重绘机器人、10 张书架签条、

@@ -2139,12 +2139,15 @@ class SaveLoadState(State):
             self.field, size=7, max_len=4000,
             allow=lambda ch: ch in SHARE_CHARS,
             placeholder="Paste a level code here, like ?lvl=3&code=c12:6f3;")
-        self.dial = pygame.Rect(262, 200, 30, 25)
+        self.dial = pygame.Rect(252, 176, 30, 25)
         self.back = pygame.Rect(5, 215, 20, 20)
         # 载入按钮挪到返回按钮右边，和它同高同 y（原来孤零零待在框里）
         self.load_btn = pygame.Rect(28, 215, 20, 20)
         self.hint_y = 130
-        self.important_y = 156
+        # IMPORTANT 往下压一点：它和右边那个 OVERWRITE 开关是一回事，两块摆成一个横带，
+        # 底下也就不必给两颗按钮留那么宽的空
+        self.important_y = 172
+        self.important_w = 236
         if index is not None:
             self.box.set_text(self.share_string(index))
 
@@ -2293,7 +2296,7 @@ class SaveLoadState(State):
         draw.text_block(surf,
                         "IMPORTANT: Save/Load codes will PERMAMENTLY OVERWRITE your "
                         "solution unless you hit THIS TOGGLE. OVERWRITE?",
-                        5, self.important_y, 236, 9, (0x20, 0x20, 0x20))
+                        5, self.important_y, self.important_w, 9, (0x20, 0x20, 0x20))
         surf.blit(assets.ui("run.png"), self.load_btn.topleft)
         surf.blit(assets.ui("dial_on.png" if self.overwrite else "dial_off.png"),
                   self.dial.topleft)
