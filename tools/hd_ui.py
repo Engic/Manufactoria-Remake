@@ -212,44 +212,49 @@ def head_at(c, cx, cy, r_mid, ang, size, fill, outline=INK, lw=1.0, ccw=False):
 def i_run():
     c = C(20, 20)
     plate(c)
-    c.poly([(6.1, 4.0), (16.0, 10.0), (6.1, 16.0)], fill=(228, 228, 225),
-           outline=INK, lw=1.5)
-    c.poly([(7.4, 6.4), (13.9, 10.0), (7.4, 13.6)], fill=(250, 250, 248))
+    # 干净的等边三角：不留台阶、不缺角
+    c.poly([(7.0, 4.4), (15.6, 10.0), (7.0, 15.6)], fill=(246, 246, 243),
+           outline=INK, lw=1.6)
+    c.poly([(8.6, 6.6), (13.6, 10.0), (8.6, 13.4)], fill=(255, 255, 252))
     return c
 
 
 def i_play():
     c = C(20, 20)
     plate(c)
-    c.poly([(5.6, 3.6), (16.2, 10.0), (5.6, 16.4)], fill=GREEN, outline=INK, lw=1.5)
-    c.poly([(7.0, 6.2), (13.6, 10.0), (7.0, 13.8)], fill=GREEN_D)
+    c.poly([(7.0, 4.4), (15.6, 10.0), (7.0, 15.6)], fill=GREEN, outline=INK, lw=1.6)
+    c.poly([(8.6, 6.6), (13.6, 10.0), (8.6, 13.4)], fill=(96, 222, 96))
     return c
 
 
 def i_stop():
     c = C(20, 20)
     plate(c)
-    c.rrect((4.2, 4.2, 15.8, 15.8), 1.4, fill=RED, outline=INK, lw=1.4)
-    c.rrect((5.4, 5.3, 14.6, 8.6), 0.8, fill=(226, 78, 78))
+    c.rrect((4.6, 4.6, 15.4, 15.4), 1.6, fill=RED, outline=INK, lw=1.6)
+    c.rrect((5.9, 5.7, 14.1, 9.0), 0.9, fill=(228, 86, 86))
     return c
 
 
 def i_clear():
     c = C(20, 20)
     plate(c)
-    for a, b in (((4.6, 4.6), (15.4, 15.4)), ((15.4, 4.6), (4.6, 15.4))):
-        c.line([a, b], INK, 6.4, cap=False)
-    for a, b in (((4.6, 4.6), (15.4, 15.4)), ((15.4, 4.6), (4.6, 15.4))):
-        c.line([a, b], RED, 4.0, cap=False)
+    # 圆头粗叉 + 深色描边，和 run/back 同一套观感
+    for a, b in (((5.2, 5.2), (14.8, 14.8)), ((14.8, 5.2), (5.2, 14.8))):
+        c.line([a, b], INK, 6.8)
+    for a, b in (((5.2, 5.2), (14.8, 14.8)), ((14.8, 5.2), (5.2, 14.8))):
+        c.line([a, b], RED, 4.2)
+    c.line([(6.6, 6.0), (8.9, 8.3)], (240, 128, 122), 1.2)
     return c
 
 
 def i_back():
     c = C(20, 20)
     plate(c)
-    # 顶上绕过、左端下压的箭头：读作「返回」
-    band(c, 10.6, 10.9, 7.2, 4.2, 205, 336, WHITE, INK, 1.3)
-    head_at(c, 10.6, 10.9, 5.7, 205, 1.95, WHITE, INK, 1.3, ccw=True)
+    # 粗壮的左向箭头（带短尾巴）：一眼读作「返回 / 取消」
+    c.poly([(16.2, 7.8), (8.8, 7.8), (8.8, 4.2), (3.0, 10.0), (8.8, 15.8),
+            (8.8, 12.2), (16.2, 12.2)], fill=(250, 250, 247), outline=INK, lw=1.6)
+    c.poly([(14.2, 9.3), (9.6, 9.3), (9.6, 6.9), (6.2, 10.0), (9.6, 13.1),
+            (9.6, 10.7), (14.2, 10.7)], fill=(255, 255, 252))
     return c
 
 
@@ -265,9 +270,12 @@ def i_retry():
 def i_edit():
     c = C(20, 20)
     plate(c)
-    c.line([(5.6, 15.4), (10.4, 10.6)], INK, 4.0)
-    c.line([(5.6, 15.4), (10.4, 10.6)], WHITE, 2.2)
-    band(c, 12.7, 6.9, 3.6, 1.7, 45, 325, WHITE, INK, 1.2)
+    # 呆扳手：斜把 + 上端开口钳口 + 下端圆环，粗描边
+    c.line([(5.4, 15.8), (10.6, 10.4)], INK, 5.2)
+    c.line([(5.4, 15.8), (10.6, 10.4)], (244, 244, 240), 3.0)
+    band(c, 12.6, 7.6, 4.7, 2.9, 338, 642, (244, 244, 240), INK, 1.3)
+    c.ell((3.4, 13.8, 7.4, 17.8), fill=(244, 244, 240), outline=INK, lw=1.2)
+    c.ell((4.8, 15.2, 6.0, 16.4), fill=(150, 150, 146), outline=INK, lw=0.7)
     return c
 
 
@@ -290,13 +298,16 @@ def i_ccw():
 def i_floppy():
     c = C(20, 20)
     plate(c)
-    c.poly([(4.0, 3.8), (14.6, 3.8), (16.2, 5.4), (16.2, 16.2), (4.0, 16.2)],
-           fill=WHITE, outline=INK, lw=1.4)
-    c.rrect((8.4, 4.4, 14.8, 8.4), 0.5, fill=INK)
-    c.rrect((11.2, 4.7, 13.4, 8.1), 0.4, fill=(158, 158, 155))
-    c.rrect((5.8, 10.0, 14.4, 15.6), 0.5, fill=(240, 240, 236), outline=INK, lw=1.1)
-    for y in (11.4, 12.8, 14.2):
-        c.line([(7.0, y), (13.2, y)], (86, 86, 84), 1.2, cap=False)
+    # 3.5 寸软盘：右上切角、金属滑片、白标签
+    c.poly([(4.2, 3.6), (14.2, 3.6), (16.0, 5.4), (16.0, 16.4), (4.2, 16.4)],
+           fill=(216, 220, 226), outline=INK, lw=1.5)
+    c.poly([(14.2, 3.6), (14.2, 5.4), (16.0, 5.4)], fill=(150, 156, 164),
+           outline=INK, lw=1.2)
+    c.rrect((8.2, 4.2, 13.4, 8.6), 0.4, fill=(120, 124, 130), outline=INK, lw=1.1)
+    c.rrect((11.4, 4.5, 13.2, 8.3), 0.3, fill=(206, 208, 212))
+    c.rrect((6.0, 10.2, 14.2, 15.8), 0.4, fill=(247, 247, 243), outline=INK, lw=1.1)
+    for y in (11.6, 13.0, 14.4):
+        c.line([(7.2, y), (13.0, y)], (92, 92, 90), 1.1, cap=False)
     return c
 
 
@@ -315,7 +326,7 @@ def i_new():
 def i_huh():
     c = C(20, 20)
     plate(c)
-    c.text((10.0, 10.2), "?", 18.5, fill=WHITE, stroke=1.3, stroke_fill=INK)
+    c.text((10.0, 10.4), "?", 19.5, fill=(250, 250, 246), stroke=1.6, stroke_fill=INK)
     return c
 
 
@@ -359,11 +370,16 @@ def i_flip():
 # ---------------------------------------------------------------- 小件
 def i_plus(sign):
     c = C(9, 9)
-    plate9(c)
-    col = (52, 52, 50)
-    c.line([(4.5, 1.9), (4.5, 7.1)], col, 1.6, cap=False)
+    # 浅色小键帽 + 黑色符号（和原版一致），单层框
+    c.grad_box((0.4, 0.4, 8.6, 8.6), 1.6, (216, 216, 212), (166, 166, 162))
+    c.rrect((0.4, 0.4, 8.6, 8.6), 1.6, outline=INK, lw=1.0)
+    c.line([(1.6, 1.3), (7.4, 1.3)], (246, 246, 242), 0.7, cap=False)
+    col = (44, 44, 42)
     if sign == "+":
-        c.line([(1.9, 4.5), (7.1, 4.5)], col, 1.6, cap=False)
+        c.line([(4.5, 2.1), (4.5, 6.9)], col, 1.5, cap=False)
+        c.line([(2.1, 4.5), (6.9, 4.5)], col, 1.5, cap=False)
+    else:
+        c.line([(2.1, 4.5), (6.9, 4.5)], col, 1.5, cap=False)
     return c
 
 
@@ -381,9 +397,10 @@ def i_scroll(up=True):
 
 def i_hotkey():
     c = C(12, 12)
-    c.grad_box((0.5, 0.5, 11.5, 11.5), 1.6, (206, 206, 203), (150, 150, 147))
-    c.rrect((0.5, 0.5, 11.5, 11.5), 1.6, outline=INK, lw=1.2)
-    c.rrect((2.9, 2.9, 9.1, 9.1), 0.9, fill=WHITE, outline=INK, lw=1.2)
+    # 单层键帽：外框整体缩一点，数字直接压在帽面上（不再套内框）
+    c.grad_box((1.1, 1.1, 10.9, 10.9), 1.7, (226, 226, 222), (178, 178, 174))
+    c.rrect((1.1, 1.1, 10.9, 10.9), 1.7, outline=INK, lw=1.2)
+    c.line([(2.4, 2.0), (9.6, 2.0)], (247, 247, 243), 0.8, cap=False)
     return c
 
 
@@ -411,9 +428,10 @@ def i_sliderbar():
 
 def i_slider():
     c = C(7, 8)
-    c.poly([(3.5, 0.8), (6.2, 4.1), (6.2, 6.4), (3.5, 7.2), (0.8, 6.4), (0.8, 4.1)],
-           fill=BLUE, outline=INK, lw=0.9)
-    c.rrect((2.1, 1.9, 4.9, 3.3), 0.5, fill=(168, 200, 250))
+    # 原版是一根浅蓝的细推钮
+    c.rrect((2.0, 0.4, 5.0, 7.6), 0.8, fill=(150, 196, 246), outline=INK, lw=0.9)
+    c.line([(2.9, 1.4), (2.9, 6.6)], (226, 242, 255), 0.8, cap=False)
+    c.line([(4.1, 1.4), (4.1, 6.6)], (108, 160, 220), 0.7, cap=False)
     return c
 
 
@@ -437,40 +455,63 @@ def i_letter_button(letter, red=False):
     return c
 
 
+def _octagon(cx, cy, r):
+    return [(cx + r * math.cos(math.radians(22.5 + 45 * i)),
+             cy + r * math.sin(math.radians(22.5 + 45 * i))) for i in range(8)]
+
+
+def _spark(c, cx, cy, r, col):
+    """四角星火花：原版颜色按钮中间那颗小标记。"""
+    pts = []
+    for i in range(8):
+        rr = r if i % 2 == 0 else r * 0.34
+        a = math.radians(-90 + 45 * i)
+        pts.append((cx + rr * math.cos(a), cy + rr * math.sin(a)))
+    c.poly(pts, fill=col, outline=INK, lw=0.55)
+
+
 def i_round_button(kind):
     c = C(16, 16)
-    c.ell((0.3, 0.3, 15.7, 15.7), fill=INK)
-    c.ell((0.9, 0.9, 15.1, 15.1), fill=(214, 214, 211))
-    c.ell((1.7, 1.7, 14.3, 14.3), fill=(238, 237, 233))
+    # 原版是八角形金属钮 + 中间一颗彩色小火花，这里照结构重画
+    c.poly(_octagon(8.0, 8.0, 7.7), fill=(46, 46, 44), outline=INK, lw=0.9)
+    c.poly(_octagon(8.0, 8.0, 6.5), fill=(170, 170, 166))
+    c.poly(_octagon(8.0, 8.0, 5.6), fill=(198, 198, 193), outline=(120, 120, 116), lw=0.6)
     if kind == "grey_up":
-        c.poly([(8.0, 2.4), (10.5, 5.3), (13.5, 8.0), (10.5, 10.7),
-                (8.0, 13.6), (5.5, 10.7), (2.5, 8.0), (5.5, 5.3)],
-               fill=(152, 152, 149), outline=INK, lw=0.9)
-        c.poly([(8.0, 4.6), (8.2, 5.0), (8.0, 11.4), (7.8, 5.0)],
-               fill=(186, 186, 183))
+        _spark(c, 8.0, 8.0, 3.0, (132, 132, 128))
     else:
         col = {"green_up": GREEN, "red_up": RED, "yellow_up": YELLOW,
                "blue_up": BLUE}[kind]
-        c.poly([(8.0, 2.9), (13.4, 12.8), (2.6, 12.8)], fill=col, outline=INK, lw=1.1)
+        _spark(c, 8.0, 8.0, 3.1, col)
+        c.ell((6.9, 6.1, 7.9, 7.1), fill=(255, 255, 250))
     return c
 
 
 def i_dial(on=True):
+    """旋钮开关：上方左红右绿两颗指示灯，旋钮指针指向哪边哪边就亮。"""
     c = C(30, 25)
-    c.ell((0.9, 0.9, 29.1, 24.1), fill=INK)
-    c.ell((1.6, 1.6, 28.4, 23.4), fill=(206, 206, 200))
-    c.ell((2.7, 2.7, 27.3, 22.3), fill=(234, 233, 226))
-    # 黑色环 + 旋钮
-    c.ell((7.2, 4.4, 22.8, 20.6), fill=(26, 26, 24))
-    c.ell((8.6, 5.8, 21.4, 19.2), fill=(238, 237, 230))
-    c.ell((10.8, 7.9, 19.2, 17.1), fill=(204, 203, 194), outline=(150, 150, 146), lw=0.8)
-    c.line([(15.0, 9.2), (15.0, 12.4)], (108, 108, 104), 1.3)
-    # 状态灯（四角星）
-    col = GREEN if on else RED
-    c.poly([(3.9, 1.2), (5.0, 3.6), (7.4, 4.7), (5.0, 5.8), (3.9, 8.2),
-            (2.8, 5.8), (0.4, 4.7), (2.8, 3.6)], fill=col, outline=INK, lw=0.9)
-    # 右上铆钉
-    c.ell((25.2, 2.0, 27.9, 4.7), fill=(160, 160, 156), outline=INK, lw=0.8)
+    lit_col = GREEN if on else RED
+    dim_col = (128, 74, 74) if not on else (74, 112, 74)
+    for cx, col, lit in ((7.6, RED, not on), (22.4, GREEN, on)):
+        if lit:
+            c.ell((cx - 3.1, 0.8, cx + 3.1, 7.0), fill=col, outline=INK, lw=0.8)
+            c.ell((cx - 2.3, 1.6, cx + 2.3, 6.2), fill=col)
+            c.ell((cx - 1.5, 2.0, cx - 0.2, 3.3), fill=(255, 255, 240))
+        else:
+            c.ell((cx - 2.4, 1.5, cx + 2.4, 6.3), fill=dim_col, outline=(52, 52, 50), lw=0.8)
+    # 基座 + 旋钮
+    c.ell((3.4, 8.0, 26.6, 24.6), fill=INK)
+    c.ell((4.3, 8.9, 25.7, 23.7), fill=(200, 200, 194))
+    c.ell((5.4, 9.9, 24.6, 22.7), fill=(238, 237, 230))
+    c.ell((7.0, 11.2, 23.0, 21.4), fill=(208, 207, 199), outline=(146, 146, 142), lw=0.9)
+    # 指针：一根压在旋钮上的凸起，指向亮着的那颗灯
+    ang = math.radians(-64 if on else -116)
+    tipx, tipy = 15.0 + 9.6 * math.cos(ang) * 0.78, 16.4 + 6.2 * math.sin(ang) * 0.9
+    mx, my = 15.0 + (tipx - 15.0) * 0.55, 16.4 + (tipy - 16.4) * 0.55
+    nx, ny = -math.sin(ang), math.cos(ang)
+    c.poly([(15.0 + nx * 1.9, 16.4 + ny * 1.9), (tipx + nx * 1.0, tipy + ny * 1.0),
+            (tipx - nx * 1.0, tipy - ny * 1.0), (15.0 - nx * 1.9, 16.4 - ny * 1.9)],
+           fill=(246, 246, 242), outline=INK, lw=1.1)
+    c.ell((13.3, 14.7, 16.7, 18.1), fill=(226, 226, 220), outline=INK, lw=0.9)
     return c
 
 

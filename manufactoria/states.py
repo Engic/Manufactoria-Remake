@@ -77,11 +77,16 @@ POSITIONS = graph_positions()
 # ---------------------------------------------------------------- 公共绘制
 
 def draw_board_paper(surf, board):
-    """原版 BuildState 的底板：grid.png 只在盘面窗口里露出来，其余是 #a1a1a1。"""
+    """原版 BuildState 的底板：grid.png 只在盘面窗口里露出来，其余是 #a1a1a1。
+
+    grid.png 的格子线画在每格右边/下边，取宽高各 +2 会把右侧边界外那一列也带进来，
+    看过去就是「右边几根横线多探出一点」。贴完把外边线重描一遍盖掉。
+    """
     plate = assets.bg("grid.png")     # 244x240，画在 (76,0)
     x, y, size = board.bx, board.by, board.size
     src = pygame.Rect(x - 1 - 76, y - 1, size + 2, size + 1)
     surf.blit(plate, (x - 1, y - 1), src)
+    draw.rect(surf, (0, 0, 0), (x - 1, y - 1, size + 2, size + 1), 1)
 
 
 def draw_tiles(surf, board, frame=0, highlight=None):
@@ -688,9 +693,11 @@ class BuildState(State):
         cx, cy = x + 3, y + 21
         surf.blit(cap, (cx, cy))
         n = str(hot)
-        lh = draw.line_h(7)
-        draw.text(surf, n, cx + (cap.get_width() - draw.text_w(n, 7)) / 2,
-                  cy + (cap.get_height() - lh) / 2, 7,
+        # 按数字字形自身的高度居中（不能拿行高算，行高含上下留白，看起来会偏下）
+        f = assets.font(draw.hd_size(7))
+        gw, gh = f.size(n)
+        draw.text(surf, n, cx + (cap.get_width() - gw / draw.SCALE) / 2,
+                  cy + (cap.get_height() - gh / draw.SCALE) / 2 - 0.4, 7,
                   (0x30, 0x30, 0x30) if live else (0x78, 0x78, 0x78))
 
     @staticmethod
@@ -2393,7 +2400,7 @@ class LevelEditState(State):
 
         surf.blit(draw.tint(assets.ui("back.png"), (0xFF, 0x80, 0x80)), (5, 215))
         surf.blit(assets.ui("run.png"), (30, 215))
-        surf.blit(draw.tint(assets.ui("cog.png"), (0x80, 0xFF, 0x80)), (55, 215))
+        surf.blit(draw.tint(assets.ui("floppy.png"), (0x80, 0xFF, 0x80)), (55, 215))
 
         target = None
         mouse = self.app.mouse
@@ -2441,7 +2448,9 @@ class ConfirmResetState(State):
         surf.fill(draw.BG)
         draw.centered(surf, "Reset all progress?", 160, 80, 16)
         draw.centered(surf, "This erases every beaten level and record. Permanent!", 160, 104)
-        draw.rect(surf, (0xC0, 0x20, 0x20), (100, 120, 50, 20))
-        draw.text(surf, "YES", 118, 124, 8, (0xFF, 0xFF, 0xFF))
-        draw.rect(surf, (0x30, 0x30, 0x30), (170, 120, 50, 20))
-        draw.text(surf, "NO", 188, 124, 8, (0xFF, 0xFF, 0xFF))
+        for rect, col, label in (((100, 120, 50, 20), (0xC0, 0x20, 0x20), "YES"),
+                                 ((170, 120, 50, 20), (0x30, 0x30, 0x30), "NO")):
+            draw.rect(surf, col, rect)
+            draw.centered(surf, label, rect[0] + rect[2] / 2.0,
+                          rect[1] + (rect[3] - draw.line_h(9)) / 2.0, 9,
+                          (0xFF, 0xFF, 0xFF))

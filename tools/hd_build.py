@@ -76,6 +76,7 @@ def source_for(rel):
     if rel in TEXTED:
         cands.append(os.path.join(HD, "x4-text", rel))
     if kind == "Robots" and name in GEN_ROBOTS:
+        cands.append(os.path.join(HD, "gen", "keyed3", name + ".png"))   # Q 版卡通（最新）
         cands.append(os.path.join(HD, "gen", "keyed2", name + ".png"))
         cands.append(os.path.join(HD, "gen", "keyed", name + ".png"))
     cands.append(os.path.join(HD, "x4", rel))       # 兜底：全量 4 倍

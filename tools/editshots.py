@@ -62,6 +62,14 @@ def main():
     game.mouse = (30, 30)
     save(game, "20_leveledit_new.png")
 
+    # 输入串编辑页：右侧五个颜色按钮 + 纸带（原版 ColorButton 那一排）
+    game.set_state(LevelEditState(game, 0))
+    ed = game.state
+    ed.list.selection = 1
+    ed.io_is_out = ed.IN
+    ed.load_current()
+    save(game, "21_editor_colors.png")
+
     # 同一个 Filter/Output 拨盘的两种含义：Filter（判接受/拒绝）与 Output（判输出串）
     # 都切到 Output 页，这样一眼能看出「Filter 时没有纸带、出现 Reject/Accept 拨盘」。
     game.set_state(LevelEditState(game, 0))
