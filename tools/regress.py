@@ -26,7 +26,8 @@ from manufactoria.states import (BuildState, EndState, FailureState,  # noqa: E4
                                  draw_board_paper, draw_tape_panel, GRID_LINE,
                                  NUM_LINES, NUM_LINE_H, TAPE_BAR_W, TAPE_DOT,
                                  TAPE_GAP_X, TAPE_GAP_Y, GRID, tape_panel_wheel,
-                                 _tape_view,
+                                 tape_panel_bar_press, tape_panel_bar_move,
+                                 tape_panel_bar_release, _tape_view,
                                  SaveLoadState, SliderBar, SuccessState, TabState,
                                  W, H, menu_text_sizes, parse_share_string)
 from manufactoria.tiles import (DOWN, LEFT, RIGHT, UP, Belt, BlueRedPuller,  # noqa: E402
@@ -2085,9 +2086,10 @@ def bug_56_tape_boxes():
     arm_y = dot[1]
     body = cv3.get_at((arm_x, arm_y))[:3]
     below = [cv3.get_at((arm_x, arm_y + d))[:3] for d in (2, 3, 4)]
-    check("56", "臂是现画的（有本色与底边两道，不是一张马赛克）",
-          body == (0xC2, 0xC2, 0xBA) and (0x74, 0x74, 0x6E) in below,
-          (body, below))
+    column = [cv3.get_at((arm_x, arm_y + d / 3.0))[:3] for d in range(-12, 18)]
+    check("56", "臂是现画的（本体一色 + 下沿一条近黑细线，不是一张马赛克）",
+          body == (0xC2, 0xC2, 0xBA) and any(sum(c) < 200 for c in column),
+          (body, column))
     shadow = cv3.get_at((arm_x, arm_y + 5))[:3]
     check("56", "臂底下压着一道淡影", shadow != draw.FIELD_BG and sum(shadow) < sum(draw.FIELD_BG),
           shadow)
@@ -2221,6 +2223,62 @@ def bug_57_tape_polish():
           (shadow_dot, shadow_arm))
 
 
+def bug_58_arm_lines_and_drag():
+    """BUG-58：臂下的暗线不够黑、跟影子糊在一起看不见；亮线暗线都太粗；滚动条只认滚轮，
+    鼠标拖着不走。
+
+    现在：上沿高光、下沿近黑线，两条一样细（半格）；滚动条可以拖着走、也能点一下跳到那一段。
+    """
+    g = new_game()
+
+    # 1) 亮线/暗线：都只是半格，暗线要够黑（跟影子分得开）
+    plate = pygame.Surface((120 * 3, 60 * 3))
+    plate.fill(draw.FIELD_BG)
+    cv3 = draw.Canvas(plate, 3)
+    draw.writehead(cv3, 30.0, 22.5, 60, 9)
+    col = [cv3.get_at((50, 22.5 + d))[:3] for d in range(-5, 8)]
+    light = [c for c in col if sum(c) > 660]
+    dark = [c for c in col if sum(c) < 170]
+    check("58", "臂上沿有高光亮线、下沿有近黑暗线", bool(light) and bool(dark), (light, dark))
+    check("58", "两条线都只有设备上的两个像素高", all(len(light) <= 2 and len(dark) <= 2 for _ in (0,)),
+          (len(light), len(dark)))
+    shadow = cv3.get_at((50, 22.5 + 6))[:3]
+    check("58", "暗线比影子黑得多（不再跟影子混成一片）",
+          sum(dark[0]) + 60 < sum(shadow), (dark[0], shadow))
+
+    # 2) 滚动条能拖
+    plate2 = pygame.Surface((100 * 3, 230 * 3))
+    plate2.fill(draw.FIELD_BG)
+    cv4 = draw.Canvas(plate2, 3)
+    data = [1, 4] * 60
+    draw_tape_panel(cv4, 5, 10, data, binary=True, w=88)
+    view = _tape_view(5, 10, 88, 205)
+    track, thumb, span = view["tape_bar"]
+    hit = tape_panel_bar_press(5, 10, 88, 205, True, (track.centerx, thumb.centery))
+    moved = tape_panel_bar_move(5, 10, 88, 205, (track.centerx, track.bottom - 2))
+    at_bottom = view["tape"]
+    up = tape_panel_bar_move(5, 10, 88, 205, (track.centerx, track.y + 1))
+    at_top = view["tape"]
+    tape_panel_bar_release(5, 10, 88, 205)
+    check("58", "按住滚动条往下拖 = 看更新的行（滚到最下），往上拖回到最上面",
+          hit and moved and at_bottom == span and up and at_top == 0,
+          (hit, at_bottom, span, at_top))
+    check("58", "拖完松手就不再跟着鼠标走",
+          not view.get("drag")
+          and not tape_panel_bar_move(5, 10, 88, 205, (track.centerx, track.y + 1)),
+          view.get("drag"))
+
+    # 3) 数字框那条也能拖
+    draw_tape_panel(cv4, 5, 10, data, binary=True, w=88)
+    ntrack, nthumb, nspan = view["num_bar"]
+    nhit = tape_panel_bar_press(5, 10, 88, 205, True, (ntrack.centerx, ntrack.y + 1))
+    tape_panel_bar_move(5, 10, 88, 205, (ntrack.centerx, ntrack.bottom - 1))
+    nval = view["num"]
+    tape_panel_bar_release(5, 10, 88, 205)
+    check("58", "点数字框滚动条空白处直接跳过去（一路到底）",
+          nhit and nval == nspan, (nhit, nval, nspan))
+
+
 def view_num_y():
     return 215 - (NUM_LINES * NUM_LINE_H + 4) + 6
 
@@ -2244,7 +2302,8 @@ def main():
               bug_49_winv_stray_char,
               bug_50_solution_history, bug_52_save_file_only, bug_53_editor_layout,
               bug_54_editor_polish, bug_55_tape_panel_binary,
-              bug_56_tape_boxes, bug_57_tape_polish]
+              bug_56_tape_boxes, bug_57_tape_polish,
+              bug_58_arm_lines_and_drag]
     for fn in groups:
         print("\n== %s ==" % fn.__name__)
         try:

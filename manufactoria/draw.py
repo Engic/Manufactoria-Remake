@@ -176,6 +176,15 @@ def rect(surf, color, r, width=0):
                             (int(round(rr.x * k)), int(round(rr.y * k)), w, h), border)
 
 
+def rect_dev(surf, color, x, y, w, h):
+    """按逻辑坐标给、但允许「半格」的高度：细到设备的 1–2 像素才画得出细线。"""
+    k = float(getattr(surf, "k", 1.0))
+    raw = surf.surf if isinstance(surf, Canvas) else surf
+    return pygame.draw.rect(raw, color,
+                            (int(round(x * k)), int(round(y * k)),
+                             max(1, int(round(w * k))), max(1, int(round(h * k)))))
+
+
 def line(surf, color, a, b, width=1):
     """pygame.draw.line 的逻辑坐标版。"""
     if not isinstance(surf, Canvas):
@@ -534,10 +543,10 @@ def writehead(surf, cx, cy, width, dot=9):
     y0 = int(round(cy - dot / 2.0))
     top = int(round(cy - 3.5))
     surf.blit(_head_shadow(width, dot), (x0, y0 + 1))
-    # 直臂：本体一色，只有上边一条亮线、下边一条暗线
-    rect(surf, (0xC2, 0xC2, 0xBA), (cx, top + 1, width, 5))
-    rect(surf, (0xEA, 0xEA, 0xE2), (cx, top, width, 1))
-    rect(surf, (0x74, 0x74, 0x6E), (cx, top + 6, width, 1))
+    # 直臂：本体平涂一色，上沿一条很细的高光、下沿一条一样细的近黑线，两头对称
+    rect(surf, (0xC2, 0xC2, 0xBA), (cx, top, width, 7))
+    rect_dev(surf, (0xF2, 0xF2, 0xEA), cx, top, width, 0.5)
+    rect_dev(surf, (0x2A, 0x2A, 0x24), cx, top + 6.5, width, 0.5)
     surf.blit(writer_disc(dot), (x0, y0))
 
 

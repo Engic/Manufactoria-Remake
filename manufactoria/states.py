@@ -209,13 +209,20 @@ def _tape_rows(data, cols=TAPE_COLS):
     return max(1, (len(data) + cols - 1) // cols)
 
 
-def _scroll_bar(surf, track, total, visible, top=0):
-    """内容装不下时画一条滚动条；top 是当前最上面那一行，滑块跟着它走。"""
-    draw.rect(surf, (0x5A, 0x5A, 0x5A), track)
+def _bar_thumb(track, total, visible, top):
+    """滑块该在哪、能走多远（span = 可滚行数）。"""
     h = max(6, int(track.h * visible / max(1, total)))
     span = max(1, total - visible)
     y = track.y + int(round((track.h - h) * min(max(0, top), span) / float(span)))
-    draw.rect(surf, (0xC8, 0xC8, 0xC8), pygame.Rect(track.x, y, track.w, h))
+    return pygame.Rect(track.x, y, track.w, h), span
+
+
+def _scroll_bar(surf, track, total, visible, top=0):
+    """内容装不下时画一条滚动条；top 是当前最上面那一行，滑块跟着它走。"""
+    draw.rect(surf, (0x5A, 0x5A, 0x5A), track)
+    thumb, span = _bar_thumb(track, total, visible, top)
+    draw.rect(surf, (0xC8, 0xC8, 0xC8), thumb)
+    return thumb, span
 
 
 def tape_panel_boxes(x, y, w=76, h=205, binary=False):
@@ -237,7 +244,8 @@ def _tape_view(x, y, w, h):
     key = (int(x), int(y), int(w), int(h))
     view = _TAPE_VIEW.get(key)
     if view is None:
-        view = {"tape": 0, "num": 0, "n": -1, "tape_max": 0, "num_max": 0}
+        view = {"tape": 0, "num": 0, "n": -1, "tape_max": 0, "num_max": 0,
+                "tape_bar": None, "num_bar": None, "drag": None}
         _TAPE_VIEW[key] = view
     return view
 
@@ -257,6 +265,59 @@ def tape_panel_wheel(x, y, w, h, binary, pos, dy, n):
         view["tape"] = max(0, min(view["tape_max"], view["tape"] + int(dy)))
         return True
     return False
+
+
+def _bar_tracks(box, tape, num):
+    """两条滚动条的轨道（跟 draw_tape_panel 里画的完全同一处）。"""
+    tracks = {"tape": pygame.Rect(box.right - 2 - 6, tape.y + 1, 6, tape.h - 2)}
+    if num is not None:
+        tracks["num"] = pygame.Rect(box.right - 2 - 6, num.y + 2, 6, num.h - 4)
+    return tracks
+
+
+def _drag_to(view, pos):
+    which, grab = view["drag"]
+    bar = view.get(which + "_bar")
+    if bar is None:                     # 拖动中内容变了、条没了
+        view["drag"] = None
+        return
+    track, thumb, span = bar
+    room = max(1, track.h - thumb.h)
+    frac = (pos[1] - track.y - grab) / float(room)
+    view[which] = max(0, min(span, int(round(frac * span))))
+
+
+def tape_panel_bar_press(x, y, w, h, binary, pos):
+    """按在滚动条上：拖滑块或直接跳到那一段。返回有没有吃掉这次点击。"""
+    box, tape, num = tape_panel_boxes(x, y, w, h, binary)
+    view = _tape_view(x, y, w, h)
+    for which in ("tape", "num"):
+        bar = view.get(which + "_bar")
+        if bar is None:
+            continue
+        track, thumb, _span = bar
+        if track.collidepoint(pos):
+            grab = (pos[1] - thumb.y) if thumb.collidepoint(pos) else thumb.h / 2.0
+            view["drag"] = (which, grab)
+            _drag_to(view, pos)
+            return True
+    return False
+
+
+def tape_panel_bar_move(x, y, w, h, pos):
+    """拖着滚动条走。返回 True = 正在拖，这次鼠标移动归它。"""
+    view = _tape_view(x, y, w, h)
+    if not view.get("drag"):
+        return False
+    _drag_to(view, pos)
+    return True
+
+
+def tape_panel_bar_release(x, y, w, h):
+    view = _tape_view(x, y, w, h)
+    had = bool(view.get("drag"))
+    view["drag"] = None
+    return had
 
 
 def _binary_lines(box, data):
@@ -319,9 +380,11 @@ def draw_tape_panel(surf, x, y, data, binary=False, w=76, h=205):
         cy = tape.y + hy * TAPE_GAP_Y + TAPE_DOT / 2.0
         draw.writehead(surf, cx, cy, max(1, tape.right - cx), TAPE_DOT)
     surf.set_clip(prev)
+    tracks = _bar_tracks(box, tape, num)
+    view["tape_bar"] = None
     if rows > vis:
-        _scroll_bar(surf, pygame.Rect(box.right - 2 - 6, tape.y + 1, 6, tape.h - 2),
-                    rows, vis, sc)
+        thumb, span = _scroll_bar(surf, tracks["tape"], rows, vis, sc)
+        view["tape_bar"] = (tracks["tape"], thumb, span)
     if num is not None:
         lines = _binary_lines(num, data)
         view["num_max"] = max(0, len(lines) - NUM_LINES)
@@ -329,9 +392,10 @@ def draw_tape_panel(surf, x, y, data, binary=False, w=76, h=205):
         start = max(0, len(lines) - NUM_LINES - view["num"])
         for k, ln in enumerate(lines[start:start + NUM_LINES]):
             draw.text(surf, ln, num.x + 2, num.y + 2 + k * NUM_LINE_H, 7, draw.BLACK)
+        view["num_bar"] = None
         if len(lines) > NUM_LINES:
-            _scroll_bar(surf, pygame.Rect(box.right - 2 - 6, num.y + 2, 6, num.h - 4),
-                        len(lines), NUM_LINES, start)
+            thumb, span = _scroll_bar(surf, tracks["num"], len(lines), NUM_LINES, start)
+            view["num_bar"] = (tracks["num"], thumb, span)
 
 
 def mini_tape(surf, x, y, s):
@@ -1816,6 +1880,8 @@ class RunState(State):
                 # 原版没有这三档，是这里加的便利键；正路是拖滑块或 A/D
                 self.slider.set_scale({pygame.K_1: 1, pygame.K_2: 2, pygame.K_3: 4}[e.key])
         elif e.type == pygame.MOUSEBUTTONDOWN and e.button == 1:
+            if tape_panel_bar_press(5, 10, 88, 205, self.level.binary, self.app.mouse):
+                return
             if self.back.rect.collidepoint(self.app.mouse):
                 self.app.set_state(BuildState(self.app, self.index))
             elif self.pause_rect.collidepoint(self.app.mouse):
@@ -1823,8 +1889,12 @@ class RunState(State):
             else:
                 self.slider.press(self.app.mouse)
         elif e.type == pygame.MOUSEMOTION:
+            if tape_panel_bar_move(5, 10, 88, 205, self.app.mouse):
+                return
             self.slider.drag_to(self.app.mouse)
         elif e.type == pygame.MOUSEBUTTONUP and e.button == 1:
+            if tape_panel_bar_release(5, 10, 88, 205):
+                return
             self.slider.release()
         elif e.type == pygame.MOUSEWHEEL:
             n = len(self.runner.bot.tape.data) if self.runner is not None else 0
@@ -1953,6 +2023,8 @@ class InputState(State):
             if pygame.K_1 <= e.key <= pygame.K_5:
                 self._feed(e.key - pygame.K_0)
         elif e.type == pygame.MOUSEBUTTONDOWN and e.button == 1:
+            if tape_panel_bar_press(5, 10, 88, 205, self.level.binary, self.app.mouse):
+                return
             if self.back.rect.collidepoint(self.app.mouse):
                 self.app.set_state(BuildState(self.app, self.index))
                 return
@@ -1965,8 +2037,12 @@ class InputState(State):
                     return
             self.slider.press(self.app.mouse)
         elif e.type == pygame.MOUSEMOTION:
+            if tape_panel_bar_move(5, 10, 88, 205, self.app.mouse):
+                return
             self.slider.drag_to(self.app.mouse)
         elif e.type == pygame.MOUSEBUTTONUP and e.button == 1:
+            if tape_panel_bar_release(5, 10, 88, 205):
+                return
             self.slider.release()
         elif e.type == pygame.MOUSEWHEEL:
             tape_panel_wheel(5, 10, 88, 205, self.level.binary, self.app.mouse, e.y,
@@ -3162,6 +3238,9 @@ class LevelEditState(State):
             return
         if e.type == pygame.MOUSEBUTTONDOWN and e.button == 1:
             pos = self.app.mouse
+            if (self.io_is_out == self.IN or self.mode_out == self.OUTPUT):
+                if tape_panel_bar_press(240, 10, 76, 205, self.binary.on, pos):
+                    return
             for field in (self.name_field, self.desc_field):
                 if field.hit(pos):
                     field.focus(select=True)
@@ -3224,6 +3303,10 @@ class LevelEditState(State):
                 return
         elif e.type == pygame.KEYDOWN and e.key == pygame.K_ESCAPE:
             self.to_select()
+        elif e.type == pygame.MOUSEMOTION:
+            tape_panel_bar_move(240, 10, 76, 205, self.app.mouse)
+        elif e.type == pygame.MOUSEBUTTONUP and e.button == 1:
+            tape_panel_bar_release(240, 10, 76, 205)
         elif e.type == pygame.MOUSEWHEEL:
             if self.io_is_out == self.IN or self.mode_out == self.OUTPUT:
                 from .tiles import SYMBOL_OF
