@@ -616,7 +616,7 @@ ICONS = {
     "clear": i_clear,
     "back": i_back,
     "retry": i_retry,
-    "edit": i_edit,
+    # "edit": i_edit,        # 已改用用户给的线稿：tools/hd_wrench_from_image.py
     "floppy": i_floppy,
     "new": i_new,
     "huh": i_huh,
