@@ -2,9 +2,9 @@
 
 每关存的是**一串历史**，最新的在最前：
 `"solutions": {"关名": [{"code": "?lvl=3&code=...", "ok": true}, ...]}`。
-存进去的串一律带 `?lvl=n&code=` 前缀（2026-12 起的要求：老名字 `save.json` 里那些
-没有前缀的记录，读进来时会补上正确关卡号）。老串都必须是通了关的，只有最新的那一条
-可能还是「尚未通过」的半成品。同一布局只留一条：机器码按标准次序（`Board.dump()` 的
+存进去的串一律带 `?lvl=n&code=` 前缀（老记录没前缀的，读进来时补上正确关卡号）。
+这个文件叫 `Manufactoria-Save.json`，**从不读别人的 `save.json`**：没有就新建一份。
+老串都必须是通了关的，只有最新的那一条可能还是「尚未通过」的半成品。同一布局只留一条：机器码按标准次序（`Board.dump()` 的
 格子排序）写，元件摆法相同的机器不会因为串化次序不同而重复存。
 """
 
@@ -16,9 +16,8 @@ from .levels import BONUS_OFFSET, CUSTOM_MAX, CUSTOM_OFFSET, LEVELS, MAIN_COUNT,
 
 LOCKED, UNLOCKED, BEATEN = 0, 1, 2
 
-SAVE_NAME = "Manufactoria-Save.json"       # 发布后别跟别的软件的 save.json 撞名
-LEGACY_SAVE_NAME = "save.json"             # 旧名字：没新档时从它读，读完写成新档
-DEFAULT_SETTINGS = {"max_history": 60}     # 一关最多留多少条历史，超出丢最老的
+SAVE_NAME = "Manufactoria-Save.json"       # 只认这个名字：别人的 save.json 一律不碰
+DEFAULT_SETTINGS = {"max_history": 60}     # 一关留几条历史；0 = 不限，负数/写坏回落 60
 
 
 class Save:
@@ -37,26 +36,32 @@ class Save:
     # ---- 设置项 ----
     @property
     def max_history(self):
-        """一关最多留几条历史。值在存档文件的 settings.max_history 里改，改完重开生效。"""
+        """一关最多留几条历史。改存档里的 settings.max_history，重开生效。
+
+        0 = 不设上限（想留多少留多少）；负数、写坏、写不下的值一律回落 60。
+        """
         try:
             n = int(self.settings.get("max_history", 60))
-        except (TypeError, ValueError):
-            n = 60
-        return max(1, min(n, 1000))
+        except (TypeError, ValueError, OverflowError):
+            return 60
+        return n if n >= 0 else 60
+
+    def _trim(self, entries):
+        """按上限截断历史：0（或负，理论上不会）表示不设上限。"""
+        n = self.max_history
+        return entries if n <= 0 else entries[:n]
 
     def load(self):
         path = self.path
         if not os.path.exists(path):
-            legacy = os.path.join(os.path.dirname(path) or ".", LEGACY_SAVE_NAME)
-            if os.path.abspath(legacy) == os.path.abspath(path) or not os.path.exists(legacy):
-                self.write()                   # 没有存档：新建一份，设置项就是默认值
-                return
-            path = legacy                      # 老档案：读它，随后写成新名字
+            self.write()                       # 没有存档：就地新建一份，设置项就是默认值
+            return
         try:
             with open(path, "r", encoding="utf-8") as f:
                 d = json.load(f)
         except (OSError, ValueError):
             return
+        self._reset()                          # 读之前先清干净，免得留着上一次的
         for name, state in d.get("unlocked", {}).items():
             idx = next((lv.index for lv in LEVELS if lv.name == name), None)
             if idx is not None:
@@ -70,8 +75,14 @@ class Save:
         if isinstance(st, dict):
             self.settings.update({k: st[k] for k in DEFAULT_SETTINGS if k in st})
         self._upgrade_solutions()
-        if path != self.path:
-            self.write()                       # 老档案搬成新名字（老文件不删，留给用户）
+
+    def _reset(self):
+        """回到刚开局的状态（只动会在存档里出现的那几项）。"""
+        self.unlocked = [LOCKED] * len(LEVELS)
+        self.unlocked[0] = UNLOCKED
+        self.times, self.parts, self.solutions = {}, {}, {}
+        self.scenes, self.custom = [], []
+        self.settings = dict(DEFAULT_SETTINGS)
 
     def _upgrade_solutions(self):
         """老存档一关只存一条（裸机器码或分享串，没有 `?lvl=n&code=` 的也有）。
@@ -96,7 +107,7 @@ class Save:
                     continue
                 entries.append({"code": share.make(lvl, self.canonical(lvl, code)),
                                 "ok": ok})
-            self.solutions[name] = entries[:self.max_history]
+            self.solutions[name] = self._trim(entries)
 
     @staticmethod
     def _old_entries(val):
@@ -212,7 +223,7 @@ class Save:
         lv = get(index)
         if lv is None:
             return
-        self.solutions[lv.name] = entries[:self.max_history]
+        self.solutions[lv.name] = self._trim(entries)
 
     def save_solution(self, index, solution):
         """盘上现在的这台机器（**还没通关**）。

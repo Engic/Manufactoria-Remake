@@ -1514,75 +1514,82 @@ def bug_50_solution_history():
     os.remove(legacy)
 
 
-def bug_51_save_file():
-    """BUG-51：存档改叫 Manufactoria-Save.json，老 save.json 自动接过来；
-    历史条数上限放进存档的 settings.max_history，没有存档就新建并写默认 60。"""
+def bug_52_save_file_only():
+    """BUG-52：只认 Manufactoria-Save.json，**绝不读**同目录的 save.json（那可能是
+    别的软件的存档）；没有这个文件就当场新建。历史上的条数上限放在
+    settings.max_history：默认 60，0 = 不设上限，任意大的正整数照用。"""
     import json
-    from manufactoria import assets, share
-    from manufactoria.save import DEFAULT_SETTINGS, LEGACY_SAVE_NAME, SAVE_NAME
+    from manufactoria.save import DEFAULT_SETTINGS, SAVE_NAME, Save
 
-    check("51", "存档名是 Manufactoria-Save.json", SAVE_NAME == "Manufactoria-Save.json", SAVE_NAME)
-    check("51", "老名字还认（自动迁移）", LEGACY_SAVE_NAME == "save.json", LEGACY_SAVE_NAME)
-    check("51", "默认上限 60 条", DEFAULT_SETTINGS.get("max_history") == 60, DEFAULT_SETTINGS)
+    check("52", "存档名是 Manufactoria-Save.json", SAVE_NAME == "Manufactoria-Save.json", SAVE_NAME)
+    check("52", "默认上限 60 条", DEFAULT_SETTINGS.get("max_history") == 60, DEFAULT_SETTINGS)
 
     d = os.path.dirname(TMP)
-    legacy = os.path.join(d, LEGACY_SAVE_NAME)
+    legacy = os.path.join(d, "save.json")
     fresh = os.path.join(d, SAVE_NAME)
     for f in (legacy, fresh):
         if os.path.exists(f):
             os.remove(f)
 
-    # 只有老 save.json → 读它，并另写成 Manufactoria-Save.json
+    # 边上摆一份别人的 save.json：绝不读它
     with open(legacy, "w", encoding="utf-8") as f:
-        json.dump({"solutions": {LEVELS[0].name: "c12:7f3;c11:6f3;"}, "unlocked": {}}, f)
-    g = Game(scale=1)
-    g.save.path = fresh
-    g.save.load()
-    check("51", "新存档没有时把老 save.json 接过来",
-          g.save.history(0) == [{"code": "?lvl=1&code=c11:6f3;c12:7f3;", "ok": True}],
-          g.save.history(0))
-    g.save.write()
-    check("51", "顺手写出新的 Manufactoria-Save.json", os.path.exists(fresh), fresh)
+        json.dump({"solutions": {LEVELS[0].name: "c12:7f3;c11:6f3;"},
+                   "unlocked": {LEVELS[0].name: 2}}, f)
+    g = Save(fresh)
+    check("52", "不读别人的 save.json（这关没被当成有历史）", g.history(0) == [],
+          g.history(0))
+    check("52", "也没有被那份存档的解锁进度带跑", g.unlocked[1] == 0, g.unlocked[:3])
+    check("52", "没有自己的存档就新建一个", os.path.exists(fresh), fresh)
     with open(fresh, encoding="utf-8") as f:
         data = json.load(f)
-    check("51", "落盘带 settings.max_history（老档没写就补 60）",
+    check("52", "新建的存档里写着默认上限 60",
           data.get("settings", {}).get("max_history") == 60, data.get("settings"))
-    check("51", "老 save.json 原样留着，不删用户的文件", os.path.exists(legacy), legacy)
+    check("52", "别人的 save.json 一个字节都没动",
+          json.load(open(legacy, encoding="utf-8"))["unlocked"][LEVELS[0].name] == 2, legacy)
+    os.remove(legacy)
 
     # settings 里改小 → 超出就丢最老的
     data["settings"]["max_history"] = 2
     with open(fresh, "w", encoding="utf-8") as f:
         json.dump(data, f)
-    g2 = Game(scale=1)
-    g2.save.path = fresh
-    g2.save.load()
-    check("51", "上限从存档里读出来", g2.save.max_history == 2, g2.save.max_history)
+    g2 = Save(fresh)
+    check("52", "上限从存档里读出来", g2.max_history == 2, g2.max_history)
     for code in ("c11:6f3;", "c11:7f3;", "c11:8f3;"):
-        g2.save.record_success(0, code)
-    check("51", "超上限只留最新的 2 条",
-          len(g2.save.history(0)) == 2 and g2.save.history(0)[0]["code"] == "?lvl=1&code=c11:8f3;",
-          g2.save.history(0))
+        g2.record_success(0, code)
+    check("52", "超上限只留最新的 2 条",
+          len(g2.history(0)) == 2 and g2.history(0)[0]["code"] == "?lvl=1&code=c11:8f3;",
+          g2.history(0))
 
-    # 存档写坏了的值 → 回落 60，不外抛
-    data["settings"]["max_history"] = "很多"
+    # 0 = 不设上限
+    data["settings"]["max_history"] = 0
     with open(fresh, "w", encoding="utf-8") as f:
         json.dump(data, f)
-    g3 = Game(scale=1)
-    g3.save.path = fresh
-    g3.save.load()
-    check("51", "写坏了的上限回落 60", g3.save.max_history == 60, g3.save.max_history)
+    g3 = Save(fresh)
+    check("52", "写 0 表示不设上限", g3.max_history == 0, g3.max_history)
+    gen = ["c%d:%df3;c%d:%df3;" % (1 + i % 6, 1 + i // 6 % 6, 2 + i % 6, 2 + i // 36)
+           for i in range(120)]
+    for code in gen:
+        g3.record_success(0, code)
+    left = len(g3.history(0))
+    want = len({g3.canonical(0, c) for c in gen} - {""})
+    check("52", "不设上限时条数不被砍（存下多少就留多少）",
+          left == want and left > 60, (left, want))
 
-    # 一个存档都没有 → 新建并写默认
-    for f in (legacy, fresh):
-        if os.path.exists(f):
-            os.remove(f)
-    g4 = Game(scale=1)
-    g4.save.path = fresh
-    g4.save.load()
-    check("51", "没有存档就新建一个", os.path.exists(fresh), fresh)
-    with open(fresh, encoding="utf-8") as f:
-        check("51", "新建的存档里写着默认上限 60",
-              json.load(f).get("settings", {}).get("max_history") == 60, fresh)
+    # 任意大的正整数照用（不再夹到 1000）
+    data["settings"]["max_history"] = 100000
+    with open(fresh, "w", encoding="utf-8") as f:
+        json.dump(data, f)
+    g4 = Save(fresh)
+    check("52", "大整数照用，不再夹到 1000", g4.max_history == 100000, g4.max_history)
+
+    # 负数 / 写坏 → 回落 60，不外抛
+    for bad, name in ((-5, "负数"), ("很多", "字符串")):
+        data["settings"]["max_history"] = bad
+        with open(fresh, "w", encoding="utf-8") as f:
+            json.dump(data, f)
+        gg = Save(fresh)
+        check("52", "%s上限回落 60" % name, gg.max_history == 60, gg.max_history)
+
     for f in (legacy, fresh):
         if os.path.exists(f):
             os.remove(f)
@@ -1740,7 +1747,7 @@ def main():
               bug_43_puller_arrow_colors, bug_44_save_share_strings, bug_45_edit_box,
               bug_46_winv_paste, bug_47_undo_redo, bug_48_text_clip,
               bug_49_winv_stray_char,
-              bug_50_solution_history, bug_51_save_file]
+              bug_50_solution_history, bug_52_save_file_only]
     for fn in groups:
         print("\n== %s ==" % fn.__name__)
         try:

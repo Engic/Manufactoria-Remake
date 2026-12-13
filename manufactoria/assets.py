@@ -28,7 +28,6 @@ HD_MANIFEST = os.path.join(HD_DIR, "manifest.json")
 
 
 SAVE_NAME = "Manufactoria-Save.json"      # 发布后别跟别的软件的 save.json 撞名
-LEGACY_SAVE_NAME = "save.json"            # 旧名字：找到就搬过来
 
 
 def save_path():
