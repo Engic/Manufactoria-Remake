@@ -811,6 +811,9 @@ class EditBox:
             draw.text(surf, self.placeholder[:self._per],
                       self.rect.x + self.PAD, self.rect.y + self.PAD,
                       self.size, (0x80, 0x80, 0x80))
+        if self.focused:                        # 光标也在裁剪区里画：滚出去就不许露在框外
+            cx, cy = self._caret_xy()
+            draw.rect(surf, (0, 0, 0), (int(cx), int(cy), 1, int(self._lh) - 1))
         if old_clip is not None:
             try:
                 surf.set_clip(old_clip)
@@ -819,9 +822,6 @@ class EditBox:
         if self.overflow:                       # 右侧滚动条（全游戏统一外观）
             draw.bar_draw(surf, draw.bar_track(self.rect),
                           len(self._lines), self._visible, self.scroll)
-        if self.focused:                        # 光标（图片里那根竖线）
-            cx, cy = self._caret_xy()
-            draw.rect(surf, (0, 0, 0), (int(cx), int(cy), 1, int(self._lh) - 1))
 
 class SelectField:
     """条目列表：rows 行可见 + 右侧细滚动条（跟纸带面板同款，没有上下箭头）。

@@ -2504,6 +2504,57 @@ def bug_61_scrollbar_style():
           int(code_box.scroll) == len(code_box._lines) - code_box._visible,
           (code_box.scroll, len(code_box._lines), code_box._visible))
 
+def bug_62_caret_clip():
+    """BUG-62：文字输入框滚动时，文字被裁在框里，光标却照样画在框外。
+
+    存档码框的光标是恢复裁剪之后才画的，滚到中间时光标会跑到框上方/下方甚至别的控件上。
+    现在光标也在裁剪区里画：滚出去就跟着内容一起被裁掉，滚回来又看得见。
+    """
+    g = new_game()
+    open_level(g, 0, code="c12:6f3;")
+    g.set_state(SaveLoadState(g, 0))
+    g.advance(1 / 60)
+    box = g.state.box
+    box.set_text("c11:6f3;" * 120)
+    box.focused = True
+    box.caret = len(box.text)            # 光标在最后一行
+    box.scroll = 0.0                     # 却滚回开头：那一行在框下面
+    box._clamp_scroll()
+    BG = (0x30, 0x66, 0x30)              # 底色要跟光标色（黑）分得开，才咬得住它漏出来
+    plate = pygame.Surface((320, 240))
+    plate.fill(BG)
+    box.draw(plate)
+    r = box.rect
+    outside = [plate.get_at((x, y))[:3]
+               for y in list(range(0, r.top)) + list(range(r.bottom + 1, 240))
+               for x in range(0, 320)]
+    check("62", "存档码框：滚走的光标不再画到框外",
+          all(c == BG for c in outside), outside[:3])
+
+    box.scroll_to_caret()                # 滚回光标处：框里就该看得见那根黑竖线
+    plate.fill(BG)
+    box.draw(plate)
+    cx, cy = box.caret_pos()
+    check("62", "没滚的时候光标照常画在框里（还是那根黑竖线）",
+          plate.get_at((int(cx), int(cy) + 1))[:3] == (0, 0, 0),
+          plate.get_at((int(cx), int(cy) + 1))[:3])
+
+    # 描述框：内容比框高、光标在最后一行时，也不许漏到框外
+    g.set_state(LevelEditState(g, 0))
+    g.advance(1 / 60)
+    desc = g.state.desc_field
+    desc.set_text("W" * 200)
+    desc.caret = 199
+    desc.focused = True
+    plate.fill(BG)
+    desc.draw(plate)
+    dr = desc.rect
+    out2 = [plate.get_at((x, y))[:3]
+            for y in list(range(0, dr.top)) + list(range(dr.bottom + 1, 240))
+            for x in range(0, 320)]
+    check("62", "描述框：超出一框内容的光标也裁在框里",
+          all(c == BG for c in out2), out2[:3])
+
 def main():
     groups = [bug_01_malevo_reset, bug_02_empty_toast, bug_03_timeout, bug_04_garbage_tool,
               bug_05_drag_delete, bug_06_autosave, bug_07_success_dead_zone,
@@ -2525,7 +2576,7 @@ def main():
               bug_54_editor_polish, bug_55_tape_panel_binary,
               bug_56_tape_boxes, bug_57_tape_polish,
               bug_58_arm_lines_and_drag, bug_59_editor_fields,
-              bug_60_test_list_scroll, bug_61_scrollbar_style]
+              bug_60_test_list_scroll, bug_61_scrollbar_style, bug_62_caret_clip]
     for fn in groups:
         print("\n== %s ==" % fn.__name__)
         try:
