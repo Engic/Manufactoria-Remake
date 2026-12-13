@@ -398,7 +398,7 @@ class EditBox:
     """
 
     PAD = 3
-    BAR = 4                     # 滚动条宽（逻辑像素）
+    BAR = draw.BAR_W            # 滚动条宽（全游戏统一那一条）
     SEL_COLOR = (0x60, 0x80, 0xC0, 0x70)
     TYPING_GAP = 800            # 连续打字/连删合成一步 undo 的时间窗（毫秒）
 
@@ -461,7 +461,8 @@ class EditBox:
         self._per = per
         # 行数超出可视区 → 右侧要占一条滚动条，正文宽度得让出来，重折一次
         if len(lines) > self._visible:
-            per = max(1, int((inner - self.BAR - 1) // self._cw))
+            bar = draw.bar_track(self.rect)
+            per = max(1, int((bar.x - 1 - (self.rect.x + self.PAD)) // self._cw))
             if per != self._per:
                 lines, i = [], 0
                 while i < n:
@@ -507,12 +508,9 @@ class EditBox:
         return max(a, min(a + max(0, col), b))
 
     def _bar_rects(self):
-        track = pygame.Rect(self.rect.right - self.BAR - 1, self.rect.y + 1,
-                            self.BAR, self.rect.h - 2)
-        n = max(1, len(self._lines))
-        h = max(8, int(track.h * self._visible / n))
-        top = track.y + int((track.h - h) * (self.scroll / max(1, n - self._visible)))
-        return track, pygame.Rect(track.x, top, track.w, h)
+        track = draw.bar_track(self.rect)
+        thumb, _span = draw.bar_thumb(track, len(self._lines), self._visible, self.scroll)
+        return track, thumb
 
     # ---------------------------------------------------------------- 编辑
     def set_text(self, s, keep_caret=False):
@@ -655,12 +653,14 @@ class EditBox:
             self.focused = True
             if self.overflow:
                 track, thumb = self._bar_rects()
-                if track.collidepoint(pos):
+                if track.collidepoint(pos):      # 跟纸带面板、测试列表同一套操作
                     if thumb.collidepoint(pos):
                         self._drag = "bar"
                         self._bar_grab = (pos[1] - thumb.y) / max(1, thumb.h)
-                    else:                        # 点空白 = 翻到那一页
-                        self.scroll = self._scroll_from_y(pos[1] - self._lh * self._visible / 2)
+                    else:                        # 点轨道空白 = 直接跳过去，接着还能拖
+                        self._drag = "bar"
+                        self._bar_grab = 0.5
+                        self.scroll = self._scroll_from_y(pos[1])
                         self._clamp_scroll()
                     return True
             shift = bool(getattr(e, "mod", 0) & pygame.KMOD_SHIFT)
@@ -777,10 +777,8 @@ class EditBox:
 
     def _scroll_from_y(self, y):
         track, thumb = self._bar_rects()
-        span = max(1, track.h - thumb.h)
-        t = (y - track.y) / span
-        t = 0.0 if t < 0 else (1.0 if t > 1 else t)
-        return t * max(0, len(self._lines) - self._visible)
+        span = max(0, len(self._lines) - self._visible)
+        return draw.bar_offset(y, track, thumb) * span
 
     # ---------------------------------------------------------------- 绘制
     def draw(self, surf):
@@ -818,11 +816,9 @@ class EditBox:
                 surf.set_clip(old_clip)
             except (AttributeError, pygame.error):
                 pass
-        if self.overflow:                       # 右侧滚动条
-            track, thumb = self._bar_rects()
-            draw.rect(surf, (0xE0, 0xE0, 0xE0), track)
-            draw.rect(surf, (0x80, 0x80, 0x80), track, 1)
-            draw.rect(surf, (0x58, 0x58, 0x58), thumb)
+        if self.overflow:                       # 右侧滚动条（全游戏统一外观）
+            draw.bar_draw(surf, draw.bar_track(self.rect),
+                          len(self._lines), self._visible, self.scroll)
         if self.focused:                        # 光标（图片里那根竖线）
             cx, cy = self._caret_xy()
             draw.rect(surf, (0, 0, 0), (int(cx), int(cy), 1, int(self._lh) - 1))
@@ -835,9 +831,9 @@ class SelectField:
     """
 
     PAD = 2
-    BAR = 8                       # 滚动条宽（跟纸带面板的 TAPE_BAR_W 一样）
-    TRACK_COLOR = (0x5A, 0x5A, 0x5A)
-    THUMB_COLOR = (0xC8, 0xC8, 0xC8)
+    BAR = draw.BAR_W              # 滚动条宽（全游戏统一那一条）
+    TRACK_COLOR = draw.BAR_TRACK  # 跟纸带面板同一组颜色
+    THUMB_COLOR = draw.BAR_THUMB
 
     def __init__(self, rect, rows=8):
         self.rect = pygame.Rect(rect)
@@ -882,14 +878,15 @@ class SelectField:
     def row_h(self):
         return self.inner_h / float(max(1, self.rows))
 
-    def body_rect(self):
-        """条目区：右侧一条留给滚动条，不管现在用不用的上。"""
-        return pygame.Rect(self.rect.x + self.PAD, self.rect.y + self.PAD,
-                           self.rect.w - 2 * self.PAD - self.BAR - 1, self.inner_h)
-
     def track_rect(self):
-        return pygame.Rect(self.rect.right - self.BAR - 1, self.rect.y + self.PAD,
-                           self.BAR, self.inner_h)
+        """滚动条轨道：跟纸带面板同一处（贴右 2px、上下各 1px）。"""
+        return draw.bar_track(self.rect)
+
+    def body_rect(self):
+        """条目区：右边让出滚动条那条，不管现在用不用的上。"""
+        track = self.track_rect()
+        return pygame.Rect(self.rect.x + self.PAD, self.rect.y + self.PAD,
+                           max(8, track.x - 1 - (self.rect.x + self.PAD)), self.inner_h)
 
     def row_rect(self, index):
         body = self.body_rect()
@@ -897,20 +894,13 @@ class SelectField:
         return pygame.Rect(body.x, int(round(y)), body.w, int(round(self.row_h)))
 
     def _thumb(self):
-        track = self.track_rect()
-        h = max(6, int(round(track.h * self.rows / float(max(1, len(self.items))))))
-        span = max(1, self.max_scroll)
-        y = track.y + int(round((track.h - h) * min(max(0.0, self.scroll), span) / span))
-        return pygame.Rect(track.x, y, track.w, h), span
+        return draw.bar_thumb(self.track_rect(), len(self.items), self.rows, self.scroll)
 
     def _scroll_from_y(self, y):
         """轨道上的 y -> 偏移（0 = 最上面是第一条）。"""
         track = self.track_rect()
         thumb, span = self._thumb()
-        walk = max(1, track.h - thumb.h)
-        t = (y - self._grab * thumb.h - track.y) / float(walk)
-        t = 0.0 if t < 0 else (1.0 if t > 1 else t)
-        return t * span
+        return draw.bar_offset(y, track, thumb, self._grab) * span
 
     # ---------------------------------------------------------------- 交互
     def click(self, pos):
@@ -989,11 +979,8 @@ class SelectField:
                 surf.set_clip(old)
             except (AttributeError, pygame.error):
                 pass
-        if self.max_scroll > 0:                # 装不下才有滚动条：一条细轨 + 滑块
-            track = self.track_rect()
-            draw.rect(surf, self.TRACK_COLOR, track)
-            thumb, _span = self._thumb()
-            draw.rect(surf, self.THUMB_COLOR, thumb)
+        if self.max_scroll > 0:                # 装不下才有滚动条（统一外观）
+            draw.bar_draw(surf, self.track_rect(), len(self.items), self.rows, self.scroll)
 
 
 

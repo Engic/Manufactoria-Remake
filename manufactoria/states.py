@@ -210,19 +210,13 @@ def _tape_rows(data, cols=TAPE_COLS):
 
 
 def _bar_thumb(track, total, visible, top):
-    """滑块该在哪、能走多远（span = 可滚行数）。"""
-    h = max(6, int(track.h * visible / max(1, total)))
-    span = max(1, total - visible)
-    y = track.y + int(round((track.h - h) * min(max(0, top), span) / float(span)))
-    return pygame.Rect(track.x, y, track.w, h), span
+    """滑块该在哪、能走多远（全游戏共用 draw.bar_thumb 那一套）。"""
+    return draw.bar_thumb(track, total, visible, top)
 
 
 def _scroll_bar(surf, track, total, visible, top=0):
-    """内容装不下时画一条滚动条；top 是当前最上面那一行，滑块跟着它走。"""
-    draw.rect(surf, (0x5A, 0x5A, 0x5A), track)
-    thumb, span = _bar_thumb(track, total, visible, top)
-    draw.rect(surf, (0xC8, 0xC8, 0xC8), thumb)
-    return thumb, span
+    """内容装不下时画一条滚动条（统一外观见 draw.BAR_*）。"""
+    return draw.bar_draw(surf, track, total, visible, top)
 
 
 def tape_panel_boxes(x, y, w=76, h=205, binary=False):
@@ -269,9 +263,9 @@ def tape_panel_wheel(x, y, w, h, binary, pos, dy, n):
 
 def _bar_tracks(box, tape, num):
     """两条滚动条的轨道（跟 draw_tape_panel 里画的完全同一处）。"""
-    tracks = {"tape": pygame.Rect(box.right - 2 - 6, tape.y + 1, 6, tape.h - 2)}
+    tracks = {"tape": draw.bar_track(box, tape.y + 1, tape.bottom - 1)}
     if num is not None:
-        tracks["num"] = pygame.Rect(box.right - 2 - 6, num.y + 2, 6, num.h - 4)
+        tracks["num"] = draw.bar_track(box, num.y + 2, num.bottom - 2)
     return tracks
 
 

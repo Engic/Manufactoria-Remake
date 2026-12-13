@@ -2431,6 +2431,79 @@ def bug_60_test_list_scroll():
           spec is not None and len(spec[2]) == 12,
           None if spec is None else len(spec[2]))
 
+def bug_61_scrollbar_style():
+    """BUG-61：三个地方三套滚动条——纸带面板一套、测试列表一套（宽度颜色都不一样）、
+    存档码框又是一套（4px 灰条还带白框），风格和操作都对不上。
+
+    现在全游戏只有 `draw.BAR_*` 这一套：纸带面板（编辑器 in/out 栏）、测试列表、存档码框
+    都是同宽同色的深轨 + 浅滑块，贴右 2px、上下各留 1px；滚轮、按住滑块拖、点轨道跳，三处一样。
+    """
+    from manufactoria.states import _bar_tracks, tape_panel_boxes
+
+    g = new_game()
+
+    # 1) 宽度与位置：三处的轨道同宽，都是「离框右 2px」
+    box, tape, num = tape_panel_boxes(240, 10, 76, 205, True)
+    tracks = _bar_tracks(box, tape, num)
+    tape_track = tracks["tape"]
+
+    g.set_state(LevelEditState(g, 0))
+    g.advance(1 / 60)
+    st = g.state
+    for _ in range(11):
+        click(g, st.buttons["test_plus"].centerx, st.buttons["test_plus"].centery)
+    list_track = st.list.track_rect()
+
+    open_level(g, 0, code="c12:6f3;")
+    g.set_state(SaveLoadState(g, 0))
+    g.advance(1 / 60)
+    code_box = g.state.box
+    code_box.set_text("c11:6f3;" * 120)
+    box_track = code_box._bar_rects()[0]
+
+    check("61", "三处滚动条同宽（都是 draw.BAR_W）",
+          tape_track.w == list_track.w == box_track.w == draw.BAR_W,
+          (tape_track.w, list_track.w, box_track.w, draw.BAR_W))
+    check("61", "三处滚动条都贴框右侧 2px",
+          tape_track.right == box.right - 2 and list_track.right == st.list.rect.right - 2
+          and box_track.right == code_box.rect.right - 2,
+          (tape_track.right, box.right - 2, list_track.right, st.list.rect.right - 2,
+           box_track.right, code_box.rect.right - 2))
+
+    # 2) 颜色：深轨 + 浅滑块，三处同一组色
+    def colors_of(track, total, visible, top):
+        plate = pygame.Surface((320, 240))
+        plate.fill((0, 0, 0))
+        thumb, _span = draw.bar_draw(plate, track, total, visible, top)
+        return (plate.get_at((track.x + track.w // 2, track.bottom - 1))[:3],
+                plate.get_at(thumb.center)[:3])
+
+    tape_col = colors_of(tape_track, 30, 14, 0)
+    list_col = colors_of(list_track, 12, 8, 0)
+    box_col = colors_of(box_track, len(code_box._lines), code_box._visible, 0)
+    check("61", "三处都是深轨 + 浅滑块，颜色完全一致",
+          tape_col == list_col == box_col == (draw.BAR_TRACK, draw.BAR_THUMB), 
+          (tape_col, list_col, box_col))
+
+    # 3) 操作：三处都能按住滑块拖到底
+    lst = st.list
+    ltrack = lst.track_rect()
+    lthumb, _s = lst._thumb()
+    lst.click((ltrack.centerx, lthumb.y + lthumb.h // 2))
+    lst.move((ltrack.centerx, ltrack.bottom - 1))
+    lst.release()
+    check("61", "测试列表：按住滑块拖到轨道底 = 滚到最后",
+          abs(lst.scroll - lst.max_scroll) < 0.01, (lst.scroll, lst.max_scroll))
+
+    btrack = code_box._bar_rects()[0]
+    bthumb, _s = code_box._bar_rects()
+    click(g, btrack.centerx, bthumb.y + bthumb.h // 2)
+    move(g, btrack.centerx, btrack.bottom - 1)
+    release(g, btrack.centerx, btrack.bottom - 1)
+    check("61", "存档码框：按住滑块拖到轨道底 = 滚到最后",
+          int(code_box.scroll) == len(code_box._lines) - code_box._visible,
+          (code_box.scroll, len(code_box._lines), code_box._visible))
+
 def main():
     groups = [bug_01_malevo_reset, bug_02_empty_toast, bug_03_timeout, bug_04_garbage_tool,
               bug_05_drag_delete, bug_06_autosave, bug_07_success_dead_zone,
@@ -2452,7 +2525,7 @@ def main():
               bug_54_editor_polish, bug_55_tape_panel_binary,
               bug_56_tape_boxes, bug_57_tape_polish,
               bug_58_arm_lines_and_drag, bug_59_editor_fields,
-              bug_60_test_list_scroll]
+              bug_60_test_list_scroll, bug_61_scrollbar_style]
     for fn in groups:
         print("\n== %s ==" % fn.__name__)
         try:
