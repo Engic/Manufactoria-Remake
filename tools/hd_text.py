@@ -44,7 +44,8 @@ SPECS = [
     dict(path="Backgrounds/success.png",
          parts=[dict(text="Your machine passed all tests!", box=(80, 24, 240, 44))]),
     dict(path="Backgrounds/failure.png", parts=[
-        dict(text="INPUT ROBOT", box=(10, 220, 98, 238), mode="bright",
+        # 左下角要放返回键：这行标签上移到和 OUTPUT ROBOT 同一条基线
+        dict(text="INPUT ROBOT", box=(10, 220, 98, 238), dy=-25, mode="bright",
              fg=(228, 228, 228)),
         dict(text="OUTPUT ROBOT", box=(112, 198, 214, 216), mode="bright",
              fg=(228, 228, 228)),
@@ -140,8 +141,9 @@ def fit_font(text, box_w, box_h):
 
 
 def draw_part(d, part, box):
-    X0, Y0 = box[0] * S, box[1] * S
-    X1, Y1 = (box[2] + 1) * S, (box[3] + 1) * S
+    dy = part.get("dy", 0) * S          # 允许把整行字画到别的高度（框只用来找原字）
+    X0, Y0 = box[0] * S, box[1] * S + dy
+    X1, Y1 = (box[2] + 1) * S, (box[3] + 1) * S + dy
     shrink = part.get("shrink", 1.0)
     font = fit_font(part["text"], (X1 - X0) * shrink, (Y1 - Y0) * shrink)
     fg = part.get("fg", (0, 0, 0))

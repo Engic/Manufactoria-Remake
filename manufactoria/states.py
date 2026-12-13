@@ -1333,7 +1333,7 @@ class SuccessState(State):
     def handle(self, e):
         if e.type == pygame.KEYDOWN or (e.type == pygame.MOUSEBUTTONDOWN):
             pos = self.app.mouse
-            if e.type == pygame.MOUSEBUTTONDOWN and pygame.Rect(191, 214, 20, 20).collidepoint(pos):
+            if e.type == pygame.MOUSEBUTTONDOWN and pygame.Rect(5, 215, 20, 20).collidepoint(pos):
                 self.app.set_state(entry_state(self.app))
             elif e.type == pygame.MOUSEBUTTONDOWN and pygame.Rect(107, 214, 20, 20).collidepoint(pos):
                 self.app.malevo = None
@@ -1437,7 +1437,9 @@ class FailureState(State):
     def handle(self, e):
         if e.type == pygame.MOUSEBUTTONDOWN and e.button == 1:
             pos = self.app.mouse
-            if pygame.Rect(107, 219, 20, 20).collidepoint(pos):
+            if pygame.Rect(5, 215, 20, 20).collidepoint(pos):
+                self.app.set_state(BuildState(self.app, self.index))
+            elif pygame.Rect(107, 219, 20, 20).collidepoint(pos):
                 self.app.set_state(BuildState(self.app, self.index))
             elif self.app.save.is_beaten(1) and pygame.Rect(191, 219, 20, 20).collidepoint(pos):
                 self.app.malevo = None
@@ -1490,8 +1492,11 @@ class FailureState(State):
             draw.centered(surf, self.right_label(), 262, 120, 16, mint)
         # 原版 FailureState：StateTransitionButton(107, 219) Retry、(191, 219) Re-run
         surf.blit(assets.ui("retry.png"), (107, 219))
+        surf.blit(assets.ui("back.png"), (5, 215))
         target = None
-        if pygame.Rect(107, 219, 20, 20).collidepoint(self.app.mouse):
+        if pygame.Rect(5, 215, 20, 20).collidepoint(self.app.mouse):
+            target = _Desc("Back!", "Back to the machine! (ESC!)")
+        elif pygame.Rect(107, 219, 20, 20).collidepoint(self.app.mouse):
             target = _Desc("Retry!", "Retry the level! Fix your mistakes! Win!")
         if self.app.save.is_beaten(1):
             surf.blit(assets.ui("run.png"), (191, 219))

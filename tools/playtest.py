@@ -323,7 +323,7 @@ def play_endbuttons(game):
         wait_for(game, RunState, 20)
         key(game, pygame.K_ESCAPE)
     game.set_state(SuccessState(game, 0))
-    click(game, 201, 224)
+    click(game, 15, 225)                    # 左下角返回 (5,215)
     if not isinstance(game.state, MenuState):
         bug("成功页点 Back 没回主菜单", type(game.state).__name__)
     else:
@@ -967,6 +967,17 @@ def play_fail_buttons(game):
             ok("失败界面按 Enter = Retry")
         else:
             bug("失败界面按 Enter 没回盘面", type(game.state).__name__)
+    # 左下角返回键 (5,215) 要真能点
+    game.open_level(0, code="c12:6f3;c12:8f3;")
+    game.malevo = None
+    key(game, pygame.K_r)
+    wait_for(game, FailureState, 60)
+    if isinstance(game.state, FailureState):
+        click(game, 15, 225)                # 返回 (5,215)
+        if isinstance(game.state, BuildState):
+            ok("失败页左下角返回键回盘面")
+        else:
+            bug("失败页左下角返回键点不动", type(game.state).__name__)
 
 
 def play_fail_labels(game):
