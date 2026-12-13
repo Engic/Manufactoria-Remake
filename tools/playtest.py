@@ -1317,19 +1317,26 @@ def play_save_load(game):
     else:
         bug("居然跳进了没解锁的关", (type(game.state).__name__, game.toast))
 
-    # OVERWRITE 关掉：已通关的关不覆盖旧 solution
+    # 每关存历史：载入别人的码就成了这一关「最新那一版」（尚未通过），老解留在下面
     game.save.unlocked[0] = 2
-    game.save.solutions[LEVELS[0].name] = "c12:6f3;"
+    game.save.solutions[LEVELS[0].name] = [{"code": "c12:6f3;", "ok": True}]
     game.open_level(0, code="c12:6f3;")
     click(game, 63, 122)
-    game.state.overwrite = False
-    game.state.text = "c12:6f3;c12:7f3;"
+    game.state.text = "c11:6f3;"
     game.state.load_from()
     from manufactoria import share
-    if share.code_of(game.save.solution(0)) != "c12:6f3;":
-        bug("OVERWRITE 关着还是把旧 solution 覆盖了", game.save.solution(0))
+    hist = game.save.history(0)
+    if not hist or hist[0]["code"] != "c11:6f3;" or hist[0]["ok"]:
+        bug("载入的码没成为最新那一版（尚未通过）", hist)
+    elif not (len(hist) > 1 and hist[1] == {"code": "c12:6f3;", "ok": True}):
+        bug("老的成功机器没留在历史里", hist)
     else:
-        ok("OVERWRITE 关着时旧 solution 保住了")
+        ok("载入的码是最新一版，老解留在历史里")
+    game.open_level(0)
+    if share.code_of(game.save.solution(0)) != "c11:6f3;":
+        bug("再进这一关没装上最新那一版", game.save.solution(0))
+    else:
+        ok("再进这一关装上的是最新那一版")
 
     # 点 Load 按钮也能载（不是只有回车）；按钮挪到返回按钮右边了
     game.open_level(0, code="")

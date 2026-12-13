@@ -116,6 +116,9 @@ def main():
         pump(game, 1 / 60)
     check("过关进入成功界面", isinstance(game.state, SuccessState), type(game.state).__name__)
     check("第 1 关记为已通关", game.save.unlocked[0] == 2, game.save.unlocked[0])
+    hist = game.save.history(0)        # 通关的那一版立刻就是「最新 + 通过」
+    check("过关的这一版立刻存成最新并标成功",
+          bool(hist) and hist[0]["ok"] and hist[0]["code"] == game.board.dump(), hist[:1])
     check("第 2 关解锁", game.save.unlocked[1] >= 1, game.save.unlocked[1])
 
     # 6. 失败：断路（只有一节带子）

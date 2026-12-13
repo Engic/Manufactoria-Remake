@@ -1168,8 +1168,9 @@ def bug_44_save_share_strings():
     import json
     with open(TMP, encoding="utf-8") as f:
         disk = json.load(f)["solutions"]
-    check("44", "落盘的 save.json 也是分享串",
-          disk.get(LEVELS[2].name) == want, disk.get(LEVELS[2].name))
+    entry = (disk.get(LEVELS[2].name) or [{}])[0]
+    check("44", "落盘的 save.json 里存的是机器码（按关名分组的历史，最新在前）",
+          entry.get("code") == "c11:6f3;c12:7f3;" and entry.get("ok") is False, entry)
 
     # 老存档：裸码要能读、能补成新形状（不丢码）
     legacy = os.path.join(os.path.dirname(TMP), "_regress_legacy.json")
@@ -1192,10 +1193,9 @@ def bug_44_save_share_strings():
     oldc = Game(scale=1)
     oldc.save.path = legacy2
     oldc.save.load()
-    check("44", "老存档里自定义关的裸码也补成分享串（认得自定义槽）",
-          oldc.save.solutions.get("My Level") ==
-          "?lvl=%d&code=c11:6f3;" % (levels.CUSTOM_OFFSET + 1),
-          oldc.save.solutions.get("My Level"))
+    hist = oldc.save.solutions.get("My Level")
+    check("44", "老存档里自定义关的裸码也认得自定义槽（补成一条通过的机器码）",
+          hist == [{"code": "c11:6f3;", "ok": True}], hist)
     os.remove(legacy2)
 
     # 真正的路径：重开游戏 → 主菜单 → Load a level! → 粘这关的串 → 进第 3 关
@@ -1242,16 +1242,12 @@ def bug_45_edit_box():
         st.load_btn.x > st.back.x and st.load_btn.y == st.back.y
         and st.load_btn.h == st.back.h
         and st.load_btn.x < st.back.right + 8), (st.back, st.load_btn))
-    check("45", "IMPORTANT 文字在底部两颗按钮上方", st.important_y + 3 * 9 < st.back.y,
-          (st.important_y, st.back.y))
-    check("45", "OVERWRITE 开关紧贴 IMPORTANT 那段的右侧（两者是一回事）",
-          st.dial.x >= 5 + st.important_w + 4 and st.dial.right <= 315,
-          (st.dial, st.important_w))
-    check("45", "开关和 IMPORTANT 摆在同一横带里，不上下错开",
-          st.important_y - 4 <= st.dial.y and st.dial.bottom <= st.important_y + 40,
-          (st.dial.y, st.dial.bottom, st.important_y))
-    check("45", "IMPORTANT 往按钮方向压下来，不在底下留一片空",
-          0 < st.back.y - (st.important_y + 33) <= 14, (st.important_y + 33, st.back.y))
+    # v1.5.10 起没有 OVERWRITE 开关了（每关存历史，布局相同就只是提到最新），
+    # 这几条改成钉住「旧控件真的拆掉了」，免得哪天又从别处长回来
+    check("45", "OVERWRITE 开关与 IMPORTANT 那段已经拆掉",
+          not hasattr(st, "overwrite") and not hasattr(st, "dial")
+          and not hasattr(st, "important_y"), [hasattr(st, a) for a in
+                                               ("overwrite", "dial", "important_y")])
 
     # 点框只放光标，不复制、不全选
     st.text = "?lvl=1&code=c12:6f3;c12:7f3;"
@@ -1406,6 +1402,114 @@ def bug_46_winv_paste():
           and not hasattr(widgets.EditBox, "history_open"), "still there")
 
 
+def bug_50_solution_history():
+    """BUG-50：每关只留一条 solution——载入别人的码就把自己通了关的解顶掉。
+
+    现在一关存一条历史（最新在前，只有最前那条可能还没通关）：
+    - 盘面一动、布局变了，就立刻多一条「尚未通过」，原来最新那条（通了关的）下移一位；
+    - 再动只替换那条「尚未通过」，不会攒一堆没通过的，也做到了「随时可弃」；
+    - 跑通了立刻提到最前标成通过；跟全部老串比，同一布局只留一条；
+    - 串化次序不同、布局相同的串算同一条（统一按 Board.dump() 的标准次序存）；
+    - 退出这一关（回主菜单 / 关程序）时才跟老串比：相同的把老串提上来，不重复存。
+    """
+    g = new_game()
+    g.save.unlocked[0] = 2
+    name = LEVELS[0].name
+
+    def hist():
+        return g.save.history(0)
+
+    check("50", "新关没有历史", hist() == [], hist())
+
+    g.save.record_success(0, "c12:6f3;")
+    check("50", "跑通了立刻存一条、标成通过",
+          hist() == [{"code": "c12:6f3;", "ok": True}], hist())
+
+    g.save.save_solution(0, "c11:6f3;")
+    check("50", "盘面一改，最新多一条「尚未通过」，老的成功串下移一位",
+          hist() == [{"code": "c11:6f3;", "ok": False},
+                     {"code": "c12:6f3;", "ok": True}], hist())
+
+    g.save.save_solution(0, "c11:7f3;")
+    check("50", "再改只就地替换那条未通过的，不攒一堆半成品",
+          len(hist()) == 2 and hist()[0] == {"code": "c11:7f3;", "ok": False}, hist())
+    check("50", "布局没变时不重复写",
+          g.save.save_solution(0, "c11:7f3;") is False and len(hist()) == 2, hist())
+    check("50", "老的成功串一直是打通的标记",
+          all(e["ok"] for e in hist()[1:]), hist())
+
+    g.save.record_success(0, "c11:7f3;")
+    check("50", "这一版跑通了就提到最前标成功，未通过标记消失",
+          hist() == [{"code": "c11:7f3;", "ok": True},
+                     {"code": "c12:6f3;", "ok": True}], hist())
+
+    g.save.record_success(0, "c12:6f3;")
+    check("50", "又跑通一条老布局：把它提上来，不重复存",
+          hist() == [{"code": "c12:6f3;", "ok": True},
+                     {"code": "c11:7f3;", "ok": True}], hist())
+
+    # 串化次序不同、布局相同 = 同一台机器
+    g.save.save_solution(0, "c12:7f3;c11:6f3;")
+    g.save.record_success(0, "c11:6f3;c12:7f3;")
+    check("50", "元件串化次序不同但布局相同，只算一条（统一成标准次序）",
+          [e["code"] for e in hist() if e["code"].startswith("c11:6f3;c12:7f3")] ==
+          ["c11:6f3;c12:7f3;"], hist())
+    check("50", "存进去的串一律是标准次序（先按 y 再按 x）",
+          g.save.canonical(0, "c12:7f3;c11:6f3;") == "c11:6f3;c12:7f3;",
+          g.save.canonical(0, "c12:7f3;c11:6f3;"))
+
+    # 退出时才比对：没通过的这版跟某条老的成功串相同 → 把老串提上来
+    g.save.solutions[name] = [{"code": "c12:6f3;", "ok": False},
+                              {"code": "c11:6f3;", "ok": True},
+                              {"code": "c12:6f3;", "ok": True},
+                              {"code": "c14:6f3;", "ok": True}]
+    check("50", "退出时发现跟老串相同，就把老串提到最新、标成功（副本删掉）",
+          g.save.settle(0) and hist() == [{"code": "c12:6f3;", "ok": True},
+                                          {"code": "c11:6f3;", "ok": True},
+                                          {"code": "c14:6f3;", "ok": True}], hist())
+    g.save.solutions[name] = [{"code": "c14:6f3;", "ok": False},
+                              {"code": "c11:6f3;", "ok": True}]
+    check("50", "退出时没有相同的旧串，就留着当「尚未通过」",
+          g.save.settle(0) is False and hist()[0] == {"code": "c14:6f3;", "ok": False},
+          hist())
+
+    # 界面里走一遍：改一格 → 历史里立刻多一条未通过的 → 回主菜单 → 再进来载的是这一版
+    g2 = new_game()
+    g2.save.unlocked[0] = 2
+    g2.save.record_success(0, "c12:6f3;")
+    open_level(g2, 0)
+    check("50", "进关载的是最新那一版", share.code_of(g2.save.solution(0)) == "c12:6f3;",
+          g2.save.solution(0))
+    g2.state.board.put(11, 6, Belt(RIGHT))
+    g2.state.maybe_commit()
+    check("50", "界面里动一下，历史里立刻多一条未通过的",
+          [e["ok"] for e in g2.save.history(0)] == [False, True], g2.save.history(0))
+    g2.state.on_button(g2.state.menu_btn)        # 回主菜单：这里才做去重
+    check("50", "回主菜单后历史留下来了", len(g2.save.history(0)) == 2,
+          g2.save.history(0))
+    g2.open_level(0)
+    check("50", "再进这一关，装上的是刚才改过的那一版",
+          g2.board.parts_used() == 2, g2.board.parts_used())
+
+    # 空盘面不算一台机器
+    g3 = new_game()
+    g3.save.save_solution(0, "")
+    check("50", "空盘面不进历史", g3.save.history(0) == [], g3.save.history(0))
+
+    # 老存档（一关一条字符串）迁移成一条历史
+    import json
+    legacy = os.path.join(os.path.dirname(TMP), "_regress_hist.json")
+    with open(legacy, "w", encoding="utf-8") as f:
+        json.dump({"solutions": {LEVELS[0].name: "c12:7f3;c11:6f3;"}}, f)
+    old = Game(scale=1)
+    old.save.path = legacy
+    old.save.load()
+    check("50", "老存档读进来就有序、标成通过、按标准次序重排",
+          old.save.history(0) == [{"code": "c11:6f3;c12:7f3;", "ok": True}],
+          old.save.history(0))
+    os.remove(legacy)
+
+
 def bug_49_winv_stray_char():
     """BUG-49：接住 Win+V 之后，框里还会多出一个字母 v（真窗口里量出来的）。
 
@@ -1557,7 +1661,8 @@ def main():
               bug_40_undo_roundtrip, bug_41_symbol_sparks, bug_42_spark_anchor,
               bug_43_puller_arrow_colors, bug_44_save_share_strings, bug_45_edit_box,
               bug_46_winv_paste, bug_47_undo_redo, bug_48_text_clip,
-              bug_49_winv_stray_char]
+              bug_49_winv_stray_char,
+              bug_50_solution_history]
     for fn in groups:
         print("\n== %s ==" % fn.__name__)
         try:

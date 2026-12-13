@@ -332,14 +332,18 @@ class Game:
         if type(self.state).__name__ in ("RunState", "MalevolenceState"):
             audio.stop_loop()
         old = getattr(self, "state", None)
+        upto = type(state).__name__ in ("MenuState", "LevelSelectState")
         if type(old).__name__ == "BuildState" and getattr(old, "index", None) is not None:
-            # 离开盘面前存机器（原版 autosave）：按 Esc 回主菜单也不会丢
+            # 离开盘面前存机器（原版 autosave）：按 Esc 回主菜单也不会丢。
+            # 存的是「尚未通过」的最新一条；真正比对老串、去重、提升，留到回主菜单时做。
             try:                                  # 选出整组转过还没落盘的，先收/退
                 old.settle_selection()
             except Exception:                     # noqa: BLE001
                 pass
             try:
                 self.save.save_solution(old.index, old.board.dump())
+                if upto:
+                    self.save.settle(old.index)
             except Exception:                     # noqa: BLE001
                 pass
         self.state = state
@@ -453,11 +457,26 @@ class Game:
             pygame.display.flip()
 
     def run(self):
-        while self.running:
-            self.handle_events()
-            self.update()
-            self.draw()
-        pygame.quit()
+        try:
+            while self.running:
+                self.handle_events()
+                self.update()
+                self.draw()
+        finally:
+            self.settle_exit()                  # 关程序也要把最新那条跟老串对一次
+            pygame.quit()
+
+    def settle_exit(self):
+        """退出程序时收尾：正在盘面上就先把机器存成「尚未通过」，再跟历史比一次。"""
+        st = getattr(self, "state", None)
+        idx = getattr(st, "index", None)
+        if type(st).__name__ != "BuildState" or idx is None:
+            return
+        try:
+            self.save.save_solution(idx, self.board.dump())
+            self.save.settle(idx)
+        except Exception:                       # noqa: BLE001
+            pass
 
     def shot(self, path):
         """无头渲染一帧存图，供测试/对比用。"""
