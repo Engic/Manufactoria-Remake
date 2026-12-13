@@ -27,7 +27,7 @@
 | --- | --- | --- | --- |
 | 语义/数据 | `tools/selftest.py` | 31 关表、元件语义 14 项、8191 条串端到端、MALEVOLENCE 空串安全 | 不碰界面的纯逻辑、关卡数据 |
 | 界面联动 | `tools/uitest.py` | 48 项：菜单→建造→放件→跑→成败→帮助→序章→书架→编辑器→判定表→序列化 | 合成鼠标/键盘事件能走完的界面链路 |
-| 历史 bug 回归 | `tools/regress.py` | 36 组 `BUG-nn`，每组一个 `check`，编号与第五节登记表一一对应 | **出过的每一个 bug**，默认落这里 |
+| 历史 bug 回归 | `tools/regress.py` | 38 组 `BUG-nn`，每组一个 `check`，编号与第五节登记表一一对应 | **出过的每一个 bug**，默认落这里 |
 | 实操 | `tools/playtest.py` | 13 个真人脚本场景 + 3000 次乱点 | 只有「像人一样连着点」才会暴露的崩法 |
 
 约定：新 bug 的用例一律先写进 `tools/regress.py`（编号顺延，函数名 `bug_nn_英文短语`），
@@ -121,6 +121,8 @@ Windows 下 `Bash` 工具不可用，多行 Python 用 `-c @'...'@` here-string�
 | BUG-35 | 定稿元件停在 `shots/design/` 没进过 `hdpack`（游戏里仍是 1 倍放大） | `regress::bug_35_hdpack_components`（14 张的 f / 帧条尺寸 / 逻辑尺寸） |
 | BUG-36 | 五个鼠标形象的切换时机（原版 `updateCursor` + `SelectTool`） | `regress::bug_36_cursor_states`（含 `game.draw()` 真把光标贴到鼠标点上） |
 | BUG-37 | 光标热点必须落在实体像素上，手型热点在指尖 | `regress::bug_37_cursor_hotspots` |
+| BUG-38 | 选择工具点不掉：默认就在选择态、再点还是它，盘面永远可点（原版 `SelectTool` 是可 deselect 的） | `regress::bug_38_select_toggle`（toggle 进出空手态、空手态点盘面不选不改、光标与提示、数字 2、悬停气泡仍在）+ `playtest::play_tool_toggle` |
+| BUG-39 | 工具盘选择格跟别的格不是一个样子：激活态底板只有 1 像素黑框（别的格 2 像素），16x16 选中框图标用 `+2` 硬偏移、原图本身还偏左上 | `regress::bug_39_palette_boxes`（两张底板 8 倍进包、黑框等粗、图标居中且不贴边、两种状态下左右/上下边距相等） |
 | E-ICON | `minus.png` 连竖线一起画、图标"好不好看" | 归入 E3（纯视觉审美，靠 `tools/design_*.py` 的参数与 `shots/design/` 对照图守） |
 
 ### 5.4 已知的薄弱点（下一步补）

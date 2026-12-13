@@ -150,6 +150,19 @@ def _unpack(src):
     return src, 1.0, w, h
 
 
+def blit_center(surf, art, rect):
+    """把图摆在 rect（逻辑矩形）正中。
+
+    偏移量按设备像素取整，所以 19x19 的格子里放 16x16 的图时，3 倍下左右各
+    留 4 像素、6 倍下各留 9 像素——不会因为 1.5 个逻辑像素的四舍五入偏到一边。
+    """
+    _raw, _f, lw, lh = _unpack(art)
+    k = float(getattr(surf, "k", 1.0))
+    dx = ((rect[2] - lw) * k) // 2 / k
+    dy = ((rect[3] - lh) * k) // 2 / k
+    return surf.blit(art, (rect[0] + dx, rect[1] + dy))
+
+
 def rect(surf, color, r, width=0):
     """pygame.draw.rect 的逻辑坐标版。"""
     if not isinstance(surf, Canvas):

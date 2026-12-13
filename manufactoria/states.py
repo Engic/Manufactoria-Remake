@@ -376,6 +376,10 @@ def entry_state(app):
 
 # ---------------------------------------------------------------- 建造
 
+# 空手态：选择工具再点一次就进入这个状态——盘面不接任何动作，只剩悬停气泡。
+# 不能用 None（那是垃圾工具的删除模式），所以给它一个独立的字符串哨兵。
+NO_TOOL = "none"
+
 PALETTE = [
     # (x, y, 元件类, 快捷键数字, 需要的工具档)
     (2, 4, GreenPusher, 7, COLOR),
@@ -542,6 +546,8 @@ class BuildState(State):
         """
         if self.drag or self.sel_carry is not None:
             return "clench"
+        if self.tool == NO_TOOL:              # 空手态：只有普通箭头，点盘面没反应
+            return "point"
         cell = self.cell_at(self.app.mouse)
         occ = self.board.get(*cell) if cell else None
         solid = occ is not None and not isinstance(occ, (Source, Destination))
@@ -557,6 +563,24 @@ class BuildState(State):
             return "point"
         return "clench" if cell else "point"
 
+    def hint_text(self):
+        """底部那行提示（原版 toolText）。"""
+        if self.tool is None:
+            return "Click or drag to delete components!"
+        if self.tool == NO_TOOL:
+            return "No tool in hand — click a tool on the left!"
+        if self.tool == "select":
+            if self.sel_carry is not None or len(self.sel) > 1:
+                return "Q/E = turn the whole group; space flips; drag to move!"
+            if self.sel:
+                return "Drag to move; W/A/S/D = face, space flips!"
+            return "Click a component, or drag a box over several! Ctrl = add/remove"
+        if self.tool is Belt:
+            return "Click or drag to place; shift-click to bridge!"
+        if self.tool in (BlueRedPuller, GreenYellowPuller):
+            return "Click to place; space to flip!"
+        return "Click to place!"
+
     def select_tool(self, cls):
         if self.tool is cls and cls != "select":
             self.tool = self.idle_tool()      # 再点一次 = 放下手里的件，回选择模式
@@ -566,10 +590,14 @@ class BuildState(State):
         self.tool = cls
 
     def pick_tool(self, cls):
-        """工具格点选。select 是选中工具，garbage 是「进删除模式」。"""
+        """工具格点选。select 是选中工具，garbage 是「进删除模式」。
+
+        选择工具是 toggle：默认就在选择态，再点一次回到空手态（NO_TOOL），
+        盘面点不动、只剩悬停气泡；再点一次又回到选择态。
+        """
         if cls == "select":
             self.settle_selection()
-            self.tool = "select"              # 已经是它就是它，不再 toggle 成删除模式
+            self.tool = NO_TOOL if self.tool == "select" else "select"
         elif cls == "garbage":
             self.settle_selection()
             self.tool = None                  # 原版 GarbageButton
@@ -760,7 +788,7 @@ class BuildState(State):
         """手上的件翻转（原版 BuildButton.flip）：分支器切镜像，其他件反向。"""
         if self.tool in (BlueRedPuller, GreenYellowPuller):
             self.flip = not self.flip
-        elif self.tool is not None and self.tool != "select":
+        elif self.tool is not None and self.tool not in ("select", NO_TOOL):
             self.facing = (self.facing + 2) % 4
 
     # ---- 选中元件的旋转/翻转（对整个选区生效）----
@@ -800,7 +828,7 @@ class BuildState(State):
                     p.facing = (p.facing + delta) % 4
 
     def rotate(self, delta):
-        if self.tool is not None and self.tool != "select":
+        if self.tool is not None and self.tool not in ("select", NO_TOOL):
             # 原版 BuildState.UIClick → selectedButton.rotateCW()/rotateCCW()：
             # 手里拿的件也能用右侧箭头按钮转
             self.facing = (self.facing + delta) % 4
@@ -907,9 +935,14 @@ class BuildState(State):
                         self.pick_tool(cls)
                     return
             cell = self.cell_at(pos)
+            if self.tool == NO_TOOL:
+                # 空手态：盘面不接任何动作（元件、选区都不碰），悬停气泡照常
+                self.drag = None
+                self.dragging = False
+                return
             if cell is None:
                 # 点到盘面外面：手里拿着件就放下（回选择模式），选着东西就取消选择
-                if self.tool not in (None, "select"):
+                if self.tool not in (None, "select", NO_TOOL):
                     self.tool = self.idle_tool()
                 self.settle_selection()           # 整组转过还没落盘的，先收/退
                 self.drag = None
@@ -1210,7 +1243,8 @@ class BuildState(State):
         # 选择工具（一直都有）/ 垃圾（垃圾就是删除模式，所以 tool=None 时它才是选中的那格）
         surf.blit(assets.ui("selection_box.png" if self.tool == "select" else "nonselection_box.png"),
                   (29, 76))
-        surf.blit(assets.ui("select_icon.png"), (31, 78))
+        # 16x16 的图标放进 19x19 的格子：按设备像素居中，别靠 +2 那种硬偏移
+        draw.blit_center(surf, assets.ui("select_icon.png"), (29, 76, 19, 19))
         self.keycap(surf, 29, 76, 2, True)
 
         surf.blit(assets.ui("selection_box.png" if self.tool is None else "nonselection_box.png"),
@@ -1233,29 +1267,14 @@ class BuildState(State):
         draw.text_block_fit(surf, self.level.desc, 3, 136, 70, 212, 9, 6)
 
         # 底部提示（原版 toolText）
-        if self.tool is None:
-            hint = "Click or drag to delete components!"
-        elif self.tool == "select":
-            if self.sel_carry is not None or len(self.sel) > 1:
-                hint = "Q/E = turn the whole group; space flips; drag to move!"
-            elif self.sel:
-                hint = "Drag to move; W/A/S/D = face, space flips!"
-            else:
-                hint = "Click a component, or drag a box over several! Ctrl = add/remove"
-        elif self.tool is Belt:
-            hint = "Click or drag to place; shift-click to bridge!"
-        elif self.tool in (BlueRedPuller, GreenYellowPuller):
-            hint = "Click to place; space to flip!"
-        else:
-            hint = "Click to place!"
-        draw.centered(surf, hint, 200, 225)
+        draw.centered(surf, self.hint_text(), 200, 225)
 
         if self.app.toast:
             draw.centered(surf, self.app.toast, 200, 210, 8, (0x20, 0x40, 0x90))
 
         # 手里的件挂在鼠标上（原版 activateComponent：FlxG.mouse.cursor = component），
         # 这样按 W/A/S/D 能立刻看见朝向变了
-        held = self.tool is not None and self.tool != "select"
+        held = self.tool is not None and self.tool not in ("select", NO_TOOL)
         if held:
             hc = self.cell_at(mouse)
             if hc is not None and not isinstance(self.board.get(*hc), (Source, Destination)):

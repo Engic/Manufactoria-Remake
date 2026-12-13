@@ -129,6 +129,7 @@ tools/regress.py        历史 bug 回归（每个出过的 bug 一条，编号�
 tools/run_tests.py      四套一键跑
 tools/hd_build.py       把 hd/ 各批高清素材镜像成 hdpack/
 tools/hd_merge_design.py 把 shots/design/ 的设计稿拼成原版帧排布送进 hd/gen/
+tools/hd_palette.py     工具盘底板与选中框图标（8 倍重画，等粗黑框 + 居中图标）
 tools/shots.py          生成流程截图
 shots/                  截图（design/ 是元件与光标的设计稿）
 ```
@@ -139,7 +140,7 @@ shots/                  截图（design/ 是元件与光标的设计稿）
 .\.venv\Scripts\python.exe tools\run_tests.py   # 四套全跑（改完代码必须跑这个）
 .\.venv\Scripts\python.exe tools\selftest.py    # 31 关表 / 元件语义 14 项 / 8191 条串端到端
 .\.venv\Scripts\python.exe tools\uitest.py      # 48 项界面联动（菜单→建造→放件→跑→成败→帮助→编辑器）
-.\.venv\Scripts\python.exe tools\regress.py     # 36 组历史 bug 回归（BUG-01…BUG-37）
+.\.venv\Scripts\python.exe tools\regress.py     # 38 组历史 bug 回归（BUG-01…BUG-39）
 .\.venv\Scripts\python.exe tools\shots.py       # 重新出 7 张流程截图
 ```
 
@@ -280,7 +281,20 @@ API，而且原版是 Flash Player 时代的 AS3，这条路比读源码更不�
 
 ## 版本管理
 
-当前版本：**`v1.5.0-qcartoon` 元素材节点** —— 盘面上那批定稿的元件与鼠标形象正式并入。
+当前版本：**`v1.5.1-qcartoon` 工具盘收尾** —— 选择格与别的格统一，选择工具可切空手态。
+
+两处改动：
+
+- **工具盘「选择」格统一**：激活态底板 `selection_box` 原图只有 1 像素黑框，别的格
+  (`nonselection_box`) 是 2 像素，所以默认那一格看着"边框更窄"。现在两张底板都由
+  `tools/hd_palette.py` 按 8 倍重画，黑框都是 2 逻辑像素，只靠底色区分（白 = 该工具选中）。
+  16x16 的选中框图标也重画了（原图偏左上），位置改用 `draw.blit_center()` 按设备像素居中，
+  3 倍下左右各留 4 像素、6 倍下各留 9 像素，不会再偏到一边。
+- **选择工具可 toggle 成空手态**：默认仍在选择态，再点一次（或再按 `2`）进入空手态
+  `NO_TOOL`——盘面左键完全不接（不选、不放、不删），只剩悬停气泡；再点一次回到选择态。
+  垃圾工具（`tool=None`）仍是唯一的删除模式。底部提示、光标（普通箭头）都跟着换。
+
+上一节点 `v1.5.0-qcartoon` 是元素材节点：盘面上那批定稿的元件与鼠标形象正式并入。
 
 本节点美化了这些图标（全部 512px，`f = 512/15 ≈ 34.13333`，与原版 15px 格同倍率）：
 
@@ -344,6 +358,7 @@ API，而且原版是 Flash Player 时代的 AS3，这条路比读源码更不�
 | `v1.4.0-qcartoon` | **次版本节点（封版，代码与 `v1.3.28` 一致）**：`v1.3` 这条 Q 版卡通风的连续美化到此结束，之后开 `1.4` 系列专做**盘面元件与鼠标光标**的高清化。此版不含新素材，只为给下一批资源一个干净的对照基线；按发布流程，`exe` 在 `1.4` 系列里重新打一次 |
 | `v1.4.1-qcartoon` | **自动测试策略落地**：新增 `TESTING.md`（三条硬规则 + bug→用例登记表 + 例外清单）、`tools/regress.py`（33 组历史 bug 回归）、`tools/run_tests.py`（一键四套）；修 `parse_share_string` 不认不带 `?`/`&` 的 `code=` 串（BUG-32） |
 | `v1.5.0-qcartoon` | **次版本节点（元素材并入）**：传送带 4 向×5 帧、写入器 4 色、分支器 4 张、出入口（8/6 帧）、5 个鼠标形象全部 512px 并入 `hdpack`；新增 `manufactoria/cursors.py`（系统箭头藏掉、自己画、热点在指尖）与 `tools/hd_merge_design.py`；`regress` 加 BUG-35/36/37 |
+| `v1.5.1-qcartoon` | **工具盘收尾**：两张底板统一 2 像素黑框（`tools/hd_palette.py`，8 倍重画），选中框图标重画并改用 `draw.blit_center()` 真居中（BUG-39）；选择工具可 toggle 成空手态 `NO_TOOL`——盘面左键不接、只剩悬停气泡，再点回来（BUG-38） |
 
 - 仓库在 2026-12-13 初始化，`v1.0.0-original` 是"美化前"的完整基线。
 - `v1.1.0-hd` 换掉的东西：主菜单 5 个按钮图标、10 个 AI 重绘机器人、10 张书架签条、

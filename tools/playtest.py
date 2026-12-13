@@ -753,16 +753,23 @@ def play_select_move(game):
 
 
 def play_tool_toggle(game):
-    print("\n--- 工具切换不再掉进删除模式 / 本关没有的元件藏起来 ---")
+    print("\n--- 工具切换不再掉进删除模式 / 选择工具能切空手 / 本关没有的元件藏起来 ---")
     game.save.unlocked[0] = 2
     game.save.unlocked[1] = 2
     game.open_level(9, code="")
     game.state.tool = "select"
-    click(game, 38, 85)                     # 再点一次选择工具
-    if game.state.tool != "select":
+    click(game, 38, 85)                     # 再点一次选择工具 = 空手态（绝不是删除模式）
+    if game.state.tool == "select":
+        bug("再点选择工具没进空手态", game.state.tool)
+    elif game.state.tool is None:
         bug("再点选择工具掉进了删除模式", game.state.tool)
     else:
-        ok("再点选择工具仍是选择模式")
+        ok("再点选择工具进空手态", game.state.tool)
+    click(game, 38, 85)                     # 再点一次回到选择态
+    if game.state.tool != "select":
+        bug("再点一次没回到选择态", game.state.tool)
+    else:
+        ok("再点一次回到选择态")
     game.state.tool = None
     key(game, pygame.K_1)                   # 拿起带子
     key(game, pygame.K_1)                   # 再按一次

@@ -409,6 +409,11 @@
 20,
 20
 ],
+"UI/nonselection_box.png": [
+8.0,
+19,
+19
+],
 "UI/open_hand.png": [
 36.55556,
 9,
@@ -488,6 +493,11 @@
 8.0,
 16,
 16
+],
+"UI/selection_box.png": [
+8.0,
+19,
+19
 ],
 "UI/slider.png": [
 8.0,

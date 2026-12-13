@@ -747,6 +747,147 @@ def bug_37_cursor_hotspots():
         for n in CURSOR_SLOTS), CURSOR_SLOTS)
 
 
+def bug_38_select_toggle():
+    """BUG-38：选择工具点不掉——默认就在选择态，再点一次还是它，盘面永远可点。
+
+    现在：再点一次进空手态（NO_TOOL），盘面左键完全不接，悬停气泡照常；再点回来。
+    """
+    from manufactoria.states import NO_TOOL
+
+    g = new_game()
+    b = open_level(g, 0)
+    b.board.put(12, 6, Belt(DOWN))
+    b.board.put(12, 7, Belt(DOWN))
+    check("38", "开局就是选择态", b.tool == "select", b.tool)
+
+    click(g, 38, 85)                                   # 选择格 (29,76) 19x19 的中心
+    check("38", "再点一次进空手态", b.tool == NO_TOOL, b.tool)
+
+    before = dict(b.board.cells)
+    click(g, *center((12, 6)))
+    release(g, *center((12, 6)))
+    click(g, *center((12, 8)))
+    release(g, *center((12, 8)))
+    check("38", "空手态点盘面不选也不改盘面",
+          dict(b.board.cells) == before and not b.sel, (len(b.board.cells), b.sel))
+    check("38", "空手态光标是普通箭头", b.cursor_name() == "point", b.cursor_name())
+    check("38", "空手态提示文案换了",
+          b.hint_text().startswith("No tool"), b.hint_text())
+
+    click(g, 38, 85)                                   # 再点一次回到选择态
+    check("38", "再点回选择态", b.tool == "select", b.tool)
+    click(g, *center((12, 6)))
+    click(g, *center((12, 6)))
+    release(g, *center((12, 6)))
+    check("38", "回到选择态后又能选中件", (12, 6) in b.sel, b.sel)
+    b.settle_selection()
+
+    # 快捷键 2 也是同一个 toggle
+    b.pick_tool("select")
+    key(g, pygame.K_2)
+    check("38", "数字 2 也能切空手", b.tool == "select", b.tool)
+
+    # 拿着件时按 2 回选择态、再按一次才到空手态（别一步跳到空手）
+    b.tool = Belt
+    key(g, pygame.K_2)
+    check("38", "拿着件按 2 先回选择态", b.tool == "select", b.tool)
+    key(g, pygame.K_2)
+    check("38", "再按 2 才到空手态", b.tool == NO_TOOL, b.tool)
+
+    # 悬停气泡照旧：空手态下鼠标停在一个件上，1 秒后应该出气泡（headless 免掉光标干扰）
+    b.settle_selection()
+    g.headless = True
+    g.mouse = center((12, 6))
+    pump(g, 1.0)
+    with_bubble = region_bytes(g, (195, 100, 110, 40))
+    g.mouse = (300, 20)                                # 盘面外的空白处
+    pump(g, 1.0)
+    without = region_bytes(g, (195, 100, 110, 40))
+    g.headless = False
+    check("38", "空手态悬停件仍然出气泡", with_bubble != without,
+          sum(1 for x, y in zip(with_bubble, without) if x != y))
+
+
+def bug_39_palette_boxes():
+    """BUG-39：工具盘「选择」格跟别的格不是一个样子。
+
+    两件事：激活态底板 selection_box 只有 1 像素黑框（别的格 2 像素），看着边框更窄；
+    16x16 的选中框图标靠 +2 硬偏移，在 19x19 格里偏右下半像素，而且原图本身偏左上。
+    现在两种底板统一 2 逻辑像素黑框，图标按设备像素居中对齐。
+    """
+    import json
+    import os
+
+    from PIL import Image
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    with open(os.path.join(root, "hdpack", "manifest.json"), encoding="utf-8") as fh:
+        man = json.load(fh)
+
+    # 1) 两张底板都进了 hdpack、倍率 8、逻辑尺寸 19x19
+    bad = []
+    for n in ("selection_box", "nonselection_box"):
+        rel = "UI/" + n + ".png"
+        if rel not in man:
+            bad.append(rel + " 没进包")
+            continue
+        f, aw, ah = man[rel]
+        if abs(f - 8.0) > 1e-4 or (aw, ah) != (19, 19):
+            bad.append((rel, f, aw, ah))
+    check("39", "两张底板都在 hdpack、8 倍、逻辑 19x19", not bad, bad)
+
+    # 2) 边框粗细一致（都是 2 逻辑像素 = 16 像素），底色才算选中与否
+    def frame(img):
+        w, h = img.size
+        px = img.convert("RGB").load()
+        y = h // 2
+        n = 0
+        while n < w and sum(px[n, y]) < 90:
+            n += 1
+        return n
+
+    widths = {}
+    for n in ("selection_box", "nonselection_box"):
+        img = Image.open(os.path.join(root, "hdpack", "UI", n + ".png"))
+        widths[n] = frame(img)
+    check("39", "激活/非激活底板黑框一样粗", widths["selection_box"] == widths["nonselection_box"] == 16,
+          widths)
+
+    # 3) 选中框图标：图形在 16x16 画布里居中（左右上下留白相差不超过 2 像素）
+    icon = Image.open(os.path.join(root, "hdpack", "UI", "select_icon.png")).convert("RGBA")
+    x0, y0, x1, y1 = icon.getbbox()
+    w, h = icon.size
+    gaps = (x0, w - x1, y0, h - y1)
+    check("39", "选中框图标在画布里居中",
+          abs(gaps[0] - gaps[1]) <= 2 and abs(gaps[2] - gaps[3]) <= 2, (gaps, (w, h)))
+    check("39", "选中框不贴边（留白才不会和格子黑框粘成一片）",
+          min(gaps) >= 6 and (x1 - x0) <= 120, ((x1 - x0), gaps))
+
+    # 4) 真画一遍：两种状态下图标都居中，边距左右（上下）相等
+    g = new_game()
+    b = open_level(g, 0)
+    g.mouse = (300, 20)
+    for state in ("select", "none"):
+        b.tool = state
+        g.draw()
+        k = g.canvas.k
+        tile = pygame.Rect(int(29 * k), int(76 * k), int(19 * k), int(19 * k))
+        img = g.canvas.surf.subsurface(tile)
+        xs, ys = [], []
+        for yy in range(img.get_height()):
+            for xx in range(img.get_width()):
+                r, gg, bb = img.get_at((xx, yy))[:3]
+                if abs(r - 0x8c) <= 6 and abs(gg - 0x8c) <= 6 and abs(bb - 0x8c) <= 6:
+                    xs.append(xx)
+                    ys.append(yy)                  # 图标中间的灰窗口
+        if not xs:
+            check("39", "找不到图标窗口 (%s)" % state, False)
+            continue
+        left, right = min(xs), img.get_width() - 1 - max(xs)
+        top, bottom = min(ys), img.get_height() - 1 - max(ys)
+        check("39", "%s 态图标左右居中" % state, abs(left - right) <= 1, (left, right))
+        check("39", "%s 态图标上下居中" % state, abs(top - bottom) <= 1, (top, bottom))
+
+
 def main():
     groups = [bug_01_malevo_reset, bug_02_empty_toast, bug_03_timeout, bug_04_garbage_tool,
               bug_05_drag_delete, bug_06_autosave, bug_07_success_dead_zone,
@@ -758,7 +899,8 @@ def main():
               bug_25_move_blocked, bug_26_ctrl_select, bug_27_undo_atomic,
               bug_28_failure_right_label, bug_29_no_retry, bug_30_puller_swap,
               bug_31_android_judge, bug_32_share_string, bug_33_end_state,
-              bug_35_hdpack_components, bug_36_cursor_states, bug_37_cursor_hotspots]
+              bug_35_hdpack_components, bug_36_cursor_states, bug_37_cursor_hotspots,
+              bug_38_select_toggle, bug_39_palette_boxes]
     for fn in groups:
         print("\n== %s ==" % fn.__name__)
         try:
