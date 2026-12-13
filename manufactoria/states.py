@@ -1440,7 +1440,7 @@ class FailureState(State):
             pos = self.app.mouse
             if pygame.Rect(5, 215, 20, 20).collidepoint(pos):
                 self.app.set_state(BuildState(self.app, self.index))
-            elif self.app.save.is_beaten(1) and pygame.Rect(191, 219, 20, 20).collidepoint(pos):
+            elif self.app.save.is_beaten(1) and pygame.Rect(29, 215, 20, 20).collidepoint(pos):
                 self.app.malevo = None
                 self.app.set_state(MalevolenceState(self.app, self.index))
         elif e.type == pygame.KEYDOWN:
@@ -1490,14 +1490,14 @@ class FailureState(State):
             draw.centered(surf, "ACCEPTED" if self.accepted else "REJECTED", 159, 100, 16, pink)
             draw.centered(surf, self.right_label(), 262, 120, 16, mint)
         # 原版这儿是 Retry(107,219) + Re-run(191,219)。Retry 干的事和「返回上层」一样，
-        # 所以只留左下角的返回键（回棋盘），右边保留 Re-run。
+        # 所以只留左下角的返回键（回棋盘），Re-run 并排放在它右边、同样是左下角。
         surf.blit(assets.ui("back.png"), (5, 215))
         target = None
         if pygame.Rect(5, 215, 20, 20).collidepoint(self.app.mouse):
             target = _Desc("Back!", "Back to the machine! (ESC!)")
         if self.app.save.is_beaten(1):
-            surf.blit(assets.ui("run.png"), (191, 219))
-            if pygame.Rect(191, 219, 20, 20).collidepoint(self.app.mouse):
+            surf.blit(assets.ui("run.png"), (29, 215))
+            if pygame.Rect(29, 215, 20, 20).collidepoint(self.app.mouse):
                 target = _Desc("Re-run!", "Run the machine again! See what went wrong!")
         self.tooltip.set(target)
         self.tooltip.update(self.app.dt)

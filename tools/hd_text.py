@@ -44,10 +44,10 @@ SPECS = [
     dict(path="Backgrounds/success.png",
          parts=[dict(text="Your machine passed all tests!", box=(80, 24, 240, 44))]),
     dict(path="Backgrounds/failure.png", parts=[
-        # 左下角要放返回键：这行标签上移到和 OUTPUT ROBOT 同一条基线
-        dict(text="INPUT ROBOT", box=(10, 220, 98, 238), dy=-25, mode="bright",
+        # 左下角要放返回 + Re-run：左栏下边界抬高了，标签跟着上移（见 hd_failure_panels.py）
+        dict(text="INPUT ROBOT", box=(10, 182, 98, 202), mode="bright",
              fg=(228, 228, 228)),
-        dict(text="OUTPUT ROBOT", box=(112, 198, 214, 216), mode="bright",
+        dict(text="OUTPUT ROBOT", box=(112, 220, 214, 238), mode="bright",
              fg=(228, 228, 228)),
         dict(text="VALID OUTPUT", box=(216, 220, 316, 238), mode="bright",
              fg=(228, 228, 228)),

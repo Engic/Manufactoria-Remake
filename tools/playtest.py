@@ -342,7 +342,7 @@ def play_endbuttons(game):
     else:
         ok("失败页 返回 → 回盘面（只回棋盘，不回主菜单）")
     game.set_state(FailureState(game, 0, "", False, ""))
-    click(game, 201, 229)                   # Re-run
+    click(game, 39, 225)                    # Re-run（挪到左下角、返回键右边）
     if not isinstance(game.state, MalevolenceState):
         bug("失败页点 Re-run 没重跑", type(game.state).__name__)
     else:
@@ -931,26 +931,26 @@ def play_fail_buttons(game):
     wait_for(game, FailureState, 60)
     if not isinstance(game.state, FailureState):
         return bug("这台机器居然没失败", type(game.state).__name__)
-    # Retry 按钮已经取消：原来 (107,219) 那块不该再有图标像素
+    # Retry 已经取消，左下角只有并排的「返回 + Re-run」两个键，右边那块是空的
     surf = pygame.Surface((W, H)).convert()
     game.state.draw(draw.Canvas(surf, 1))     # 1 倍画布，坐标就是像素坐标
-    hit = sum(1 for x in range(107, 127) for y in range(219, 239)
-              if surf.get_at((x, y))[:3] != surf.get_at((106, 219))[:3])
+    hit = sum(1 for x in range(52, 76) for y in range(215, 236)
+              if surf.get_at((x, y))[:3] != surf.get_at((60, 230))[:3])
     if hit >= 20:
-        bug("Retry 按钮没删干净，还有 %d 个像素" % hit)
+        bug("Retry 按钮没删干净，左下角还有 %d 个像素" % hit)
     else:
         ok("失败页 Retry 按钮已取消", "%d 个像素" % hit)
-    click(game, 117, 229)                   # 老位置现在是空的：不该跳走
+    click(game, 63, 225)                    # 两个键右边是空的：不该跳走
     if not isinstance(game.state, FailureState):
         bug("点失败页空白处居然跳走了", type(game.state).__name__)
         return
-    ok("点老 Retry 的位置不再有任何反应")
+    ok("点失败页空白处不再有任何反应")
     game.open_level(0, code="c12:6f3;c12:8f3;")
     game.malevo = None
     key(game, pygame.K_r)
     wait_for(game, FailureState, 60)
     if isinstance(game.state, FailureState):
-        click(game, 201, 229)               # Re-run
+        click(game, 39, 225)                # Re-run（左下角）
         if not isinstance(game.state, MalevolenceState) or True:
             if isinstance(game.state, (FailureState, BuildState)):
                 bug("点 Re-run 没重跑", type(game.state).__name__)
