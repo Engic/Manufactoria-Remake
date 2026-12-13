@@ -262,6 +262,8 @@ class Dial:
 
     OFF_COLOR = (0xFF, 0xB0, 0xB0)
     ON_COLOR = (0xB0, 0xFF, 0xB0)
+    # 左蓝右绿那套：off 文案跟着左灯变成淡蓝，纯度同样压低
+    OFF_COLOR_BLUE = (0xB8, 0xD2, 0xFF)
 
     def __init__(self, x, y, off_text, on_text, on=False, lamps="rg"):
         self.x, self.y = x, y
@@ -285,9 +287,10 @@ class Dial:
 
     def draw(self, surf):
         pre = "dialb" if self.lamps == "bg" else "dial"
+        off_lit = self.OFF_COLOR_BLUE if self.lamps == "bg" else self.OFF_COLOR
         surf.blit(assets.ui("%s_%s.png" % (pre, "on" if self.on else "off")),
                   (self.x, self.y))
         draw.text(surf, self.off_text, self.x - 22, self.y - 15, 8,
-                  self.OFF_COLOR if not self.on else (0x60, 0x60, 0x60))
+                  off_lit if not self.on else (0x60, 0x60, 0x60))
         draw.text(surf, self.on_text, self.x + 20, self.y - 15, 8,
                   self.ON_COLOR if self.on else (0x60, 0x60, 0x60))
