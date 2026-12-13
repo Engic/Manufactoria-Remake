@@ -254,16 +254,21 @@ class SelectField:
 
 
 class Dial:
-    """原版 Dial：一个 30x25 的开关，左边写 off 文案（粉）、右边写 on 文案（绿）。"""
+    """原版 Dial：一个 30x25 的开关，左边写 off 文案（粉）、右边写 on 文案（绿）。
+
+    lamps：指示灯配色。``"rg"`` = 左红右绿（Reject/Accept、No/Yes），
+    ``"bg"`` = 左蓝右绿（Normal/Binary、Filter/Output）。指针永远指向亮着的那颗。
+    """
 
     OFF_COLOR = (0xFF, 0xB0, 0xB0)
     ON_COLOR = (0xB0, 0xFF, 0xB0)
 
-    def __init__(self, x, y, off_text, on_text, on=False):
+    def __init__(self, x, y, off_text, on_text, on=False, lamps="rg"):
         self.x, self.y = x, y
         self.off_text = off_text
         self.on_text = on_text
         self.on = on
+        self.lamps = lamps
         self.rect = pygame.Rect(x, y, 30, 25)
         self.on_click = None
 
@@ -279,7 +284,9 @@ class Dial:
         self.toggle()
 
     def draw(self, surf):
-        surf.blit(assets.ui("dial_on.png" if self.on else "dial_off.png"), (self.x, self.y))
+        pre = "dialb" if self.lamps == "bg" else "dial"
+        surf.blit(assets.ui("%s_%s.png" % (pre, "on" if self.on else "off")),
+                  (self.x, self.y))
         draw.text(surf, self.off_text, self.x - 22, self.y - 15, 8,
                   self.OFF_COLOR if not self.on else (0x60, 0x60, 0x60))
         draw.text(surf, self.on_text, self.x + 20, self.y - 15, 8,

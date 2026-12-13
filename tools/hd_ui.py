@@ -486,12 +486,16 @@ def i_round_button(kind):
     return c
 
 
-def i_dial(on=True):
-    """旋钮开关（原版 Dial）：上方两颗指示灯**永远是左红右绿**，指针指向哪边哪边就亮，
-    另一边只是同一色相的暗版；旋钮本体是正圆，不是椭圆。"""
+def i_dial(on=True, lamps="rg"):
+    """旋钮开关（原版 Dial）：上方两颗指示灯**永远是左红右绿**（Normal/Binary、Filter/Output
+    这两个用左蓝右绿），指针指向哪边哪边就亮，另一边只是同一色相的暗版；旋钮本体是正圆。"""
     c = C(30, 25)
+    if lamps == "bg":
+        left_col, left_dim = BLUE, (28, 66, 150)
+    else:
+        left_col, left_dim = RED, RED_D
     LY, LR = 3.5, 3.1                       # 灯心 y、半径
-    for cx, col, dim, lit in ((3.7, RED, RED_D, not on), (26.3, GREEN, GREEN_D, on)):
+    for cx, col, dim, lit in ((3.7, left_col, left_dim, not on), (26.3, GREEN, GREEN_D, on)):
         if lit:
             # 亮：外扩一圈同色光晕 + 实心灯 + 白高光
             c.ell((cx - LR - 1.1, LY - LR - 1.1, cx + LR + 1.1, LY + LR + 1.1),
@@ -601,6 +605,8 @@ ICONS = {
     "blue_up": lambda: i_round_button("blue_up"),
     "dial_on": lambda: i_dial(True),
     "dial_off": lambda: i_dial(False),
+    "dialb_on": lambda: i_dial(True, "bg"),
+    "dialb_off": lambda: i_dial(False, "bg"),
     "levelbutton_border": lambda: i_levelbutton("border"),
     "levelbutton_shadow": lambda: i_levelbutton("shadow"),
     "levelbutton_cover": lambda: i_levelbutton("cover"),

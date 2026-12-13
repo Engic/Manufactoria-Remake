@@ -1652,6 +1652,11 @@ class SaveLoadState(State):
         surf.blit(assets.ui("run.png"), self.load_btn.topleft)
         surf.blit(assets.ui("dial_on.png" if self.overwrite else "dial_off.png"),
                   self.dial.topleft)
+        # 两颗指示灯上方固定标 No / Yes（不用悬停才算数），选中的那个亮色
+        draw.centered(surf, "No", self.dial.x + 3.7, self.dial.y - 13, 8,
+                      widgets.Dial.OFF_COLOR if not self.overwrite else (0x60, 0x60, 0x60))
+        draw.centered(surf, "Yes", self.dial.x + 26.3, self.dial.y - 13, 8,
+                      widgets.Dial.ON_COLOR if self.overwrite else (0x60, 0x60, 0x60))
         surf.blit(assets.ui("back.png"), self.back.topleft)
         if self.copied_hint > 0:
             draw.centered(surf, "Copied to clipboard!", 160, 150, 10, draw.DARK_GREEN)
@@ -2137,7 +2142,7 @@ class LevelEditState(State):
         self.desc_field = widgets.TextField(
             (5, 40, 70, 75), lv.desc if lv else "Level description!", size=8, multiline=True)
         self.dim = lv.dim if lv else 13
-        self.binary = widgets.Dial(25, 175, "Normal", "Binary", on=bool(lv and lv.binary))
+        self.binary = widgets.Dial(25, 175, "Normal", "Binary", on=bool(lv and lv.binary), lamps="bg")
         self.io = ([t.copy() for t in lv.io] if lv else custom.default_tests())
         self.mode_out = self.FILTER
         self.accept = True
@@ -2384,7 +2389,7 @@ class LevelEditState(State):
                 surf.blit(assets.ui(["grey_up.png", "blue_up.png", "red_up.png",
                                      "yellow_up.png", "green_up.png"][i]), (x, y))
 
-        output_dial = widgets.Dial(140, 185, "Filter", "Output", on=self.mode_out)
+        output_dial = widgets.Dial(140, 185, "Filter", "Output", on=self.mode_out, lamps="bg")
         output_dial.draw(surf)
         if self.io_is_out == self.OUT and self.mode_out == self.FILTER:
             widgets.Dial(260, 120, "Reject", "Accept", on=self.accept).draw(surf)
