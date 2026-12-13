@@ -197,6 +197,8 @@ def install_aspect_hook(game):
 class Game:
     def __init__(self, scale=SCALE, level=None, code=None, headless=False):
         pygame.init()
+        # 按住一个键要像正常输入框那样自动重复：系统默认的 500ms 起、~31 次/秒
+        pygame.key.set_repeat(400, 40)
         pygame.display.set_caption("Manufactoria 1.30l — Python port")
         # 关掉 SDL 的文本输入：默认开着时，中文输入法会把字母键吞进 IME，
         # KEYDOWN 根本不进游戏（WASD 像坏了一样，还随 CapsLock 时灵时不灵）。

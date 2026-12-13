@@ -428,6 +428,42 @@ def symbol_disc(color_index, size=16):
     return art
 
 
+def keycap(surf, rect, hot, live=True):
+    """快捷键帽：12x12 小键盘帽 + 居中数字（原版 Hotkey.as），挂在 rect 下边中间。"""
+    cap = assets.ui("hotkey.png")
+    cx = rect.centerx - cap.get_width() // 2
+    cy = rect.bottom + 2
+    surf.blit(cap, (cx, cy))
+    n = str(hot)
+    f = assets.font(hd_size(7))
+    gw, gh = f.size(n)
+    text(surf, n, cx + (cap.get_width() - gw / SCALE) / 2,
+         cy + (cap.get_height() - gh / SCALE) / 2 - 0.4, 7,
+         (0x30, 0x30, 0x30) if live else (0x78, 0x78, 0x78))
+
+
+_DOT_ART = {}
+
+
+def symbol_dot(rgb, size=9):
+    """纸带上的圆点：平涂色圆片，8 倍超采样后交给 Canvas 重采样。
+
+    以前是拿 9x9 的 stacksymbol-s.png 帧最近邻放大，3 倍屏上一眼马赛克。
+    """
+    key = (tuple(rgb), int(size))
+    art = _DOT_ART.get(key)
+    if art is not None:
+        return art
+    ss = 8
+    n = int(size) * ss
+    surf = pygame.Surface((n, n), pygame.SRCALPHA)
+    c = n / 2.0
+    pygame.draw.circle(surf, tuple(rgb), (int(c), int(c)), int(c - ss * 0.35))
+    art = assets.Art(surf, float(ss), (size, size))
+    _DOT_ART[key] = art
+    return art
+
+
 class Tooltip:
     """原版 Tooltip.as：记录当前悬停按钮，0.75s 出简短说明，2.5s 换成详细说明。"""
 

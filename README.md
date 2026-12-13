@@ -152,7 +152,7 @@ tools/shots.py          生成流程截图（输出到 shots/，按需重建，�
 .\.venv\Scripts\python.exe tools\run_tests.py   # 五套全跑（改完代码必须跑这个）
 .\.venv\Scripts\python.exe tools\selftest.py    # 31 关表 / 元件语义 14 项 / 8191 条串端到端
 .\.venv\Scripts\python.exe tools\uitest.py      # 界面联动（菜单→建造→放件→跑→成败→帮助→编辑器）
-.\.venv\Scripts\python.exe tools\regress.py     # 54 组历史 bug 回归（BUG-01…BUG-55）
+.\.venv\Scripts\python.exe tools\regress.py     # 53 组历史 bug 回归（BUG-01…BUG-55）
 .\.venv\Scripts\python.exe tools\shots.py       # 重新出 7 张流程截图
 ```
 
@@ -293,7 +293,7 @@ API，而且原版是 Flash Player 时代的 AS3，这条路比读源码更不�
 
 ## 版本管理
 
-当前版本：**`v1.5.15-qcartoon` 二进制数字框、纸带框留白对齐、开关说明文字收紧**
+当前版本：**`v1.5.16-qcartoon` 纸带圆点高清化、键帽热键、数字框四行可滚**
 
 - **一关可以有很多台机器**，最新的排在最前：`Manufactoria-Save.json` 的 `solutions[关名]` 从「一条串」
   变成 `[{"code": 机器码, "ok": 是否通关}, ...]`。老的一条条都必须是通了关的，只有最前
@@ -505,6 +505,7 @@ API，而且原版是 Flash Player 时代的 AS3，这条路比读源码更不�
 | `v1.5.7-qcartoon` | **撤销/重做 + 剪贴板历史 + 滚动裁剪**（BUG-46/BUG-47/BUG-48）：`EditBox` 加快照式 undo/redo（连打/连删合一步，Ctrl+Z/Y、Ctrl+Shift+Z，换内容即清空）；`clipboard.py` 自记 12 条历史并用 `GetClipboardSequenceNumber` 每帧抓系统剪贴板变化，框里 Ctrl+Shift+V 开列表挑一条（上下/Enter/点击/Esc）；`draw.text` 排队时带上 `Canvas.clip`，`flush` 逐条还原裁剪，历史列表铺底前先落地已排队文字 |
 | `v1.5.8-qcartoon` | **存档界面排版**：IMPORTANT 156→172（压到按钮上方 10px），OVERWRITE 开关 262,200 → 252,176，与 IMPORTANT 同横带、紧贴其右；`bug_45` 补三条「开关在文字右侧 / 同一横带 / 文字到按钮不留大片空」 |
 | `v1.5.10-qcartoon` | **每关存一串机器历史**（BUG-50）：`solutions` 从一条串变成「最新在前、带 ok 标记」的列表；跑通即存并去重、改盘即存成未通过、串化次序统一成 `Board.dump()` 标准次序、比对与提升老串留到退出这一关时做；OVERWRITE 开关与 IMPORTANT 声明拆除，老存档自动迁移成一条通过的历史 |
+| `v1.5.16-qcartoon` | **纸带圆点高清化 + 键帽热键 + 数字框四行**（BUG-55 增补）：`draw.symbol_dot()` 用 8 倍超采样画 9px 圆点，纸带改列距 10 / 行距 14 / 每行 5 个、右侧留滚动条，旧的 9x9 `stacksymbol-s.png` 不再用于主纸带；编辑器五个符号按钮顺序对齐 Input（1 蓝 2 红 3 黄 4 绿 5 删）、各带 1–5 键帽、热键可用、与纸带框缝隙 4→2；`pygame.key.set_repeat(400, 40)` 让按住热键连发与系统键盘重复同频；二进制数字框移到框底、四行高、优先在 `:` 后断行、超四行右侧出滚动条 |
 | `v1.5.15-qcartoon` | **二进制数字框 + 纸带框收边**（BUG-55）：`BinaryHelper.updateValue` 落地——binary 关（编辑器按 Binary 档）在纸带框底画出 `binaryBox`，把串按 `b=1 r=0` 从尾部读成数字、`g`/`y` 分段用 `:` 连、超 32 位接回高位、超 11 字中间收 `...`；Output+Filter 页那个框不再消失（Reject/Accept 开关塞进框、正对框中线）；三个开关的说明文字只隔一个空格、整串在开关上方居中；五个符号按钮从 x=207 挪到 220 贴着框；Run/Input 的纸带框从贴死窗口角改成 (5,10)，宽 88 = 左下三键总宽 |
 | `v1.5.14-qcartoon` | **编辑器/沙盒版面收尾**（BUG-54）：名字框/描述框/测试列表/输入串纸带四个框统一成 `draw.field` 的 1px 细边框（弃 `tape_engine.png` + `shadowmask.png` 那套宽边阴影，背景图右列自带的旧队列装饰一并盖平）；纸带内容（哪怕写字头 85px 宽）裁在边框里侧；两组 `-`/`+` 收紧到只隔一个 `13` 的宽度并各自在自己框下居中；三个拨盘统一 y=176、说明文字挂在指示灯外侧 4px 不再互相压住；左下 `返回|速度条|按钮` 收到 93 为止（13×13 盘面纸边在 95）；Input 界面的暂停键换成 Reset（回入口重跑、留着没吃完的输入串、不动速度），Run 界面仍是暂停 |
 | `v1.5.13-qcartoon` | **编辑器版面重排 + 输入串按钮换 Writer 转盘**（BUG-53）：名字框与两框外边界同宽、描述框与测试列表同 y/同高/同宽、两个开关同横线各在自己框下方；五个符号按钮改成 Writer 中心转盘的样子（本色占一格、删除四格全灰），编辑器与 Input 共用；同时清掉仓库里被否决的设计中间产物（`hd/gen/raw`、`hd/gen/quad`、`hd/gen/keyed2`、`hd/x4`、`hd/x4-tab`、`hd/smooth`、`hd/ref` 与全部 `shots/`，约 100 MB），清完 `hd_build.py` 重建的 `hdpack/` 与原包逐字节一致 |

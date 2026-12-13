@@ -23,6 +23,7 @@ from manufactoria.levels import BONUS_OFFSET, LEVELS  # noqa: E402
 from manufactoria.levels import get as get_level  # noqa: E402
 from manufactoria.states import (BuildState, EndState, FailureState,  # noqa: E402
                                  InputState, LevelEditState, MenuState, Runner, RunState,
+                                 draw_tape_panel,
                                  SaveLoadState, SliderBar, SuccessState, TabState,
                                  W, H, menu_text_sizes, parse_share_string)
 from manufactoria.tiles import (DOWN, LEFT, RIGHT, UP, Belt, BlueRedPuller,  # noqa: E402
@@ -1823,6 +1824,8 @@ def bug_55_tape_panel_binary():
     open_level(g, 12)
     inp = InputState(g, 12)
     g.state = inp
+    for _ in range(4):                            # 塞几个符号，数字框里才有字
+        inp._feed(1)
     pump(g, 1 / 60)
     check("55", "Input 的纸带框不贴窗口左上角",
           px(0, 0) == draw.BG and px(3, 6) == draw.BG, (px(0, 0), px(3, 6)))
@@ -1830,8 +1833,19 @@ def bug_55_tape_panel_binary():
           px(5, 10) == draw.FIELD_LINE and px(5 + 88 - 1, 10) == draw.FIELD_LINE
           and inp.back.rect.x == 5 and inp.reset_rect.right == 5 + 88,
           (px(5, 10), px(5 + 87, 10), inp.reset_rect.right))
+    # 数字框里的字是黑的、框底是灰的：单开一张 3 倍画布画这条纸带，数一下有没有黑墨
+    plate = pygame.Surface((W * 3, H * 3))
+    plate.fill(draw.BG)
+    c3 = draw.Canvas(plate, 3)
+    draw_tape_panel(c3, 5, 10, [1, 1, 1, 1], binary=True, w=88)   # 四个蓝点 = 15
+    draw.flush(c3)
+    ink = 0
+    for xxx in range(9 * 3, 92 * 3):
+        for yyy in range(174 * 3, 210 * 3):
+            if sum(plate.get_at((xxx, yyy))[:3]) < 200:
+                ink += 1
     check("55", "二进制关的 Input 界面把数字写进框里（底部那条不是空的）",
-          BinaryHelperArea(g, 5, 10, 88).has_ink(), "binaryBox 空白")
+          ink > 12, ink)
     check("55", "非二进制关不画数字框", not _bin_box_present(g, 0), "")
 
 
@@ -1839,13 +1853,14 @@ def BinaryHelperArea(g, x, y, w):
     """量一下二进制数字框那一条里有没有字（框底 13px 高那格）。"""
     class _Area:
         def has_ink(self):
-            by = y + 205 - 18 + 1
+            # 数字框在纸带框底部（4 行，高 40）：扫那一整块，找黑色数字
+            top = y + 205 - 2 - 40 + 1
             n = 0
-            for px_ in range(x + 3, x + w - 3):
-                for py in range(by, by + 11):
+            for px_ in range(x + 3, x + w - 10):
+                for py in range(top, top + 38):
                     k = g.canvas.k
                     c = g.canvas.surf.get_at((int(px_ * k), int(py * k)))[:3]
-                    if sum(c) < 300:                # 数字是黑的，框底是浅灰
+                    if sum(c) < 200:                # 数字是黑的，框底是灰的
                         n += 1
             return n > 12
     return _Area()

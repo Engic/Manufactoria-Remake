@@ -229,12 +229,12 @@ def main():
     click(game, 169, 145)                              # Test +
     check("加一条测试", len(editor.io) == 2, len(editor.io))
     for i in range(3):
-        click(game, 228, 52)                           # 蓝色按钮 → 往输入里塞 b
+        click(game, 230, 24)                           # 蓝色按钮（1）→ 往输入里塞 b
     check("颜色按钮能往纸带里塞符号", editor.io[1].input == "bbb", editor.io[1].input)
-    click(game, 228, 22)                               # 灰色按钮 = 删一个
+    click(game, 230, 156)                              # 灰色按钮（5）= 删一个
     check("灰色按钮删一个符号", editor.io[1].input == "bb", editor.io[1].input)
-    click(game, 228, 112)                              # 黄色按钮（原版 type 3）
-    click(game, 228, 142)                              # 绿色按钮（原版 type 4）
+    click(game, 230, 90)                               # 黄色按钮（3）
+    click(game, 230, 123)                              # 绿色按钮（4）
     check("黄/绿按钮没对调", editor.io[1].input == "bbyg", editor.io[1].input)
 
     click(game, 300, 225)                              # Output! 页签

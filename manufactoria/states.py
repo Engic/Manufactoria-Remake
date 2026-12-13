@@ -124,24 +124,28 @@ def draw_tiles(surf, board, frame=0, highlight=None, skip=(), sel_color=None):
         surf.blit(box_, (hx * GRID, hy * GRID))
 
 
+# 纸带圆点与行距：圆点直径 9，列距 10（只留一丝缝），行距 14（= 直径 + 半径）
+TAPE_DOT = 9
+TAPE_GAP_X = 10
+TAPE_GAP_Y = 14
+TAPE_COLS = 5
+TAPE_BAR_W = 9          # 纸带框右侧留出来给滚动条的窄条
+NUM_LINES = 4           # 二进制数字框至少 4 行
+NUM_LINE_H = 9
+
+
 def draw_symbol(surf, x, y, color_index, alpha=255):
-    """纸带上的一个圆点：stacksymbol-s.png 是 3x2 的 9x9 帧，取第 0 帧再按颜色染色。"""
-    img = assets.image("Queue/stacksymbol-s.png").subsurface((0, 0, 9, 9))
-    tinted = draw.tint(img, SYMBOL_COLORS[color_index])
-    if alpha < 255:
-        tinted = tinted.copy()
-        tinted.fill((255, 255, 255, alpha), special_flags=pygame.BLEND_RGBA_MULT)
-    surf.blit(tinted, (x, y))
+    """纸带上的一个圆点：高分辨率圆片（draw.symbol_dot），不再是 9x9 帧放大的马赛克。"""
+    art = draw.symbol_dot(SYMBOL_COLORS[color_index], TAPE_DOT)
+    if alpha >= 255:
+        surf.blit(art, (x, y))
+        return
+    img = art.copy()
+    img.surf.fill((255, 255, 255, alpha), None, pygame.BLEND_RGBA_MULT)
+    surf.blit(img, (x, y))
 
 
-def draw_tape(surf, x, y, data, rows=10):
-    """纸带：一行 5 个符号，间距 15，行高 20（原版 GAP_X/GAP_Y/OFF_X/OFF_Y）。"""
-    for i, sym in enumerate(data[:rows * 5]):
-        line, pos = divmod(i, 5)
-        draw_symbol(surf, x + 3 + pos * 15, y + 4 + line * 20, sym)
-
-
-def binary_display(data):
+def binary_display(data, max_len=11):
     """BinaryHelper.updateValue：把纸带上这一串读成二进制显示用的数字。
 
     g/y 是分隔符，把串切成几截；每截里 b=1、r=0，从**尾部**开始读（最后一个是低位），
@@ -169,41 +173,96 @@ def binary_display(data):
     for extra in out[1:]:
         if extra:
             text += ":" + extra
-    MAX = 11
-    if len(text) > MAX:                          # 太长就在中间收成 "..."（原版 MAX_LENGTH = 11）
-        keep = MAX - 3
+    if max_len and len(text) > max_len:           # 原版 MAX_LENGTH = 11：太长中间收成 "..."
+        keep = max_len - 3
         text = text[:keep - keep // 2] + "..." + text[-(keep // 2):]
     return text
 
 
-def draw_tape_panel(surf, x, y, data, binary=False, w=76, h=205):
-    """输入串纸带：和编辑器另外三个框同一个细边框，符号从框内 3px 处开始排。
+def disc_index(i):
+    """第 i 个符号按钮对应的转盘代号：0-3 → 1-4（蓝红黄绿），4 → 0（灰 = 删一个）。"""
+    return 0 if i >= 4 else i + 1
 
-    原版用的是 tape_engine + shadowmask 两张图，自带很宽的边和阴影带，跟旁边的
-    输入框/列表/描述框一起看是四种不同风格；这里改成一个统一框，边窄了、留白也均。
-    binary=True 的关卡下方还有一个二进制数字框（binaryBox.png），把串读成数字显示出来。
+
+def _tape_rows(data):
+    return max(1, (len(data) + TAPE_COLS - 1) // TAPE_COLS)
+
+
+def _scroll_bar(surf, track, total, visible):
+    """内容装不下时在 track 里画一条滚动条，滑块停在最下（纸带永远跟到写字头）。"""
+    draw.rect(surf, (0x5A, 0x5A, 0x5A), track)
+    h = max(6, int(track.h * visible / max(1, total)))
+    draw.rect(surf, (0xC8, 0xC8, 0xC8), pygame.Rect(track.x, track.bottom - h, track.w, h))
+
+
+def _draw_binary_number(surf, box, data):
+    """二进制数字框：至少 4 行，超了右侧出滚动条、显示最后 4 行。"""
+    text = binary_display(data, max_len=0)        # 框里给足 4 行，不必再截断
+    per = max(1, int((box.w - 4 - 7) / 4.0))     # 7 号字一个数字宽 4
+    # 尽量在 ":" 后面换行，一截数字不被劈开
+    lines, cur = [], ""
+    for seg in text.split(":"):
+        piece = seg + ":"
+        if cur and len(cur) + len(piece) > per:
+            lines.append(cur.rstrip(":"))
+            cur = piece
+        else:
+            cur += piece
+    if cur:
+        lines.append(cur.rstrip(":"))
+    while any(len(ln) > per for ln in lines):    # 单截就超宽：硬切
+        out = []
+        for ln in lines:
+            if len(ln) > per:
+                out.extend([ln[:per], ln[per:]])
+            else:
+                out.append(ln)
+        lines = out
+    lines = lines or [""]
+    for k, ln in enumerate(lines[-NUM_LINES:]):
+        draw.text(surf, ln, box.x + 2, box.y + 2 + k * NUM_LINE_H, 7, draw.BLACK)
+    if len(lines) > NUM_LINES:
+        _scroll_bar(surf, pygame.Rect(box.right - 8, box.y + 2, 6, box.h - 4),
+                    len(lines), NUM_LINES)
+
+
+def draw_tape_panel(surf, x, y, data, binary=False, w=76, h=205):
+    """输入串纸带：编辑器那四个框共用同一套 1px 细框。
+
+    圆点列距 10、行距 14，框右侧留一条滚动条的位置；装不下就滚到看得见写字头，
+    圆点不会被下方的二进制数字框压住。binary 关在框底还有一块至少 4 行的数字框。
     """
-    box = pygame.Rect(x, y, w, h)               # 下沿留到 y+h，页签从 y+215 起，不压框
-    draw.field(surf, box)                       # 与另三个框完全一致的 1px 边框
-    inner = box.inflate(-2, -2)                 # 内容一律裁在边框里侧，不压住那 1px 边框
+    box = pygame.Rect(x, y, w, h)
+    draw.field(surf, box)
+    inner = box.inflate(-2, -2)
+    num = None
+    if binary:
+        nh = NUM_LINES * NUM_LINE_H + 4
+        num = pygame.Rect(inner.x + 2, inner.bottom - 2 - nh, inner.w - 8, nh)
+        draw.field(surf, num)
+    tape = pygame.Rect(inner.x + 1, inner.y + 1, inner.w - TAPE_BAR_W - 1,
+                       (num.top - 2 if num else inner.bottom) - (inner.y + 1))
+    rows = _tape_rows(data)
+    vis = max(1, tape.h // TAPE_GAP_Y)
+    sc = max(0, rows - vis)                       # 滚到看得见写字头那一行
     prev = surf.get_clip()
-    surf.set_clip(inner)
-    draw_tape(surf, x, y, data)
-    # 写字头：writehead.png 是 3 帧 85x13 的盖戳动画（一条高亮带 + 左端的四色转盘），
-    # 停在最后一个符号后面，右端超出的部分由上面的裁剪砍掉
+    surf.set_clip(tape)
+    for i in range(sc * TAPE_COLS, min(len(data), (sc + vis) * TAPE_COLS)):
+        col, row = i % TAPE_COLS, i // TAPE_COLS - sc
+        draw_symbol(surf, tape.x + col * TAPE_GAP_X, tape.y + row * TAPE_GAP_Y, data[i])
+    # 写字头：writehead.png 是 85x13 的高亮带 + 左端四色转盘，停在下一个空位
     head = assets.image("Queue/writehead.png")
     idx = min(len(data), 49)
-    hx = (idx % 5) * 15 + 2
-    hy = (idx // 5) * 20 + 6
-    surf.blit(head, (x + hx, y + hy), (0, 0, 85, 13))
-    if binary:
-        # 二进制数字框（68x13）横向居中贴在框底，留 5px
-        box_img = assets.image("Queue/binaryBox.png")
-        bx = x + (w - box_img.get_width()) // 2
-        by = y + h - 18
-        surf.blit(box_img, (bx, by))
-        draw.text(surf, binary_display(data), bx + 3, by + 2.5, 7, draw.BLACK)
+    hx, hy = idx % TAPE_COLS, idx // TAPE_COLS - sc
+    if 0 <= hy < vis:
+        surf.blit(head, (tape.x + hx * TAPE_GAP_X, tape.y + hy * TAPE_GAP_Y - 2),
+                  (0, 0, 85, 13))
     surf.set_clip(prev)
+    if rows > vis:
+        _scroll_bar(surf, pygame.Rect(inner.right - TAPE_BAR_W + 2, tape.y, 6, tape.h),
+                    rows, vis)
+    if num is not None:
+        _draw_binary_number(surf, num, data)
 
 
 def mini_tape(surf, x, y, s):
@@ -2872,10 +2931,11 @@ class LevelEditState(State):
             "in_tab": pygame.Rect(240, 215, 20, 20),
             "out_tab": pygame.Rect(296, 215, 20, 20),
         }
-        self.colors = [(220, 20 + 30 * i) for i in range(5)]     # 贴着右列框左边
-        # 原版 ColorButton 的 type 顺序：1 蓝 / 2 红 / 3 黄 / 4 绿（0 是灰色=删一个）。
+        # 五个按钮的次序跟 Input 界面一致：1 蓝 / 2 红 / 3 黄 / 4 绿 / 5 删一个，
+        # 每个下面挂一个数字键帽；列距 33 是「16 的按钮 + 12 的键帽 + 一点缝」
+        self.colors = [(222, 16 + 33 * i) for i in range(5)]
         # 别写成 "brgy"[i-1]——那个串的第 3 位是 g，黄绿会反过来。
-        self.color_letters = ("", "b", "r", "y", "g")
+        self.color_letters = ("b", "r", "y", "g", "")
         self.tooltip = draw.Tooltip()
         self.dirty_tape = True
         self.load_current()
@@ -2956,6 +3016,13 @@ class LevelEditState(State):
         if self.io_is_out == self.IN:
             self.commit_test()
 
+    def press_color(self, i):
+        """第 i 个符号按钮：0-3 往纸带上塞一个色，4 是把尾巴上一个删掉。"""
+        if i >= 4:
+            self.pop_symbol()
+        else:
+            self.push_symbol(self.color_letters[i])
+
     def pop_symbol(self):
         self.tape = self.tape[:-1]
         if self.io_is_out == self.IN:
@@ -2992,6 +3059,9 @@ class LevelEditState(State):
         for field in (self.name_field, self.desc_field):
             if field.handle(e, self.app):
                 return
+        if e.type == pygame.KEYDOWN and pygame.K_1 <= e.key <= pygame.K_5:
+            self.press_color(e.key - pygame.K_1)      # 热键跟按钮上的数字一致，按住会连发
+            return
         if e.type == pygame.MOUSEBUTTONDOWN and e.button == 1:
             pos = self.app.mouse
             for field in (self.name_field, self.desc_field):
@@ -3010,10 +3080,7 @@ class LevelEditState(State):
                 return
             for i, (x, y) in enumerate(self.colors):
                 if pygame.Rect(x, y, 16, 16).collidepoint(pos):
-                    if i == 0:
-                        self.pop_symbol()
-                    else:
-                        self.push_symbol(self.color_letters[i])
+                    self.press_color(i)
                     return
             r = self.buttons
             if r["size_minus"].collidepoint(pos):
@@ -3103,7 +3170,8 @@ class LevelEditState(State):
         else:
             draw.field(surf, pygame.Rect(240, 10, 76, 205))
         for i, (x, y) in enumerate(self.colors):
-            surf.blit(draw.symbol_disc(i, 16), (x, y))
+            surf.blit(draw.symbol_disc(disc_index(i), 16), (x, y))
+            draw.keycap(surf, pygame.Rect(x, y, 16, 16), i + 1)
 
         self.output_dial.on = self.mode_out
         self.output_dial.draw(surf)
@@ -3143,6 +3211,18 @@ class LevelEditState(State):
                 break
         if target is None and self.binary.hit(mouse):
             target = _Desc("Binary!", "Binary levels only ever use blue and red!")
+        if target is None:
+            names = (("blue", 1), ("red", 2), ("yellow", 3), ("green", 4))
+            for i, (x, y) in enumerate(self.colors):
+                if pygame.Rect(x, y, 16, 16).collidepoint(mouse):
+                    if i < 4:
+                        target = _Desc("Add a %s symbol! (%d!)" % names[i],
+                                       "Put a %s symbol on the end of the string! (Key %d!)"
+                                       % (names[i][0], i + 1))
+                    else:
+                        target = _Desc("Delete! (5!)",
+                                       "Remove the last symbol from the string! (Key 5!)")
+                    break
         self.tooltip.set(target)
         self.tooltip.update(self.app.dt)
         self.tooltip.draw(surf, mouse)
