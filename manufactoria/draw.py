@@ -468,7 +468,7 @@ _HEAD_ART = {}
 
 
 def writer_disc(size=9):
-    """打印臂头上的转盘：蓝红黄绿四格配齐 + 一圈细黑外圈，整体跟圆点一样大。"""
+    """打印臂头上的转盘：缩小版的符号按钮——四色齐、十字隔条、中心小孔，外面一圈细边。"""
     key = int(size)
     art = _HEAD_ART.get(key)
     if art is not None:
@@ -477,41 +477,68 @@ def writer_disc(size=9):
     n = int(size) * ss
     surf = pygame.Surface((n, n), pygame.SRCALPHA)
     c = n / 2.0
-    r = c - ss * 0.35                             # 外沿跟圆点一模一样大，环往里收
-    for q in range(4):                            # 0 右上蓝 / 1 左上红 / 2 左下黄 / 3 右下绿
-        pygame.draw.polygon(surf, DISC_COLORS[q + 1], _quadrant_points(c, c, r, q))
-    ring = max(2, int(ss * 0.42))
+    r = c - ss * 0.28                             # 外沿跟圆点差不多大
+    ring = max(3, int(ss * 0.55))                 # 外面那圈薄边（整圈实心，9px 上才不掉）
     edge = (26, 26, 24)
-    for a, b in (((c - r, c), (c + r, c)), ((c, c - r), (c, c + r))):
-        pygame.draw.line(surf, edge, a, b, max(1, ring // 2))   # 十字隔条细一点
-    pygame.draw.circle(surf, edge, (int(c), int(c)), int(r), ring)
+    r_in = r - ring                               # 四瓣收在薄边里面
+    pygame.draw.circle(surf, edge, (int(c), int(c)), int(r))        # 整块深色底盘
+    for q in range(4):                            # 0 右上蓝 / 1 左上红 / 2 左下黄 / 3 右下绿
+        pygame.draw.polygon(surf, DISC_COLORS[q + 1], _quadrant_points(c, c, r_in, q))
+    for a, b in (((c - r_in, c), (c + r_in, c)), ((c, c - r_in), (c, c + r_in))):
+        pygame.draw.line(surf, edge, a, b, max(1, int(ss * 0.34)))   # 十字分割线
+    # 中心小圆洞：黑环 + 深孔 + 一点高光弧
+    r_hub = r_in * 0.30
+    pygame.draw.circle(surf, edge, (int(c), int(c)), int(r_hub + ring * 0.55))
+    pygame.draw.circle(surf, (38, 38, 36), (int(c), int(c)), max(1, int(r_hub)))
+    hub = pygame.Rect(int(c - r_hub), int(c - r_hub), int(r_hub * 2), int(r_hub * 2))
+    pygame.draw.arc(surf, (236, 236, 230), hub, 1.75, 2.95, max(1, int(ss * 0.16)))
     art = assets.Art(surf, float(ss), (size, size))
     _HEAD_ART[key] = art
     return art
 
 
-def writehead(surf, cx, cy, width, dot=9):
-    """打印臂：四色转盘（盘心 = 圆点中心）+ 一条有立体感的横臂，底下压一道淡影。
+_HEAD_SHADOW = {}
 
-    原版是 85x13 的 writehead.png（高亮带 + 左端小转盘），3 倍屏上一眼马赛克，
-    转盘还比圆点小、跟打出来的点对不上。现在整条现画：臂分四道（亮边/本色/暗边/
-    底边）出厚度，影子贴在下面；转盘跟圆点同尺寸，一个颜色都不缺。
+
+def _head_shadow(width, dot):
+    """打印臂的影子：跟头一个形状（圆 + 直臂）的淡黑块，画一次按宽度缓存。"""
+    key = (int(width), int(dot))
+    art = _HEAD_SHADOW.get(key)
+    if art is None:
+        ss = 4
+        w = int(width + dot / 2.0 + 3)
+        h = int(dot + 5)
+        mask = pygame.Surface((int(round(w * ss)), int(round(h * ss))), pygame.SRCALPHA)
+        cx_, cy_ = dot / 2.0 * ss, (dot / 2.0 + 1) * ss
+        pygame.draw.rect(mask, (255, 255, 255, 255),
+                         (int(round(cx_)), int(round(cy_ - 3.5 * ss)),
+                          int(round(width * ss)), int(round(7 * ss))))
+        pygame.draw.circle(mask, (255, 255, 255, 255), (int(cx_), int(cy_)),
+                           int(round(dot / 2.0 * ss)))
+        mask.fill((0, 0, 0, 255), None, pygame.BLEND_RGBA_MULT)        # 形状变黑
+        mask.fill((255, 255, 255, 44), None, pygame.BLEND_RGBA_MULT)   # 整体压到 ~17%
+        art = assets.Art(mask, float(ss), (w, h))
+        _HEAD_SHADOW[key] = art
+    return art
+
+
+def writehead(surf, cx, cy, width, dot=9):
+    """打印臂：四色转盘（盘心 = 圆点中心）+ 一条直臂，上沿一条高光亮线、下沿一条阴影暗线，
+    底下压一条跟头同形状的淡影。
     """
-    if width < 1 or cy < 0:
+    if width < 1:
         return
-    x0 = cx - dot / 2.0
-    top = int(round(cy - 3))
-    # 影子：整条臂连同转盘一起，往下压一像素、压一点淡影
-    sh = pygame.Surface((int(width + dot + 1), 2), pygame.SRCALPHA)
-    sh.fill((0, 0, 0, 44))
-    surf.blit(sh, (int(x0), int(round(cy + 4))))
-    # 臂：上沿提亮、中间本色、下沿压暗、最底一条深边
-    rect(surf, (0xEC, 0xEC, 0xE6), (cx, top, width, 2))
-    rect(surf, (0xC8, 0xC8, 0xC0), (cx, top + 2, width, 2))
-    rect(surf, (0xA2, 0xA2, 0x9A), (cx, top + 4, width, 2))
-    rect(surf, (0x78, 0x78, 0x72), (cx, top + 6, width, 1))
-    # 转盘压在臂头上
-    surf.blit(writer_disc(dot), (x0, cy - dot / 2.0))
+    width = max(1, int(round(width)))
+    # 全对齐到整像素：圆点按钮本身就画在整格上，臂头也落在整格才不差半像素
+    x0 = int(round(cx - dot / 2.0))
+    y0 = int(round(cy - dot / 2.0))
+    top = int(round(cy - 3.5))
+    surf.blit(_head_shadow(width, dot), (x0, y0 + 1))
+    # 直臂：本体一色，只有上边一条亮线、下边一条暗线
+    rect(surf, (0xC2, 0xC2, 0xBA), (cx, top + 1, width, 5))
+    rect(surf, (0xEA, 0xEA, 0xE2), (cx, top, width, 1))
+    rect(surf, (0x74, 0x74, 0x6E), (cx, top + 6, width, 1))
+    surf.blit(writer_disc(dot), (x0, y0))
 
 
 class Tooltip:

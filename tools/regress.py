@@ -25,7 +25,8 @@ from manufactoria.states import (BuildState, EndState, FailureState,  # noqa: E4
                                  InputState, LevelEditState, MenuState, Runner, RunState,
                                  draw_board_paper, draw_tape_panel, GRID_LINE,
                                  NUM_LINES, NUM_LINE_H, TAPE_BAR_W, TAPE_DOT,
-                                 TAPE_GAP_X, TAPE_GAP_Y, GRID,
+                                 TAPE_GAP_X, TAPE_GAP_Y, GRID, tape_panel_wheel,
+                                 _tape_view,
                                  SaveLoadState, SliderBar, SuccessState, TabState,
                                  W, H, menu_text_sizes, parse_share_string)
 from manufactoria.tiles import (DOWN, LEFT, RIGHT, UP, Belt, BlueRedPuller,  # noqa: E402
@@ -2043,7 +2044,7 @@ def bug_56_tape_boxes():
     cols = (box.w - 2 - TAPE_BAR_W) // TAPE_GAP_X
     rightmost = box.x + 1 + (cols - 1) * TAPE_GAP_X + TAPE_DOT
     check("56", "圆点按框宽排满，最后一列不挤滚动条条",
-          (box.w, cols) == (76, 6) and rightmost <= box.right - 2 - TAPE_BAR_W,
+          (box.w, cols) == (76, 7) and rightmost <= box.right - 2 - TAPE_BAR_W,
           (cols, rightmost, box.right - 2 - TAPE_BAR_W))
 
     st.tape = ""
@@ -2085,7 +2086,7 @@ def bug_56_tape_boxes():
     body = cv3.get_at((arm_x, arm_y))[:3]
     below = [cv3.get_at((arm_x, arm_y + d))[:3] for d in (2, 3, 4)]
     check("56", "臂是现画的（有本色与底边两道，不是一张马赛克）",
-          body == (0xC8, 0xC8, 0xC0) and (0x78, 0x78, 0x72) in below,
+          body == (0xC2, 0xC2, 0xBA) and (0x74, 0x74, 0x6E) in below,
           (body, below))
     shadow = cv3.get_at((arm_x, arm_y + 5))[:3]
     check("56", "臂底下压着一道淡影", shadow != draw.FIELD_BG and sum(shadow) < sum(draw.FIELD_BG),
@@ -2104,6 +2105,124 @@ def bug_56_tape_boxes():
     check("56", "棋盘格子线是 50% 灰（外框与格线都不是纯黑）",
           edge == GRID_LINE and inner == GRID_LINE and blacks == 0,
           (edge, inner, blacks))
+
+
+def bug_57_tape_polish():
+    """BUG-57：圆点列距还有一大截缝、两个滚动条画出来但滚不动、拨 Filter/Output 就把
+    out 圆点串清掉、打印臂头是马赛克转盘、影子是一条傻直条。
+
+    现在：列距 9（缝隙一丝）；滚轮在哪个框里就滚哪个框、滑块跟着走；拨盘只在离开 Output
+    页时把串收进记忆，拨回来原串还原；臂头是缩小版符号按钮（四色 + 中心孔 + 薄边），
+    臂上一条高光一条暗线，影子是跟头同形状的剪影。
+    """
+    g = new_game()
+
+    # 1) 相邻圆点左右只留一丝缝
+    plate = pygame.Surface((120 * 3, 40 * 3))
+    plate.fill(draw.FIELD_BG)
+    cv3 = draw.Canvas(plate, 3)
+    draw_tape_panel(cv3, 2, 2, [2, 2], binary=False, w=76, h=30)
+    def red_centres():
+        xs, run = [], []
+        for x in range(plate.get_width()):
+            c = plate.get_at((x, 12))[:3]
+            if all(abs(c[i] - v) <= 24 for i, v in enumerate((0xFF, 0x60, 0x60))):
+                run.append(x)
+            elif run:
+                xs.append((run[0] + run[-1]) / 2.0 / 3.0)
+                run = []
+        if run:
+            xs.append((run[0] + run[-1]) / 2.0 / 3.0)
+        return xs
+
+    xs = red_centres()
+    gap = (xs[1] - xs[0]) if len(xs) > 1 else -99
+    check("57", "相邻圆点中心距就是一列（9px，缝只剩一丝）",
+          abs(gap - TAPE_GAP_X) <= 0.6 and TAPE_GAP_X == 9, (xs, gap))
+
+    # 2) 滚轮：长串先把偏移夹在范围内，然后真能滚
+    plate2 = pygame.Surface((100 * 3, 230 * 3))
+    plate2.fill(draw.FIELD_BG)
+    cv4 = draw.Canvas(plate2, 3)
+    data = [1, 4] * 60                       # 蓝/绿相间：数字被切成很多截，能排到 4 行以上
+    draw_tape_panel(cv4, 5, 10, data, binary=True, w=88)
+    view = _tape_view(5, 10, 88, 205)
+    check("57", "长串时两框都有可滚范围", view["tape_max"] > 0 and view["num_max"] > 0,
+          (view["tape_max"], view["num_max"]))
+    ok1 = tape_panel_wheel(5, 10, 88, 205, True, (50, 100), 3, len(data))   # 圆点区
+    up = view["tape"]
+    draw_tape_panel(cv4, 5, 10, data, binary=True, w=88)
+    ok2 = tape_panel_wheel(5, 10, 88, 205, True, (50, view_num_y()), 2, len(data))
+    down = view["num"]
+    check("57", "滚轮在圆点区滚圆点、在数字区滚数字（往上滚 = 看更早）",
+          ok1 and ok2 and up == view["tape_max"] and down > 0, (ok1, ok2, up, down))
+    for _ in range(40):
+        tape_panel_wheel(5, 10, 88, 205, True, (50, 100), 5, len(data))
+    view_max = view["tape"]
+    check("57", "滚到顶不会越过范围", view_max == view["tape_max"], (view_max, view["tape_max"]))
+
+    # 3) MOUSEWHEEL 事件真能到状态里
+    st = LevelEditState(g, 0)
+    st.tape = "bg" * 60                      # 长串 + 多截数字：两个框都能滚
+    st.binary.on = True
+    g.state = st
+    pump(g, 1 / 60)
+    view5 = _tape_view(240, 10, 76, 205)
+    g.mouse = (250, 60)
+    g.state.handle(pygame.event.Event(pygame.MOUSEWHEEL, x=0, y=2, flipped=False))
+    check("57", "编辑器里滚轮事件真的滚到了纸带", view5["tape"] > 0, view5["tape"])
+    g.mouse = (250, 200)
+    before = view5["num"]
+    g.state.handle(pygame.event.Event(pygame.MOUSEWHEEL, x=0, y=1, flipped=False))
+    check("57", "鼠标在数字框里滚的是数字，不带动圆点", view5["num"] > before,
+          (before, view5["num"]))
+
+    # 4) 拨 Filter/Output 不丢 out 圆点串
+    st2 = LevelEditState(g, 1)
+    st2.list.selection = 0
+    st2.io_is_out = st2.OUT
+    st2.mode_out = st2.OUTPUT
+    st2.tape = "bgr"
+    st2.commit_test()
+    st2.toggle_output_mode()                 # → Filter：串收进记忆，页面清空
+    st2.toggle_output_mode()                 # → Output：原串回来
+    check("57", "拨到 Filter 再拨回 Output，圆点串原样还在", st2.tape == "bgr", st2.tape)
+    st2.toggle_to_input()
+    st2.toggle_to_output()
+    check("57", "离开 Output 页再回来，圆点串也在（Filter 态才清）",
+          st2.tape == "bgr", st2.tape)
+    st2.toggle_output_mode()                 # 拨到 Filter：页面清空、测试写 x/*
+    check("57", "离开时是 Filter 态，页面上的 out 串才清掉",
+          st2.tape == "" and st2.current().accepts in (custom.ACCEPT, custom.REJECT),
+          (st2.tape, st2.current().accepts))
+
+    # 5) 打印臂头 = 缩小版符号按钮；影子跟头同形状
+    plate3 = pygame.Surface((120 * 3, 40 * 3))
+    plate3.fill(draw.FIELD_BG)
+    cv5 = draw.Canvas(plate3, 3)
+    draw_tape_panel(cv5, 2, 2, [2], binary=False, w=76, h=30)
+    cx = 2 + 1 + TAPE_DOT / 2.0 + TAPE_GAP_X      # 臂头盘心（第 2 个位置）
+    cy = 2 + 1 + TAPE_DOT / 2.0
+
+    def at(x, y):
+        return cv5.get_at((x, y))[:3]
+
+    hub = at(cx, cy)
+    quad_hits = [at(cx + d, cy - d) for d in (-2, 2)]
+    ring = (at(cx, cy - 4.0), at(cx, cy + 4.0))       # 上、下沿那圈薄边
+    check("57", "臂头中心有个小圆孔（深色），四瓣是彩的",
+          sum(hub) < 160 and all(sum(c) > 200 for c in quad_hits), (hub, quad_hits))
+    check("57", "臂头外面一圈薄边（比四瓣暗）",
+          all(sum(c) < 200 for c in ring), ring)
+    shadow_dot = at(cx - 2, cy + 5)                     # 臂的左边、圆的右下方：只有圆的剪影
+    shadow_arm = at(cx + 24, cy + 5)
+    check("57", "影子跟头一个形状（圆的正下方也有影，不是一条直条）",
+          shadow_dot != draw.FIELD_BG and shadow_arm != draw.FIELD_BG,
+          (shadow_dot, shadow_arm))
+
+
+def view_num_y():
+    return 215 - (NUM_LINES * NUM_LINE_H + 4) + 6
 
 
 def main():
@@ -2125,7 +2244,7 @@ def main():
               bug_49_winv_stray_char,
               bug_50_solution_history, bug_52_save_file_only, bug_53_editor_layout,
               bug_54_editor_polish, bug_55_tape_panel_binary,
-              bug_56_tape_boxes]
+              bug_56_tape_boxes, bug_57_tape_polish]
     for fn in groups:
         print("\n== %s ==" % fn.__name__)
         try:

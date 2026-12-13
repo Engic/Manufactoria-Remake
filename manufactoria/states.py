@@ -145,9 +145,9 @@ def draw_tiles(surf, board, frame=0, highlight=None, skip=(), sel_color=None):
         surf.blit(box_, (hx * GRID, hy * GRID))
 
 
-# 纸带圆点与行距：圆点直径 9，列距 10（只留一丝缝）、行距 11（缝 2px，行距只有半行）
+# 纸带圆点与行距：圆点直径 9，列距 9（只留一丝缝）、行距 11（缝 2px）
 TAPE_DOT = 9
-TAPE_GAP_X = 10
+TAPE_GAP_X = 9
 TAPE_GAP_Y = 11
 TAPE_COLS = 5           # 只给失败/成功页那排小纸带用，大框的列数按宽度现算
 TAPE_BAR_W = 8          # 纸带框/数字框右侧留出来给竖向滚动条的窄条
@@ -209,18 +209,60 @@ def _tape_rows(data, cols=TAPE_COLS):
     return max(1, (len(data) + cols - 1) // cols)
 
 
-def _scroll_bar(surf, track, total, visible):
-    """内容装不下时在 track 里画一条滚动条，滑块停在最下（纸带永远跟到写字头）。"""
+def _scroll_bar(surf, track, total, visible, top=0):
+    """内容装不下时画一条滚动条；top 是当前最上面那一行，滑块跟着它走。"""
     draw.rect(surf, (0x5A, 0x5A, 0x5A), track)
     h = max(6, int(track.h * visible / max(1, total)))
-    draw.rect(surf, (0xC8, 0xC8, 0xC8), pygame.Rect(track.x, track.bottom - h, track.w, h))
+    span = max(1, total - visible)
+    y = track.y + int(round((track.h - h) * min(max(0, top), span) / float(span)))
+    draw.rect(surf, (0xC8, 0xC8, 0xC8), pygame.Rect(track.x, y, track.w, h))
 
 
-def _draw_binary_number(surf, box, data):
-    """二进制数字框：至少 4 行，右侧留给滚动条，剩下的宽度全用来排数字。"""
-    text = binary_display(data, max_len=0)        # 框里给足 4 行，不必再截断
+def tape_panel_boxes(x, y, w=76, h=205, binary=False):
+    """面板的两块：上面圆点框、下面数字框（binary 才有），同宽、中间一条分隔线。"""
+    box = pygame.Rect(x, y, w, h)
+    num = None
+    if binary:
+        nh = NUM_LINES * NUM_LINE_H + 4
+        num = pygame.Rect(box.x, box.bottom - nh, box.w, nh)
+    tape = pygame.Rect(box.x + 1, box.y + 1, box.w - 2 - TAPE_BAR_W,
+                       ((num.y - 1) if num is not None else (box.bottom - 1)) - (box.y + 1))
+    return box, tape, num
+
+
+_TAPE_VIEW = {}          # 面板矩形 -> 滚到哪了（按面板记住，来回换界面也不丢）
+
+
+def _tape_view(x, y, w, h):
+    key = (int(x), int(y), int(w), int(h))
+    view = _TAPE_VIEW.get(key)
+    if view is None:
+        view = {"tape": 0, "num": 0, "n": -1, "tape_max": 0, "num_max": 0}
+        _TAPE_VIEW[key] = view
+    return view
+
+
+def tape_panel_wheel(x, y, w, h, binary, pos, dy, n):
+    """滚轮：鼠标压在哪个框里就滚哪个框（往上滚 = 看更早的行）。返回有没有吃掉。"""
+    _box, tape, num = tape_panel_boxes(x, y, w, h, binary)
+    view = _tape_view(x, y, w, h)
+    if view["n"] != n:                    # 串一变就回到最新那一行
+        view["n"] = n
+        view["tape"] = 0
+        view["num"] = 0
+    if num is not None and num.collidepoint(pos):
+        view["num"] = max(0, min(view["num_max"], view["num"] + int(dy)))
+        return True
+    if tape.collidepoint(pos):
+        view["tape"] = max(0, min(view["tape_max"], view["tape"] + int(dy)))
+        return True
+    return False
+
+
+def _binary_lines(box, data):
+    """把数字拆成一行一行（每行几个字按框宽算，优先在 ":" 后面断）。"""
+    text = binary_display(data, max_len=0)        # 框里给足行数，不必再截断
     per = max(1, int((box.w - 2 - TAPE_BAR_W) / 4.0))   # 7 号字一个数字宽 4
-    # 尽量在 ":" 后面换行，一截数字不被劈开
     lines, cur = [], ""
     for seg in text.split(":"):
         piece = seg + ":"
@@ -239,39 +281,37 @@ def _draw_binary_number(surf, box, data):
             else:
                 out.append(ln)
         lines = out
-    lines = lines or [""]
-    for k, ln in enumerate(lines[-NUM_LINES:]):
-        draw.text(surf, ln, box.x + 2, box.y + 2 + k * NUM_LINE_H, 7, draw.BLACK)
-    if len(lines) > NUM_LINES:
-        _scroll_bar(surf, pygame.Rect(box.right - 2 - 6, box.y + 2, 6, box.h - 4),
-                    len(lines), NUM_LINES)
+    return lines or [""]
 
 
 def draw_tape_panel(surf, x, y, data, binary=False, w=76, h=205):
     """输入串：上面一框放圆点、下面一框放二进制数字，两框同宽、中间就一条分隔线。
 
-    两个框右侧都留一条竖滚动条的窄条，剩下的宽度全给内容（列数按框宽现算，不在右边
-    白留一大块）；装不下就滚到看得见打印臂那一行，圆点不会被下面的数字框压住。
+    两个框右侧都留一条竖滚动条的窄条，剩下的宽度全给内容（列数按框宽现算）；装不下
+    默认滚到看得见打印臂那一行，两个框都能用滚轮往上翻（`tape_panel_wheel`）。
     """
-    box = pygame.Rect(x, y, w, h)
+    box, tape, num = tape_panel_boxes(x, y, w, h, binary)
     draw.field(surf, box)
-    num = None
-    if binary:
-        nh = NUM_LINES * NUM_LINE_H + 4
-        num = pygame.Rect(box.x, box.bottom - nh, box.w, nh)
+    if num is not None:
         draw.rect(surf, draw.FIELD_LINE, (num.x + 1, num.y, num.w - 2, 1))   # 中间就一条线
-    tape = pygame.Rect(box.x + 1, box.y + 1, box.w - 2 - TAPE_BAR_W,
-                       ((num.y - 1) if num is not None else (box.bottom - 1)) - (box.y + 1))
+    view = _tape_view(x, y, w, h)
+    if view["n"] != len(data):
+        view["n"] = len(data)
+        view["tape"] = 0
+        view["num"] = 0
+
     cols = max(1, tape.w // TAPE_GAP_X)
     rows = _tape_rows(data, cols)
     vis = max(1, tape.h // TAPE_GAP_Y)
-    sc = max(0, rows - vis)                       # 滚到看得见打印臂那一行
+    base = max(0, rows - vis)                     # 跟着打印臂时最上面那一行
+    view["tape_max"] = base
+    sc = max(0, base - min(view["tape"], base))
     prev = surf.get_clip()
-    surf.set_clip(tape)
+    surf.set_clip(pygame.Rect(tape.x, tape.y, tape.w, tape.h))
     for i in range(sc * cols, min(len(data), (sc + vis) * cols)):
         col, row = i % cols, i // cols - sc
         draw_symbol(surf, tape.x + col * TAPE_GAP_X, tape.y + row * TAPE_GAP_Y, data[i])
-    # 打印臂：四色转盘正压在下一个要打的位置上（盘心 = 圆点中心），臂往右铺开
+    # 打印臂：转盘正压在下一个要打的位置上（盘心 = 圆点中心），臂往右铺开
     idx = len(data)
     hx, hy = idx % cols, idx // cols - sc
     if 0 <= hy < vis:
@@ -281,9 +321,17 @@ def draw_tape_panel(surf, x, y, data, binary=False, w=76, h=205):
     surf.set_clip(prev)
     if rows > vis:
         _scroll_bar(surf, pygame.Rect(box.right - 2 - 6, tape.y + 1, 6, tape.h - 2),
-                    rows, vis)
+                    rows, vis, sc)
     if num is not None:
-        _draw_binary_number(surf, num, data)
+        lines = _binary_lines(num, data)
+        view["num_max"] = max(0, len(lines) - NUM_LINES)
+        view["num"] = min(view["num"], view["num_max"])
+        start = max(0, len(lines) - NUM_LINES - view["num"])
+        for k, ln in enumerate(lines[start:start + NUM_LINES]):
+            draw.text(surf, ln, num.x + 2, num.y + 2 + k * NUM_LINE_H, 7, draw.BLACK)
+        if len(lines) > NUM_LINES:
+            _scroll_bar(surf, pygame.Rect(box.right - 2 - 6, num.y + 2, 6, num.h - 4),
+                        len(lines), NUM_LINES, start)
 
 
 def mini_tape(surf, x, y, s):
@@ -1778,6 +1826,9 @@ class RunState(State):
             self.slider.drag_to(self.app.mouse)
         elif e.type == pygame.MOUSEBUTTONUP and e.button == 1:
             self.slider.release()
+        elif e.type == pygame.MOUSEWHEEL:
+            n = len(self.runner.bot.tape.data) if self.runner is not None else 0
+            tape_panel_wheel(5, 10, 88, 205, self.level.binary, self.app.mouse, e.y, n)
 
     def update(self, dt):
         kb = pygame.key.get_pressed()
@@ -1917,6 +1968,9 @@ class InputState(State):
             self.slider.drag_to(self.app.mouse)
         elif e.type == pygame.MOUSEBUTTONUP and e.button == 1:
             self.slider.release()
+        elif e.type == pygame.MOUSEWHEEL:
+            tape_panel_wheel(5, 10, 88, 205, self.level.binary, self.app.mouse, e.y,
+                             len(self.runner.bot.tape.data))
 
     def _feed(self, hot):
         """点色按钮：原版 FastColorButton.onClick → queue.push(type, true) / queue.pull。"""
@@ -2928,6 +2982,7 @@ class LevelEditState(State):
         self.accept = True
         self.io_is_out = self.IN
         self.tape = ""
+        self.out_memo = {}          # 测试序号 -> 拨回 Output 时要还原的那条输出圆点串
         self.output_dial = widgets.Dial(141, 176, "Filter", "Output",
                                         on=self.mode_out, lamps="bg")
         # Reject/Accept 塞进右列那个框里：水平跟另两个开关同一条线，竖直正对框的中线
@@ -2978,7 +3033,16 @@ class LevelEditState(State):
         if self.io_is_out == self.IN:
             self.tape = test.input
         else:
-            self.tape = test.accepts if test.mode == "output" else ""
+            self.tape = self.out_text() if self.mode_out == self.OUTPUT else ""
+
+    def out_text(self):
+        """这个测试记着的输出圆点串：Filter 态的测试靠 out_memo 记，Output 态看 accepts。"""
+        test = self.current()
+        if test is None:
+            return ""
+        if test.mode == "output":
+            return test.accepts
+        return self.out_memo.get(self.list.selection, "")
 
     def select_test(self, index):
         if not self.loading:
@@ -3002,20 +3066,35 @@ class LevelEditState(State):
                 text_out = custom.ACCEPT if self.accept else custom.REJECT
             else:
                 text_out = self.tape
+        elif self.mode_out == self.FILTER:
+            text_out = custom.ACCEPT if self.accept else custom.REJECT
         else:
-            text_out = test.accepts
+            # 站在 Input 页把拨盘拨到 Output：用记忆里的串，别把别处的输出清掉
+            text_out = self.out_memo.get(self.list.selection,
+                                         test.accepts if test.mode == "output" else "")
+        if text_out not in (custom.ACCEPT, custom.REJECT):
+            self.out_memo[self.list.selection] = text_out
         self.io[self.list.selection] = custom.TestString(
             text_in, text_out, "Test %d" % (self.list.selection + 1))
         self.list.load([t.name for t in self.io])
         self.list.selection = min(self.list.selection, len(self.io) - 1)
 
     def toggle_output_mode(self):
+        """拨 Filter/Output：只在**离开 Output 页**时才把输出串收起来，来回拨不丢串。"""
+        self.commit_test()                  # 先按当前模式把页面上的串记进测试
         self.mode_out = not self.mode_out
-        self.commit_test(reset_output=True)
-        # 原版只在「正在编辑输出」时才把纸带清空（IO == OUT），别把输入串冲掉
-        if self.mode_out == self.OUTPUT and self.io_is_out == self.OUT:
-            self.tape = ""
-        self.load_current()
+        if self.mode_out == self.FILTER:
+            self.accept = False             # 跟原版 resetOutput 一致：拨回 Filter 默认 Reject
+        if self.io_is_out == self.OUT:
+            if self.mode_out == self.FILTER:
+                self.out_memo[self.list.selection] = self.tape      # 收进记忆，页面清空
+                self.tape = ""
+            else:
+                self.tape = self.out_text()                          # 拨回来：原串还原
+        self.dirty_tape = True
+        self.commit_test()                  # 再按新模式写回（Filter 就写 * 或 x）
+        self.list.load([t.name for t in self.io])
+        self.list.selection = min(self.list.selection, len(self.io) - 1)
 
     def toggle_to_input(self):
         if self.io_is_out == self.OUT:
@@ -3027,8 +3106,7 @@ class LevelEditState(State):
         if self.io_is_out == self.IN:
             self.commit_test()
             self.io_is_out = self.OUT
-            test = self.current()
-            self.tape = test.accepts if test.mode == "output" else ""
+            self.tape = self.out_text() if self.mode_out == self.OUTPUT else ""
 
     def push_symbol(self, letter):
         # 串可以任意长（原版限 50 个，框装不下就滚）
@@ -3112,6 +3190,7 @@ class LevelEditState(State):
             if r["test_minus"].collidepoint(pos):
                 if len(self.io) > 1:
                     self.io.pop()
+                    self.out_memo.clear()
                     self.list.load([t.name for t in self.io])
                     self.list.selection = min(self.list.selection, len(self.io) - 1)
                     self.load_current()
@@ -3119,6 +3198,7 @@ class LevelEditState(State):
             if r["test_plus"].collidepoint(pos):
                 if len(self.io) < 8:
                     self.commit_test()
+                    self.out_memo.clear()
                     self.io.append(custom.TestString(
                         "", "" if self.mode_out == self.OUTPUT else custom.ACCEPT,
                         "Test %d" % (len(self.io) + 1)))
@@ -3144,6 +3224,11 @@ class LevelEditState(State):
                 return
         elif e.type == pygame.KEYDOWN and e.key == pygame.K_ESCAPE:
             self.to_select()
+        elif e.type == pygame.MOUSEWHEEL:
+            if self.io_is_out == self.IN or self.mode_out == self.OUTPUT:
+                from .tiles import SYMBOL_OF
+                tape_panel_wheel(240, 10, 76, 205, self.binary.on, self.app.mouse, e.y,
+                                 len(self.tape))
 
     def mode_dial_hit(self, pos):
         """Filter/Output 与 Reject/Accept 两个开关（用矩形近似原版 Dial 的 30x25）。"""
