@@ -43,6 +43,7 @@ class Game:
                 pass
         # 不再有 320x240 的中间小画布：所有绘制按 view 的比例直接落到屏幕像素上，
         # 高清素材才能真正显示出来（见 draw.Canvas）。
+        self.raw_size = self.screen.get_size()   # 用户上一次报来的原始窗口尺寸（未夹）
         self.layout()
         self.clock = pygame.time.Clock()
         audio.init()
@@ -72,14 +73,17 @@ class Game:
     def fit_size(self, size, current=None):
         """把窗口尺寸夹成 4:3：横向纵向永远联动，画面才能铺满、不留黑边。
 
-        按"这次哪个方向动得多"决定保谁：横向被拉伸/压缩就保留宽度、把高度算出来，
-        纵向同理。不能按 w/h 和 4:3 比大小，那样往里收的时候就完全不动了。
+        判方向要和"上一次用户报过来的原始尺寸"（raw_size）比，不能和当前窗口比：
+        Windows 拖动时会把没在拖的那一边按拖动起点还原，拿窗口尺寸做基准会来回打架。
         """
         if current is None:
-            current = self.screen.get_size()
+            current = self.raw_size or self.screen.get_size()
         w, h = max(1, int(size[0])), max(1, int(size[1]))
         cw, ch = int(current[0]), int(current[1])
-        if abs(w - cw) >= abs(h - ch):         # 横向主导（含两边一起动）
+        dw, dh = abs(w - cw), abs(h - ch)
+        if dw == 0 and dh == 0:                 # 同尺寸的重复事件：别动
+            return self.screen.get_size()
+        if dw >= dh:                            # 横向主导（含拖角时两边一起动）
             h = int(round(w * H / float(W)))
         else:                                   # 纵向主导
             w = int(round(h * W / float(H)))
@@ -112,6 +116,7 @@ class Game:
 
     def reset_window(self):
         """恢复默认窗口尺寸（3 倍 = 960x720）。"""
+        self.raw_size = self.default_size
         if getattr(self, "headless", False):
             self.screen = pygame.Surface(self.default_size)
             self.layout()
@@ -185,7 +190,8 @@ class Game:
             if e.type == pygame.VIDEORESIZE and not getattr(self, "headless", False):
                 # 长宽比锁死：拉哪边都带动另一边（SDL 没有原生的 aspect lock，
                 # 所以自己算完再 set_mode 一次，尺寸没变就不动以免抖动/递归）
-                want = self.fit_size((e.w, e.h))
+                self.raw_size = (e.w, e.h)
+                want = self.fit_size(self.raw_size)
                 if want != self.screen.get_size():
                     self.screen = pygame.display.set_mode(want, pygame.RESIZABLE)
                 self.layout()

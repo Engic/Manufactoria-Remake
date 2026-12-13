@@ -802,6 +802,7 @@ def play_tool_toggle(game):
 def play_window(game):
     print("\n--- 窗口缩放：长宽比锁定（横纵联动）+ 鼠标换算 + 恢复默认尺寸 ---")
     game.screen = pygame.Surface((960, 720))
+    game.raw_size = (960, 720)
     game.layout()
     if tuple(game.fit_size((1100, 720))) != (1100, 825) \
             or tuple(game.fit_size((900, 720))) != (900, 675):
@@ -809,13 +810,29 @@ def play_window(game):
             (game.fit_size((1100, 720)), game.fit_size((900, 720))))
     else:
         ok("横向拉动时高度跟着联动（1100 宽→825 高；900 宽→675 高）")
+    game.raw_size = (960, 720)
     if tuple(game.fit_size((960, 900))) != (1200, 900) \
             or tuple(game.fit_size((960, 600))) != (800, 600):
         bug("纵向拉伸/压缩没有带动宽度",
             (game.fit_size((960, 900)), game.fit_size((960, 600))))
     else:
         ok("纵向拉动时宽度跟着联动（900 高→1200 宽；600 高→800 宽）")
-    game.screen = pygame.Surface(game.fit_size((1200, 600)))
+    # Windows 拖动时会把没拖的那一边按旧值报回来：连续纵向拖动必须一直跟着走
+    game.raw_size = (960, 800)
+    if tuple(game.fit_size((960, 820))) != (1093, 820) \
+            or tuple(game.fit_size((960, 860))) != (1147, 860):
+        bug("连续纵向拖动时宽度没持续联动",
+            (game.fit_size((960, 820)), game.fit_size((960, 860))))
+    else:
+        ok("连续纵向拖动，宽度每帧都跟着重算")
+    game.raw_size = (960, 860)
+    game.screen = pygame.Surface((1147, 860))
+    if game.fit_size((960, 860)) != (1147, 860):
+        bug("重复同一个尺寸事件会被算歪", game.fit_size((960, 860)))
+    else:
+        ok("重复的同一尺寸事件不动窗口（不会自己抖）")
+    game.screen = pygame.Surface((1200, 900))
+    game.raw_size = (1200, 900)
     game.layout()
     if tuple(game.screen.get_size()) != (1200, 900) or tuple(game.view) != (0, 0, 1200, 900) \
             or abs(game.scale - 3.75) > 1e-6:
@@ -887,6 +904,58 @@ def play_select_rotate(game):
             {c: game.board.cells[c].facing for c in ((13, 3), (14, 3))})
     else:
         ok("退回时朝向也一起还原（不是转了 90° 的样子）")
+
+
+def play_ctrl_select(game):
+    print("\n--- Ctrl+左键：加减单个元件 / Ctrl 拉框加减多选 / 有冲突时不许动 ---")
+    game.save.unlocked[0] = 2
+    game.save.unlocked[1] = 2
+    game.open_level(9, code="c10:4f1;c11:4f1;c12:4f1;")
+    st = game.state
+    st.tool = "select"
+    cx = lambda c: (c[0] * 16 + 8, c[1] * 16 + 8)
+
+    old_mods = pygame.key.get_mods
+    pygame.key.get_mods = lambda: pygame.KMOD_CTRL
+    try:
+        st.set_selection([(10, 4)])
+        click(game, *cx((11, 4)))
+        up(game, *cx((11, 4)))
+        if sorted(st.sel) != [(10, 4), (11, 4)]:
+            bug("Ctrl 点没选中的件没加成多选", st.sel)
+        else:
+            ok("Ctrl+点：在已有选区上加进一个")
+
+        click(game, *cx((10, 4)))
+        up(game, *cx((10, 4)))
+        if st.sel != [(11, 4)]:
+            bug("Ctrl 点已选中的件没反选掉", st.sel)
+        else:
+            ok("Ctrl+点：已选中的反选掉")
+
+        click(game, *cx((11, 4)))
+        move(game, *cx((12, 4)))
+        up(game, *cx((12, 4)))
+        if sorted(st.sel) != [(12, 4)]:
+            bug("Ctrl 拉框没按「反选已选/选中未选」算", st.sel)
+        else:
+            ok("Ctrl 拉框：框内已选的反掉、没选的加上")
+
+        # 整组刚体转过、压着别的件（carry_ok 为假）时，Ctrl 操作一律不生效
+        game.open_level(9, code="c13:3f2;c14:3f2;c12:4f0;")
+        st = game.state
+        st.tool = "select"
+        st.set_selection([(13, 3), (14, 3)])
+        key(game, pygame.K_e)
+        before = list(st.sel)
+        click(game, *cx((12, 4)))
+        up(game, *cx((12, 4)))
+        if st.sel != before or st.sel_carry is None:
+            bug("有重叠冲突时 Ctrl 选还生效了", (before, st.sel, st.sel_carry is None))
+        else:
+            ok("有重叠冲突时 Ctrl 选完全不生效（先解决冲突）")
+    finally:
+        pygame.key.get_mods = old_mods
 
 
 def play_leave_keeps_machine(game):
@@ -1389,6 +1458,7 @@ def main():
     play_select_move(game)
     play_tool_toggle(game)
     play_select_rotate(game)
+    play_ctrl_select(game)
     play_window(game)
     play_leave_keeps_machine(game)
     play_stale_malevo(game)

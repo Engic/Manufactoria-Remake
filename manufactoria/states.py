@@ -623,12 +623,27 @@ class BuildState(State):
         tile = self.board.get(x, y)
         return tile is not None and not isinstance(tile, (Source, Destination))
 
-    def select_box(self, a, b):
-        """框选：把一个矩形范围内的元件全选上（出入口不算）。"""
+    def box_cells(self, a, b):
+        """一个矩形范围内能选的格子（出入口不算），按行优先排序。"""
         x0, x1 = sorted((a[0], b[0]))
         y0, y1 = sorted((a[1], b[1]))
-        self.set_selection([(x, y) for y in range(y0, y1 + 1) for x in range(x0, x1 + 1)
-                            if self.selectable(x, y)])
+        return [(x, y) for y in range(y0, y1 + 1) for x in range(x0, x1 + 1)
+                if self.selectable(x, y)]
+
+    def select_box(self, a, b):
+        """框选：把一个矩形范围内的元件全选上（出入口不算）。"""
+        self.set_selection(self.box_cells(a, b))
+
+    def toggle_selection_cells(self, cells):
+        """Ctrl 多选：碰到已经选中的就反选，否则加进来。"""
+        cur = list(self.sel)
+        for c in cells:
+            c = tuple(c)
+            if c in cur:
+                cur.remove(c)
+            else:
+                cur.append(c)
+        self.set_selection(cur)
 
     def can_move_to(self, off):
         """选区整体平移 off 格是否放得下：每一格都得在盘内、且空格或本来就在选区里。"""
@@ -839,7 +854,10 @@ class BuildState(State):
                 self.drag = None
                 return
             if self.tool == "select" or self.sel_carry is not None:
-                self._down_select(cell)
+                if pygame.key.get_mods() & pygame.KMOD_CTRL:
+                    self._ctrl_select(cell)
+                else:
+                    self._down_select(cell)
                 return
             self.place(cell)
             self.dragging = True
@@ -885,6 +903,23 @@ class BuildState(State):
             self.set_selection([])
             self.drag = {"mode": "band", "a": cell, "b": cell}
 
+    def _ctrl_select(self, cell):
+        """Ctrl+左键：在已有选区上加减单个元件（拖出去就是加减一个框）。
+
+        整组刚体转过、还悬在手里的那一组先落地；落地会失败（有重叠冲突）时
+        整个操作直接不做——先把冲突解决掉再说。
+        """
+        if self.sel_carry is not None:
+            if not self.carry_ok():
+                return
+            self.settle_selection()
+        if not self.selectable(*cell):
+            # 从空格起手也能 Ctrl 拉框（框里的件照样加减），单击空处不改变选区
+            self.drag = {"mode": "ctrlband", "a": cell, "b": cell, "base": list(self.sel)}
+            return
+        self.drag = {"mode": "ctrlband", "a": cell, "b": cell, "base": list(self.sel)}
+        self.toggle_selection_cells([cell])
+
     def _drag_offset(self, cell):
         """把位移夹在盘内：整组往外拖到越界之前就停住（松手也就落在那儿）。"""
         dx, dy = cell[0] - self.drag["from"][0], cell[1] - self.drag["from"][1]
@@ -898,13 +933,18 @@ class BuildState(State):
         cell = self.cell_at(pos)
         if cell is None:
             return
-        if self.drag["mode"] == "band":
+        if self.drag["mode"] in ("band", "ctrlband"):
             self.drag["b"] = cell
         else:
             self.drag["off"] = self._drag_offset(cell)
 
     def _up_select(self):
         d, self.drag = self.drag, None
+        if d["mode"] == "ctrlband":
+            if d["a"] != d["b"]:              # 拉出框了：框内整体加减（按下那格已加过，回滚重算）
+                self.set_selection(list(d["base"]))
+                self.toggle_selection_cells(self.box_cells(d["a"], d["b"]))
+            return
         if d["mode"] == "band":
             if d["a"] != d["b"]:
                 self.select_box(d["a"], d["b"])
@@ -1030,7 +1070,7 @@ class BuildState(State):
                     if tile is not None:
                         tile.draw(surf, tx * GRID, ty * GRID, self.app.frame)
         # 框选：半透明灰罩 + 边框（和选中框同一个色号）
-        if self.drag and self.drag.get("mode") == "band":
+        if self.drag and self.drag.get("mode") in ("band", "ctrlband"):
             (ax, ay), (bx, by) = self.drag["a"], self.drag["b"]
             r = pygame.Rect(min(ax, bx) * GRID, min(ay, by) * GRID,
                             (abs(ax - bx) + 1) * GRID, (abs(ay - by) + 1) * GRID)
@@ -1086,7 +1126,7 @@ class BuildState(State):
             elif self.sel:
                 hint = "Drag to move; W/A/S/D = face, space flips!"
             else:
-                hint = "Click a component, or drag a box over several!"
+                hint = "Click a component, or drag a box over several! Ctrl = add/remove"
         elif self.tool is Belt:
             hint = "Click or drag to place; shift-click to bridge!"
         elif self.tool in (BlueRedPuller, GreenYellowPuller):
