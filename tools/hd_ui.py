@@ -31,9 +31,9 @@ METAL_T = (208, 208, 205)
 METAL_B = (162, 162, 159)
 WHITE = (236, 236, 232)
 GREEN = (58, 198, 58)
-GREEN_D = (34, 146, 34)
+GREEN_D = (30, 128, 38)
 RED = (208, 46, 46)
-RED_D = (150, 26, 26)
+RED_D = (148, 30, 28)
 BLUE = (76, 134, 226)
 YELLOW = (242, 198, 46)
 BEIGE = (232, 228, 206)
@@ -487,31 +487,44 @@ def i_round_button(kind):
 
 
 def i_dial(on=True):
-    """旋钮开关：上方左红右绿两颗指示灯，旋钮指针指向哪边哪边就亮。"""
+    """旋钮开关（原版 Dial）：上方两颗指示灯**永远是左红右绿**，指针指向哪边哪边就亮，
+    另一边只是同一色相的暗版；旋钮本体是正圆，不是椭圆。"""
     c = C(30, 25)
-    lit_col = GREEN if on else RED
-    dim_col = (128, 74, 74) if not on else (74, 112, 74)
-    for cx, col, lit in ((7.6, RED, not on), (22.4, GREEN, on)):
+    LY, LR = 3.5, 3.1                       # 灯心 y、半径
+    for cx, col, dim, lit in ((3.7, RED, RED_D, not on), (26.3, GREEN, GREEN_D, on)):
         if lit:
-            c.ell((cx - 3.1, 0.8, cx + 3.1, 7.0), fill=col, outline=INK, lw=0.8)
-            c.ell((cx - 2.3, 1.6, cx + 2.3, 6.2), fill=col)
-            c.ell((cx - 1.5, 2.0, cx - 0.2, 3.3), fill=(255, 255, 240))
+            # 亮：外扩一圈同色光晕 + 实心灯 + 白高光
+            c.ell((cx - LR - 1.1, LY - LR - 1.1, cx + LR + 1.1, LY + LR + 1.1),
+                  fill=lerp(col, (255, 255, 255), 0.62))
+            c.ell((cx - LR - 0.4, LY - LR - 0.4, cx + LR + 0.4, LY + LR + 0.4),
+                  fill=col, outline=INK, lw=0.7)
+            c.ell((cx - LR * 0.62, LY - LR * 0.72, cx + LR * 0.10, LY - LR * 0.02),
+                  fill=(255, 255, 246))
         else:
-            c.ell((cx - 2.4, 1.5, cx + 2.4, 6.3), fill=dim_col, outline=(52, 52, 50), lw=0.8)
-    # 基座 + 旋钮
-    c.ell((3.4, 8.0, 26.6, 24.6), fill=INK)
-    c.ell((4.3, 8.9, 25.7, 23.7), fill=(200, 200, 194))
-    c.ell((5.4, 9.9, 24.6, 22.7), fill=(238, 237, 230))
-    c.ell((7.0, 11.2, 23.0, 21.4), fill=(208, 207, 199), outline=(146, 146, 142), lw=0.9)
-    # 指针：一根压在旋钮上的凸起，指向亮着的那颗灯
-    ang = math.radians(-64 if on else -116)
-    tipx, tipy = 15.0 + 9.6 * math.cos(ang) * 0.78, 16.4 + 6.2 * math.sin(ang) * 0.9
-    mx, my = 15.0 + (tipx - 15.0) * 0.55, 16.4 + (tipy - 16.4) * 0.55
-    nx, ny = -math.sin(ang), math.cos(ang)
-    c.poly([(15.0 + nx * 1.9, 16.4 + ny * 1.9), (tipx + nx * 1.0, tipy + ny * 1.0),
-            (tipx - nx * 1.0, tipy - ny * 1.0), (15.0 - nx * 1.9, 16.4 - ny * 1.9)],
-           fill=(246, 246, 242), outline=INK, lw=1.1)
-    c.ell((13.3, 14.7, 16.7, 18.1), fill=(226, 226, 220), outline=INK, lw=0.9)
+            # 暗：同色相压暗，仍有深色描边
+            c.ell((cx - LR - 0.2, LY - LR - 0.2, cx + LR + 0.2, LY + LR + 0.2),
+                  fill=dim, outline=(38, 38, 36), lw=0.7)
+            c.ell((cx - LR * 0.55, LY - LR * 0.62, cx + LR * 0.18, LY - LR * 0.02),
+                  fill=lerp(dim, (255, 255, 255), 0.20))
+    # 正圆旋钮：外墨边 → 金属底 → 亮面 → 内圈
+    cx, cy, R = 15.0, 15.7, 9.15
+    c.ell((cx - R, cy - R, cx + R, cy + R), fill=INK)
+    c.ell((cx - R + 0.85, cy - R + 0.85, cx + R - 0.85, cy + R - 0.85), fill=(196, 196, 190))
+    c.ell((cx - R + 1.75, cy - R + 1.75, cx + R - 1.75, cy + R - 1.75), fill=(238, 237, 231))
+    c.ell((cx - R + 3.0, cy - R + 3.0, cx + R - 3.0, cy + R - 3.0),
+          fill=(207, 206, 198), outline=(150, 150, 146), lw=0.85)
+    c.arc((cx - R + 1.15, cy - R + 1.15, cx + R - 1.15, cy + R - 1.15), 196, 268,
+          (252, 252, 248), 1.0)
+    # 指针：从圆心伸向亮着的那颗灯
+    ang = math.radians(-58 if on else -122)
+    ux, uy = math.cos(ang), math.sin(ang)
+    nx, ny = -uy, ux
+    L, W0, W1 = 7.9, 1.85, 0.95
+    c.poly([(cx + nx * W0, cy + ny * W0), (cx + ux * L + nx * W1, cy + uy * L + ny * W1),
+            (cx + ux * L - nx * W1, cy + uy * L - ny * W1), (cx - nx * W0, cy - ny * W0)],
+           fill=(248, 248, 244), outline=INK, lw=1.0)
+    c.ell((cx - 1.55, cy - 1.55, cx + 1.55, cy + 1.55), fill=(228, 228, 222),
+          outline=INK, lw=0.85)
     return c
 
 
