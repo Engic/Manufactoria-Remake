@@ -30,6 +30,21 @@ class Tile:
     desc = ""
     solid = True
 
+    # 元件图里那个"小圆圈"的中心（15px 图坐标，左上角为原点）；默认取图心。
+    # 运行时的符号闪光要对准它，不能对准格子中心——图是 15px 贴在 16px 格子左上角的，
+    # 图心本来就在 (7.5, 7.5)，而打点器的转盘、分支器的枢纽还可能另有偏移。
+    SPARK = (7.5, 7.5)
+
+    def spark_center(self):
+        """小圆圈在格子里的位置（逻辑像素，相对格子左上角）。
+
+        元件图按顺时针 facing*90° 旋转，锚点跟着一起转，所以这里也按同样的顺序转。
+        """
+        x, y = self.SPARK
+        for _ in range(getattr(self, "facing", 0) % 4):
+            x, y = 15.0 - y, x
+        return x, y
+
     def direct(self, bot):
         raise NotImplementedError
 
@@ -108,6 +123,10 @@ class Pusher(Tile):
 
     ident = "b"
     name = "Writer"
+    # 四色转盘（红左上/蓝右上/黄左下/绿右下）不在图心：`tools/design_build2.py` 里
+    # W_CX,W_CY = 330,256（512 画布），换算到 15px 逻辑图就是 330*15/512 = 9.67、7.5。
+    # 左边那个纯黑箭头让出了位置，所以转盘偏右。闪光要对准它中间那个小孔。
+    SPARK = (9.67, 7.5)
     desc = "Writes a symbol onto the end of the tape!"
     color = BLUE
 
@@ -162,6 +181,9 @@ class Puller(Tile):
     kind = "rb"         # rb 或 gy
     name = "B/R Branch"
     desc = "Reads the next symbol and pushes the robot in that direction!"
+    # 中央枢纽的小圆在 (262,256)（512 画布）→ 15px 逻辑图 (7.68, 7.5)，略偏左：
+    # 右边接了那根黑色输入筒。闪光对准枢纽里的小圆，不是格子中心。
+    SPARK = (7.68, 7.5)
 
     def __init__(self, facing=DOWN, flip=False):
         self.facing = facing % 4

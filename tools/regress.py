@@ -1017,6 +1017,79 @@ def bug_41_symbol_sparks():
     check("41", "扩张到最后占满一格", lit("write", 1.0) >= 200, lit("write", 1.0))
 
 
+def bug_42_spark_anchor():
+    """BUG-42：闪光中心没对准元件图里那个小圆圈。
+
+    元件图是 15px 贴在 16px 格子左上角的，图心在 (7.5,7.5)；而打点器的四色转盘、
+    分支器的中央枢纽都不在图心——`tools/design_build2.py` 里写的是
+    W_CX,W_CY = 330,256 与 B_CX,B_CY = 262,256（512 画布），换算 ×15/512。
+    光斑要对这两个小圆，而且元件图按朝向整体旋转，锚点得跟着转。
+    """
+    from manufactoria.tiles import BluePusher, BlueRedPuller
+    from manufactoria.tiles import LEFT as _L, UP as _U, RIGHT as _R, DOWN as _D
+
+    def near(a, b, tol=0.06):
+        return all(abs(x - y) <= tol for x, y in zip(a, b))
+
+    w = 330 * 15 / 512.0        # 打点器转盘中心
+    b = 262 * 15 / 512.0        # 分支器枢纽中心
+    check("42", "打点器闪光对在转盘中心孔上（图坐标 330,256）",
+          near(BluePusher(_L).spark_center(), (w, 7.5)), BluePusher(_L).spark_center())
+    check("42", "分支器闪光对在枢纽小圆上（图坐标 262,256）",
+          near(BlueRedPuller(_L).spark_center(), (b, 7.5)), BlueRedPuller(_L).spark_center())
+    check("42", "锚点跟着元件朝向一起转",
+          near(BluePusher(_U).spark_center(), (7.5, w))
+          and near(BluePusher(_D).spark_center(), (7.5, 15 - w))
+          and near(BluePusher(_R).spark_center(), (15 - w, 7.5))
+          and near(BlueRedPuller(_D).spark_center(), (7.5, 15 - b)),
+          [tuple(round(v, 2) for v in BluePusher(f).spark_center()) for f in (_L, _U, _R, _D)])
+
+    # 真画一遍：白热芯的质心应当落在锚点上（底光是整格铺的，不影响这个质心）
+    g = new_game()
+    board = open_level(g, 0).board
+    y0 = board.y0
+    board.put(12, y0 + 1, BluePusher(_D))
+    board.put(12, y0 + 2, BlueRedPuller(_D))
+
+    def hot_centroid(cell):
+        rr = Runner(board, "")
+        rr.sparks = [(cell, 1, "write", 0.0)]
+        rr.age = 0.5 * Runner.CELL_TIME
+        surf = pygame.Surface((320, 240))
+        surf.fill((0, 0, 0))
+        rr._draw_sparks(draw.Canvas(surf, 1.0))
+        sx = sy = n = 0
+        for y in range(cell[1] * 16, cell[1] * 16 + 16):
+            for x in range(cell[0] * 16, cell[0] * 16 + 16):
+                r, gg, bb = surf.get_at((x, y))[:3]
+                if r > 200 and gg > 200:                    # 只有白热芯会这么亮
+                    sx += x
+                    sy += y
+                    n += 1
+        return (sx / n - cell[0] * 16, sy / n - cell[1] * 16) if n else None
+
+    got_w = hot_centroid((12, y0 + 1))
+    got_b = hot_centroid((12, y0 + 2))
+    check("42", "画出来的亮点确实落在打点器的小孔上",
+          got_w is not None and abs(got_w[0] - 7.5) <= 0.8 and abs(got_w[1] - (15 - w)) <= 0.8,
+          None if got_w is None else tuple(round(v, 2) for v in got_w))
+    check("42", "画出来的亮点确实落在分支器的枢纽上",
+          got_b is not None and abs(got_b[0] - 7.5) <= 0.8 and abs(got_b[1] - (15 - b)) <= 0.8,
+          None if got_b is None else tuple(round(v, 2) for v in got_b))
+    # 光斑撑满时也不能糊到隔壁格（锚点偏出格心 2 像素的缘故）
+    surf = pygame.Surface((320, 240))
+    surf.fill((0, 0, 0))
+    rr = Runner(board, "")
+    rr.sparks = [((12, y0 + 1), 1, "write", 0.0)]
+    rr.age = 0.999 * Runner.CELL_TIME
+    rr._draw_sparks(draw.Canvas(surf, 1.0))
+    cell = pygame.Rect(12 * 16, (y0 + 1) * 16, 16, 16)
+    bleed = [(x, y) for y in range(max(0, cell.top - 3), cell.bottom + 3)
+             for x in range(cell.left - 3, cell.right + 3)
+             if not cell.collidepoint(x, y) and surf.get_at((x, y))[:3] != (0, 0, 0)]
+    check("42", "光斑撑满时不糊到隔壁格", not bleed, bleed[:4])
+
+
 def main():
     groups = [bug_01_malevo_reset, bug_02_empty_toast, bug_03_timeout, bug_04_garbage_tool,
               bug_05_drag_delete, bug_06_autosave, bug_07_success_dead_zone,
@@ -1030,7 +1103,7 @@ def main():
               bug_31_android_judge, bug_32_share_string, bug_33_end_state,
               bug_35_hdpack_components, bug_36_cursor_states, bug_37_cursor_hotspots,
               bug_38_select_toggle, bug_39_palette_boxes,
-              bug_40_undo_roundtrip, bug_41_symbol_sparks]
+              bug_40_undo_roundtrip, bug_41_symbol_sparks, bug_42_spark_anchor]
     for fn in groups:
         print("\n== %s ==" % fn.__name__)
         try:

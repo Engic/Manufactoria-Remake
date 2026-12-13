@@ -1513,6 +1513,12 @@ class Runner:
             if s <= 0.04:
                 continue
             base = FLASH_COLORS[color]
+            # 光斑（本体 + 白热芯）要对准元件图里那个小圆圈，不是格子中心
+            tile = self.board.cells.get((cx, cy))
+            ax, ay = (tile.spark_center() if tile is not None
+                      else (GRID * 0.5 - 0.5, GRID * 0.5 - 0.5))
+            ax = cx * GRID + ax
+            ay = cy * GRID + ay
             # 整格底色：不管光斑收缩到多小，这一格始终整格发亮，一眼就能看见"这格动过"
             # （内缩 1 逻辑像素，别把格子的黑框一起糊掉；两头各留一点淡入淡出，免得硬闪硬灭）
             w = min(1.0, u / 0.10, (1.0 - u) / 0.18)
@@ -1534,8 +1540,11 @@ class Runner:
                 pygame.draw.rect(glow, rgb + (a,),
                                  pygame.Rect(0, 0, size, size),
                                  border_radius=max(1, size // 5))
-                off = (GRID - GRID * s2) * 0.5
-                surf.blit_raw(glow, (cx * GRID + off, cy * GRID + off))
+                # 光斑张开后可能比锚点偏出的余量大，夹在格子内，别糊到隔壁格
+                span = GRID * s2
+                gx = min(max(ax - span * 0.5, cx * GRID), cx * GRID + GRID - span)
+                gy = min(max(ay - span * 0.5, cy * GRID), cy * GRID + GRID - span)
+                surf.blit_raw(glow, (gx, gy))
             # 白热芯：固定小半径的亮点（不跟着 s 一起铺满整格，否则大片发白反而显得不艳）
             hs = min(0.42 * s, 4.5 / GRID)
             if hs > 0.12:
@@ -1544,8 +1553,7 @@ class Runner:
                 hot = pygame.Surface((size, size), pygame.SRCALPHA)
                 pygame.draw.rect(hot, rgb + (255,), pygame.Rect(0, 0, size, size),
                                  border_radius=max(1, size // 3))
-                off = (GRID - GRID * hs) * 0.5
-                surf.blit_raw(hot, (cx * GRID + off, cy * GRID + off))
+                surf.blit_raw(hot, (ax - GRID * hs * 0.5, ay - GRID * hs * 0.5))
 
     def draw(self, surf, frame):
         self._draw_sparks(surf)
