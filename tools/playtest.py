@@ -905,24 +905,24 @@ def play_select_rotate(game):
         ok("取消选择时整组落盘")
 
     # 转完压到别的件：允许暂时重叠，取消选择时整组退回原位
-    game.open_level(9, code="c13:3f2;c14:3f2;c12:4f0;")
+    game.open_level(9, code="c10:6f2;c11:6f2;c10:7f0;")
     st = game.state
     st.tool = "select"
-    st.set_selection([(13, 3), (14, 3)])
-    key(game, pygame.K_e)
+    st.set_selection([(10, 6), (11, 6)])
+    key(game, pygame.K_e)                      # 转成竖的，正好压到 (10,7) 那件
     if not st.sel_carry or st.carry_ok():
         bug("转过之后压到别的件却没标成放不下", st.sel_carry)
     else:
         ok("重叠时算放不下（还允许先这么摆着）")
     click(game, 300, 200)
     up(game, 300, 200)
-    if sorted(game.board.cells) != [(12, 3), (12, 4), (12, 11), (13, 3), (14, 3)]:
+    if game.board.get(10, 6) is None or game.board.get(11, 6) is None:
         bug("放不下时没退回原位", sorted(game.board.cells))
     else:
         ok("放不下时整组退回转之前的位置")
-    if [game.board.cells[c].facing for c in ((13, 3), (14, 3))] != [2, 2]:
+    if [game.board.cells[c].facing for c in ((10, 6), (11, 6))] != [2, 2]:
         bug("退回原位了但朝向还是转过的",
-            {c: game.board.cells[c].facing for c in ((13, 3), (14, 3))})
+            {c: game.board.cells[c].facing for c in ((10, 6), (11, 6))})
     else:
         ok("退回时朝向也一起还原（不是转了 90° 的样子）")
 
@@ -963,14 +963,14 @@ def play_ctrl_select(game):
             ok("Ctrl 拉框：框内已选的反掉、没选的加上")
 
         # 整组刚体转过、压着别的件（carry_ok 为假）时，Ctrl 操作一律不生效
-        game.open_level(9, code="c13:3f2;c14:3f2;c12:4f0;")
+        game.open_level(9, code="c10:6f2;c11:6f2;c10:7f0;")
         st = game.state
         st.tool = "select"
-        st.set_selection([(13, 3), (14, 3)])
-        key(game, pygame.K_e)
+        st.set_selection([(10, 6), (11, 6)])
+        key(game, pygame.K_e)                  # 转成竖的，压到 (10,7)
         before = list(st.sel)
-        click(game, *cx((12, 4)))
-        up(game, *cx((12, 4)))
+        click(game, *cx((10, 7)))
+        up(game, *cx((10, 7)))
         if st.sel != before or st.sel_carry is None:
             bug("有重叠冲突时 Ctrl 选还生效了", (before, st.sel, st.sel_carry is None))
         else:
@@ -1101,6 +1101,52 @@ def play_bonus_hidden(game):
             ok("Ophanim 也能进")
     finally:
         save.unlocked = keep
+
+
+def play_select_rigid(game):
+    print("\n--- 整组刚性：Ctrl 追加选出来的怪形状，转 90° 不许变形/重叠 ---")
+
+    def one(shape, name):
+        game.save.unlocked[9] = 1
+        code = "".join("c%d:%df1;" % (x, y) for x, y in shape)
+        game.open_level(9, code=code)
+        st = game.state
+        st.tool = "select"
+        for c in reversed(shape):                 # Ctrl 追加的先后顺序和盘面顺序无关
+            st.toggle_selection_cells([c])
+        if set(st.sel) != set(shape):
+            return bug("Ctrl 没把元件都选上", sorted(st.sel))
+        before = list(st.sel)
+        st.rotate_selection(1)
+        after = [c for c, _t in st.sel_carry]
+        if len(set(after)) != len(after):
+            return bug("%s 转完有元件重叠（不是刚体）" % name, after)
+        # 任意两格的位移向量必须正好是被转过的那个（刚体的定义）
+        for i in range(len(before)):
+            for j in range(i + 1, len(before)):
+                dx = before[i][0] - before[j][0]
+                dy = before[i][1] - before[j][1]
+                ex, ey = dy, -dx                   # 90° 顺时针
+                gx = after[i][0] - after[j][0]
+                gy = after[i][1] - after[j][1]
+                if (gx, gy) != (ex, ey):
+                    return bug("%s 相对位置变了" % name,
+                               ((before[i], before[j]), (after[i], after[j]), (ex, ey)))
+        # 转四次回到原形状与原位置（中心取整后不该漂）
+        for _ in range(3):
+            st.rotate_selection(1)
+        back = [c for c, _t in st.sel_carry]
+        if sorted(back) != sorted(shape):
+            return bug("%s 转一圈没回到原位" % name, (sorted(shape), sorted(back)))
+        st.settle_selection()
+        landed = [c for c in shape if game.board.get(*c) is not None]
+        if len(landed) != len(shape):
+            return bug("%s 落盘丢了件" % name, (len(shape), len(landed)))
+        ok("%s：转 90° 保持刚体、无重叠，转回原样后能落盘" % name)
+
+    one([(10, 4), (11, 4), (12, 4), (10, 5)], "3x2 的 L（宽奇高偶，以前就是这种会散）")
+    one([(10, 4), (11, 4), (10, 5), (11, 5), (12, 4)], "5 件的歪形状")
+    one([(10, 4), (12, 6)], "两件斜对角")
 
 
 def play_leave_keeps_machine(game):
@@ -1606,6 +1652,7 @@ def main():
     play_ctrl_select(game)
     play_undo_redo(game)
     play_bonus_hidden(game)
+    play_select_rigid(game)
     play_window(game)
     play_leave_keeps_machine(game)
     play_stale_malevo(game)

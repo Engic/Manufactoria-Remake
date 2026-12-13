@@ -617,18 +617,24 @@ class BuildState(State):
         self.begin_carry()
         xs = [c[0] for c, _t in self.sel_carry]
         ys = [c[1] for c, _t in self.sel_carry]
-        cx2, cy2 = min(xs) + max(xs), min(ys) + max(ys)     # 中心的两倍坐标，省得用浮点
+        # 绕"包围盒左上角那一格"（整数格）转 90°，转完再把结果的包围盒左上角
+        # 平移回原位。整数格上转 90° 只有"绕格子中心转 + 整格平移"才不会出现
+        # 半格坐标；以前绕包围盒中心转，宽高奇偶不一致时中心落在半格上，取整
+        # 之后各件的相对位置被拉扯，Ctrl 追加选出来的怪形状就会挤成一团。
+        ox, oy = min(xs), min(ys)
         out = []
         for (x, y), tile in self.sel_carry:
-            x2, y2 = 2 * x, 2 * y
             if delta > 0:                                    # 顺时针（屏幕坐标 y 朝下）
-                nx2, ny2 = cx2 + (y2 - cy2), cy2 - (x2 - cx2)
+                nx, ny = ox + (y - oy), oy - (x - ox)
             else:
-                nx2, ny2 = cx2 - (y2 - cy2), cy2 + (x2 - cx2)
+                nx, ny = ox - (y - oy), oy + (x - ox)
             for p in self._each_part(tile):
                 if hasattr(p, "facing"):
                     p.facing = (p.facing + (1 if delta > 0 else -1)) % 4
-            out.append(((int(round(nx2 / 2.0)), int(round(ny2 / 2.0))), tile))
+            out.append(((nx, ny), tile))
+        dx = ox - min(c[0] for c, _t in out)                 # 整体挪回去，留在原地转
+        dy = oy - min(c[1] for c, _t in out)
+        out = [((x + dx, y + dy), tile) for (x, y), tile in out]
         self.sel_carry = out
         self.set_selection([c for c, _t in out])
 
