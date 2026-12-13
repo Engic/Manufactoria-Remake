@@ -24,18 +24,25 @@ class Game:
             pygame.key.stop_text_input()
         except AttributeError:
             pass
-        self.scale = scale
+        self.headless = headless
+        self.scale = float(scale)
+        self.default_size = (W * scale, H * scale)
         if headless:
-            self.screen = pygame.Surface((W * scale, H * scale))
+            try:                              # 只为让 convert_alpha 有视频模式，不真的开窗
+                pygame.display.set_mode((1, 1))
+            except pygame.error:
+                pass
+            self.screen = pygame.Surface(self.default_size)
         else:
-            self.screen = pygame.display.set_mode((W * scale, H * scale))
+            # 窗口可以随便拉，但画面永远保持 320:240 的长宽比，多出来的地方留黑边
+            self.screen = pygame.display.set_mode(self.default_size, pygame.RESIZABLE)
             try:                              # 窗口图标用原版那张
                 pygame.display.set_icon(assets.bg("Manufactoria-icon.png").surf)
             except (pygame.error, OSError):
                 pass
-        # 不再有 320x240 的中间小画布：所有绘制按 3 倍直接落到屏幕像素上，
+        # 不再有 320x240 的中间小画布：所有绘制按 view 的比例直接落到屏幕像素上，
         # 高清素材才能真正显示出来（见 draw.Canvas）。
-        self.canvas = draw.Canvas(self.screen, scale)
+        self.layout()
         self.clock = pygame.time.Clock()
         audio.init()
         self.save = Save(assets.save_path())
@@ -61,12 +68,50 @@ class Game:
             self.set_state(IntroState(self, 0, index=0))
 
     # ---- 状态 ----
+    def layout(self, size=None):
+        """按窗口尺寸算视口：保持 320:240，多出来的地方留黑边（不做任何版面重排）。
+
+        画布、缩放比、鼠标换算都跟着视口走，所以窗口拉成什么形状，画面只是
+        整体等比放大/缩小。
+        """
+        if size is None:
+            size = self.screen.get_size()
+        sw, sh = size
+        s = min(sw / float(W), sh / float(H))
+        vw, vh = max(1, int(round(W * s))), max(1, int(round(H * s)))
+        self.view = pygame.Rect((sw - vw) // 2, (sh - vh) // 2, vw, vh)
+        if abs(s - self.scale) > 1e-6:
+            draw._measure.clear()              # 字宽缓存是按旧缩放算的
+        self.scale = s
+        self.view_surf = self.screen.subsurface(self.view)
+        self.canvas = draw.Canvas(self.view_surf, s)
+
+    def to_logical(self, pos):
+        """屏幕坐标 → 320x240 逻辑坐标；落在黑边上就当成画面外的点。"""
+        v = self.view
+        if not v.collidepoint(pos):
+            return (-999, -999)
+        return (int((pos[0] - v.x) / self.scale), int((pos[1] - v.y) / self.scale))
+
+    def reset_window(self):
+        """恢复默认窗口尺寸（3 倍 = 960x720）。"""
+        if getattr(self, "headless", False):
+            self.screen = pygame.Surface(self.default_size)
+            self.layout()
+            return
+        self.screen = pygame.display.set_mode(self.default_size, pygame.RESIZABLE)
+        self.layout()
+
     def set_state(self, state):
         if type(self.state).__name__ in ("RunState", "MalevolenceState"):
             audio.stop_loop()
         old = getattr(self, "state", None)
         if type(old).__name__ == "BuildState" and getattr(old, "index", None) is not None:
             # 离开盘面前存机器（原版 autosave）：按 Esc 回主菜单也不会丢
+            try:                                  # 选出整组转过还没落盘的，先收/退
+                old.settle_selection()
+            except Exception:                     # noqa: BLE001
+                pass
             try:
                 self.save.save_solution(old.index, old.board.dump())
             except Exception:                     # noqa: BLE001
@@ -118,9 +163,14 @@ class Game:
                 continue
             if e.type == pygame.KEYDOWN and e.key == pygame.K_F11:
                 pygame.display.toggle_fullscreen()
+                self.layout()
+                continue
+            if e.type == pygame.VIDEORESIZE and not getattr(self, "headless", False):
+                self.screen = pygame.display.set_mode((e.w, e.h), pygame.RESIZABLE)
+                self.layout()
                 continue
             if getattr(e, "pos", None):
-                self.mouse = tuple(int(v / self.scale) for v in e.pos)
+                self.mouse = self.to_logical(e.pos)
             self.state.handle(e)
 
     def advance(self, dt):
@@ -135,15 +185,17 @@ class Game:
         self.state.update(dt)
 
     def update(self):
-        self.mouse = tuple(int(v / self.scale) for v in pygame.mouse.get_pos())
+        self.mouse = self.to_logical(pygame.mouse.get_pos())
         self.advance(min(self.clock.tick(60) / 1000.0, 0.05))
 
     def draw(self):
         # 文字按屏幕分辨率绘制，所以先把缩放比告诉 draw
-        draw.SCALE = self.screen.get_width() / float(W)
+        draw.SCALE = self.scale
         self.canvas.k = draw.SCALE
+        if not getattr(self, "headless", False):
+            self.screen.fill((0, 0, 0))         # 视口以外是黑边
         self.state.draw(self.canvas)
-        draw.flush(self.screen)
+        draw.flush(self.view_surf)
         if pygame.display.get_surface() is not None and not getattr(self, "headless", False):
             pygame.display.flip()
 

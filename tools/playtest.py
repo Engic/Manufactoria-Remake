@@ -799,6 +799,79 @@ def play_tool_toggle(game):
         ok("传送带那格还在")
 
 
+def play_window(game):
+    print("\n--- 窗口缩放：等比 + 黑边 + 鼠标换算 + 恢复默认尺寸 ---")
+    game.screen = pygame.Surface((1200, 600))
+    game.layout()
+    if tuple(game.view) != (200, 0, 800, 600) or abs(game.scale - 2.5) > 1e-6:
+        bug("拉成 1200x600 后视口不对", (tuple(game.view), round(game.scale, 3)))
+    else:
+        ok("拉宽后画面仍是 4:3，左右留黑边")
+    if game.to_logical((5, 5)) != (-999, -999):
+        bug("黑边上的鼠标没被当成画面外", game.to_logical((5, 5)))
+    else:
+        ok("黑边区域不算点中画面")
+    if game.to_logical((600, 300)) != (160, 120):
+        bug("鼠标换算不对", game.to_logical((600, 300)))
+    else:
+        ok("鼠标按视口换算回逻辑坐标")
+    game.reset_window()
+    if game.screen.get_size() != game.default_size \
+            or abs(game.scale - game.default_size[0] / 320.0) > 1e-6:
+        bug("恢复默认窗口尺寸没回到默认大小", (game.screen.get_size(), game.scale))
+    else:
+        ok("恢复默认窗口尺寸", game.screen.get_size())
+
+
+def play_select_rotate(game):
+    print("\n--- 多选：WASD 不各自转向，Q/E 整组刚体转 90°，落不下就整组退回 ---")
+    game.save.unlocked[0] = 2
+    game.save.unlocked[1] = 2
+    game.open_level(9, code="c10:4f1;c11:4f1;c10:5f1;")      # L 形三件，都朝上
+    st = game.state
+    st.tool = "select"
+    st.set_selection([(10, 4), (11, 4), (10, 5)])
+    key(game, pygame.K_w)                      # 多选时 WASD 该完全没反应
+    if any(game.board.cells[c].facing != 1 for c in ((10, 4), (11, 4), (10, 5))):
+        bug("多选按 W 把件各自转向了", {c: game.board.cells[c].facing for c in game.board.cells})
+    else:
+        ok("多选时 WASD 不碰元件")
+
+    key(game, pygame.K_e)                      # 整组顺时针 90°
+    cells = sorted(c for c, _t in st.sel_carry or ())
+    if cells != [(10, 4), (10, 5), (11, 5)]:
+        bug("Q/E 没把整组绕中心转 90°", cells)
+    else:
+        ok("E 把 L 形整组转了 90°", cells)
+    if any(t.facing != 2 for _c, t in st.sel_carry):
+        bug("转整组时朝向没跟着转", [t.facing for _c, t in st.sel_carry])
+    else:
+        ok("整组转向时每件的朝向一起转")
+    click(game, 300, 200)                      # 点盘面外 = 取消选择，落下
+    up(game, 300, 200)
+    if sorted(game.board.cells) != [(10, 4), (10, 5), (11, 5), (12, 3), (12, 11)]:
+        bug("取消选择时整组没落盘", sorted(game.board.cells))
+    else:
+        ok("取消选择时整组落盘")
+
+    # 转完压到别的件：允许暂时重叠，取消选择时整组退回原位
+    game.open_level(9, code="c13:3f2;c14:3f2;c12:4f0;")
+    st = game.state
+    st.tool = "select"
+    st.set_selection([(13, 3), (14, 3)])
+    key(game, pygame.K_e)
+    if not st.sel_carry or st.carry_ok():
+        bug("转过之后压到别的件却没标成放不下", st.sel_carry)
+    else:
+        ok("重叠时算放不下（还允许先这么摆着）")
+    click(game, 300, 200)
+    up(game, 300, 200)
+    if sorted(game.board.cells) != [(12, 3), (12, 4), (12, 11), (13, 3), (14, 3)]:
+        bug("放不下时没退回原位", sorted(game.board.cells))
+    else:
+        ok("放不下时整组退回转之前的位置")
+
+
 def play_leave_keeps_machine(game):
     print("\n--- Esc 回主菜单再进关卡：机器该还在 ---")
     game.open_level(0, code="")
@@ -966,7 +1039,7 @@ def play_save_load(game):
     game.save.unlocked = [0] * len(LEVELS)
     game.save.unlocked[0] = game.save.unlocked[1] = game.save.unlocked[2] = 2
     game.set_state(MenuState(game))
-    click(game, 194, 47)                    # 顶部 "Load a level!"
+    click(game, 170, 47)                    # 顶部 "Load a level!"
     if not isinstance(game.state, SaveLoadState):
         bug("主菜单的 Load a level 没进存档界面", type(game.state).__name__)
     else:
@@ -1191,8 +1264,8 @@ def play_menu(game):
     else:
         ok("锁着的关卡点不进去")
 
-    for x, want in ((94, "TabState"), (144, "LevelSelectState"), (194, "SaveLoadState"),
-                    (244, "ConfirmResetState"), (294, "CreditsState")):
+    for x, want in ((84, "TabState"), (127, "LevelSelectState"), (170, "SaveLoadState"),
+                    (213, "ConfirmResetState"), (256, "CreditsState")):
         game.set_state(MenuState(game))
         click(game, x, 47)
         name = type(game.state).__name__
@@ -1298,6 +1371,8 @@ def main():
     play_select_transform(game)
     play_select_move(game)
     play_tool_toggle(game)
+    play_select_rotate(game)
+    play_window(game)
     play_leave_keeps_machine(game)
     play_stale_malevo(game)
     play_toast(game)

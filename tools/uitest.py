@@ -200,7 +200,7 @@ def main():
     game.save.custom = []
     custom.refresh(game.save)
     game.set_state(MenuState(game))
-    click(game, 144, 47)                              # 主菜单 Level Editor! 按钮
+    click(game, 133, 47)                              # 主菜单 Level Editor! 按钮
     check("菜单进关卡列表", isinstance(game.state, LevelSelectState),
           type(game.state).__name__)
     check("列表 32 个槽", len(game.state.list.items) == custom.CUSTOM_MAX,

@@ -195,13 +195,15 @@ class MenuState(State):
         self.buttons = []
         self.buttons = [draw.Button((x, 40, 20, 20), assets.ui(icon), short, long_)
                      for x, icon, short, long_ in [
-                         (90, "camera_button.png", "Education!",
+                         (80, "camera_button.png", "Education!",
                           "Re-watch educational presentations! Don't go blind!"),
-                         (140, "cog.png", "Level Editor!", "Make new levels! Edit old ones!"),
-                         (190, "input_tab.png", "Load a level!", "Paste a level code from a friend "
-                                                               "and rebuild that machine!"),
-                         (240, "reset_button.png", "Reset!", "Reset your game! Erase all game progress! Permanent!"),
-                         (290, "credits_button.png", "Credits!", "WHO IS RESPONSIBLE FOR THIS? Find out!")]]
+                         (123, "cog.png", "Level Editor!", "Make new levels! Edit old ones!"),
+                         (166, "input_tab.png", "Load a level!", "Paste a level code from a friend "
+                                                                "and rebuild that machine!"),
+                         (209, "reset_button.png", "Reset!", "Reset your game! Erase all game progress! Permanent!"),
+                         (252, "credits_button.png", "Credits!", "WHO IS RESPONSIBLE FOR THIS? Find out!"),
+                         (295, "window_default.png", "Default size!",
+                          "Back to the normal window size (960x720)!")]]
         self.levels = []
         for idx, (x, y) in POSITIONS.items():
             if idx >= MAIN_COUNT + 3:
@@ -303,8 +305,10 @@ class MenuState(State):
                         self.app.set_state(SaveLoadState(self.app, None))
                     elif i == 3:
                         self.app.set_state(ConfirmResetState(self.app))
-                    else:
+                    elif i == 4:
                         self.app.set_state(CreditsState(self.app))
+                    else:
+                        self.app.reset_window()          # 恢复默认窗口尺寸
                     return
 
 
@@ -383,6 +387,8 @@ class BuildState(State):
         self.flip = False
         self.selected = None        # (x, y) 选中的主格（多选时是第一个）
         self.sel = []               # 多选：选中的格子列表，顺序 = 拖放时的对应顺序
+        self.sel_carry = None       # 整组刚体转 90° 后：[(格子, 元件)]，件已从盘上拿起
+        self.sel_home = None        # 拿起前的原位，放不下时整组退回这里
         self.drag = None            # 选择工具的拖动/框选状态，见 _on_down_select
         self.dragging = False
         self.last_cell = None
@@ -411,6 +417,8 @@ class BuildState(State):
             return
         for ch, face in (("a", LEFT), ("w", UP), ("s", DOWN), ("d", RIGHT)):
             if keys.held(ch):
+                if self.sel_carry is not None or len(self.sel) > 1:
+                    continue            # 多选/整组转过之后不跟着 WASD 各自转向
                 if self.sel:
                     self.set_facing(face)
                 elif self.tool != "select":
@@ -469,19 +477,19 @@ class BuildState(State):
     def select_tool(self, cls):
         if self.tool is cls and cls != "select":
             self.tool = self.idle_tool()      # 再点一次 = 放下手里的件，回选择模式
-            self.set_selection([])
+            self.settle_selection()
             return
+        self.settle_selection()
         self.tool = cls
-        self.set_selection([])
 
     def pick_tool(self, cls):
         """工具格点选。select 是选中工具，garbage 是「进删除模式」。"""
         if cls == "select":
+            self.settle_selection()
             self.tool = "select"              # 已经是它就是它，不再 toggle 成删除模式
-            self.set_selection([])
         elif cls == "garbage":
+            self.settle_selection()
             self.tool = None                  # 原版 GarbageButton
-            self.set_selection([])
         else:
             self.select_tool(cls)
 
@@ -489,6 +497,83 @@ class BuildState(State):
     def set_selection(self, cells):
         self.sel = [tuple(c) for c in cells]
         self.selected = self.sel[0] if self.sel else None
+
+    def sel_items(self):
+        """选区的 [(格子, 元件)]：没转过时件还在盘上，转过之后在 sel_carry 里。"""
+        if self.sel_carry is not None:
+            return list(self.sel_carry)
+        out = []
+        for c in self.sel:
+            t = self.board.get(*c)
+            if t is not None:
+                out.append((tuple(c), t))
+        return out
+
+    def begin_carry(self):
+        """把整组从盘上"拿起来"（进 sel_carry），并记住原位，好在放不下时整体退回。"""
+        if self.sel_carry is not None:
+            return
+        items = self.sel_items()
+        for c, _t in items:
+            self.board.cells.pop(c, None)
+        self.sel_carry = items
+        self.sel_home = [(c, t) for c, t in items]
+        self.set_selection([c for c, _t in items])
+
+    def carry_ok(self):
+        """拿起来的这一组现在放得回盘里吗：都在盘内、不互相压、也不压别的件。"""
+        if self.sel_carry is None:
+            return True
+        cells = [c for c, _t in self.sel_carry]
+        if len(set(cells)) != len(cells):        # 自己跟自己重叠
+            return False
+        for c in cells:
+            if not self.board.in_bounds(*c) or self.board.get(*c) is not None:
+                return False
+        return True
+
+    def settle_selection(self):
+        """放下拿起来的整组：放得下就落盘，放不下就整组退回转之前的位置。"""
+        if self.sel_carry is None:
+            self.set_selection([])
+            return
+        items, home = self.sel_carry, self.sel_home
+        if self.carry_ok():
+            for c, t in items:
+                self.board.cells[c] = t
+        else:
+            for c, t in home:
+                self.board.cells[c] = t
+            self.app.say("No room there!", 1.2)
+        self.sel_carry = None
+        self.sel_home = None
+        self.set_selection([])
+
+    def rotate_selection(self, delta):
+        """Q/E：把整个选区当刚体绕中心转 90°——位置和朝向一起转。
+
+        转完可能自己重叠或压到别的件／出界：先允许，取消选择时再判定，
+        还放不下就整组退回转之前的位置（见 settle_selection）。
+        """
+        if not self.sel:
+            return
+        self.begin_carry()
+        xs = [c[0] for c, _t in self.sel_carry]
+        ys = [c[1] for c, _t in self.sel_carry]
+        cx2, cy2 = min(xs) + max(xs), min(ys) + max(ys)     # 中心的两倍坐标，省得用浮点
+        out = []
+        for (x, y), tile in self.sel_carry:
+            x2, y2 = 2 * x, 2 * y
+            if delta > 0:                                    # 顺时针（屏幕坐标 y 朝下）
+                nx2, ny2 = cx2 + (y2 - cy2), cy2 - (x2 - cx2)
+            else:
+                nx2, ny2 = cx2 - (y2 - cy2), cy2 + (x2 - cx2)
+            for p in self._each_part(tile):
+                if hasattr(p, "facing"):
+                    p.facing = (p.facing + (1 if delta > 0 else -1)) % 4
+            out.append(((int(round(nx2 / 2.0)), int(round(ny2 / 2.0))), tile))
+        self.sel_carry = out
+        self.set_selection([c for c, _t in out])
 
     def selectable(self, x, y):
         tile = self.board.get(x, y)
@@ -504,6 +589,11 @@ class BuildState(State):
     def can_move_to(self, off):
         """选区整体平移 off 格是否放得下：每一格都得在盘内、且空格或本来就在选区里。"""
         dx, dy = off
+        if self.sel_carry is not None:
+            cells = [(x + dx, y + dy) for (x, y), _t in self.sel_carry]
+            if len(set(cells)) != len(cells):
+                return False
+            return all(self.board.in_bounds(*c) and self.board.get(*c) is None for c in cells)
         mine = set(self.sel)
         for x, y in self.sel:
             t = (x + dx, y + dy)
@@ -521,6 +611,10 @@ class BuildState(State):
         dx, dy = off
         if not self.sel or (dx, dy) == (0, 0):
             return True
+        if self.sel_carry is not None:            # 拿起中的整组随便挪，落不落得下等松手再判
+            self.sel_carry = [((x + dx, y + dy), t) for (x, y), t in self.sel_carry]
+            self.set_selection([c for c, _t in self.sel_carry])
+            return True
         if not self.can_move_to(off):
             return False
         targets = [(x + dx, y + dy) for x, y in self.sel]
@@ -534,8 +628,8 @@ class BuildState(State):
         x, y = cell
         cur = self.board.get(x, y)
         if self.tool is None:                      # 删除模式
+            self.settle_selection()
             self.board.remove(x, y)
-            self.set_selection([])
             return
         if self.tool is Belt and cur is not None and isinstance(cur, Belt) \
                 and (pygame.key.get_mods() & pygame.KMOD_SHIFT) \
@@ -568,10 +662,7 @@ class BuildState(State):
 
     def flip_selected(self):
         """选中已放的件翻转（原版 SelectTool.flip → 每个成员 hmirror）。"""
-        for cell in self.sel:
-            tile = self.board.get(*cell)
-            if tile is None:
-                continue
+        for _cell, tile in self.sel_items():
             for p in self._each_part(tile):
                 if isinstance(p, (BlueRedPuller, GreenYellowPuller)):
                     p.flip = not p.flip
@@ -604,6 +695,9 @@ class BuildState(State):
             # 手里拿的件也能用右侧箭头按钮转
             self.facing = (self.facing + delta) % 4
         elif self.sel:
+            if len(self.sel) > 1 or self.sel_carry is not None:
+                self.rotate_selection(delta)      # 多选 = 整组刚体转 90°
+                return
             for cell in self.sel:
                 tile = self.board.get(*cell)
                 if tile is None:
@@ -619,8 +713,11 @@ class BuildState(State):
             face = {"a": LEFT, "w": UP, "d": RIGHT, "s": DOWN}.get(ch)
             if face is not None:
                 # 和手里拿着件时的 WASD 同一套：W 朝上、A 朝左、S 朝下、D 朝右（绝对朝向，
-                # 不是转 90 度）。选着元件时就改整个选区的朝向。
-                if self.sel:
+                # 不是转 90 度）。单选时改那件；多选/整组转过之后 WASD 不管用——那会让
+                # 每个件各自转向、把摆好的造型打乱，整组要用 Q/E 刚体转。
+                if self.sel_carry is not None or len(self.sel) > 1:
+                    pass
+                elif self.sel:
                     self.set_facing(face)
                 else:
                     self.facing = face
@@ -633,7 +730,9 @@ class BuildState(State):
             elif e.key in (pygame.K_LEFT, pygame.K_UP, pygame.K_RIGHT, pygame.K_DOWN):
                 face = {pygame.K_LEFT: LEFT, pygame.K_UP: UP,
                         pygame.K_RIGHT: RIGHT, pygame.K_DOWN: DOWN}[e.key]
-                if self.sel:
+                if self.sel_carry is not None or len(self.sel) > 1:
+                    pass
+                elif self.sel:
                     self.set_facing(face)
                 else:
                     self.facing = face
@@ -643,6 +742,7 @@ class BuildState(State):
                 else:
                     self.flip_tool()
             elif e.key == pygame.K_ESCAPE:
+                self.settle_selection()           # 转过还没落盘的先收好/退回再走
                 self.app.set_state(entry_state(self.app))
             elif pygame.K_1 <= e.key <= pygame.K_9:
                 n = e.key - pygame.K_0
@@ -664,7 +764,7 @@ class BuildState(State):
                     self.set_selection([c for c in self.sel if c != cell])
                 else:
                     self.tool = self.idle_tool()      # 点空地 = 放下手里的件，回选择模式
-                    self.set_selection([])
+                    self.settle_selection()
                 return
             if e.button != 1:
                 return
@@ -691,10 +791,10 @@ class BuildState(State):
                 # 点到盘面外面：手里拿着件就放下（回选择模式），选着东西就取消选择
                 if self.tool not in (None, "select"):
                     self.tool = self.idle_tool()
-                self.set_selection([])
+                self.settle_selection()           # 整组转过还没落盘的，先收/退
                 self.drag = None
                 return
-            if self.tool == "select":
+            if self.tool == "select" or self.sel_carry is not None:
                 self._down_select(cell)
                 return
             self.place(cell)
@@ -725,7 +825,14 @@ class BuildState(State):
         - 按在已选中的元件上 → 开始拖动整组；
         - 按在别的元件上 → 改成只选它，并开始拖它；
         - 按在空格上 → 清空选择并开始拉框。
+
+        整组刚体转过的件在 sel_carry 里（盘上是空的），按在它们身上照样能拖。
         """
+        if self.sel_carry is not None:
+            if cell in self.sel:
+                self.drag = {"mode": "move", "from": cell, "off": (0, 0)}
+                return
+            self.settle_selection()           # 按别处 = 收下/退回这一组
         if self.selectable(*cell):
             if cell not in self.sel:
                 self.set_selection([cell])
@@ -776,26 +883,32 @@ class BuildState(State):
 
     def on_button(self, b):
         if b is self.menu_btn:
+            self.settle_selection()
             self.app.save_board()
             self.app.set_state(entry_state(self.app))
         elif b is self.help_btn:
+            self.settle_selection()
             self.app.set_state(HelpState(self.app, self))
         elif b is self.run_btn:
             self.start_run()
         elif b is self.clear_btn:
+            self.sel_carry = self.sel_home = None
             self.app.board = Board(self.level.dim)
             self.board = self.app.board
             self.set_selection([])
         elif b is self.save_btn:
             # 原版 StateTransitionButton(53, 112, SaveLoadState)
+            self.settle_selection()
             self.app.save_board()
             self.app.set_state(SaveLoadState(self.app, self.index))
         elif b is self.input_btn:
             # 原版 StateTransitionButton(28, 112, InputState)
+            self.settle_selection()
             self.app.save_board()
             self.app.set_state(InputState(self.app, self.index))
 
     def start_run(self):
+        self.settle_selection()
         if self.board.parts_used() == 0:
             self.app.say("Place a few parts first!", 2.0)
             return
@@ -853,16 +966,25 @@ class BuildState(State):
         ok = True
         if moving:
             ok = self.can_move_to(off)
-        target = [(x + off[0], y + off[1]) for x, y in self.sel]
-        draw_tiles(surf, self.board, self.app.frame,
-                   highlight=target if self.sel else None,
-                   skip=self.sel if moving else (),
-                   sel_color=None if ok else (0xC0, 0x30, 0x30, 0x70))
-        if moving:
-            for (x, y), (tx, ty) in zip(self.sel, target):
-                tile = self.board.get(x, y)
-                if tile is not None:
-                    tile.draw(surf, tx * GRID, ty * GRID, self.app.frame)
+        if self.sel_carry is not None:
+            # 整组刚体转过的件已经离盘，按当前位置直接画；放不下就整片标红
+            ok = self.carry_ok()
+            cells = [c for c, _t in self.sel_carry]
+            draw_tiles(surf, self.board, self.app.frame, highlight=cells,
+                       sel_color=None if ok else (0xC0, 0x30, 0x30, 0x70))
+            for (cx, cy), tile in self.sel_carry:
+                tile.draw(surf, cx * GRID, cy * GRID, self.app.frame)
+        else:
+            target = [(x + off[0], y + off[1]) for x, y in self.sel]
+            draw_tiles(surf, self.board, self.app.frame,
+                       highlight=target if self.sel else None,
+                       skip=self.sel if moving else (),
+                       sel_color=None if ok else (0xC0, 0x30, 0x30, 0x70))
+            if moving:
+                for (x, y), (tx, ty) in zip(self.sel, target):
+                    tile = self.board.get(x, y)
+                    if tile is not None:
+                        tile.draw(surf, tx * GRID, ty * GRID, self.app.frame)
         # 框选：半透明灰罩 + 边框（和选中框同一个色号）
         if self.drag and self.drag.get("mode") == "band":
             (ax, ay), (bx, by) = self.drag["a"], self.drag["b"]
@@ -901,7 +1023,8 @@ class BuildState(State):
             b.draw(surf, mouse)
 
         # 关卡名 + 零件数（原版 nameAndParts）
-        title = "%s Parts Placed: %d" % (self.level.name, self.board.parts_used())
+        placed = self.board.parts_used() + (len(self.sel_carry) if self.sel_carry else 0)
+        title = "%s Parts Placed: %d" % (self.level.name, placed)
         best = self.app.save.parts.get(self.level.name)
         if best:
             title += "; Best: %d" % best
@@ -914,9 +1037,10 @@ class BuildState(State):
         if self.tool is None:
             hint = "Click or drag to delete components!"
         elif self.tool == "select":
-            if self.sel:
-                n = " components" if len(self.sel) > 1 else " component"
-                hint = "Drag to move%s; W/A/S/D = face, space flips!" % n
+            if self.sel_carry is not None or len(self.sel) > 1:
+                hint = "Q/E = turn the whole group; space flips; drag to move!"
+            elif self.sel:
+                hint = "Drag to move; W/A/S/D = face, space flips!"
             else:
                 hint = "Click a component, or drag a box over several!"
         elif self.tool is Belt:
