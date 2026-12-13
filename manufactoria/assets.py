@@ -27,11 +27,15 @@ HD_DIR = os.path.join(ROOT, "hdpack")          # tools/hd_build.py 生成的镜�
 HD_MANIFEST = os.path.join(HD_DIR, "manifest.json")
 
 
+SAVE_NAME = "Manufactoria-Save.json"      # 发布后别跟别的软件的 save.json 撞名
+LEGACY_SAVE_NAME = "save.json"            # 旧名字：找到就搬过来
+
+
 def save_path():
     """可写的存档位置：源码运行时在项目根；exe 优先放在 exe 旁边（绿色版），
     旁边写不了（比如装在 Program Files）就退回 %APPDATA%\\Manufactoria。"""
     if not getattr(sys, "frozen", False):
-        return os.path.join(ROOT, "save.json")
+        return os.path.join(ROOT, SAVE_NAME)
     candidates = [os.path.dirname(sys.executable)]
     appdata = os.environ.get("APPDATA")
     if appdata:
@@ -43,10 +47,10 @@ def save_path():
             with open(probe, "w") as f:
                 f.write("1")
             os.remove(probe)
-            return os.path.join(d, "save.json")
+            return os.path.join(d, SAVE_NAME)
         except OSError:
             continue
-    return os.path.join(os.path.expanduser("~"), "Manufactoria", "save.json")
+    return os.path.join(os.path.expanduser("~"), "Manufactoria", SAVE_NAME)
 
 _img_cache = {}
 _font_cache = {}

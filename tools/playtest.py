@@ -1326,9 +1326,9 @@ def play_save_load(game):
     game.state.load_from()
     from manufactoria import share
     hist = game.save.history(0)
-    if not hist or hist[0]["code"] != "c11:6f3;" or hist[0]["ok"]:
+    if (not hist or hist[0]["code"] != "?lvl=1&code=c11:6f3;" or hist[0]["ok"]):
         bug("载入的码没成为最新那一版（尚未通过）", hist)
-    elif not (len(hist) > 1 and hist[1] == {"code": "c12:6f3;", "ok": True}):
+    elif not (len(hist) > 1 and hist[1] == {"code": "?lvl=1&code=c12:6f3;", "ok": True}):
         bug("老的成功机器没留在历史里", hist)
     else:
         ok("载入的码是最新一版，老解留在历史里")

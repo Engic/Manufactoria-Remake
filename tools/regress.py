@@ -1169,8 +1169,8 @@ def bug_44_save_share_strings():
     with open(TMP, encoding="utf-8") as f:
         disk = json.load(f)["solutions"]
     entry = (disk.get(LEVELS[2].name) or [{}])[0]
-    check("44", "落盘的 save.json 里存的是机器码（按关名分组的历史，最新在前）",
-          entry.get("code") == "c11:6f3;c12:7f3;" and entry.get("ok") is False, entry)
+    check("44", "落盘的存档里存的是分享串（按关名分组的历史，最新在前）",
+          entry.get("code") == want and entry.get("ok") is False, entry)
 
     # 老存档：裸码要能读、能补成新形状（不丢码）
     legacy = os.path.join(os.path.dirname(TMP), "_regress_legacy.json")
@@ -1194,8 +1194,8 @@ def bug_44_save_share_strings():
     oldc.save.path = legacy2
     oldc.save.load()
     hist = oldc.save.solutions.get("My Level")
-    check("44", "老存档里自定义关的裸码也认得自定义槽（补成一条通过的机器码）",
-          hist == [{"code": "c11:6f3;", "ok": True}], hist)
+    check("44", "老存档里自定义关的裸码也认得自定义槽（补成一条通过的分享串）",
+          hist == [{"code": "?lvl=32&code=c11:6f3;", "ok": True}], hist)
     os.remove(legacy2)
 
     # 真正的路径：重开游戏 → 主菜单 → Load a level! → 粘这关的串 → 进第 3 关
@@ -1417,13 +1417,17 @@ def bug_50_solution_history():
     name = LEVELS[0].name
 
     def hist():
-        return g.save.history(0)
+        """比的时候只看裸码（`?lvl=1&code=` 前缀由 BUG-44 把着关）。"""
+        return [{"code": share.code_of(e["code"]), "ok": e["ok"]}
+                for e in g.save.history(0)]
 
     check("50", "新关没有历史", hist() == [], hist())
 
     g.save.record_success(0, "c12:6f3;")
     check("50", "跑通了立刻存一条、标成通过",
           hist() == [{"code": "c12:6f3;", "ok": True}], hist())
+    check("50", "存进去的串一律带 ?lvl=n&code= 前缀",
+          g.save.history(0)[0]["code"] == "?lvl=1&code=c12:6f3;", g.save.history(0))
 
     g.save.save_solution(0, "c11:6f3;")
     check("50", "盘面一改，最新多一条「尚未通过」，老的成功串下移一位",
@@ -1505,9 +1509,83 @@ def bug_50_solution_history():
     old.save.path = legacy
     old.save.load()
     check("50", "老存档读进来就有序、标成通过、按标准次序重排",
-          old.save.history(0) == [{"code": "c11:6f3;c12:7f3;", "ok": True}],
+          old.save.history(0) == [{"code": "?lvl=1&code=c11:6f3;c12:7f3;", "ok": True}],
           old.save.history(0))
     os.remove(legacy)
+
+
+def bug_51_save_file():
+    """BUG-51：存档改叫 Manufactoria-Save.json，老 save.json 自动接过来；
+    历史条数上限放进存档的 settings.max_history，没有存档就新建并写默认 60。"""
+    import json
+    from manufactoria import assets, share
+    from manufactoria.save import DEFAULT_SETTINGS, LEGACY_SAVE_NAME, SAVE_NAME
+
+    check("51", "存档名是 Manufactoria-Save.json", SAVE_NAME == "Manufactoria-Save.json", SAVE_NAME)
+    check("51", "老名字还认（自动迁移）", LEGACY_SAVE_NAME == "save.json", LEGACY_SAVE_NAME)
+    check("51", "默认上限 60 条", DEFAULT_SETTINGS.get("max_history") == 60, DEFAULT_SETTINGS)
+
+    d = os.path.dirname(TMP)
+    legacy = os.path.join(d, LEGACY_SAVE_NAME)
+    fresh = os.path.join(d, SAVE_NAME)
+    for f in (legacy, fresh):
+        if os.path.exists(f):
+            os.remove(f)
+
+    # 只有老 save.json → 读它，并另写成 Manufactoria-Save.json
+    with open(legacy, "w", encoding="utf-8") as f:
+        json.dump({"solutions": {LEVELS[0].name: "c12:7f3;c11:6f3;"}, "unlocked": {}}, f)
+    g = Game(scale=1)
+    g.save.path = fresh
+    g.save.load()
+    check("51", "新存档没有时把老 save.json 接过来",
+          g.save.history(0) == [{"code": "?lvl=1&code=c11:6f3;c12:7f3;", "ok": True}],
+          g.save.history(0))
+    g.save.write()
+    check("51", "顺手写出新的 Manufactoria-Save.json", os.path.exists(fresh), fresh)
+    with open(fresh, encoding="utf-8") as f:
+        data = json.load(f)
+    check("51", "落盘带 settings.max_history（老档没写就补 60）",
+          data.get("settings", {}).get("max_history") == 60, data.get("settings"))
+    check("51", "老 save.json 原样留着，不删用户的文件", os.path.exists(legacy), legacy)
+
+    # settings 里改小 → 超出就丢最老的
+    data["settings"]["max_history"] = 2
+    with open(fresh, "w", encoding="utf-8") as f:
+        json.dump(data, f)
+    g2 = Game(scale=1)
+    g2.save.path = fresh
+    g2.save.load()
+    check("51", "上限从存档里读出来", g2.save.max_history == 2, g2.save.max_history)
+    for code in ("c11:6f3;", "c11:7f3;", "c11:8f3;"):
+        g2.save.record_success(0, code)
+    check("51", "超上限只留最新的 2 条",
+          len(g2.save.history(0)) == 2 and g2.save.history(0)[0]["code"] == "?lvl=1&code=c11:8f3;",
+          g2.save.history(0))
+
+    # 存档写坏了的值 → 回落 60，不外抛
+    data["settings"]["max_history"] = "很多"
+    with open(fresh, "w", encoding="utf-8") as f:
+        json.dump(data, f)
+    g3 = Game(scale=1)
+    g3.save.path = fresh
+    g3.save.load()
+    check("51", "写坏了的上限回落 60", g3.save.max_history == 60, g3.save.max_history)
+
+    # 一个存档都没有 → 新建并写默认
+    for f in (legacy, fresh):
+        if os.path.exists(f):
+            os.remove(f)
+    g4 = Game(scale=1)
+    g4.save.path = fresh
+    g4.save.load()
+    check("51", "没有存档就新建一个", os.path.exists(fresh), fresh)
+    with open(fresh, encoding="utf-8") as f:
+        check("51", "新建的存档里写着默认上限 60",
+              json.load(f).get("settings", {}).get("max_history") == 60, fresh)
+    for f in (legacy, fresh):
+        if os.path.exists(f):
+            os.remove(f)
 
 
 def bug_49_winv_stray_char():
@@ -1662,7 +1740,7 @@ def main():
               bug_43_puller_arrow_colors, bug_44_save_share_strings, bug_45_edit_box,
               bug_46_winv_paste, bug_47_undo_redo, bug_48_text_clip,
               bug_49_winv_stray_char,
-              bug_50_solution_history]
+              bug_50_solution_history, bug_51_save_file]
     for fn in groups:
         print("\n== %s ==" % fn.__name__)
         try:

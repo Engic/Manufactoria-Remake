@@ -1,9 +1,11 @@
 """存档：解锁进度、最好成绩、每关的机器历史（原版 FlxSave 里的 unlocked / time / components / levels）。
 
-每关存的是**一串历史**，最新的在最前（`solutions[name] = [{"code": 机器码, "ok": 是否通过}]`）：
-老串都必须是通了关的，只有最新的那一条可能还是「尚未通过」的半成品。同一布局只留一条，
-串按标准次序（`Board.dump()` 的格子排序）写，所以元件摆法相同的机器不会因为串化次序
-不同而重复存。
+每关存的是**一串历史**，最新的在最前：
+`"solutions": {"关名": [{"code": "?lvl=3&code=...", "ok": true}, ...]}`。
+存进去的串一律带 `?lvl=n&code=` 前缀（2026-12 起的要求：老名字 `save.json` 里那些
+没有前缀的记录，读进来时会补上正确关卡号）。老串都必须是通了关的，只有最新的那一条
+可能还是「尚未通过」的半成品。同一布局只留一条：机器码按标准次序（`Board.dump()` 的
+格子排序）写，元件摆法相同的机器不会因为串化次序不同而重复存。
 """
 
 import json
@@ -14,7 +16,9 @@ from .levels import BONUS_OFFSET, CUSTOM_MAX, CUSTOM_OFFSET, LEVELS, MAIN_COUNT,
 
 LOCKED, UNLOCKED, BEATEN = 0, 1, 2
 
-MAX_HISTORY = 60                           # 一关最多留这么多条历史，超出丢最老的
+SAVE_NAME = "Manufactoria-Save.json"       # 发布后别跟别的软件的 save.json 撞名
+LEGACY_SAVE_NAME = "save.json"             # 旧名字：没新档时从它读，读完写成新档
+DEFAULT_SETTINGS = {"max_history": 60}     # 一关最多留多少条历史，超出丢最老的
 
 
 class Save:
@@ -27,13 +31,29 @@ class Save:
         self.solutions = {}
         self.scenes = []
         self.custom = []                       # 原版 save.data.custom：32 段关卡串
+        self.settings = dict(DEFAULT_SETTINGS)  # 存档里可改的设置项（见 README）
         self.load()
 
-    def load(self):
-        if not os.path.exists(self.path):
-            return
+    # ---- 设置项 ----
+    @property
+    def max_history(self):
+        """一关最多留几条历史。值在存档文件的 settings.max_history 里改，改完重开生效。"""
         try:
-            with open(self.path, "r", encoding="utf-8") as f:
+            n = int(self.settings.get("max_history", 60))
+        except (TypeError, ValueError):
+            n = 60
+        return max(1, min(n, 1000))
+
+    def load(self):
+        path = self.path
+        if not os.path.exists(path):
+            legacy = os.path.join(os.path.dirname(path) or ".", LEGACY_SAVE_NAME)
+            if os.path.abspath(legacy) == os.path.abspath(path) or not os.path.exists(legacy):
+                self.write()                   # 没有存档：新建一份，设置项就是默认值
+                return
+            path = legacy                      # 老档案：读它，随后写成新名字
+        try:
+            with open(path, "r", encoding="utf-8") as f:
                 d = json.load(f)
         except (OSError, ValueError):
             return
@@ -46,12 +66,18 @@ class Save:
         self.solutions = dict(d.get("solutions", {}))
         self.scenes = list(d.get("scenes", []))
         self.custom = list(d.get("custom", []))
+        st = d.get("settings")
+        if isinstance(st, dict):
+            self.settings.update({k: st[k] for k in DEFAULT_SETTINGS if k in st})
         self._upgrade_solutions()
+        if path != self.path:
+            self.write()                       # 老档案搬成新名字（老文件不删，留给用户）
 
     def _upgrade_solutions(self):
         """老存档一关只存一条（裸机器码或分享串，没有 `?lvl=n&code=` 的也有）。
-        读进来时一律改成一关一条历史，顺便按标准次序重排机器码——串化次序不同、
-        布局相同的两条以后就能认成同一条。"""
+        读进来时一律改成一关一条历史、串一律补成 `?lvl=n&code=` 分享串（关卡号按关名
+        查出来），顺便按标准次序重排机器码——串化次序不同、布局相同的两条以后就能
+        认成同一条。"""
         idx_of = {lv.name: lv.index for lv in LEVELS}
         for slot, code in enumerate(self.custom_codes()):       # 自定义关也要认名字
             spec = custom.parse(code) if code else None
@@ -61,10 +87,16 @@ class Save:
             idx = idx_of.get(name)
             entries = []
             for raw, ok in self._old_entries(val):
-                code = share.code_of(raw)
-                if code:
-                    entries.append({"code": self.canonical(idx, code), "ok": ok})
-            self.solutions[name] = entries[:MAX_HISTORY]
+                raw_lvl, code = share.parse(raw)
+                if not code:
+                    continue
+                lvl = idx if idx is not None else raw_lvl
+                if lvl is None:
+                    entries.append({"code": raw, "ok": ok})     # 认不出的关：原样留着
+                    continue
+                entries.append({"code": share.make(lvl, self.canonical(lvl, code)),
+                                "ok": ok})
+            self.solutions[name] = entries[:self.max_history]
 
     @staticmethod
     def _old_entries(val):
@@ -99,9 +131,15 @@ class Save:
         except Exception:                      # noqa: BLE001  码坏了就原样留着，别吞掉
             return code
 
+    @staticmethod
+    def _machine(entry):
+        """历史条目的机器码（条目里存的是 `?lvl=n&code=...` 分享串）。"""
+        return share.code_of(entry.get("code", "")) if entry else ""
+
     def write(self):
         data = {
             "version": "1.30l",
+            "settings": dict(DEFAULT_SETTINGS, **self.settings),
             "unlocked": {LEVELS[i].name: s for i, s in enumerate(self.unlocked) if s},
             "times": self.times,
             "parts": self.parts,
@@ -109,6 +147,9 @@ class Save:
             "scenes": self.scenes,
             "custom": self.custom_codes(),
         }
+        d = os.path.dirname(self.path)
+        if d:
+            os.makedirs(d, exist_ok=True)
         tmp = self.path + ".tmp"
         with open(tmp, "w", encoding="utf-8") as f:
             json.dump(data, f, ensure_ascii=False, indent=1)
@@ -151,25 +192,27 @@ class Save:
 
     # ---- 每关的机器历史（最新在前，只有最前那条可能还没通关）----
     def history(self, index):
-        """这一关的全部历史，最新在前。每条是 {"code": 机器码, "ok": 是否通关}。
+        """这一关的全部历史，最新在前。每条是 {"code": "?lvl=n&code=...", "ok": 是否通关}。
 
-        存档是手改过、还是老版本的字符串，这里都容得下（当成一条通过的）。
+        存档是手改过、还是老版本的字符串，这里都容得下：一律补成带 `?lvl=n&code=`
+        的分享串（关卡号按关名来），机器码按标准次序重排。
         """
         lv = get(index)
         if lv is None:
             return []
-        val = self.solutions.get(lv.name)
-        if isinstance(val, str):
-            return [{"code": share.code_of(val), "ok": True}] if val else []
-        if not isinstance(val, list):
-            return []
-        return [dict(e) for e in val if isinstance(e, dict) and "code" in e]
+        out = []
+        for raw, ok in self._old_entries(self.solutions.get(lv.name)):
+            _lvl, code = share.parse(raw)
+            if not code:
+                continue
+            out.append({"code": share.make(index, self.canonical(index, code)), "ok": ok})
+        return out
 
     def _set_history(self, index, entries):
         lv = get(index)
         if lv is None:
             return
-        self.solutions[lv.name] = entries[:MAX_HISTORY]
+        self.solutions[lv.name] = entries[:self.max_history]
 
     def save_solution(self, index, solution):
         """盘上现在的这台机器（**还没通关**）。
@@ -183,15 +226,16 @@ class Save:
         code = self.canonical(index, solution or "")
         if not code:
             return False                       # 空盘面不算一台机器，不留历史
+        text = share.make(index, code)
         entries = self.history(index)
         if entries and not entries[0]["ok"]:
-            if entries[0]["code"] == code:
+            if self._machine(entries[0]) == code:
                 return False
-            entries[0] = {"code": code, "ok": False}
-        elif entries and entries[0]["code"] == code:
+            entries[0] = {"code": text, "ok": False}
+        elif entries and self._machine(entries[0]) == code:
             return False                       # 就是最新那条通了关的，没动
         else:
-            entries.insert(0, {"code": code, "ok": False})
+            entries.insert(0, {"code": text, "ok": False})
         self._set_history(index, entries)
         self.write()
         return True
@@ -208,8 +252,8 @@ class Save:
         code = self.canonical(index, solution or "")
         if not code:
             return False
-        entries = [e for e in self.history(index) if e["code"] != code]
-        entries.insert(0, {"code": code, "ok": True})
+        entries = [e for e in self.history(index) if self._machine(e) != code]
+        entries.insert(0, {"code": share.make(index, code), "ok": True})
         self._set_history(index, entries)
         if write:
             self.write()
@@ -224,13 +268,13 @@ class Save:
         entries = self.history(index)
         if not entries or entries[0]["ok"]:
             return False
-        code = entries[0]["code"]
+        code = self._machine(entries[0])
         match = next((i for i in range(1, len(entries))
-                      if entries[i]["code"] == code and entries[i]["ok"]), None)
+                      if self._machine(entries[i]) == code and entries[i]["ok"]), None)
         if match is None:
             return False                       # 没有相同的旧串：就留着当「尚未通过」
         entries.pop(match)
-        entries[0] = {"code": code, "ok": True}
+        entries[0] = {"code": share.make(index, code), "ok": True}
         self._set_history(index, entries)
         self.write()
         return True
@@ -240,8 +284,8 @@ class Save:
         lv = get(index)
         if lv is None:
             return ""
-        entries = self.solutions.get(lv.name) or []
-        return share.make(index, entries[0]["code"]) if entries else ""
+        entries = self.history(index)
+        return entries[0]["code"] if entries else ""
 
     # ---- 自定义关卡（原版 save.data.custom：CUSTOM_MAX 段关卡串）
     def custom_codes(self):
