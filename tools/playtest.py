@@ -800,19 +800,21 @@ def play_tool_toggle(game):
 
 
 def play_window(game):
-    print("\n--- 窗口缩放：等比 + 黑边 + 鼠标换算 + 恢复默认尺寸 ---")
-    game.screen = pygame.Surface((1200, 600))
+    print("\n--- 窗口缩放：长宽比锁定（联动、无黑边）+ 鼠标换算 + 恢复默认尺寸 ---")
+    game.screen = pygame.Surface(game.fit_size((1200, 600)))
     game.layout()
-    if tuple(game.view) != (200, 0, 800, 600) or abs(game.scale - 2.5) > 1e-6:
-        bug("拉成 1200x600 后视口不对", (tuple(game.view), round(game.scale, 3)))
+    if tuple(game.screen.get_size()) != (1200, 900) or tuple(game.view) != (0, 0, 1200, 900) \
+            or abs(game.scale - 3.75) > 1e-6:
+        bug("拉宽后窗口没联动变高/视口没铺满",
+            (game.screen.get_size(), tuple(game.view), round(game.scale, 3)))
     else:
-        ok("拉宽后画面仍是 4:3，左右留黑边")
-    if game.to_logical((5, 5)) != (-999, -999):
-        bug("黑边上的鼠标没被当成画面外", game.to_logical((5, 5)))
+        ok("拉宽到 1200 宽，高度自动跟到 900，画面铺满无黑边")
+    if tuple(game.fit_size((600, 800))) != (1067, 800):
+        bug("拉高时宽度没联动", game.fit_size((600, 800)))
     else:
-        ok("黑边区域不算点中画面")
-    if game.to_logical((600, 300)) != (160, 120):
-        bug("鼠标换算不对", game.to_logical((600, 300)))
+        ok("拉高到 800 高，宽度自动跟到 1067")
+    if game.to_logical((600, 450)) != (160, 120):
+        bug("鼠标换算不对", game.to_logical((600, 450)))
     else:
         ok("鼠标按视口换算回逻辑坐标")
     game.reset_window()

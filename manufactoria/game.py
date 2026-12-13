@@ -34,7 +34,8 @@ class Game:
                 pass
             self.screen = pygame.Surface(self.default_size)
         else:
-            # 窗口可以随便拉，但画面永远保持 320:240 的长宽比，多出来的地方留黑边
+            # 窗口可以拉伸，但长宽比锁死在 320:240：拉宽/拉高会带动另一边，
+            # 所以画面永远铺满窗口、不留黑边（见 fit_size）。
             self.screen = pygame.display.set_mode(self.default_size, pygame.RESIZABLE)
             try:                              # 窗口图标用原版那张
                 pygame.display.set_icon(assets.bg("Manufactoria-icon.png").surf)
@@ -68,11 +69,23 @@ class Game:
             self.set_state(IntroState(self, 0, index=0))
 
     # ---- 状态 ----
-    def layout(self, size=None):
-        """按窗口尺寸算视口：保持 320:240，多出来的地方留黑边（不做任何版面重排）。
+    def fit_size(self, size):
+        """把任意窗口尺寸夹成 4:3：横向纵向永远联动，画面才能铺满、不留黑边。
 
-        画布、缩放比、鼠标换算都跟着视口走，所以窗口拉成什么形状，画面只是
-        整体等比放大/缩小。
+        谁被拉大了就保留谁，另一边跟着算：拉宽 → 高度跟上；拉高 → 宽度跟上。
+        """
+        w, h = max(1, int(size[0])), max(1, int(size[1]))
+        if w / float(h) >= W / float(H):
+            h = int(round(w * H / float(W)))
+        else:
+            w = int(round(h * W / float(H)))
+        w = max(W // 2, w)                     # 别缩到看不清
+        return (w, max(H // 2, int(round(w * H / float(W)))))
+
+    def layout(self, size=None):
+        """按窗口尺寸算视口：窗口已被 fit_size 锁成 4:3，所以视口基本就是整窗。
+
+        画布、缩放比、鼠标换算都跟着视口走，不做任何版面重排。
         """
         if size is None:
             size = self.screen.get_size()
@@ -166,7 +179,11 @@ class Game:
                 self.layout()
                 continue
             if e.type == pygame.VIDEORESIZE and not getattr(self, "headless", False):
-                self.screen = pygame.display.set_mode((e.w, e.h), pygame.RESIZABLE)
+                # 长宽比锁死：拉哪边都带动另一边（SDL 没有原生的 aspect lock，
+                # 所以自己算完再 set_mode 一次，尺寸没变就不动以免抖动/递归）
+                want = self.fit_size((e.w, e.h))
+                if want != self.screen.get_size():
+                    self.screen = pygame.display.set_mode(want, pygame.RESIZABLE)
                 self.layout()
                 continue
             if getattr(e, "pos", None):

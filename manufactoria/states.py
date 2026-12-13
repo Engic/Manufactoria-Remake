@@ -235,16 +235,17 @@ class MenuState(State):
             b.draw(surf, mouse)
 
         # 关卡之间的连线（父关→子关），3px，父关已通关则绿色。
-        # 底下那排三个隐藏关（Seraphim/Ophanim/Metatron）原版不画线，即使 Seraphim 的
-        # parents 里写着 Engineers!——它们的图标是单独摆在下面的，连过去会横穿整个菜单。
+        # 底下那排三个隐藏关（Seraphim/Ophanim/Metatron）自己在一条横线上相连，
+        # 但不和主网络相连——Seraphim 的 parents 里写着 Engineers!，那条要跳过，
+        # 否则会横穿整个菜单。所以只保留"同侧"的父子连线。
         for idx, rect in self.levels:
-            if idx >= BONUS_OFFSET:
-                continue
             lv = LEVELS[idx]
             core = (rect.centerx, rect.centery)
             for parent in lv.parents:
                 pidx = next((l.index for l in LEVELS if l.name == parent), None)
-                if pidx is None or pidx not in POSITIONS or pidx >= BONUS_OFFSET:
+                if pidx is None or pidx not in POSITIONS:
+                    continue
+                if (pidx >= BONUS_OFFSET) != (idx >= BONUS_OFFSET):
                     continue
                 px, py = POSITIONS[pidx]
                 pc = (px + 10, py + 10)
