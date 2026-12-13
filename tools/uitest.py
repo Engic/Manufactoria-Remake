@@ -70,10 +70,8 @@ def main():
     click(game, x + 9, y + 9)
     check("主菜单点关卡 → 进入建造", isinstance(game.state, BuildState), type(game.state).__name__)
 
-    # 2. 选传送带、在盘面中间放三节
-    click(game, 10, 85)                        # (2,76) 的传送带格
-    check("选中传送带", game.state.tool is not None and game.state.tool.__name__ == "Belt",
-          game.state.tool)
+    # 2. 进盘面默认拿着的就是传送带（不再是"删除模式"——以前随手一点就把件删了）
+    check("进盘面默认拿着传送带", game.state.tool is Belt, game.state.tool)
     key(game, pygame.K_s)                      # 原版默认朝向是「左」，按 S 转成「下」
     for cy in (6, 7, 8):
         click(game, 12 * 16 + 8, cy * 16 + 8)

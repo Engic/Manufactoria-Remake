@@ -565,8 +565,9 @@ def play_select_transform(game):
     if game.board.get(10, 4) is None:
         return bug("带子没放上")
 
-    # 点工具格里的选择工具（(29,76) 那格）
-    click(game, 38, 85)
+    # 点工具格里的选择工具（(29,76) 那格）——进盘面默认就是它，这里再点一次是切换
+    game.state.tool = "select"
+    game.state.set_selection([])
     if game.state.tool != "select":
         return bug("点选择工具没选中它", game.state.tool)
     click(game, *cell(10, 4))               # 点元件 = 选中
@@ -581,32 +582,40 @@ def play_select_transform(game):
     else:
         ok("空格翻转选中件")
 
-    # A / ← = 顺时针，D / → = 逆时针（原版 SelectTool 的键位）
-    key(game, pygame.K_a)
-    if game.board.get(10, 4).facing != 3:
-        bug("选中后按 A 没顺时针旋转", game.board.get(10, 4).facing)
+    # A/W/S/D：和手里拿着件时一样是**绝对朝向**（W 朝上、A 朝左、S 朝下、D 朝右）
+    key(game, pygame.K_w)
+    if game.board.get(10, 4).facing != 1:
+        bug("选中后按 W 没朝上", game.board.get(10, 4).facing)
     else:
-        ok("A 顺时针旋转")
+        ok("W 让选中件朝上")
+    key(game, pygame.K_a)
+    if game.board.get(10, 4).facing != 0:
+        bug("选中后按 A 没朝左", game.board.get(10, 4).facing)
+    else:
+        ok("A 让选中件朝左")
+    key(game, pygame.K_s)
+    if game.board.get(10, 4).facing != 3:
+        bug("选中后按 S 没朝下", game.board.get(10, 4).facing)
+    else:
+        ok("S 让选中件朝下")
     key(game, pygame.K_d)
     if game.board.get(10, 4).facing != 2:
-        bug("选中后按 D 没逆时针旋转", game.board.get(10, 4).facing)
+        bug("选中后按 D 没朝右", game.board.get(10, 4).facing)
     else:
-        ok("D 逆时针旋转")
-    # W / S 是 A / D 的别名：选中件时也该转（原版只认 A/D，这里补上免得
-    # WASD 在选中态像坏了一样）
-    key(game, pygame.K_w)
+        ok("D 让选中件朝右")
+    # 方向键同理
+    key(game, pygame.K_LEFT)
+    if game.board.get(10, 4).facing != 0:
+        bug("选中后按 ← 没朝左", game.board.get(10, 4).facing)
+    else:
+        ok("← 让选中件朝左")
+    key(game, pygame.K_d)
+    # Q/E 是相对旋转，和右侧按钮一致（E = 顺时针）
+    key(game, pygame.K_e)
     if game.board.get(10, 4).facing != 3:
-        bug("选中后按 W 没顺时针旋转", game.board.get(10, 4).facing)
+        bug("选中后按 E 没顺时针转", game.board.get(10, 4).facing)
     else:
-        ok("W 顺时针旋转选中件")
-    key(game, pygame.K_s)
-    if game.board.get(10, 4).facing != 2:
-        bug("选中后按 S 没逆时针旋转", game.board.get(10, 4).facing)
-    else:
-        ok("S 逆时针旋转选中件")
-    key(game, pygame.K_e)                   # Q/E 也保留
-    if game.board.get(10, 4).facing != 3:
-        bug("选中后按 E 没旋转", game.board.get(10, 4).facing)
+        ok("E 顺时针转选中件")
 
     # 右侧三个按钮：旋转 CW / 翻转 / 旋转 CCW
     key(game, pygame.K_q)                   # 先回到 2
@@ -628,7 +637,7 @@ def play_select_transform(game):
 
     # 朝上的带子 hmirror 不变（原版 hmirror 只动左右朝向）
     game.open_level(9, code="c10:4f1;")
-    click(game, 38, 85)
+    game.state.tool = "select"          # 进盘面默认就是选择工具（再点一次是切换掉）
     click(game, *cell(10, 4))
     key(game, pygame.K_SPACE)
     if game.board.get(10, 4).facing != 1:
@@ -638,7 +647,7 @@ def play_select_transform(game):
 
     # 分支器：空格切镜像
     game.open_level(9, code="p10:4f2;")
-    click(game, 38, 85)
+    game.state.tool = "select" 
     click(game, *cell(10, 4))
     before = (game.board.get(10, 4).flip, game.board.get(10, 4).facing)
     key(game, pygame.K_SPACE)
@@ -660,7 +669,7 @@ def play_select_transform(game):
 
     # 选中高亮不能把元件盖住（原版是 0x80808080 的半透明灰罩）
     game.open_level(9, code="c10:4f0;")
-    click(game, 38, 85)
+    game.state.tool = "select" 
     click(game, *cell(10, 4))
     game.state.draw(game.canvas)
     white = 0
@@ -672,6 +681,75 @@ def play_select_transform(game):
         bug("选中格被白块盖住，看不出元件朝向", "%d/256 纯白像素" % white)
     else:
         ok("选中高亮是半透明罩，元件仍可见", "%d/256 纯白像素" % white)
+
+
+def play_select_move(game):
+    print("\n--- 进盘面默认选择工具 / 拖放 / 框选整组平移 ---")
+    game.save.unlocked[0] = 2
+    game.save.unlocked[1] = 2
+    game.open_level(9, code="c10:4f1;c13:3f2;c14:3f2;")
+    if game.state.tool != "select":
+        bug("第 2 关通关后进盘面没默认拿起选择工具", game.state.tool)
+    else:
+        ok("进盘面默认拿着选择工具")
+
+    # 刚进盘面随手点一下盘面 = 选中，不该删
+    click(game, *cell(10, 4))
+    up(game, *cell(10, 4))
+    if game.board.get(10, 4) is None:
+        bug("默认进来点一下盘面就把元件删了", game.board.dump())
+    else:
+        ok("默认进来点盘面只是选中", game.state.selected)
+
+    # 拖到空格：整件搬过去
+    click(game, *cell(10, 4))
+    move(game, *cell(10, 5))
+    move(game, *cell(11, 5))
+    up(game, *cell(11, 5))
+    if game.board.get(11, 5) is None or game.board.get(10, 4) is not None:
+        bug("拖动没把元件搬到空格", game.board.dump())
+    else:
+        ok("选中后拖到空格能搬走")
+
+    # 拖到被占的格：松手要回原位
+    click(game, *cell(11, 5))
+    move(game, *cell(13, 3))
+    up(game, *cell(13, 3))
+    if game.board.get(11, 5) is None or game.board.get(13, 3) is None:
+        bug("拖到被占的格没回原位", game.board.dump())
+    else:
+        ok("拖到被占的格整体回原位")
+
+    # 框选右边两件，一起往下一格
+    click(game, *cell(13, 5))               # 按在空格 → 拉框
+    move(game, *cell(13, 4))
+    move(game, *cell(14, 3))
+    up(game, *cell(14, 3))
+    if sorted(game.state.sel) != [(13, 3), (14, 3)]:
+        bug("框选没选中框里的两件", game.state.sel)
+    else:
+        ok("框选选中两件")
+    click(game, *cell(13, 3))
+    move(game, *cell(13, 4))
+    up(game, *cell(13, 4))
+    if game.board.get(13, 4) is None or game.board.get(14, 4) is None \
+            or game.board.get(13, 3) is not None or game.board.get(14, 3) is not None:
+        bug("整组平移没搬走", game.board.dump())
+    else:
+        ok("框选整组能一起平移", game.state.sel)
+
+    # 整组平移只要有一格放不下就整体不动
+    place(game, 12, 4, pygame.K_1, pygame.K_d)      # 左边挡一节带子
+    game.state.tool = "select"
+    game.state.set_selection([(13, 4), (14, 4)])
+    before = game.board.dump()
+    click(game, *cell(13, 4))
+    move(game, *cell(12, 4))
+    up(game, *cell(12, 4))
+    if game.board.dump() != before or sorted(game.state.sel) != [(13, 4), (14, 4)]:
+        bug("有一格挡住时整组平移没整体回原位", game.board.dump())
+    else:
+        ok("整组里只要有一格放不下就整体不动")
 
 
 def play_leave_keeps_machine(game):
@@ -1171,6 +1249,7 @@ def main():
     play_wasd_hint(game)
     play_wasd_poll(game)
     play_select_transform(game)
+    play_select_move(game)
     play_leave_keeps_machine(game)
     play_stale_malevo(game)
     play_toast(game)
