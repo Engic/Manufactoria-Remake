@@ -240,8 +240,13 @@ B_HEAD, B_HW, B_SHAFT = 92, 62, 30
 
 
 def branch(kind, swap=False):
-    """swap=False → _l（上 up、下 down）；True → _r（上下互换，朝向不变）。"""
-    up, down = {"rb": ("b", "r"), "gy": ("g", "y")}[kind]
+    """swap=False → _l（上 up、下 down）；True → _r（上下互换，朝向不变）。
+
+    颜色上下顺序必须跟原版素材一致：原版 pull_gy_l.png 是「黄上、绿下」，
+    pull_rb_l.png 是「蓝上、红下」。引擎侧 Puller.direct 逐字照抄原版
+    Puller.as（gy 分支 fork -= 2），所以只要美术摆放对，语义就自动对。
+    """
+    up, down = {"rb": ("b", "r"), "gy": ("y", "g")}[kind]
     if swap:
         up, down = down, up
     im, mask = egg_plate()

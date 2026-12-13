@@ -33,9 +33,10 @@ python main.py                       # 自己环境里装了 pygame 也可以
 按 3 倍直接落到屏幕像素上，所以 `hdpack/` 里的高清素材能出细节，其余素材仍是原样最近邻放大
 （观感与像素版一致）。细节见 `hd/README.md` 第六批。
 
-不想装 Python 的话，直接发 `dist\Manufactoria.exe` 给人（24.8 MB 单文件，素材、`hdpack`
+不想装 Python 的话，直接发 `dist\Manufactoria.exe` 给人（24.85 MB 单文件，素材、`hdpack`
 和解释器都在里面，对方双击就能玩）；存档会生成在 exe 旁边。打包细节见 `packaging\打包说明.md`。
-这个 exe 是 `v1.5.0` 重打的，**已经带上高清素材包**（传送带 / 写入器 / 分支器 / 出入口 / 光标都在里面）。
+这个 exe 是 `v1.5.5` 重打的，**已经带上高清素材包**（传送带 / 写入器 / 分支器 / 出入口 / 光标都在里面）
+和 `v1.5.1`~`v1.5.5` 的全部修（工具盘黑框、选择工具 toggle、撤销栈跨界面、闪光高亮与对准小圆、黄绿分支箭头配色）。
 
 ## 操作
 
@@ -140,7 +141,7 @@ shots/                  截图（design/ 是元件与光标的设计稿）
 .\.venv\Scripts\python.exe tools\run_tests.py   # 四套全跑（改完代码必须跑这个）
 .\.venv\Scripts\python.exe tools\selftest.py    # 31 关表 / 元件语义 14 项 / 8191 条串端到端
 .\.venv\Scripts\python.exe tools\uitest.py      # 48 项界面联动（菜单→建造→放件→跑→成败→帮助→编辑器）
-.\.venv\Scripts\python.exe tools\regress.py     # 41 组历史 bug 回归（BUG-01…BUG-42）
+.\.venv\Scripts\python.exe tools\regress.py     # 42 组历史 bug 回归（BUG-01…BUG-43）
 .\.venv\Scripts\python.exe tools\shots.py       # 重新出 7 张流程截图
 ```
 
@@ -281,7 +282,19 @@ API，而且原版是 Flash Player 时代的 AS3，这条路比读源码更不�
 
 ## 版本管理
 
-当前版本：**`v1.5.4-qcartoon` 闪光对准元件的小圆圈** —— 光斑不再对标格子中心，改对元件图里那个圆的圆心。
+当前版本：**`v1.5.5-qcartoon` 黄绿分支的箭头颜色摆正** —— 只改美术摆位，一行引擎代码没动。
+
+- 现象：黄符号从绿箭头出去、绿符号从黄箭头出去，等于两个彩色箭头对调了。
+- 原因：`Puller.direct` 是逐字照抄原版 `Puller.as` 的（`gy` 分支 `fork -= 2`），
+  「颜色 ↔ 箭头」的对应关系完全由美术的上下摆位决定。原版 `pull_gy_l.png` 是
+  **黄上、绿下**（`pull_rb_l.png` 是蓝上、红下），我们生成时却写成了绿上黄下。
+- 改法：`tools/design_build2.py` 里 `gy` 的那对颜色改成 `("y", "g")`，重出
+  `shots/design/pull_gy_l.png` / `_r.png`，再走 `hd_merge_design.py` → `hd_build.py`
+  进 `hdpack`（只动了这两张图，`_r` 版仍是上下互换）。蓝红分支本来就对，没动。
+- 留意：以后改分支器美术，颜色摆放是**语义**，不只是配色——`regress::bug_43` 会从
+  素材上采样箭头墨色，再要求引擎把该颜色送到那根箭头。
+
+上一节点 `v1.5.4-qcartoon` 把闪光锚点对到元件图里的小圆圈。
 
 - 元件图是 **15px 贴在 16px 格子左上角**的，图心本来就在 (7.5, 7.5)，而 16px 格子的中心是 (8, 8)；
   两个打点器/分支器的圆还各自另有偏移：打点器的四色转盘在 `tools/design_build2.py` 里是
@@ -355,7 +368,8 @@ API，而且原版是 Flash Player 时代的 AS3，这条路比读源码更不�
 失败判决页三栏重排、盘面交互与 undo / redo。
 
 > **发布流程**：每个补丁都要提交、升 patch 号（`1.3.21` → `1.3.22` …）、打标签；
-> **但不重打包 `exe`**——`dist\Manufactoria.exe` 只在升次版本（`1.3` → `1.4`）时重出一次。
+> **但不重打包 `exe`**——`dist\Manufactoria.exe` 只在升次版本（`1.3` → `1.4`）时重出一次
+> （例外：`v1.5.5` 时你要求单独打过一个，内容是当时的 HEAD）。
 
 | 标签 | 含义 |
 | --- | --- |
@@ -398,6 +412,7 @@ API，而且原版是 Flash Player 时代的 AS3，这条路比读源码更不�
 | `v1.5.2-qcartoon` | **撤销栈跨界面保留**（BUG-40）：`Game.undo_keep` 按关卡暂存撤销/重做两栈，`BuildState` 复用同一对 list，`open_level()` / 编辑器试玩清项——盘面↔下级界面往返可一路撤回进关时；**运行中符号闪光**（BUG-41）：`Runner` 比对纸带长度，吃掉＝满格收缩到格心、写出＝格心扩张到满格，颜色取符号色，时长 `CELL_TIME = 16/30` |
 | `v1.5.3-qcartoon` | **闪光提到高亮**：整格底光（内缩 1 像素、两头淡入淡出）+ `FLASH_COLORS` 纯色调色板（本体接近不透明）+ 固定 4.5 像素白热芯；形状逻辑抽成 `states.spark_scale()`；`regress` 加"闪光色饱和度高于符号色""中途整格都亮"断言 |
 | `v1.5.4-qcartoon` | **闪光对准元件里的小圆圈**（BUG-42）：锚点改成 `Tile.SPARK` + `spark_center()`（按朝向绕图心旋转）——打点器 (9.67,7.5) 对转盘中心孔、分支器 (7.68,7.5) 对枢纽小圆，不再用格子中心 (8,8)；光斑按格子夹取不糊隔壁格 |
+| `v1.5.5-qcartoon` | **黄绿分支箭头颜色摆正**（BUG-43）：`design_build2.py` 的 `gy` 那对改成黄上绿下（对齐原版 `pull_gy_l.png`），重出两张图并入 `hdpack`；引擎不动（仍照抄 `Puller.as`）；`regress` 加"从素材采样箭头墨色 ↔ 引擎走向必须一致"（两对×翻转×四朝向） |
 
 - 仓库在 2026-12-13 初始化，`v1.0.0-original` 是"美化前"的完整基线。
 - `v1.1.0-hd` 换掉的东西：主菜单 5 个按钮图标、10 个 AI 重绘机器人、10 张书架签条、

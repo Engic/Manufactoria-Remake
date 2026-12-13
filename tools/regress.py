@@ -1090,6 +1090,64 @@ def bug_42_spark_anchor():
     check("42", "光斑撑满时不糊到隔壁格", not bleed, bleed[:4])
 
 
+def bug_43_puller_arrow_colors():
+    """BUG-43：黄绿分支两颗彩色箭头摆反了——黄符号从绿箭头出去。
+
+    引擎是照抄原版 `Puller.as` 的（gy 分支 `fork -= 2`），所以「颜色 ↔ 箭头」
+    完全由美术的上下摆位决定；原版 `pull_gy_l.png` 是「黄上、绿下」，
+    `pull_rb_l.png` 是「蓝上、红下」，我们的 gy 一开始摆成了「绿上、黄下」。
+    这条用例直接从素材上采样上下两根箭头的颜色，再让机器人带着该颜色进分支器，
+    要求它就从画着这个颜色的那根箭头出去——图和语义一旦对不上就报错。
+    """
+    from manufactoria.tiles import SYMBOL_OF
+
+    INK = {"b": (0x4C, 0x86, 0xE2), "r": (0xD0, 0x2E, 0x2E),
+           "g": (0x3A, 0xC6, 0x3A), "y": (0xF2, 0xC6, 0x2E)}   # tools/design_build2.py
+
+    def arrow_ink(name, down):
+        """素材里竖直方向那根箭头是什么颜色（取箭头头部偏里的位置采样）。"""
+        surf = assets.tile_image(name).surf
+        w, h = surf.get_size()
+        cx, cy = w * 262 / 512.0, h * 256 / 512.0      # 枢纽 262,256（512 画布）
+        y = int(cy + (1 if down else -1) * h * 184 / 512.0 * 0.72)   # 箭头长 184
+        rect = pygame.Rect(int(cx) - 6, y - 6, 12, 12)
+        rect.clamp_ip(surf.get_rect())
+        px = pygame.transform.smoothscale(surf.subsurface(rect), (1, 1)).get_at((0, 0))
+        return min(INK, key=lambda k: sum((px[i] - INK[k][i]) ** 2 for i in range(3)))
+
+    check("43", "原版摆位：pull_gy_l 黄上绿下",
+          (arrow_ink("pull_gy_l.png", False), arrow_ink("pull_gy_l.png", True)) == ("y", "g"),
+          (arrow_ink("pull_gy_l.png", False), arrow_ink("pull_gy_l.png", True)))
+    check("43", "原版摆位：pull_rb_l 蓝上红下",
+          (arrow_ink("pull_rb_l.png", False), arrow_ink("pull_rb_l.png", True)) == ("b", "r"),
+          (arrow_ink("pull_rb_l.png", False), arrow_ink("pull_rb_l.png", True)))
+
+    for pair, cls in (("gy", GreenYellowPuller), ("rb", BlueRedPuller)):
+        for flip in (False, True):
+            art = "pull_%s_%s.png" % (pair, "r" if flip else "l")
+            up, down = arrow_ink(art, False), arrow_ink(art, True)
+            check("43", "%s 上下两箭头上色不同" % art, up != down and up in SYMBOL_OF,
+                  (up, down))
+            bad = []
+            for facing in (LEFT, UP, RIGHT, DOWN):
+                p = cls(facing, flip)
+                b_up, b_dn = Bot(up), Bot(down)
+                p.direct(b_up)
+                p.direct(b_dn)
+                # 图按朝向顺时针转 facing*90°，所以图上那根上箭头指向 (UP+facing)
+                want = ((UP + facing) % 4, (DOWN + facing) % 4)
+                if (b_up.facing, b_dn.facing) != want:
+                    bad.append("f%d %s%s!=%d %s%s!=%d" % (facing, up, b_up.facing, want[0],
+                                                          down, b_dn.facing, want[1]))
+            check("43", "%s 四种朝向：%s/%s 各走自己那根箭头" % (art, up, down), not bad, bad)
+            # 反向确认：颜色不对时该走灰箭头（朝向不变），不能被这对颜色带走
+            p = cls(UP, flip)
+            bx = Bot("b" if pair == "gy" else "g")
+            p.direct(bx)
+            check("43", "%s 收到不属于自己那对的颜色就走灰箭头" % art,
+                  bx.facing == UP, (pair, bx.facing))
+
+
 def main():
     groups = [bug_01_malevo_reset, bug_02_empty_toast, bug_03_timeout, bug_04_garbage_tool,
               bug_05_drag_delete, bug_06_autosave, bug_07_success_dead_zone,
@@ -1103,7 +1161,8 @@ def main():
               bug_31_android_judge, bug_32_share_string, bug_33_end_state,
               bug_35_hdpack_components, bug_36_cursor_states, bug_37_cursor_hotspots,
               bug_38_select_toggle, bug_39_palette_boxes,
-              bug_40_undo_roundtrip, bug_41_symbol_sparks, bug_42_spark_anchor]
+              bug_40_undo_roundtrip, bug_41_symbol_sparks, bug_42_spark_anchor,
+              bug_43_puller_arrow_colors]
     for fn in groups:
         print("\n== %s ==" % fn.__name__)
         try:
