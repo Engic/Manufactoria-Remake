@@ -15,7 +15,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import pygame  # noqa: E402
 
 from manufactoria import draw
-from manufactoria.game import Game  # noqa: E402
+from manufactoria.game import Game, fit_aspect_rect, WMSZ  # noqa: E402
 from manufactoria.levels import LEVELS  # noqa: E402
 from manufactoria.states import (BuildState, FailureState, HelpState,  # noqa: E402
                                  InputState, MalevolenceState, MenuState, POSITIONS,
@@ -850,6 +850,27 @@ def play_window(game):
         bug("恢复默认窗口尺寸没回到默认大小", (game.screen.get_size(), game.scale))
     else:
         ok("恢复默认窗口尺寸", game.screen.get_size())
+
+    # Windows 上真正干活的是 WM_SIZING 钩子：拖哪条边就夹哪条边（含边框修正）
+    if fit_aspect_rect(WMSZ["right"], (0, 0, 1000, 600)) != (0, 0, 1000, 750) \
+            or fit_aspect_rect(WMSZ["bottom"], (0, 0, 800, 800)) != (0, 0, 1067, 800):
+        bug("WM_SIZING 夹取：拖边时另一边没跟上",
+            (fit_aspect_rect(WMSZ["right"], (0, 0, 1000, 600)),
+             fit_aspect_rect(WMSZ["bottom"], (0, 0, 800, 800))))
+    else:
+        ok("拖右边→高度跟到 750；拖下边→宽度跟到 1067")
+    if fit_aspect_rect(WMSZ["left"], (100, 0, 1100, 600)) != (100, 0, 1100, 750) \
+            or fit_aspect_rect(WMSZ["top"], (0, 100, 800, 900)) != (0, 100, 1067, 900):
+        bug("WM_SIZING 夹取：拖左边/上边时另一边被带跑了",
+            (fit_aspect_rect(WMSZ["left"], (100, 0, 1100, 600)),
+             fit_aspect_rect(WMSZ["top"], (0, 100, 800, 900))))
+    else:
+        ok("拖左边/上边时，没拖的那条边原地不动")
+    if fit_aspect_rect(WMSZ["right"], (0, 0, 1016, 639), (16, 39)) != (0, 0, 1016, 789):
+        bug("WM_SIZING 夹取没扣掉边框/标题栏",
+            fit_aspect_rect(WMSZ["right"], (0, 0, 1016, 639), (16, 39)))
+    else:
+        ok("夹的是客户区 4:3，边框标题栏尺寸已算进去")
 
 
 def play_select_rotate(game):

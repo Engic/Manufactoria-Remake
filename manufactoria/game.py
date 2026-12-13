@@ -1,6 +1,8 @@
 """应用外壳：320x240 内部画布 + 整数倍放大，状态切换，鼠标坐标换算。"""
 
+import ctypes
 import os
+import sys
 
 import pygame
 
@@ -11,6 +13,110 @@ from .states import BuildState, IntroState, MenuState, W, H
 from .tiles import Board
 
 SCALE = 3
+
+# Windows 的 WM_SIZING：拖动窗口边框时系统先问"这个尺寸行不行"，可以在这里改。
+# 只有它能真正做到"拉横向纵向跟着动"——在事件循环里事后 set_mode 会被系统的
+# 拖动回环按旧值还原，所以那两个方向永远有一个不跟。
+WM_SIZING = 0x0214
+WMSZ = {"left": 1, "right": 2, "top": 3, "topleft": 4, "topright": 5,
+        "bottom": 6, "bottomleft": 7, "bottomright": 8}
+
+
+def fit_aspect_rect(edge, box, nonclient=(0, 0)):
+    """把候选窗口矩形（left, top, right, bottom）改成客户区 4:3。
+
+    edge 用 WMSZ 的数值；nonclient 是窗口比客户区多出来的宽/高（边框+标题栏）。
+    返回改好的矩形；按拖哪条边决定固定哪条边，所以拖起来手感是连续的。
+    """
+    left, top, right, bottom = box
+    bw, bh = nonclient
+    cw = max(8, (right - left) - bw)
+    ch = max(8, (bottom - top) - bh)
+
+    def ch_of(w):
+        return max(8, int(round(w * H / float(W))))
+
+    def cw_of(h):
+        return max(8, int(round(h * W / float(H))))
+
+    if edge in (WMSZ["left"], WMSZ["right"]):
+        ch = ch_of(cw)
+    elif edge in (WMSZ["top"], WMSZ["bottom"]):
+        cw = cw_of(ch)
+    else:                                   # 四个角：以宽度为准
+        ch = ch_of(cw)
+
+    if edge in (WMSZ["left"], WMSZ["topleft"], WMSZ["bottomleft"]):
+        left = right - (cw + bw)            # 左边界在动，右边界不动
+    else:
+        right = left + cw + bw
+    if edge in (WMSZ["top"], WMSZ["topleft"], WMSZ["topright"]):
+        top = bottom - (ch + bh)            # 上边界在动，下边界不动
+    else:
+        bottom = top + ch + bh
+    return (left, top, right, bottom)
+
+
+_CWP = None
+
+
+def _call_prev(prev, h, msg, wparam, lparam):
+    """把消息转给原来的窗口过程（SDL 自己的那个）。"""
+    global _CWP
+    if _CWP is None:
+        f = ctypes.windll.user32.CallWindowProcW
+        f.restype = ctypes.c_long
+        f.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_uint,
+                      ctypes.c_void_p, ctypes.c_void_p]
+        _CWP = f
+    return _CWP(prev, h, msg, wparam, lparam)
+
+
+def install_aspect_hook(game):
+    """在窗口过程里拦 WM_SIZING，把拖出来的尺寸当场夹成 4:3。失败就返回 False。"""
+    if sys.platform != "win32":
+        return False
+    try:
+        user32 = ctypes.windll.user32
+        hwnd = pygame.display.get_wm_info()["window"]
+        GetWindowRect = user32.GetWindowRect
+        GetClientRect = user32.GetClientRect
+        wr, cr = ctypes.create_string_buffer(16), ctypes.create_string_buffer(16)
+        GetWindowRect(hwnd, wr)
+        GetClientRect(hwnd, cr)
+        box = ctypes.cast(wr, ctypes.POINTER(ctypes.c_long * 4)).contents
+        cli = ctypes.cast(cr, ctypes.POINTER(ctypes.c_long * 4)).contents
+        bw = (box[2] - box[0]) - cli[2]
+        bh = (box[3] - box[1]) - cli[3]
+
+        WNDPROC = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_uint,
+                                     ctypes.c_void_p, ctypes.c_void_p)
+
+        def proc(h, msg, wparam, lparam):
+            if msg == WM_SIZING:
+                try:
+                    rect = ctypes.cast(lparam, ctypes.POINTER(ctypes.c_long * 4)).contents
+                    fixed = fit_aspect_rect(int(wparam), tuple(rect), (bw, bh))
+                    for i in range(4):
+                        rect[i] = fixed[i]
+                    return 1                   # TRUE：就用这个矩形
+                except Exception:               # noqa: BLE001  钩子里绝不能抛出去
+                    pass
+            return _call_prev(prev_addr, h, msg, wparam, lparam)
+
+        new = WNDPROC(proc)
+        SetWindowLongPtr = user32.SetWindowLongPtrW
+        SetWindowLongPtr.restype = ctypes.c_void_p
+        SetWindowLongPtr.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_void_p]
+        prev_addr = SetWindowLongPtr(hwnd, -4, ctypes.cast(new, ctypes.c_void_p))
+        if not prev_addr:
+            return False
+        game._wndproc = new                   # 保住引用，别被 GC 掉
+        game._old_wndproc = prev_addr
+        game._hook_hwnd = hwnd
+        return True
+    except Exception:                          # noqa: BLE001  某些锁定的桌面会失败
+        return False
 
 
 class Game:
@@ -44,6 +150,9 @@ class Game:
         # 不再有 320x240 的中间小画布：所有绘制按 view 的比例直接落到屏幕像素上，
         # 高清素材才能真正显示出来（见 draw.Canvas）。
         self.raw_size = self.screen.get_size()   # 用户上一次报来的原始窗口尺寸（未夹）
+        self.aspect_hook = False
+        if not headless:
+            self.aspect_hook = install_aspect_hook(self)
         self.layout()
         self.clock = pygame.time.Clock()
         audio.init()
@@ -114,6 +223,19 @@ class Game:
             return (-999, -999)
         return (int((pos[0] - v.x) / self.scale), int((pos[1] - v.y) / self.scale))
 
+    def ensure_aspect_hook(self):
+        """set_mode 可能把窗口重建掉，钩子跟着丢；句柄变了就重新挂一次。"""
+        if getattr(self, "headless", False) or sys.platform != "win32":
+            return
+        try:
+            hwnd = pygame.display.get_wm_info()["window"]
+        except (pygame.error, KeyError):
+            return
+        if getattr(self, "_hook_hwnd", None) == hwnd and self.aspect_hook:
+            return
+        self.aspect_hook = False
+        self.aspect_hook = install_aspect_hook(self)
+
     def reset_window(self):
         """恢复默认窗口尺寸（3 倍 = 960x720）。"""
         self.raw_size = self.default_size
@@ -123,6 +245,7 @@ class Game:
             return
         self.screen = pygame.display.set_mode(self.default_size, pygame.RESIZABLE)
         self.layout()
+        self.ensure_aspect_hook()
 
     def set_state(self, state):
         if type(self.state).__name__ in ("RunState", "MalevolenceState"):
@@ -188,12 +311,19 @@ class Game:
                 self.layout()
                 continue
             if e.type == pygame.VIDEORESIZE and not getattr(self, "headless", False):
-                # 长宽比锁死：拉哪边都带动另一边（SDL 没有原生的 aspect lock，
-                # 所以自己算完再 set_mode 一次，尺寸没变就不动以免抖动/递归）
+                # Windows 上由 WM_SIZING 钩子当场把尺寸夹成 4:3，这里只管重排；
+                # 别的平台（或钩子没装上）退回到"事后 set_mode 纠正"的老办法。
                 self.raw_size = (e.w, e.h)
-                want = self.fit_size(self.raw_size)
-                if want != self.screen.get_size():
-                    self.screen = pygame.display.set_mode(want, pygame.RESIZABLE)
+                if getattr(self, "aspect_hook", False):
+                    # 尺寸已被钩子夹好，这里只把 SDL 重建过的显示面拿回来（不 set_mode，
+                    # 否则会和系统的拖动回环打架）
+                    surf = pygame.display.get_surface()
+                    if surf is not None:
+                        self.screen = surf
+                else:
+                    want = self.fit_size(self.raw_size)
+                    if want != self.screen.get_size():
+                        self.screen = pygame.display.set_mode(want, pygame.RESIZABLE)
                 self.layout()
                 continue
             if getattr(e, "pos", None):
