@@ -937,10 +937,13 @@ class BuildState(State):
         ox, oy = min(xs), min(ys)
         out = []
         for (x, y), tile in self.sel_carry:
+            # 朝向那边 +1 是顺时针（见 tiles.py 的 _rotate），所以位置也必须按顺时针转：
+            # 屏幕坐标 y 朝下时，顺时针 90° 是 (u, v) -> (-v, u)。以前写反了，位置逆时针、
+            # 朝向顺时针，整组转出来像被扭过。
             if delta > 0:                                    # 顺时针（屏幕坐标 y 朝下）
-                nx, ny = ox + (y - oy), oy - (x - ox)
-            else:
                 nx, ny = ox - (y - oy), oy + (x - ox)
+            else:
+                nx, ny = ox + (y - oy), oy - (x - ox)
             for p in self._each_part(tile):
                 if hasattr(p, "facing"):
                     p.facing = (p.facing + (1 if delta > 0 else -1)) % 4
@@ -1303,7 +1306,7 @@ class BuildState(State):
 
     # ---- undo / redo ----
     def selecting(self):
-        """正在选/正在拖：这一段里不许 undo/redo，也不记中间步骤。"""
+        """正在选/正在拖：这一段里不记中间步骤（undo/redo 会先替用户退出选区）。"""
         return bool(self.sel) or self.sel_carry is not None
 
     def maybe_commit(self):
@@ -1327,15 +1330,18 @@ class BuildState(State):
         self.selected = None
 
     def can_undo(self):
-        return not self.selecting() and len(self.undo_stack) > 1
+        return self.selecting() or len(self.undo_stack) > 1
 
     def can_redo(self):
-        return not self.selecting() and bool(self.redo_stack)
+        return self.selecting() or bool(self.redo_stack)
+
+    def leave_selection_for_history(self):
+        """undo/redo 前先替用户退出选区：放得下就落盘，放不下整组退回选择前的局面。"""
+        if self.selecting():
+            self.settle_selection()
 
     def do_undo(self):
-        if self.selecting():
-            self.app.say("Finish selecting first!", 1.0)
-            return
+        self.leave_selection_for_history()
         self.maybe_commit()
         if len(self.undo_stack) < 2:
             self.app.say("Nothing to undo!", 1.0)
@@ -1345,9 +1351,8 @@ class BuildState(State):
         self.app.malevo = None
 
     def do_redo(self):
-        if self.selecting():
-            self.app.say("Finish selecting first!", 1.0)
-            return
+        self.leave_selection_for_history()
+        self.maybe_commit()
         if not self.redo_stack:
             self.app.say("Nothing to redo!", 1.0)
             return

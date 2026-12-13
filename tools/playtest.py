@@ -897,8 +897,8 @@ def play_select_rotate(game):
 
     key(game, pygame.K_e)                      # 整组顺时针 90°
     cells = sorted(c for c, _t in st.sel_carry or ())
-    if cells != [(10, 4), (10, 5), (11, 5)]:
-        bug("Q/E 没把整组绕中心转 90°", cells)
+    if cells != [(10, 4), (11, 4), (11, 5)]:
+        bug("Q/E 没把整组顺时针转 90°", cells)
     else:
         ok("E 把 L 形整组转了 90°", cells)
     if any(t.facing != 2 for _c, t in st.sel_carry):
@@ -907,7 +907,7 @@ def play_select_rotate(game):
         ok("整组转向时每件的朝向一起转")
     click(game, 300, 200)                      # 点盘面外 = 取消选择，落下
     up(game, 300, 200)
-    if sorted(game.board.cells) != [(10, 4), (10, 5), (11, 5), (12, 3), (12, 11)]:
+    if sorted(game.board.cells) != [(10, 4), (11, 4), (11, 5), (12, 3), (12, 11)]:
         bug("取消选择时整组没落盘", sorted(game.board.cells))
     else:
         ok("取消选择时整组落盘")
@@ -1031,36 +1031,32 @@ def play_undo_redo(game):
     else:
         ok("redo 把上一步恢复回来")
 
-    # 多选：选择→刚体转→取消选择 只算一步
+    # 多选：选择→刚体转→取消选择 只算一步；选区里按 undo 自动退出选择再退
     game.open_level(9, code="c10:4f1;c11:4f1;c10:5f1;")
     st = game.state
     st.tool = "select"
     before = game.board.dump()
     st.set_selection([(10, 4), (11, 4), (10, 5)])
     key(game, pygame.K_e)                      # 整组转 90°
-    if not st.selecting() or st.can_undo():
-        bug("选择状态下还能 undo", (st.selecting(), st.can_undo()))
+    if not st.selecting() or not st.can_undo():
+        bug("选择状态下 undo 该是亮的（按下去自动退出选择）",
+            (st.selecting(), st.can_undo()))
     else:
-        ok("选择状态下 undo 是禁用的")
+        ok("选择状态下 undo 亮着，按下去自动退出选择")
     st.do_undo()
-    if not st.selecting():
-        bug("选择状态下 do_undo 把选区清了", st.sel)
-    click(game, 300, 200)                      # 点盘外 = 取消选择，落盘并提交
-    up(game, 300, 200)
+    if st.selecting():
+        bug("选区里 do_undo 没退出选区", st.sel)
+    else:
+        ok("do_undo 顺手退出了选区")
+    if game.board.dump() != before:
+        bug("选区里按 undo 没回到选择之前", (before, game.board.dump()))
+    else:
+        ok("选区里按 undo = 先退出选择再退一步，回到选之前")
+    st.do_redo()
     after = game.board.dump()
     if after == before:
         return bug("整组转完和转之前一样？", after)
-    st.do_undo()
-    if game.board.dump() != before:
-        bug("多选那一段没算成一个原子操作",
-            (before, after, game.board.dump()))
-    else:
-        ok("选择→整组转→取消选择 只算一步，undo 回到选之前")
-    st.do_redo()
-    if game.board.dump() != after:
-        bug("redo 没恢复整组转过的结果", game.board.dump())
-    else:
-        ok("redo 又回到转过之后的样子")
+    ok("redo 把整组转过的局面恢复回来")
 
 
 def play_bonus_hidden(game):
@@ -1147,7 +1143,7 @@ def play_select_rigid(game):
             for j in range(i + 1, len(before)):
                 dx = before[i][0] - before[j][0]
                 dy = before[i][1] - before[j][1]
-                ex, ey = dy, -dx                   # 90° 顺时针
+                ex, ey = -dy, dx                   # 90° 顺时针（屏幕 y 朝下）
                 gx = after[i][0] - after[j][0]
                 gy = after[i][1] - after[j][1]
                 if (gx, gy) != (ex, ey):

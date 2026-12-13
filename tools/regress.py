@@ -2707,6 +2707,68 @@ def bug_64_level_numbers():
     line = next((t for t in texts if "CUSTOM LEVEL" in t), "")
     check("64", "自定义关成功页的关名带编号", "(lvl %d)" % (CUSTOM_OFFSET + 1) in line, line)
 
+
+def bug_65_rotate_handedness():
+    """BUG-65：整组旋转时朝向顺时针、位置却逆时针，转完像被扭过一把。
+
+    做法：摆一条 A→B→C 的链，顺时针转完再看链的走向。位置和朝向同向时，
+    「元件自己指向的下一格」必须还是链上的下一件；反着转就会脱节。
+    """
+    step = {LEFT: (-1, 0), UP: (0, -1), RIGHT: (1, 0), DOWN: (0, 1)}
+    g = new_game()
+    b = open_level(g, 1)
+    a, m, z = Belt(RIGHT), Belt(DOWN), Belt(LEFT)
+    b.board.put(11, 6, a)
+    b.board.put(12, 6, m)
+    b.board.put(12, 7, z)
+    b.set_selection([(11, 6), (12, 6), (12, 7)])
+    b.rotate_selection(1)                     # 顺时针
+    b.settle_selection()
+    at = {id(t): c for c, t in b.board.cells.items()}
+    bad = []
+    for tile, nxt in ((a, m), (m, z)):
+        dx, dy = step[tile.facing]
+        want = (at[id(tile)][0] + dx, at[id(tile)][1] + dy)
+        if want != at[id(nxt)]:
+            bad.append((tile.facing, want, at[id(nxt)]))
+    check("65", "顺时针整组转：位置和朝向同向（链条 A→B→C 不断）", not bad, bad)
+    check("65", "三个件的朝向都 +1（顺时针）",
+          (a.facing, m.facing, z.facing) == (DOWN, LEFT, UP),
+          (a.facing, m.facing, z.facing))
+
+
+def bug_66_undo_leaves_selection():
+    """BUG-66：选区状态下按 undo/redo 要先手动退出选择；改成自动退出。"""
+    g = new_game()
+    b = open_level(g, 1)
+    b.board.put(11, 6, Belt(RIGHT))
+    b.board.put(12, 6, Belt(DOWN))
+    b.maybe_commit()
+    base = b.board.dump()
+    b.set_selection([(11, 6), (12, 6)])
+    b.rotate_selection(1)
+    check("66", "选区中 undo 按钮是亮的", b.can_undo(), b.can_undo())
+    g.toast = ""
+    b.do_undo()
+    check("66", "undo 不再要求先退出选择", "Finish selecting" not in (g.toast or ""), g.toast)
+    check("66", "undo 顺手退出了选区", not b.selecting(), (b.sel, b.sel_carry))
+    check("66", "undo 回到选区之前的盘面", b.board.dump() == base, b.board.dump())
+    check("66", "undo 之后可以 redo", b.can_redo(), b.can_redo())
+    b.do_redo()
+    check("66", "redo 把转过的局面还回来", b.board.dump() != base, b.board.dump())
+
+    # 放不下时：自动退出选择会整组退回选择之前，再 undo 就等于撤销上一步
+    b.set_selection([(11, 6), (12, 6)])
+    b.rotate_selection(1)
+    for y in range(b.board.y0, b.board.y0 + b.board.dim):
+        for x in range(b.board.x0, b.board.x0 + b.board.dim):
+            if b.board.get(x, y) is None:
+                b.board.put(x, y, Belt(LEFT))
+    was = b.board.dump()
+    b.do_undo()
+    check("66", "转完放不下时 undo 仍能正常回退", b.board.dump() != was, b.board.dump())
+
+
 def main():
     groups = [bug_01_malevo_reset, bug_02_empty_toast, bug_03_timeout, bug_04_garbage_tool,
               bug_05_drag_delete, bug_06_autosave, bug_07_success_dead_zone,
@@ -2729,7 +2791,8 @@ def main():
               bug_56_tape_boxes, bug_57_tape_polish,
               bug_58_arm_lines_and_drag, bug_59_editor_fields,
               bug_60_test_list_scroll, bug_61_scrollbar_style, bug_62_caret_clip,
-              bug_63_save_level_order, bug_64_level_numbers]
+              bug_63_save_level_order, bug_64_level_numbers,
+              bug_65_rotate_handedness, bug_66_undo_leaves_selection]
     for fn in groups:
         print("\n== %s ==" % fn.__name__)
         try:
