@@ -346,6 +346,74 @@ def tint(img, color, alpha=255):
     return out
 
 
+# ---------------------------------------------------------------- 符号色按钮
+# 输入串的五个按钮不再用原版那套小圆片，改成照搬四种 Writer 元件中心的那个转盘：
+# 黑圈 + 十字隔条分成四格，只有本元件自己那一格上色（蓝右上 / 红左上 / 黄左下 /
+# 绿右下，色值直接从 hdpack 的 push_*_l.png 里取的），其余三格是同一个暗灰；
+# 删除按钮是同一形状，四格全灰。
+DISC_GREY = (75, 75, 67)
+DISC_COLORS = {
+    0: DISC_GREY,             # 灰：删除
+    1: (76, 134, 226),        # 蓝：右上
+    2: (208, 46, 46),         # 红：左上
+    3: (242, 198, 46),        # 黄：左下
+    4: (58, 198, 58),         # 绿：右下
+}
+DISC_QUADRANT = {1: 0, 2: 1, 3: 2, 4: 3}      # 0=右上 1=左上 2=左下 3=右下
+_DISC_ART = {}
+
+
+def _quadrant_points(cx, cy, r, quarter, steps=24):
+    """返回某一格（0 右上 / 1 左上 / 2 左下 / 3 右下）的扇形多边形。"""
+    import math
+    a0 = [0, 90, 180, 270][quarter]
+    pts = [(cx, cy)]
+    for i in range(steps + 1):
+        a = math.radians(a0 + 90.0 * i / steps)
+        pts.append((cx + r * math.cos(a), cy - r * math.sin(a)))
+    return pts
+
+
+def symbol_disc(color_index, size=16):
+    """一个 size×size 的转盘按钮（匹配 Writer 元件中心那个盘），返回 assets.Art。
+
+    内部按 8 倍超采样画，交给 Canvas 重采样到屏幕像素，边缘才不毛。
+    """
+    key = (color_index, size)
+    art = _DISC_ART.get(key)
+    if art is not None:
+        return art
+    ss = 8
+    n = max(8, int(size)) * ss
+    surf = pygame.Surface((n, n), pygame.SRCALPHA)
+    c = n / 2.0
+    r_plate = c - 1
+    r_disc = r_plate * 0.86                       # 黑圈的圆心半径
+    ring = max(2, int(r_disc * 0.10))
+    # 底板：浅灰圆片，像元件本体那样把黑圈托出来
+    pygame.draw.circle(surf, (233, 233, 228), (int(c), int(c)), int(r_plate))
+    # 四格：本体色 + 三个灰格
+    lit = DISC_QUADRANT.get(color_index)
+    for q in range(4):
+        col = DISC_COLORS[color_index] if q == lit else DISC_GREY
+        pygame.draw.polygon(surf, col, _quadrant_points(c, c, r_disc, q))
+    # 十字隔条与黑圈
+    for a, b in (((c - r_disc, c), (c + r_disc, c)), ((c, c - r_disc), (c, c + r_disc))):
+        pygame.draw.line(surf, BLACK, a, b, ring)
+    pygame.draw.circle(surf, BLACK, (int(c), int(c)), int(r_disc), ring)
+    # 中心小孔：黑环 + 深色孔 + 一点高光弧（照抄元件盘的样子）
+    r_hub = r_disc * 0.32
+    pygame.draw.circle(surf, BLACK, (int(c), int(c)), int(r_hub))
+    pygame.draw.circle(surf, (36, 36, 34), (int(c), int(c)), int(r_hub * 0.72))
+    hub_rect = pygame.Rect(int(c - r_hub * 0.8), int(c - r_hub * 0.8),
+                           int(r_hub * 1.6), int(r_hub * 1.6))
+    pygame.draw.arc(surf, (238, 238, 232), hub_rect, 1.75, 2.95,
+                    max(1, int(r_hub * 0.16)))
+    art = assets.Art(surf, float(ss), (size, size))
+    _DISC_ART[key] = art
+    return art
+
+
 class Tooltip:
     """原版 Tooltip.as：记录当前悬停按钮，0.75s 出简短说明，2.5s 换成详细说明。"""
 

@@ -1722,7 +1722,7 @@ class InputState(State):
     """
 
     SYMBOLS = [(BLUE, "blue_up.png"), (RED, "red_up.png"),
-               (YELLOW, "yellow_up.png"), (GREEN, "green_up.png")]
+               (YELLOW, "yellow_up.png"), (GREEN, "green_up.png")]   # 第二个字段已不用
 
     def __init__(self, app, index):
         super().__init__(app)
@@ -1740,10 +1740,12 @@ class InputState(State):
         self._pressed = False
         self.buttons = []
         y = 32
-        for i, (color, png) in enumerate(self.SYMBOLS):
-            self.buttons.append((pygame.Rect(304, y + i * 30, 16, 16), color, assets.ui(png), i + 1))
+        for i, (color, _png) in enumerate(self.SYMBOLS):
+            self.buttons.append((pygame.Rect(304, y + i * 30, 16, 16), color,
+                                 draw.symbol_disc(color, 16), i + 1))
         y_grey = 32 + len(self.SYMBOLS) * 30
-        self.buttons.append((pygame.Rect(304, y_grey, 16, 16), None, assets.ui("grey_up.png"), 5))
+        self.buttons.append((pygame.Rect(304, y_grey, 16, 16), None,
+                             draw.symbol_disc(0, 16), 5))
 
     def _toggle_pause(self):
         """暂停/继续：不动界面，只把 timescale 归零/还原。"""
@@ -1833,8 +1835,8 @@ class InputState(State):
         self.slider.draw(surf)
         surf.blit(assets.ui("pause.png" if self.slider.scale > 0 else "play.png"), (78, 215))
         self.back.draw(surf, self.app.mouse)
-        for rect, _color, png, hot in self.buttons:
-            surf.blit(png, rect.topleft)
+        for rect, _color, disc, hot in self.buttons:
+            surf.blit(disc, rect.topleft)
             cap = assets.ui("hotkey.png")
             cx = rect.x + (rect.w - cap.get_width()) / 2
             cy = rect.bottom
@@ -2764,10 +2766,12 @@ class LevelSelectState(State):
 class LevelEditState(State):
     """原版 LevelEditState：名字、描述、盘面大小、二进制开关、最多 8 条测试、纸带输入。
 
-    坐标照抄 AS3：名字 (5,10,200,22) 16 号居中；描述 (5,40,70,75)；大小 ± 在
-    (20,140)/(55,140)；Normal/Binary 开关 (25,175)；测试列表 (125,40) 60x100、± 在
-    (125,150)/(177,150)；Filter/Output 开关 (140,185)；Reject/Accept 开关 (260,120)；
-    纸带 (240,10)；五个颜色按钮 (207, 20+30i)；Input!/Output! 页签 (240,215)/(295,215)；
+    版面照原版重排过（2026-12）：上方名字框与下面两个框的外边界同宽 (5,10,200,22)；
+    描述框 (5,38,97,90) 与测试列表 (108,38,97,90) 同 y、同高、同宽；两个开关
+    Normal/Binary (38,167)、Filter/Output (141,167) 在同一横线上，各自落在所属框
+    正下方；± 在 (12,141)/(84,141) 与 (115,141)/(188,141)，标签行 y=129；
+    Reject/Accept 开关仍按 AS3 在 (260,120)；纸带 (240,10)；五个符号按钮
+    (207, 20+30i) 换成 Writer 转盘的样子；Input!/Output! 页签 (240,215)/(295,215)；
     左下 Cancel/Test/Save 在 (5,215)/(30,215)/(55,215)。
     """
 
@@ -2785,24 +2789,27 @@ class LevelEditState(State):
             (5, 10, 200, 22), lv.name if lv else "Level Name!", size=16, max_len=20,
             align="center")
         self.desc_field = widgets.TextField(
-            (5, 40, 70, 75), lv.desc if lv else "Level description!", size=8, multiline=True)
+            (5, 38, 97, 90), lv.desc if lv else "Level description!", size=8, multiline=True)
         self.dim = lv.dim if lv else 13
-        self.binary = widgets.Dial(25, 175, "Normal", "Binary", on=bool(lv and lv.binary), lamps="bg")
+        self.binary = widgets.Dial(38, 167, "Normal", "Binary", on=bool(lv and lv.binary), lamps="bg")
         self.io = ([t.copy() for t in lv.io] if lv else custom.default_tests())
         self.mode_out = self.FILTER
         self.accept = True
         self.io_is_out = self.IN
         self.tape = ""
-        self.list = widgets.SelectField((125, 40, 60, 100), rows=8)
+        self.output_dial = widgets.Dial(141, 167, "Filter", "Output",
+                                        on=self.mode_out, lamps="bg")
+        self.accept_dial = widgets.Dial(260, 120, "Reject", "Accept", on=self.accept)
+        self.list = widgets.SelectField((108, 38, 97, 90), rows=8)
         self.list.load([t.name for t in self.io])
         self.list.selection = 0
         self.list.on_select = self.select_test
 
         self.buttons = {
-            "size_minus": pygame.Rect(20, 140, 9, 9),
-            "size_plus": pygame.Rect(55, 140, 9, 9),
-            "test_minus": pygame.Rect(125, 150, 9, 9),
-            "test_plus": pygame.Rect(177, 150, 9, 9),
+            "size_minus": pygame.Rect(12, 141, 9, 9),
+            "size_plus": pygame.Rect(84, 141, 9, 9),
+            "test_minus": pygame.Rect(115, 141, 9, 9),
+            "test_plus": pygame.Rect(188, 141, 9, 9),
             "cancel": pygame.Rect(5, 215, 20, 20),
             "test": pygame.Rect(30, 215, 20, 20),
             "save": pygame.Rect(55, 215, 20, 20),
@@ -2997,13 +3004,11 @@ class LevelEditState(State):
 
     def mode_dial_hit(self, pos):
         """Filter/Output 与 Reject/Accept 两个开关（用矩形近似原版 Dial 的 30x25）。"""
-        output = pygame.Rect(140, 185, 30, 25)
-        if output.collidepoint(pos):
+        if self.output_dial.hit(pos):
             self.toggle_output_mode()
             return True
         if self.io_is_out == self.OUT and self.mode_out == self.FILTER:
-            acc = pygame.Rect(260, 120, 30, 25)
-            if acc.collidepoint(pos):
+            if self.accept_dial.hit(pos):
                 self.accept = not self.accept
                 self.commit_test()
                 return True
@@ -3015,16 +3020,17 @@ class LevelEditState(State):
         self.name_field.draw(surf)
         self.desc_field.draw(surf)
 
-        draw.centered(surf, "LEVEL SIZE:", 40, 125, 8, draw.WHITE)
+        draw.centered(surf, "LEVEL SIZE:", 53, 129, 8, draw.WHITE)
         digits = str(self.dim)
-        draw.text(surf, digits, 30 + (20 - draw.text_w(digits, 8)) / 2, 137, 8, draw.WHITE)
-        surf.blit(assets.ui("minus_up.png"), (20, 140))
-        surf.blit(assets.ui("plus_up.png"), (55, 140))
+        draw.text(surf, digits, 53 - draw.text_w(digits, 8) / 2, 141, 8, draw.WHITE)
+        surf.blit(assets.ui("minus_up.png"), (12, 141))
+        surf.blit(assets.ui("plus_up.png"), (84, 141))
         self.binary.draw(surf)
 
+        draw.centered(surf, "TESTS:", 156, 129, 8, draw.WHITE)
         self.list.draw(surf)
-        surf.blit(assets.ui("minus_up.png"), (125, 150))
-        surf.blit(assets.ui("plus_up.png"), (177, 150))
+        surf.blit(assets.ui("minus_up.png"), (115, 141))
+        surf.blit(assets.ui("plus_up.png"), (188, 141))
 
         show_tape = self.io_is_out == self.IN or self.mode_out == self.OUTPUT
         if show_tape:
@@ -3032,13 +3038,13 @@ class LevelEditState(State):
             draw_tape_panel(surf, 240, 10, [SYMBOL_OF[ch] for ch in self.tape],
                             binary=self.binary.on)
             for i, (x, y) in enumerate(self.colors):
-                surf.blit(assets.ui(["grey_up.png", "blue_up.png", "red_up.png",
-                                     "yellow_up.png", "green_up.png"][i]), (x, y))
+                surf.blit(draw.symbol_disc(i, 16), (x, y))
 
-        output_dial = widgets.Dial(140, 185, "Filter", "Output", on=self.mode_out, lamps="bg")
-        output_dial.draw(surf)
+        self.output_dial.on = self.mode_out
+        self.output_dial.draw(surf)
         if self.io_is_out == self.OUT and self.mode_out == self.FILTER:
-            widgets.Dial(260, 120, "Reject", "Accept", on=self.accept).draw(surf)
+            self.accept_dial.on = self.accept
+            self.accept_dial.draw(surf)
 
         tabs = ("in_tab", "out_tab")
         for key, name in zip(tabs, ("input_tab.png", "output_tab.png")):

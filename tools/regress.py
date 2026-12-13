@@ -22,7 +22,7 @@ from manufactoria.game import Game  # noqa: E402
 from manufactoria.levels import BONUS_OFFSET, LEVELS  # noqa: E402
 from manufactoria.levels import get as get_level  # noqa: E402
 from manufactoria.states import (BuildState, EndState, FailureState,  # noqa: E402
-                                 InputState, MenuState, Runner, RunState,
+                                 InputState, LevelEditState, MenuState, Runner, RunState,
                                  SaveLoadState, SliderBar, SuccessState, TabState,
                                  W, H, menu_text_sizes, parse_share_string)
 from manufactoria.tiles import (DOWN, LEFT, RIGHT, UP, Belt, BlueRedPuller,  # noqa: E402
@@ -1595,6 +1595,60 @@ def bug_52_save_file_only():
             os.remove(f)
 
 
+def bug_53_editor_layout():
+    """BUG-53：关卡编辑器版面散——两个开关一高一低、描述框与测试列表不等高不同宽，
+    名字框跟下面的框对不齐；输入串的五个按钮还是原版那种小圆片。
+
+    现在：名字框与下面两个框的外边界同宽；描述框与列表同 y、同高、同宽；两个开关
+    在同一横线上、各在自己那个框正下方；五个按钮换成 Writer 元件中心那个转盘
+    （本色各占一格，删除是四格全灰），编辑器与 Input 界面共用同一套。
+    """
+    g = new_game()
+    st = LevelEditState(g, 0)
+    d, l, n = st.desc_field.rect, st.list.rect, st.name_field.rect
+    check("53", "描述框与测试列表上沿对齐、同高同宽",
+          (d.y, d.h, d.w) == (l.y, l.h, l.w), (tuple(d), tuple(l)))
+    check("53", "两个框并排不重叠", d.right <= l.x, (d.right, l.x))
+    check("53", "名字框与两框外边界同宽",
+          n.x == d.x and n.w == l.right - d.x, (tuple(n), d.x, l.right))
+    check("53", "两个开关在同一横线上", st.binary.y == st.output_dial.y,
+          (st.binary.y, st.output_dial.y))
+    check("53", "Normal/Binary 在描述框正下方",
+          st.binary.y >= d.bottom and d.left <= st.binary.rect.centerx <= d.right,
+          (tuple(st.binary.rect), tuple(d)))
+    check("53", "Filter/Output 在测试列表正下方",
+          st.output_dial.y >= l.bottom and l.left <= st.output_dial.rect.centerx <= l.right,
+          (tuple(st.output_dial.rect), tuple(l)))
+
+    # 五个按钮 = Writer 转盘：本色占自己那一格（蓝右上/红左上/黄左下/绿右下），其余灰
+    def quad(idx, q):
+        art = draw.symbol_disc(idx, 16)
+        x, y = [(94, 34), (34, 34), (34, 94), (94, 94)][q]
+        return tuple(art.surf.get_at((x, y))[:3])
+
+    check("53", "删除按钮四格全灰",
+          all(quad(0, q) == draw.DISC_GREY for q in range(4)),
+          [quad(0, q) for q in range(4)])
+    for idx, q, name in ((1, 0, "蓝"), (2, 1, "红"), (3, 2, "黄"), (4, 3, "绿")):
+        lit = quad(idx, q)
+        others = [quad(idx, k) for k in range(4) if k != q]
+        check("53", "%s按钮自己那格是彩色、另外三格是灰" % name,
+              lit == draw.DISC_COLORS[idx] and all(o == draw.DISC_GREY for o in others),
+              (lit, others))
+    check("53", "编辑器里的五个符号按钮就是这套转盘",
+          len(st.colors) == 5 and all(pygame.Rect(x, y, 16, 16) for x, y in st.colors),
+          st.colors)
+
+    open_level(g, 0)
+    inp = InputState(g, 0)
+    check("53", "Input 界面的五个按钮也是这套转盘（16x16、右列）",
+          len(inp.buttons) == 5
+          and all(r.w == 16 and r.h == 16 and r.x == 304 for r, _c, _a, _h in inp.buttons)
+          and inp.buttons[0][2] is draw.symbol_disc(1, 16)   # 1 = 蓝
+          and inp.buttons[4][2] is draw.symbol_disc(0, 16),
+          [(tuple(r), c) for r, c, _a, _h in inp.buttons])
+
+
 def bug_49_winv_stray_char():
     """BUG-49：接住 Win+V 之后，框里还会多出一个字母 v（真窗口里量出来的）。
 
@@ -1747,7 +1801,7 @@ def main():
               bug_43_puller_arrow_colors, bug_44_save_share_strings, bug_45_edit_box,
               bug_46_winv_paste, bug_47_undo_redo, bug_48_text_clip,
               bug_49_winv_stray_char,
-              bug_50_solution_history, bug_52_save_file_only]
+              bug_50_solution_history, bug_52_save_file_only, bug_53_editor_layout]
     for fn in groups:
         print("\n== %s ==" % fn.__name__)
         try:

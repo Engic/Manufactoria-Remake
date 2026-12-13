@@ -225,8 +225,8 @@ def main():
     editor.name_field.set_text("Robofriends!")
 
     click(game, 155, 60)                               # 测试列表第 1 行
-    click(game, 130, 155)                              # Test −（只剩一条时不删）
-    click(game, 181, 155)                              # Test +
+    click(game, 119, 145)                              # Test −（只剩一条时不删）
+    click(game, 192, 145)                              # Test +
     check("加一条测试", len(editor.io) == 2, len(editor.io))
     for i in range(3):
         click(game, 212, 52)                           # 蓝色按钮 → 往输入里塞 b
@@ -267,11 +267,11 @@ def main():
     ed.list.selection = 0
     ed.io[0] = custom.TestString("bb", "*", "Test 1")
     ed.load_current()
-    click(game, 155, 197)                              # Filter → Output
+    click(game, 155, 178)                              # Filter → Output
     check("拨盘能拨到 Output", ed.mode_out and ed.io[0].accepts == "",
           (ed.mode_out, ed.io[0].accepts))
     check("拨盘不冲掉输入串", ed.io[0].input == "bb", ed.io[0].input)
-    click(game, 155, 197)                              # Output → Filter
+    click(game, 155, 178)                              # Output → Filter
     check("拨回 Filter 写成 x", (not ed.mode_out) and ed.io[0].accepts == "x",
           (ed.mode_out, ed.io[0].accepts))
 
