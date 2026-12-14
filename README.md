@@ -119,7 +119,7 @@ manufactoria/
   assets.py             素材与字体加载（所有贴图/字体走这里）
   audio.py              音效（跑机器的 run.wav；无音频设备时静默）
   draw.py               320×240 绘图原语、Tooltip 气泡、按钮
-  levels.py             31 关数据 + 判定规则 + 二进制/恶意串生成
+  levels/               关卡数据包（模型 / MALEVOLENCE 过滤器 / 主线 28 关 / 隐藏 3 关，见「关卡数据」）
   tiles.py              元件模型、盘面、存档码
   engine.py             无头引擎：跑机器、恶意引擎分块扫描
   save.py               存档
@@ -146,6 +146,27 @@ tools/shots.py          生成流程截图（输出到 shots/，按需重建，�
 方向（`hd/gen/raw`、`hd/gen/quad`、`hd/x4`、`hd/x4-tab`、`hd/smooth`、`hd/ref`、
 `hd/gen/keyed2`）和中间截图已全部删掉，仓库里不再堆没用的设计稿；清了以后
 `tools/hd_build.py` 重建出来的 `hdpack/` 与原包逐字节一致。
+
+## 关卡数据
+
+`manufactoria/levels/` 是个包，一关就是一条 `spec(...)`；加关卡只写数据，不碰引擎和界面。
+
+| 模块 | 管什么 |
+| --- | --- |
+| `model.py` | `Level` 数据类、工具档位 `PROTO..FULL`、`TOOL_TIPS`、判定构造器 `accept()` / `produce()`、`trim` / `to_bin` / `from_bin`、`spec()` / `make_levels()` |
+| `malevolence.py` | `FILTERS`（`default` / `binary` / `even` / `gt0` / `multi`）、`malevo_strings()`、`register_filter()` |
+| `mainline.py` | 主线 28 关：`MAIN = [spec(...), ...]` |
+| `bonus.py` | 隐藏 3 关：`BONUS = [spec(...), ...]` |
+| `__init__.py` | 拼起来编号、`LEVELS` / `BY_NAME` / `CUSTOM` 槽位、`get` / `label` / `tag` / `is_custom` |
+
+加一关：在 `MAIN` 或 `BONUS` 里插一条 `spec(...)`——**列表位置就是关卡号**，
+记得把其后关卡的 `parents` 改过去（解锁图按父关名字算）。参数依次是
+`name, desc, fluff, parents, dim, tools, mal_len, tests, judge, robot`，
+末尾两个可选 `binary=` / `malevo=`。
+
+要新的判定方式就在 `model.py` 加构造器；要新的 MALEVOLENCE 策略就
+`register_filter("名字", 谓词)`，然后数据里写 `malevo="名字"`。
+MALEVOLENCE 的策略是怎么被数据描述的，见 `LEVELS.md`。
 
 ## 平台分层
 
