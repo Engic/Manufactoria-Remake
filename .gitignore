@@ -12,6 +12,15 @@ dist/
 # 高清素材试做工作区（几十 MB 生成图，脚本可重跑，不纳入版本库）
 hd/
 
+# 测试跑出来的存档夹具（regress.py 每次运行自己写，跑完删不删都无所谓）
+tools/_regress_*.json
+
+# 运行时会话存档（每个人自己玩出来的，不进版本库）
+save.json
+save.bak.json
+Manufactoria-Save.json
+Manufactoria-Save.json.bak-*
+
 # 临时文件
 *.tmp
 Thumbs.db

@@ -458,6 +458,11 @@ API，而且原版是 Flash Player 时代的 AS3，这条路比读源码更不�
 > **发布流程**：每个补丁都要提交、升 patch 号（`1.3.21` → `1.3.22` …）、打标签；
 > **但不重打包 `exe`**——`dist\Manufactoria.exe` 只在升次版本（`1.3` → `1.4`）时重出一次
 > （例外：`v1.5.5` 时你要求单独打过一个，内容是当时的 HEAD）。
+>
+> **提交范围**：源码、`tools/`、`README.md`、`TESTING.md`、`PLAYTEST.md`（这份也要跟着改一起提交，
+> 2026-12-14 前一度被误当成"永不提交"的临时笔记）、`packaging/`、`hdpack/` 相关素材。
+> **不提交**：运行时产物与存档——`save.json`、`Manufactoria-Save.json`（及 `.bak-*`）、
+> `tools/_regress_*.json`、`build/`、`dist/`（`.gitignore` 里已挡住后四个）。
 
 | 标签 | 含义 |
 | --- | --- |
