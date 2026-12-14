@@ -2816,6 +2816,37 @@ def bug_67_flip_rigid():
           (q.facing, q.flip) == (LEFT, False), (q.facing, q.flip))
 
 
+def bug_68_carry_highlight_on_top():
+    """BUG-68：整组刚体转过之后，件已经离盘、要后画一遍本体，结果本体压在选区罩上面，
+    履带看着像没被选中，只剩 1px 灰边。"""
+    g = new_game()
+    b = open_level(g, 9)
+    b.board.put(10, 4, Belt(RIGHT))
+    b.board.put(11, 4, Belt(DOWN))
+    b.maybe_commit()
+    g.frame = 0
+
+    b.set_selection([(10, 4)])
+    b.draw(g.canvas)
+    selected = region_bytes(g, (10 * 16, 4 * 16, 16, 16))
+    b.set_selection([])
+    b.draw(g.canvas)
+    plain = region_bytes(g, (10 * 16, 4 * 16, 16, 16))
+    check("68", "选中时履带身上压了一层灰罩（和没选中不一样）",
+          selected != plain, "" if selected != plain else "两次画出来一模一样")
+
+    b.set_selection([(10, 4)])
+    for _ in range(4):                     # 转一整圈：朝向、位置都回到原样，件留在 sel_carry 里
+        b.rotate_selection(1)
+    check("68", "转一圈后件确实在 sel_carry 里", b.sel_carry is not None,
+          "" if b.sel_carry is not None else b.sel_carry)
+    b.draw(g.canvas)
+    carried = region_bytes(g, (10 * 16, 4 * 16, 16, 16))
+    check("68", "转过（离盘）之后选中罩照样盖在本体上，和没转过时一样",
+          carried == selected, "" if carried == selected else "和选中但没转过的样子不同")
+    b.settle_selection()
+
+
 def main():
     groups = [bug_01_malevo_reset, bug_02_empty_toast, bug_03_timeout, bug_04_garbage_tool,
               bug_05_drag_delete, bug_06_autosave, bug_07_success_dead_zone,
@@ -2840,7 +2871,7 @@ def main():
               bug_60_test_list_scroll, bug_61_scrollbar_style, bug_62_caret_clip,
               bug_63_save_level_order, bug_64_level_numbers,
               bug_65_rotate_handedness, bug_66_undo_leaves_selection,
-              bug_67_flip_rigid]
+              bug_67_flip_rigid, bug_68_carry_highlight_on_top]
     for fn in groups:
         print("\n== %s ==" % fn.__name__)
         try:

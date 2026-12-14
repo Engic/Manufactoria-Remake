@@ -120,6 +120,19 @@ def draw_board_paper(surf, board):
     draw.rect(surf, GRID_LINE, (x - 1, y - 1, size + 1, size + 1), 1)
 
 
+def draw_selection_mask(surf, cells, sel_color=None):
+    """选区罩：原版 SelectTool 的选中框是 createGraphic(w, h, 0x80808080)——半透明灰罩，
+    不是实心方块（不然元件被盖住，转了朝向也看不出来）。放不下时换成红罩。
+
+    单独拎出来，好让「已经离盘、要后画一遍本体」的整组（刚体转过/正在拖）
+    把罩子盖在**本体之后**，不然履带被压成没选中的样子，只剩 1px 灰边。
+    """
+    box_ = pygame.Surface((GRID, GRID), pygame.SRCALPHA)
+    box_.fill(sel_color or (0x80, 0x80, 0x80, 0x80))
+    for hx, hy in cells:
+        surf.blit(box_, (hx * GRID, hy * GRID))
+
+
 def draw_tiles(surf, board, frame=0, highlight=None, skip=(), sel_color=None):
     """画盘面上的元件。
 
@@ -137,12 +150,7 @@ def draw_tiles(surf, board, frame=0, highlight=None, skip=(), sel_color=None):
         tile.draw(surf, x * GRID, y * GRID, frame)
     board.source.draw(surf, 12 * GRID, board.inv * GRID)
     board.dest.draw(surf, 12 * GRID, (board.dim + board.inv - 1) * GRID)
-    for hx, hy in highlight or ():
-        # 原版 SelectTool 的选中框是 createGraphic(w, h, 0x80808080)：半透明灰罩，
-        # 不是实心方块——不然元件被盖住，转了朝向也看不出来。
-        box_ = pygame.Surface((GRID, GRID), pygame.SRCALPHA)
-        box_.fill(sel_color or (0x80, 0x80, 0x80, 0x80))
-        surf.blit(box_, (hx * GRID, hy * GRID))
+    draw_selection_mask(surf, highlight or (), sel_color)
 
 
 # 纸带圆点与行距：圆点直径 9，列距 9（只留一丝缝）、行距 11（缝 2px）
@@ -1493,25 +1501,27 @@ class BuildState(State):
         ok = True
         if moving:
             ok = self.can_move_to(off)
+        bad_color = (0xC0, 0x30, 0x30, 0x70)
         if self.sel_carry is not None:
-            # 整组刚体转过的件已经离盘，按当前位置直接画；放不下就整片标红
+            # 整组刚体转过的件已经离盘：先画盘面，再按当前位置画这一组本体，
+            # 最后把选区罩盖在本体上（顺序反了会把罩子压在底下，履带看着像没选中）
             ok = self.carry_ok()
             cells = [c for c, _t in self.sel_carry]
-            draw_tiles(surf, self.board, self.app.frame, highlight=cells,
-                       sel_color=None if ok else (0xC0, 0x30, 0x30, 0x70))
+            draw_tiles(surf, self.board, self.app.frame)
             for (cx, cy), tile in self.sel_carry:
                 tile.draw(surf, cx * GRID, cy * GRID, self.app.frame)
+            draw_selection_mask(surf, cells, None if ok else bad_color)
         else:
             target = [(x + off[0], y + off[1]) for x, y in self.sel]
             draw_tiles(surf, self.board, self.app.frame,
-                       highlight=target if self.sel else None,
-                       skip=self.sel if moving else (),
-                       sel_color=None if ok else (0xC0, 0x30, 0x30, 0x70))
+                       skip=self.sel if moving else ())
             if moving:
                 for (x, y), (tx, ty) in zip(self.sel, target):
                     tile = self.board.get(x, y)
                     if tile is not None:
                         tile.draw(surf, tx * GRID, ty * GRID, self.app.frame)
+            if self.sel:
+                draw_selection_mask(surf, target, None if ok else bad_color)
         # 框选：半透明灰罩 + 边框（和选中框同一个色号）
         if self.drag and self.drag.get("mode") in ("band", "ctrlband"):
             (ax, ay), (bx, by) = self.drag["a"], self.drag["b"]
