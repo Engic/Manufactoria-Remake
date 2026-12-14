@@ -124,8 +124,9 @@ manufactoria/
   engine.py             无头引擎：跑机器、恶意引擎分块扫描
   save.py               存档
   states/               界面状态机（按职责分成 18 个模块，见下面「界面状态分层」）
+  platform/             平台层：窗口/缩放（window.py）、Windows 钩子（win32.py）
   cursors.py            鼠标形象（指向 / 抓握 / 不可放置 / 准星 / 整组移动）
-  game.py               窗口、缩放、主循环、剪贴板、--shot
+  game.py               装配与外壳：状态切换、事件分发、主循环、剪贴板、--shot
 hdpack/                 高清素材包（tools/hd_build.py 从 hd/ 生成，manifest.json 记倍率）
 assets/                 原版素材（Components / Robots / UI / Queue / Backgrounds / Slides / sound）
 ref/                    官方源码副本（对照用，不参与运行）
@@ -145,6 +146,29 @@ tools/shots.py          生成流程截图（输出到 shots/，按需重建，�
 方向（`hd/gen/raw`、`hd/gen/quad`、`hd/x4`、`hd/x4-tab`、`hd/smooth`、`hd/ref`、
 `hd/gen/keyed2`）和中间截图已全部删掉，仓库里不再堆没用的设计稿；清了以后
 `tools/hd_build.py` 重建出来的 `hdpack/` 与原包逐字节一致。
+
+## 平台分层
+
+窗口、缩放、操作系统钩子都收在 `manufactoria/platform/` 一个包里，游戏逻辑不直接碰
+ctypes。要移植（比如手机）时只换这一包，`game.py`、`states/`、`engine.py` 一行不用改。
+
+| 模块 | 管什么 |
+| --- | --- |
+| `window.py` | `Window`：屏幕面、4:3 夹取（`fit_size`）、视口与缩放（`layout`）、屏幕↔逻辑坐标（`to_logical`）。只认 pygame，不认游戏内容 |
+| `win32.py` | Windows 专属：`WM_SIZING` 钩子（拖动时当场把尺寸夹成 4:3）、`WinVPasteTap`（Win+V 合成键识别与吞字符）、`fit_aspect_rect`。非 Windows 上 `install_aspect_hook()` 直接返回 `False` |
+
+三层各管一段，读代码时按这个顺序看：
+
+| 层 | 文件 | 职责 |
+| --- | --- | --- |
+| 窗口 | `platform/` | 怎么开窗、怎么缩放、平台特有的钩子 |
+| 外壳 | `game.py` | 装配存档/素材/音频，`set_state` 切换与收尾存档，事件分发，主循环，提示气泡 |
+| 界面 | `states/` | 每个界面自己画、自己响应，不碰窗口 |
+
+`Game` 上保留了 `canvas / view / view_surf / scale / screen / raw_size / default_size /
+headless / aspect_hook` 这些名字（内部转给 `self.win`），所以 `states/` 和 `tools/` 里的
+用法一句都没变；`fit_aspect_rect` / `WMSZ` / `WM_*` / `WinVPasteTap` 也继续能从
+`manufactoria.game` 导入（转发自 `platform.win32`）。
 
 ## 界面状态分层
 

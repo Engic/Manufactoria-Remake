@@ -13,7 +13,11 @@
 原版 `Level.fromString` 只要求 `;` 分成 6 段、测试 1..8 条；这里不再封 8 条。
 """
 
-from .levels import CUSTOM_MAX, CUSTOM_OFFSET, FULL, Level, get
+from .levels import CUSTOM_MAX, CUSTOM_OFFSET, FULL, Level
+
+# CUSTOM_MAX 在这里再导出一遍：tools/uitest.py 一直是按 custom.CUSTOM_MAX 用的
+__all__ = ["LETTERS", "ACCEPT", "REJECT", "OUT_OF_PATIENCE", "Level",
+           "CUSTOM_MAX", "CUSTOM_OFFSET", "parse", "build", "refresh"]
 
 LETTERS = "brgy"
 ACCEPT, REJECT = "*", "x"
