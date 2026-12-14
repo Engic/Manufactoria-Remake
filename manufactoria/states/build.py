@@ -1,0 +1,977 @@
+"""建造界面：工具面板、摆放、选区、撤销栈、跑之前的一切。"""
+
+
+import pygame
+
+from .. import assets, draw, keys
+from ..levels import BASIC, COLOR, FULL, PROTO, WRITING, get as get_level, is_custom, label
+from ..tiles import (
+    GRID, LEFT, DOWN, UP, RIGHT, BluePusher, BlueRedPuller, Board, Belt, Bridge,
+    Destination, GreenPusher, GreenYellowPuller, RedPusher, Source, YellowPusher)
+
+from .base import State, tool_available
+from .constants import NO_TOOL
+from .render import brush_icon, draw_board_paper, draw_selection_mask, draw_tiles
+
+
+PALETTE = [
+    # (x, y, 元件类, 快捷键数字, 需要的工具档)
+    (2, 4, GreenPusher, 7, COLOR),
+    (29, 4, YellowPusher, 8, COLOR),
+    (55, 4, GreenYellowPuller, 9, FULL),
+    (2, 40, BluePusher, 4, WRITING),
+    (29, 40, RedPusher, 5, WRITING),
+    (55, 40, BlueRedPuller, 6, BASIC),
+    (2, 76, Belt, 1, PROTO),
+]
+
+
+class BuildState(State):
+    def __init__(self, app, index):
+        super().__init__(app)
+        self.index = index
+        self.level = get_level(index)
+        if app.board is None or app.board.dim != self.level.dim:
+            app.board = Board(self.level.dim)
+        self.board = app.board
+        # 进盘面的默认工具：见 idle_tool()。以前默认 tool=None 是"删除模式"，
+        # 一进盘面随手点一下就把元件删了。
+        self.tool = self.idle_tool()
+        self.facing = LEFT
+        self.flip = False
+        self.selected = None        # (x, y) 选中的主格（多选时是第一个）
+        self.sel = []               # 多选：选中的格子列表，顺序 = 拖放时的对应顺序
+        self.sel_carry = None       # 整组刚体转 90° 后：[(格子, 元件)]，件已从盘上拿起
+        self.sel_home = None        # 拿起前的原位，放不下时整组退回这里
+        self.drag = None            # 选择工具的拖动/框选状态，见 _on_down_select
+        self.dragging = False
+        self.last_cell = None
+        self.tooltip = draw.Tooltip()
+        self.buttons = []
+        self.palette_hits = []
+        self.autosave = 0.0
+        # undo/redo：整盘存档码快照，底 = 第一次进这一关时的机器。
+        # 进出运行/自编输入/帮助/存档这些下级界面不会重置它——只有从菜单重新进关才重来
+        # （`Game.open_level()` 负责把这一关的栈清掉）。
+        keep = app.undo_keep.get(index)
+        if keep is None:
+            self.undo_stack = [self.board.dump()]
+            self.redo_stack = []
+        else:
+            self.undo_stack, self.redo_stack = keep
+        app.undo_keep[index] = (self.undo_stack, self.redo_stack)
+
+    def update(self, dt):
+        # 原版 BuildState 每 15 秒自动存一次机器
+        self.autosave += dt
+        if self.autosave >= 15.0:
+            self.autosave = 0.0
+            self.app.save_board()
+        self.poll_direction()
+
+    def poll_direction(self):
+        """兜底：原版是 FlxG.keys 查询物理键状态，不靠按键事件。
+
+        中文输入法激活或窗口刚获得焦点时，KEYDOWN 可能根本进不来（WASD
+        看起来完全失灵）。这里每帧直接读键盘状态补朝向：幂等（只赋值，
+        不累积旋转），所以按住不放也不会转飞。选中元件时同样按这个规则给
+        选区改朝向——和手里拿着件时的 WASD 完全一致。
+        """
+        if self.tool in (None, "garbage"):
+            return
+        for ch, face in (("a", LEFT), ("w", UP), ("s", DOWN), ("d", RIGHT)):
+            if keys.held(ch):
+                if self.sel_carry is not None or len(self.sel) > 1:
+                    continue            # 多选/整组转过之后不跟着 WASD 各自转向
+                if self.sel:
+                    self.set_facing(face)
+                elif self.tool != "select":
+                    self.facing = face
+
+    def enter(self):
+        # 原版 BuildState.create 里 MALEVOLENCE_TIME = 0：回到盘面就得重扫，
+        # 否则改了机器还拿旧成绩、旧反例跑，等于白扫。
+        self.app.malevo = None
+        self.buttons = []
+        # 动作按钮（原版 BuildState.create）
+        self.run_btn = draw.Button((3, 112, 20, 20), assets.ui("run.png"), "Run!",
+                                   "Run your machine! See if it works!")
+        self.input_btn = draw.Button((28, 112, 20, 20), assets.ui("edit.png"), "Input!",
+                                     "Create your own set of input! Experiment with your machine!")
+        self.save_btn = draw.Button((53, 112, 20, 20), assets.ui("floppy.png"), "Save / Load!",
+                                    "Copy this machine's code to the clipboard, or paste "
+                                    "somebody else's code in!")
+        self.help_btn = draw.Button((54, 215, 20, 20), assets.ui("huh.png"), "Help!",
+                                    "Confused about controls? Want advanced techniques? Well...")
+        self.clear_btn = draw.Button((29, 215, 20, 20), assets.ui("clear.png"), "Clear!",
+                                     "Erase the current machine! Destroy all parts! Permament! Be careful!")
+        self.menu_btn = draw.Button((5, 215, 20, 20), assets.ui("back.png"), "Main Menu!",
+                                    "Return to Main Menu! (Choose another level?)")
+        # undo/redo：和右侧旋转列同尺寸（16×16）、同款板子（黑边 + 内圈白边），
+        # 排在 CCW(128) 正下方：组内节距 24 和上面那组一样，与上组之间留 16。
+        self.undo_btn = draw.Button((79, 160, 16, 16), assets.ui("undo.png"), "Undo!",
+                                    "Step back one change! Back to how the level started, if you keep going.")
+        self.redo_btn = draw.Button((79, 184, 16, 16), assets.ui("redo.png"), "Redo!",
+                                    "Put back the change you just undid!")
+        self.buttons = [self.run_btn]
+        # 原版：Input 按钮要 PROTO2（第 2 关）通关后才出现，而且自定义关没有
+        if self.app.save.is_beaten(1) and not is_custom(self.index):
+            self.buttons.append(self.input_btn)
+        self.buttons += [self.save_btn, self.help_btn, self.clear_btn, self.menu_btn,
+                         self.undo_btn, self.redo_btn]
+        # 工具格：位置固定，先把命中区域建好（不用等第一次绘制）
+        self.palette_hits = [(pygame.Rect(x, y, 19, 19), cls, need, hot)
+                             for x, y, cls, hot, need in PALETTE]
+        self.palette_hits.append((pygame.Rect(29, 76, 19, 19), "select", PROTO, 2))
+        self.palette_hits.append((pygame.Rect(55, 76, 19, 19), "garbage", PROTO, 3))
+        # 旋转/翻转（只在选中或拿着分支器时可用）。这一组和下面的 undo/redo 用
+        # 同一套节距 24（16 的图标 + 8 的缝），两组之间留 16 分出一组。
+        self.cw_btn = draw.Button((79, 80, 16, 16), assets.ui("cw_button.png"), "Rotate CW!",
+                                  "Rotate the current selection clockwise by 90 degrees!")
+        self.flip_btn = draw.Button((79, 104, 16, 16), assets.ui("flip_button.png"), "Flip!",
+                                    "Flip the current selection horizontally!")
+        self.ccw_btn = draw.Button((79, 128, 16, 16), assets.ui("ccw_button.png"), "Rotate CCW!",
+                                   "Rotate the current selection counterclockwise by 90 degrees!")
+
+    # ---- 输入 ----
+    def idle_tool(self):
+        """空手时手里的东西：选择模式（选择工具一直都有，不按通关解锁）。
+
+        以前空手 = tool=None = 删除模式，点一下盘面就删件，太容易误删；
+        真正的删除只走垃圾工具（tool=None 只由它显式设置）。
+        """
+        return "select"
+
+    def cell_at(self, pos):
+        x, y = pos[0] // GRID, pos[1] // GRID
+        return (x, y) if self.board.in_bounds(x, y) else None
+
+    def cursor_name(self):
+        """照原版 BuildState.updateCursor + SelectTool 的优先级挑光标。
+
+        - 正在框选 / 拖放整组 / 刚体转过的件还提在手上 → 抓握
+        - 选择工具：格子外是指向手，压在自己选中的格子上是整组移动，其余是准星
+        - 删格工具与拿着件：压在有元件的格子上（出入口除外）→ 不可放置
+        - 拿着件压在空格上 → 抓握；其余 → 指向手
+        """
+        if self.drag or self.sel_carry is not None:
+            return "clench"
+        if self.tool == NO_TOOL:              # 空手态：只有普通箭头，点盘面没反应
+            return "point"
+        cell = self.cell_at(self.app.mouse)
+        occ = self.board.get(*cell) if cell else None
+        solid = occ is not None and not isinstance(occ, (Source, Destination))
+        if self.tool == "select":
+            if cell is None:
+                return "point"
+            if self.sel and cell in self.sel:
+                return "move"
+            return "select"
+        if solid:
+            return "x"
+        if self.tool is None:                 # 删除模式，空格子上没什么可指
+            return "point"
+        return "clench" if cell else "point"
+
+    def hint_text(self):
+        """底部那行提示（原版 toolText）。"""
+        if self.tool is None:
+            return "Click or drag to delete components!"
+        if self.tool == NO_TOOL:
+            return "No tool in hand — click a tool on the left!"
+        if self.tool == "select":
+            if self.sel_carry is not None or len(self.sel) > 1:
+                return "Q/E = turn the whole group; space flips; drag to move!"
+            if self.sel:
+                return "Drag to move; W/A/S/D = face, space flips!"
+            return "Click a component, or drag a box over several! Ctrl = add/remove"
+        if self.tool is Belt:
+            return "Click or drag to place; shift-click to bridge!"
+        if self.tool in (BlueRedPuller, GreenYellowPuller):
+            return "Click to place; space to flip!"
+        return "Click to place!"
+
+    def select_tool(self, cls):
+        if self.tool is cls and cls != "select":
+            self.tool = self.idle_tool()      # 再点一次 = 放下手里的件，回选择模式
+            self.settle_selection()
+            return
+        self.settle_selection()
+        self.tool = cls
+
+    def pick_tool(self, cls):
+        """工具格点选。select 是选中工具，garbage 是「进删除模式」。
+
+        选择工具是 toggle：默认就在选择态，再点一次回到空手态（NO_TOOL），
+        盘面点不动、只剩悬停气泡；再点一次又回到选择态。
+        """
+        if cls == "select":
+            self.settle_selection()
+            self.tool = NO_TOOL if self.tool == "select" else "select"
+        elif cls == "garbage":
+            self.settle_selection()
+            self.tool = None                  # 原版 GarbageButton
+        else:
+            self.select_tool(cls)
+
+    # ---- 选区 ----
+    def set_selection(self, cells):
+        self.sel = [tuple(c) for c in cells]
+        self.selected = self.sel[0] if self.sel else None
+
+    def sel_items(self):
+        """选区的 [(格子, 元件)]：没转过时件还在盘上，转过之后在 sel_carry 里。"""
+        if self.sel_carry is not None:
+            return list(self.sel_carry)
+        out = []
+        for c in self.sel:
+            t = self.board.get(*c)
+            if t is not None:
+                out.append((tuple(c), t))
+        return out
+
+    def begin_carry(self):
+        """把整组从盘上"拿起来"（进 sel_carry），并记住原位，好在放不下时整体退回。"""
+        if self.sel_carry is not None:
+            return
+        items = self.sel_items()
+        for c, _t in items:
+            self.board.cells.pop(c, None)
+        self.sel_carry = items
+        # 原位快照连朝向（和分支器的 flip 位）一起记：刚体转向/镜像都是直接改
+        # part.facing / part.flip 的，退回时必须一起还原，否则位置回来了、
+        # 每个件还是转过（翻过）的样子。
+        self.sel_home = [(c, t, [(getattr(p, "facing", None), getattr(p, "flip", None))
+                                 for p in self._each_part(t)])
+                         for c, t in items]
+        self.set_selection([c for c, _t in items])
+
+    def carry_ok(self):
+        """拿起来的这一组现在放得回盘里吗：都在盘内、不互相压、也不压别的件。"""
+        if self.sel_carry is None:
+            return True
+        cells = [c for c, _t in self.sel_carry]
+        if len(set(cells)) != len(cells):        # 自己跟自己重叠
+            return False
+        for c in cells:
+            if not self.board.in_bounds(*c) or self.board.get(*c) is not None:
+                return False
+        return True
+
+    def settle_selection(self):
+        """放下拿起来的整组：放得下就落盘，放不下就整组退回转之前的位置。"""
+        if self.sel_carry is None:
+            self.set_selection([])
+            return
+        items, home = self.sel_carry, self.sel_home
+        if self.carry_ok():
+            for c, t in items:
+                self.board.cells[c] = t
+        else:
+            for c, t, snap in home:
+                for p, (f, fl) in zip(self._each_part(t), snap):
+                    if f is not None and hasattr(p, "facing"):
+                        p.facing = f
+                    if fl is not None and hasattr(p, "flip"):
+                        p.flip = fl
+                self.board.cells[c] = t
+            self.app.say("No room there!", 1.2)
+        self.sel_carry = None
+        self.sel_home = None
+        self.set_selection([])
+
+    def rotate_selection(self, delta):
+        """Q/E：把整个选区当刚体绕中心转 90°——位置和朝向一起转。
+
+        转完可能自己重叠或压到别的件／出界：先允许，取消选择时再判定，
+        还放不下就整组退回转之前的位置（见 settle_selection）。
+        """
+        if not self.sel:
+            return
+        self.begin_carry()
+        xs = [c[0] for c, _t in self.sel_carry]
+        ys = [c[1] for c, _t in self.sel_carry]
+        # 绕"包围盒左上角那一格"（整数格）转 90°，转完再把结果的包围盒左上角
+        # 平移回原位。整数格上转 90° 只有"绕格子中心转 + 整格平移"才不会出现
+        # 半格坐标；以前绕包围盒中心转，宽高奇偶不一致时中心落在半格上，取整
+        # 之后各件的相对位置被拉扯，Ctrl 追加选出来的怪形状就会挤成一团。
+        ox, oy = min(xs), min(ys)
+        out = []
+        for (x, y), tile in self.sel_carry:
+            # 朝向那边 +1 是顺时针（见 tiles.py 的 _rotate），所以位置也必须按顺时针转：
+            # 屏幕坐标 y 朝下时，顺时针 90° 是 (u, v) -> (-v, u)。以前写反了，位置逆时针、
+            # 朝向顺时针，整组转出来像被扭过。
+            if delta > 0:                                    # 顺时针（屏幕坐标 y 朝下）
+                nx, ny = ox - (y - oy), oy + (x - ox)
+            else:
+                nx, ny = ox + (y - oy), oy - (x - ox)
+            for p in self._each_part(tile):
+                if hasattr(p, "facing"):
+                    p.facing = (p.facing + (1 if delta > 0 else -1)) % 4
+            out.append(((nx, ny), tile))
+        dx = ox - min(c[0] for c, _t in out)                 # 整体挪回去，留在原地转
+        dy = oy - min(c[1] for c, _t in out)
+        out = [((x + dx, y + dy), tile) for (x, y), tile in out]
+        self.sel_carry = out
+        self.set_selection([c for c, _t in out])
+
+    def selectable(self, x, y):
+        tile = self.board.get(x, y)
+        return tile is not None and not isinstance(tile, (Source, Destination))
+
+    def box_cells(self, a, b):
+        """一个矩形范围内能选的格子（出入口不算），按行优先排序。"""
+        x0, x1 = sorted((a[0], b[0]))
+        y0, y1 = sorted((a[1], b[1]))
+        return [(x, y) for y in range(y0, y1 + 1) for x in range(x0, x1 + 1)
+                if self.selectable(x, y)]
+
+    def select_box(self, a, b):
+        """框选：把一个矩形范围内的元件全选上（出入口不算）。"""
+        self.set_selection(self.box_cells(a, b))
+
+    def toggle_selection_cells(self, cells):
+        """Ctrl 多选：碰到已经选中的就反选，否则加进来。"""
+        cur = list(self.sel)
+        for c in cells:
+            c = tuple(c)
+            if c in cur:
+                cur.remove(c)
+            else:
+                cur.append(c)
+        self.set_selection(cur)
+
+    def can_move_to(self, off):
+        """选区整体平移 off 格是否放得下：每一格都得在盘内、且空格或本来就在选区里。"""
+        dx, dy = off
+        if self.sel_carry is not None:
+            cells = [(x + dx, y + dy) for (x, y), _t in self.sel_carry]
+            if len(set(cells)) != len(cells):
+                return False
+            return all(self.board.in_bounds(*c) and self.board.get(*c) is None for c in cells)
+        mine = set(self.sel)
+        for x, y in self.sel:
+            t = (x + dx, y + dy)
+            if not self.board.in_bounds(*t):
+                return False
+            if t in mine:
+                continue
+            if self.board.get(*t) is not None:
+                return False
+        return True
+
+    def move_selection(self, off):
+        """把整个选区平移 off 格。只有**全部**目标格都能放下才动手；
+        任何一格放不下就整体不动（元件留在原位），返回 False。"""
+        dx, dy = off
+        if not self.sel or (dx, dy) == (0, 0):
+            return True
+        if self.sel_carry is not None:            # 拿起中的整组随便挪，落不落得下等松手再判
+            self.sel_carry = [((x + dx, y + dy), t) for (x, y), t in self.sel_carry]
+            self.set_selection([c for c, _t in self.sel_carry])
+            return True
+        if not self.can_move_to(off):
+            return False
+        targets = [(x + dx, y + dy) for x, y in self.sel]
+        tiles = [self.board.cells.pop(c) for c in self.sel]
+        for t, tile in zip(targets, tiles):
+            self.board.cells[t] = tile
+        self.set_selection(targets)
+        return True
+
+    def place(self, cell):
+        x, y = cell
+        cur = self.board.get(x, y)
+        if self.tool is None:                      # 删除模式
+            self.settle_selection()
+            self.board.remove(x, y)
+            return
+        if self.tool is Belt and cur is not None and isinstance(cur, Belt) \
+                and (pygame.key.get_mods() & pygame.KMOD_SHIFT) \
+                and cur.facing % 2 != self.facing % 2:
+            self.board.cells[cell] = Bridge(facing=(self.facing << 1) + (cur.facing >> 1))
+            return
+        if isinstance(cur, (Source, Destination)):
+            return
+        if self.tool is Belt:
+            tile = Belt(self.facing)
+        elif self.tool in (BlueRedPuller, GreenYellowPuller):
+            tile = self.tool(self.facing, self.flip)
+        else:
+            tile = self.tool(self.facing)
+        self.board.put(x, y, tile)
+
+    def flip_tool(self):
+        """手上的件翻转（原版 BuildButton.flip）：分支器切镜像，其他件反向。"""
+        if self.tool in (BlueRedPuller, GreenYellowPuller):
+            self.flip = not self.flip
+        elif self.tool is not None and self.tool not in ("select", NO_TOOL):
+            self.facing = (self.facing + 2) % 4
+
+    # ---- 选中元件的旋转/翻转（对整个选区生效）----
+    @staticmethod
+    def _each_part(tile):
+        if isinstance(tile, Bridge):
+            return (tile.over, tile.under)
+        return (tile,)
+
+    def hmirror_parts(self, tile):
+        """原版 hmirror：一件左右镜像。分支器换 png_flip 那一版，偶数朝向再 +2。"""
+        for p in self._each_part(tile):
+            if isinstance(p, (BlueRedPuller, GreenYellowPuller)):
+                p.flip = not p.flip
+                if p.facing % 2 == 0:
+                    p.facing = (p.facing + 2) % 4
+            elif hasattr(p, "facing") and p.facing % 2 == 0:
+                p.facing = (p.facing + 2) % 4
+
+    def flip_selected(self):
+        """选中已放的件翻转（原版 SelectTool.flip → 每个成员 hmirror）。"""
+        for _cell, tile in self.sel_items():
+            self.hmirror_parts(tile)
+
+    def flip_selection(self):
+        """空格：把整个选区当刚体左右镜像——位置按包围盒左右对折，朝向按 hmirror 一起翻。
+
+        多选时不能各件原地翻：那会把摆好的造型拆散（朝左的还朝左、朝右的翻成朝左，
+        相对走向全乱）。整体镜像后每一件的左右关系和朝向同时反，跑起来才是镜像机。
+        """
+        if not self.sel:
+            return
+        self.begin_carry()
+        xs = [c[0] for c, _t in self.sel_carry]
+        left, right = min(xs), max(xs)
+        out = []
+        for (x, y), tile in self.sel_carry:
+            self.hmirror_parts(tile)
+            out.append(((left + (right - x), y), tile))
+        self.sel_carry = out
+        self.set_selection([c for c, _t in out])
+
+    def set_facing(self, face):
+        """把选区里每个元件直接朝 face（UP/LEFT/DOWN/RIGHT）——和手里拿着件时按 WASD 一样。
+
+        桥按两个半件的相对关系整体转（同一格里的十字不会塌成一条直线）。
+        """
+        for cell in self.sel:
+            tile = self.board.get(*cell)
+            if tile is None:
+                continue
+            parts = self._each_part(tile)
+            head = parts[0]
+            if not hasattr(head, "facing"):
+                continue
+            delta = (face - head.facing) % 4
+            for p in parts:
+                if hasattr(p, "facing"):
+                    p.facing = (p.facing + delta) % 4
+
+    def rotate(self, delta):
+        if self.tool is not None and self.tool not in ("select", NO_TOOL):
+            # 原版 BuildState.UIClick → selectedButton.rotateCW()/rotateCCW()：
+            # 手里拿的件也能用右侧箭头按钮转
+            self.facing = (self.facing + delta) % 4
+        elif self.sel:
+            if len(self.sel) > 1 or self.sel_carry is not None:
+                self.rotate_selection(delta)      # 多选 = 整组刚体转 90°
+                return
+            for cell in self.sel:
+                tile = self.board.get(*cell)
+                if tile is None:
+                    continue
+                for p in self._each_part(tile):
+                    if hasattr(p, "facing"):
+                        p.facing = (p.facing + delta) % 4
+
+    def handle(self, e):
+        self._on_event(e)
+        self.maybe_commit()          # 每个动作结束后看一眼：盘面变了就记一步
+
+    def _on_event(self, e):
+        from .entry import entry_state
+        pos = self.app.mouse
+        if e.type == pygame.KEYDOWN:
+            ch = keys.letter(e)          # 认物理键：大写、Caps Lock、Shift 都算
+            if pygame.key.get_mods() & pygame.KMOD_CTRL:
+                if ch == "z":
+                    self.do_undo()
+                    return
+                if ch == "y":
+                    self.do_redo()
+                    return
+            face = {"a": LEFT, "w": UP, "d": RIGHT, "s": DOWN}.get(ch)
+            if face is not None:
+                # 和手里拿着件时的 WASD 同一套：W 朝上、A 朝左、S 朝下、D 朝右（绝对朝向，
+                # 不是转 90 度）。单选时改那件；多选/整组转过之后 WASD 不管用——那会让
+                # 每个件各自转向、把摆好的造型打乱，整组要用 Q/E 刚体转。
+                if self.sel_carry is not None or len(self.sel) > 1:
+                    pass
+                elif self.sel:
+                    self.set_facing(face)
+                else:
+                    self.facing = face
+            elif ch == "q":
+                self.rotate(-1)
+            elif ch == "e":
+                self.rotate(1)
+            elif ch == "r":
+                self.start_run()
+            elif e.key in (pygame.K_LEFT, pygame.K_UP, pygame.K_RIGHT, pygame.K_DOWN):
+                face = {pygame.K_LEFT: LEFT, pygame.K_UP: UP,
+                        pygame.K_RIGHT: RIGHT, pygame.K_DOWN: DOWN}[e.key]
+                if self.sel_carry is not None or len(self.sel) > 1:
+                    pass
+                elif self.sel:
+                    self.set_facing(face)
+                else:
+                    self.facing = face
+            elif e.key == pygame.K_SPACE:
+                if self.sel:
+                    if self.sel_carry is not None or len(self.sel) > 1:
+                        self.flip_selection()   # 多选：整组刚性左右镜像
+                    else:
+                        self.flip_selected()    # 原版 SelectTool：空格翻转选中件
+                else:
+                    self.flip_tool()
+            elif e.key == pygame.K_ESCAPE:
+                self.settle_selection()           # 转过还没落盘的先收好/退回再走
+                self.app.set_state(entry_state(self.app))
+            elif pygame.K_1 <= e.key <= pygame.K_9:
+                n = e.key - pygame.K_0
+                for x, y, cls, hot, need in PALETTE:
+                    if hot == n and tool_available(self.level, need):
+                        self.pick_tool(cls)
+                # 数字 2/3 是选择工具和垃圾（第 2 关通关后才给）
+                if n == 2:
+                    self.pick_tool("select")
+                elif n == 3:
+                    self.pick_tool("garbage")
+            return
+
+        if e.type == pygame.MOUSEBUTTONDOWN:
+            if e.button == 3:                     # 右键：取消/删除
+                cell = self.cell_at(pos)
+                if cell:
+                    self.board.remove(*cell)
+                    self.set_selection([c for c in self.sel if c != cell])
+                else:
+                    self.tool = self.idle_tool()      # 点空地 = 放下手里的件，回选择模式
+                    self.settle_selection()
+                return
+            if e.button != 1:
+                return
+            # 按钮
+            for b in self.buttons:
+                if b.rect.collidepoint(pos):
+                    self.on_button(b)
+                    return
+            for b in (self.cw_btn, self.flip_btn, self.ccw_btn):
+                if b.rect.collidepoint(pos) and (self.tool or self.sel):
+                    self.on_rotate(b)
+                    return
+            # 工具格（藏起来的那格子点了也没反应）
+            for rect, cls, need, hot in self.palette_hits:
+                if rect.collidepoint(pos):
+                    if cls == "select":
+                        self.pick_tool(cls)
+                    elif cls == "garbage" or tool_available(self.level, need):
+                        self.pick_tool(cls)
+                    return
+            cell = self.cell_at(pos)
+            if self.tool == NO_TOOL:
+                # 空手态：盘面不接任何动作（元件、选区都不碰），悬停气泡照常
+                self.drag = None
+                self.dragging = False
+                return
+            if cell is None:
+                # 点到盘面外面：手里拿着件就放下（回选择模式），选着东西就取消选择
+                if self.tool not in (None, "select", NO_TOOL):
+                    self.tool = self.idle_tool()
+                self.settle_selection()           # 整组转过还没落盘的，先收/退
+                self.drag = None
+                return
+            if self.tool == "select" or self.sel_carry is not None:
+                if pygame.key.get_mods() & pygame.KMOD_CTRL:
+                    self._ctrl_select(cell)
+                else:
+                    self._down_select(cell)
+                return
+            self.place(cell)
+            self.dragging = True
+            self.last_cell = cell
+        elif e.type == pygame.MOUSEBUTTONUP and e.button == 1:
+            if self.drag:
+                self._up_select()
+            self.dragging = False
+            self.last_cell = None
+        elif e.type == pygame.MOUSEMOTION:
+            if self.drag:
+                self._move_select(pos)
+            elif self.dragging:
+                cell = self.cell_at(pos)
+                if cell and cell != self.last_cell:
+                    # 原版 dragClick：拿着带子沿途铺，空着手沿途删，别的件只认单击
+                    if self.tool is Belt:
+                        self.place(cell)
+                    elif self.tool is None:
+                        self.board.remove(*cell)
+                    self.last_cell = cell
+
+    # ---- 选择工具：点选 / 拖动 / 框选 ----
+    def _down_select(self, cell):
+        """按下左键：
+
+        - 按在已选中的元件上 → 开始拖动整组；
+        - 按在别的元件上 → 改成只选它，并开始拖它；
+        - 按在空格上 → 清空选择并开始拉框。
+
+        整组刚体转过的件在 sel_carry 里（盘上是空的），按在它们身上照样能拖。
+        """
+        if self.sel_carry is not None:
+            if cell in self.sel:
+                self.drag = {"mode": "move", "from": cell, "off": (0, 0)}
+                return
+            self.settle_selection()           # 按别处 = 收下/退回这一组
+        if self.selectable(*cell):
+            if cell not in self.sel:
+                self.set_selection([cell])
+            self.drag = {"mode": "move", "from": cell, "off": (0, 0)}
+        else:
+            self.set_selection([])
+            self.drag = {"mode": "band", "a": cell, "b": cell}
+
+    def _ctrl_select(self, cell):
+        """Ctrl+左键：在已有选区上加减单个元件（拖出去就是加减一个框）。
+
+        整组刚体转过、还悬在手里的那一组先落地；落地会失败（有重叠冲突）时
+        整个操作直接不做——先把冲突解决掉再说。
+        """
+        if self.sel_carry is not None:
+            if not self.carry_ok():
+                return
+            self.settle_selection()
+        if not self.selectable(*cell):
+            # 从空格起手也能 Ctrl 拉框（框里的件照样加减），单击空处不改变选区
+            self.drag = {"mode": "ctrlband", "a": cell, "b": cell, "base": list(self.sel)}
+            return
+        self.drag = {"mode": "ctrlband", "a": cell, "b": cell, "base": list(self.sel)}
+        self.toggle_selection_cells([cell])
+
+    def _drag_offset(self, cell):
+        """把位移夹在盘内：整组往外拖到越界之前就停住（松手也就落在那儿）。"""
+        dx, dy = cell[0] - self.drag["from"][0], cell[1] - self.drag["from"][1]
+        xs = [c[0] for c in self.sel]
+        ys = [c[1] for c in self.sel]
+        lo_x, hi_x = self.board.x0 - min(xs), self.board.x0 + self.board.dim - 1 - max(xs)
+        lo_y, hi_y = self.board.y0 - min(ys), self.board.y0 + self.board.dim - 1 - max(ys)
+        return max(lo_x, min(hi_x, dx)), max(lo_y, min(hi_y, dy))
+
+    def _move_select(self, pos):
+        cell = self.cell_at(pos)
+        if cell is None:
+            return
+        if self.drag["mode"] in ("band", "ctrlband"):
+            self.drag["b"] = cell
+        else:
+            self.drag["off"] = self._drag_offset(cell)
+
+    def _up_select(self):
+        d, self.drag = self.drag, None
+        if d["mode"] == "ctrlband":
+            if d["a"] != d["b"]:              # 拉出框了：框内整体加减（按下那格已加过，回滚重算）
+                self.set_selection(list(d["base"]))
+                self.toggle_selection_cells(self.box_cells(d["a"], d["b"]))
+            return
+        if d["mode"] == "band":
+            if d["a"] != d["b"]:
+                self.select_box(d["a"], d["b"])
+            return
+        off = d["off"]
+        if off != (0, 0) and not self.move_selection(off):
+            self.app.say("No room there!", 1.2)
+
+
+    # ---- undo / redo ----
+    def selecting(self):
+        """正在选/正在拖：这一段里不记中间步骤（undo/redo 会先替用户退出选区）。"""
+        return bool(self.sel) or self.sel_carry is not None
+
+    def maybe_commit(self):
+        """把当前盘面记成一步。选择/拖放/框选过程中不记——整段只算一个原子操作。"""
+        if self.selecting() or self.drag or self.dragging:
+            return
+        cur = self.board.dump()
+        if cur != self.undo_stack[-1]:
+            self.undo_stack.append(cur)
+            self.redo_stack.clear()
+            # 布局一变就是这一关的「最新一版」（尚未通过），立刻落盘；跟老串比对、去重
+            # 留到退出这一关的时候（Save.settle），中途比会把挪来挪去弄脏历史。
+            if getattr(self, "index", None) is not None:
+                self.app.save.save_solution(self.index, cur)
+
+    def _restore(self, code):
+        for c in [c for c, t in self.board.cells.items()
+                  if not isinstance(t, (Source, Destination))]:
+            del self.board.cells[c]
+        self.board.load(code)
+        self.selected = None
+
+    def can_undo(self):
+        return self.selecting() or len(self.undo_stack) > 1
+
+    def can_redo(self):
+        return self.selecting() or bool(self.redo_stack)
+
+    def leave_selection_for_history(self):
+        """undo/redo 前先替用户退出选区：放得下就落盘，放不下整组退回选择前的局面。"""
+        if self.selecting():
+            self.settle_selection()
+
+    def do_undo(self):
+        self.leave_selection_for_history()
+        self.maybe_commit()
+        if len(self.undo_stack) < 2:
+            self.app.say("Nothing to undo!", 1.0)
+            return
+        self.redo_stack.append(self.undo_stack.pop())
+        self._restore(self.undo_stack[-1])
+        self.app.malevo = None
+
+    def do_redo(self):
+        self.leave_selection_for_history()
+        self.maybe_commit()
+        if not self.redo_stack:
+            self.app.say("Nothing to redo!", 1.0)
+            return
+        code = self.redo_stack.pop()
+        self.undo_stack.append(code)
+        self._restore(code)
+        self.app.malevo = None
+
+    def on_rotate(self, b):
+        if b is self.cw_btn:
+            self.rotate(1)
+        elif b is self.ccw_btn:
+            self.rotate(-1)
+        else:
+            if self.tool == "select" and self.sel:
+                if self.sel_carry is not None or len(self.sel) > 1:
+                    self.flip_selection()       # 多选：整组刚性左右镜像
+                else:
+                    self.flip_selected()
+            else:
+                self.flip_tool()
+
+    def on_button(self, b):
+        from .entry import entry_state
+        from .help import HelpState
+        from .input_state import InputState
+        from .saveload import SaveLoadState
+        if b is self.menu_btn:
+            self.settle_selection()
+            self.app.save_board()
+            self.app.set_state(entry_state(self.app))
+        elif b is self.help_btn:
+            self.settle_selection()
+            self.app.set_state(HelpState(self.app, self))
+        elif b is self.run_btn:
+            self.start_run()
+        elif b is self.clear_btn:
+            self.sel_carry = self.sel_home = None
+            self.app.board = Board(self.level.dim)
+            self.board = self.app.board
+            self.set_selection([])
+        elif b is self.undo_btn:
+            self.do_undo()
+        elif b is self.redo_btn:
+            self.do_redo()
+        elif b is self.save_btn:
+            # 原版 StateTransitionButton(53, 112, SaveLoadState)
+            self.settle_selection()
+            self.app.save_board()
+            self.app.set_state(SaveLoadState(self.app, self.index))
+        elif b is self.input_btn:
+            # 原版 StateTransitionButton(28, 112, InputState)
+            self.settle_selection()
+            self.app.save_board()
+            self.app.set_state(InputState(self.app, self.index))
+
+    def start_run(self):
+        from .run_state import RunState
+        from .verdict import MalevolenceState
+        self.settle_selection()
+        if self.board.parts_used() == 0:
+            self.app.say("Place a few parts first!", 2.0)
+            return
+        self.app.save_board()
+        # 原版自定义关没有 MALEVOLENCE 扫描（malevolenceLength = -1），直接跑
+        if self.app.malevo is None and not is_custom(self.index):
+            self.app.set_state(MalevolenceState(self.app, self.index))
+        else:
+            self.app.set_state(RunState(self.app, self.index))
+
+    # ---- 绘制 ----
+    def keycap(self, surf, x, y, hot, live=True):
+        """快捷键：原版 Hotkey.as —— 12x12 小键盘帽 + 居中数字，不可用时压暗。"""
+        cap = assets.ui("hotkey.png")
+        cx, cy = x + 3, y + 21
+        surf.blit(cap, (cx, cy))
+        n = str(hot)
+        # 按数字字形自身的高度居中（不能拿行高算，行高含上下留白，看起来会偏下）
+        f = assets.font(draw.hd_size(7))
+        gw, gh = f.size(n)
+        draw.text(surf, n, cx + (cap.get_width() - gw / draw.SCALE) / 2,
+                  cy + (cap.get_height() - gh / draw.SCALE) / 2 - 0.4, 7,
+                  (0x30, 0x30, 0x30) if live else (0x78, 0x78, 0x78))
+
+    @staticmethod
+    def _key_down(key):
+        """键帽变白用：按物理键轮询（原版 FlxG.keys），不吃大小写。"""
+        try:
+            return keys.held(key) if isinstance(key, str) else bool(
+                pygame.key.get_pressed()[key])
+        except Exception:                     # noqa: BLE001
+            return False
+
+    def draw_wasd_hint(self, surf, mouse):
+        """原版 WASDHint：第 1/2 关手里拿着件时，鼠标周围浮出 A W D S 键帽。"""
+        cap = assets.image("key.png")
+        idle = draw.tint(cap, (0xB8, 0xB8, 0xB8))
+        hot = draw.tint(cap, (0xFF, 0xFF, 0xFF))
+        for ch, letter_, (dx, dy) in (("a", "A", (-20, 0)), ("w", "W", (0, -20)),
+                                      ("d", "D", (20, 0)), ("s", "S", (0, 20))):
+            cx, cy = mouse[0] + dx, mouse[1] + dy
+            surf.blit(hot if self._key_down(ch) else idle, (cx - 9, cy - 9))
+            draw.centered(surf, letter_, cx, cy - draw.line_h(7) / 2, 7, (0x20, 0x20, 0x20))
+        if self.tool in (BlueRedPuller, GreenYellowPuller):
+            bar = draw.tint(assets.image("spacebar.png"), (0xB8, 0xB8, 0xB8))
+            surf.blit(bar, (mouse[0] - 36, mouse[1] + 40))
+
+    def draw(self, surf):
+        from .menu import _Desc
+        surf.fill(draw.BG)
+        draw_board_paper(surf, self.board)
+        mouse = self.app.mouse
+        # 拖动中：原件不画（skip），改画到鼠标落点上；落点放不下就整体标红
+        moving = bool(self.drag) and self.drag.get("mode") == "move" and self.drag["off"] != (0, 0)
+        off = self.drag["off"] if moving else (0, 0)
+        ok = True
+        if moving:
+            ok = self.can_move_to(off)
+        bad_color = (0xC0, 0x30, 0x30, 0x70)
+        if self.sel_carry is not None:
+            # 整组刚体转过的件已经离盘：先画盘面，再按当前位置画这一组本体，
+            # 最后把选区罩盖在本体上（顺序反了会把罩子压在底下，履带看着像没选中）
+            ok = self.carry_ok()
+            cells = [c for c, _t in self.sel_carry]
+            draw_tiles(surf, self.board, self.app.frame)
+            for (cx, cy), tile in self.sel_carry:
+                tile.draw(surf, cx * GRID, cy * GRID, self.app.frame)
+            draw_selection_mask(surf, cells, None if ok else bad_color)
+        else:
+            target = [(x + off[0], y + off[1]) for x, y in self.sel]
+            draw_tiles(surf, self.board, self.app.frame,
+                       skip=self.sel if moving else ())
+            if moving:
+                for (x, y), (tx, ty) in zip(self.sel, target):
+                    tile = self.board.get(x, y)
+                    if tile is not None:
+                        tile.draw(surf, tx * GRID, ty * GRID, self.app.frame)
+            if self.sel:
+                draw_selection_mask(surf, target, None if ok else bad_color)
+        # 框选：半透明灰罩 + 边框（和选中框同一个色号）
+        if self.drag and self.drag.get("mode") in ("band", "ctrlband"):
+            (ax, ay), (bx, by) = self.drag["a"], self.drag["b"]
+            r = pygame.Rect(min(ax, bx) * GRID, min(ay, by) * GRID,
+                            (abs(ax - bx) + 1) * GRID, (abs(ay - by) + 1) * GRID)
+            band = pygame.Surface(r.size, pygame.SRCALPHA)
+            band.fill((0x80, 0x80, 0x80, 0x50))
+            surf.blit(band, r.topleft)
+            draw.rect(surf, (0xE0, 0xE0, 0xE0), r, 1)
+
+        for rect, cls, need, hot in self.palette_hits:
+            # 本关没有的元件整个藏起来（连数字键帽也不画）——原版就是这样，
+            # 留一排灰格子加锁只会让新手莫名其妙
+            if cls in ("select", "garbage") or not tool_available(self.level, need):
+                continue
+            x, y = rect.x, rect.y
+            box = assets.ui("selection_box.png" if self.tool is cls else "nonselection_box.png")
+            surf.blit(box, (x, y))
+            icon = brush_icon(cls, self.facing, self.flip, self.app.frame // 3)
+            surf.blit(icon, (x + 2, y + 2))
+            self.keycap(surf, x, y, hot, True)
+
+        # 选择工具（一直都有）/ 垃圾（垃圾就是删除模式，所以 tool=None 时它才是选中的那格）
+        surf.blit(assets.ui("selection_box.png" if self.tool == "select" else "nonselection_box.png"),
+                  (29, 76))
+        # 16x16 的图标放进 19x19 的格子：按设备像素居中，别靠 +2 那种硬偏移
+        draw.blit_center(surf, assets.ui("select_icon.png"), (29, 76, 19, 19))
+        self.keycap(surf, 29, 76, 2, True)
+
+        surf.blit(assets.ui("selection_box.png" if self.tool is None else "nonselection_box.png"),
+                  (55, 76))
+        surf.blit(assets.ui("garbage.png"), (57, 78))
+        self.keycap(surf, 55, 76, 3, True)
+
+        for b in self.buttons + [self.cw_btn, self.flip_btn, self.ccw_btn]:
+            b.draw(surf, mouse)
+
+        # 关卡名 + 零件数（原版 nameAndParts）
+        placed = self.board.parts_used() + (len(self.sel_carry) if self.sel_carry else 0)
+        title = "%s Parts Placed: %d" % (label(self.level.index), placed)
+        best = self.app.save.parts.get(self.level.name)
+        if best:
+            title += "; Best: %d" % best
+        draw.centered(surf, title, 200, 2)
+
+        # 侧栏说明
+        draw.text_block_fit(surf, self.level.desc, 3, 136, 70, 212, 9, 6)
+
+        # 底部提示（原版 toolText）
+        draw.centered(surf, self.hint_text(), 200, 225)
+
+        if self.app.toast:
+            draw.centered(surf, self.app.toast, 200, 210, 8, (0x20, 0x40, 0x90))
+
+        # 手里的件挂在鼠标上（原版 activateComponent：FlxG.mouse.cursor = component），
+        # 这样按 W/A/S/D 能立刻看见朝向变了
+        held = self.tool is not None and self.tool not in ("select", NO_TOOL)
+        if held:
+            hc = self.cell_at(mouse)
+            if hc is not None and not isinstance(self.board.get(*hc), (Source, Destination)):
+                ghost = brush_icon(self.tool, self.facing, self.flip,
+                                   self.app.frame // 3).copy()
+                ghost.set_alpha(150)
+                surf.blit(ghost, (hc[0] * GRID + 1, hc[1] * GRID + 1))
+            # 原版 WASDHint 只在前两关出现
+            if self.level.index in (0, 1) and not (pygame.key.get_mods() & pygame.KMOD_SHIFT):
+                self.draw_wasd_hint(surf, mouse)
+
+        # 悬停说明：元件格 / 已放元件 / 动作按钮
+        target = None
+        for rect, cls, need, hot in self.palette_hits:
+            if rect.collidepoint(mouse):
+                if cls == "select":
+                    target = _Desc("Select!", "Pick up components to rotate or flip them!")
+                elif cls == "garbage":
+                    target = _Desc("Garbage!", "Click to delete components!")
+                elif tool_available(self.level, need):
+                    target = _Desc(cls.name, cls.desc)
+                break
+        if target is None:
+            cell = self.cell_at(mouse)
+            if cell:
+                tile = self.board.get(*cell)
+                if tile is not None and not isinstance(tile, (Source, Destination)):
+                    target = _Desc(tile.name, tile.desc)
+                elif isinstance(tile, (Source, Destination)):
+                    target = _Desc(tile.name, tile.desc)
+        if target is None:
+            target = next((b for b in self.buttons + [self.cw_btn, self.flip_btn, self.ccw_btn]
+                           if b.hit(mouse)), None)
+        self.tooltip.set(target)
+        self.tooltip.update(self.app.dt)
+        self.tooltip.draw(surf, mouse)
+
+
+# ---------------------------------------------------------------- 运行

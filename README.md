@@ -123,7 +123,7 @@ manufactoria/
   tiles.py              元件模型、盘面、存档码
   engine.py             无头引擎：跑机器、恶意引擎分块扫描
   save.py               存档
-  states.py             全部界面状态机
+  states/               界面状态机（按职责分成 18 个模块，见下面「界面状态分层」）
   cursors.py            鼠标形象（指向 / 抓握 / 不可放置 / 准星 / 整组移动）
   game.py               窗口、缩放、主循环、剪贴板、--shot
 hdpack/                 高清素材包（tools/hd_build.py 从 hd/ 生成，manifest.json 记倍率）
@@ -145,6 +145,32 @@ tools/shots.py          生成流程截图（输出到 shots/，按需重建，�
 方向（`hd/gen/raw`、`hd/gen/quad`、`hd/x4`、`hd/x4-tab`、`hd/smooth`、`hd/ref`、
 `hd/gen/keyed2`）和中间截图已全部删掉，仓库里不再堆没用的设计稿；清了以后
 `tools/hd_build.py` 重建出来的 `hdpack/` 与原包逐字节一致。
+
+## 界面状态分层
+
+`manufactoria/states/` 里一个模块管一件事，对外仍只有 `manufactoria.states` 一个入口
+（`game.py`、`tools/` 里那句 `from manufactoria.states import BuildState, ...` 不用改）：
+
+| 模块 | 管什么 |
+| --- | --- |
+| `constants.py` | 布局、配色、纸带几何等纯数值（含 `W, H`） |
+| `render.py` | 棋盘与元件的画法、关卡图几何 |
+| `tape.py` | 纸带面板：圆点区、二进制数字区、滚动条与点击换算 |
+| `base.py` | 所有状态的基类，以及 `_block_fits` / `tool_available` |
+| `menu.py` | 主菜单（关卡地图、悬停说明、气泡） |
+| `build.py` | 建造界面：工具盘、摆放、选区、撤销栈 |
+| `runner.py` | 单条纸带的机器人推进、动画与计时 |
+| `run_state.py` | 按 R 之后的演示台 |
+| `input_state.py` | 输入界面（编辑待输入串、Reset） |
+| `verdict.py` | MALEVOLENCE 扫描页与成功 / 失败判决页 |
+| `saveload.py` | 存档界面 + `SHARE_CHARS` / `parse_share_string` |
+| `story.py` | 开场动画、Tab 菜单、结束动画 |
+| `end_state.py` / `help.py` / `level_select.py` / `editor.py` / `confirm.py` / `entry.py` | 结局页 / 帮助与致谢 / 关卡列表 / 关卡编辑器 / 重置确认 / 选关后进哪个状态 |
+
+界面之间互相跳转，状态类天然成环（`build ↔ entry ↔ level_select ↔ editor …`）。
+所以**环上的类在各函数内部 import**，环外的兄弟模块（`constants`、`render`、`tape`、
+`base`）照常写在文件头——这样既不会 `ImportError`，也一眼能看出这个函数依赖谁。
+新增一个界面时：照这个规矩建模块，加进 `states/__init__.py` 的 import 与 `__all__` 即可。
 
 ## 自检
 
