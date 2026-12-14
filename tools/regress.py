@@ -45,8 +45,8 @@ def check(bug, name, cond, detail=""):
         FAILED.append("BUG-%s %s" % (bug, name))
 
 
-def new_game():
-    g = Game(scale=1)
+def new_game(scale=1):
+    g = Game(scale=scale)
     g.save.path = TMP
     if os.path.exists(TMP):
         os.remove(TMP)
@@ -2851,6 +2851,42 @@ def bug_68_carry_highlight_on_top():
     b.settle_selection()
 
 
+def bug_69_cursor_over_text():
+    """BUG-69：文字是「先记账、整屏放大之后再画」（ui.text → ui.flush），而光标原来在
+    flush 之前就贴上去了 —— 于是界面上的字会压住卡通光标，看着像被啃掉一块。
+
+    判定用红色文字：光标脚印里只要出现红像素，就说明字跑到了光标上面。"""
+    from manufactoria import cursors, ui
+
+    g = new_game(scale=3)                       # 文字只在 SCALE>1 时才延后绘制
+    open_level(g, 0)
+    g.state.draw = lambda surf: None            # 背景留空，只测叠放次序
+    g.mouse = (150, 120)                        # 热点在指尖，图往右下延伸
+    box = (140, 108, 44, 32)
+
+    g.headless = False
+    real_cursor = cursors.draw                  # ① 只有背景（暂时别画光标）
+    cursors.draw = lambda *a, **k: None
+    try:
+        g.draw()
+    finally:
+        cursors.draw = real_cursor
+    blank = region_bytes(g, box)
+    g.draw()                                    # ② 背景 + 光标
+    cursor = region_bytes(g, box)
+    # ③ 背景 + 同一位置的一团红字 + 光标
+    ui.text(g.canvas, "MMMMMMMMMM", 140, 118, 16, (255, 0, 0))
+    g.draw()
+    both = region_bytes(g, box)
+
+    foot = [i for i in range(0, len(blank), 3)
+            if cursor[i:i + 3] != blank[i:i + 3]]       # 光标自己画到的像素
+    red = [i for i in foot if both[i] > 190 and both[i + 1] < 95 and both[i + 2] < 95]
+    check("69", "光标整只压在文字之上（有字的地方也不被糊掉）",
+          len(foot) > 100 and not red,
+          "光标像素 %d 个，其中浮出文字颜色 %d 个" % (len(foot), len(red)))
+
+
 def main():
     groups = [bug_01_malevo_reset, bug_02_empty_toast, bug_03_timeout, bug_04_garbage_tool,
               bug_05_drag_delete, bug_06_autosave, bug_07_success_dead_zone,
@@ -2875,7 +2911,8 @@ def main():
               bug_60_test_list_scroll, bug_61_scrollbar_style, bug_62_caret_clip,
               bug_63_save_level_order, bug_64_level_numbers,
               bug_65_rotate_handedness, bug_66_undo_leaves_selection,
-              bug_67_flip_rigid, bug_68_carry_highlight_on_top]
+              bug_67_flip_rigid, bug_68_carry_highlight_on_top,
+              bug_69_cursor_over_text]
     for fn in groups:
         print("\n== %s ==" % fn.__name__)
         try:

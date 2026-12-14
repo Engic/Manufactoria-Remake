@@ -291,10 +291,13 @@ class Game:
         self.canvas.k = canvas.SCALE
         self.win.clear((0, 0, 0))               # 视口以外是黑边
         self.state.draw(self.canvas)
-        # 鼠标形象自己画（原版那五个光标）；窗口里系统箭头要藏掉，否则两个叠在一起
+        # 文字是"先记账、整屏放大之后再画"（见 ui/canvas.py 的 _pending），所以必须先冲
+        # 到屏幕上，再贴光标——否则界面上的字会压住卡通光标，看着像被啃掉一块。
+        ui.flush(self.view_surf)
+        # 鼠标形象自己画（原版那五个光标）；窗口里系统箭头要藏掉，否则两个叠在一起。
+        # 它永远是最后落笔的一层：任何延后绘制的东西都得排在它前面。
         if not self.headless:
             cursors.draw(self.canvas, self.state.cursor_name(), self.mouse)
-        ui.flush(self.view_surf)
         self.win.flip()
 
     def run(self):
