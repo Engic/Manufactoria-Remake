@@ -881,9 +881,11 @@ class BuildState(State):
         for c, _t in items:
             self.board.cells.pop(c, None)
         self.sel_carry = items
-        # 原位快照连朝向一起记：刚体转向是直接改 part.facing 的，退回时必须
-        # 把朝向也还原，否则位置回来了、每个件还是转过的样子。
-        self.sel_home = [(c, t, [getattr(p, "facing", None) for p in self._each_part(t)])
+        # 原位快照连朝向（和分支器的 flip 位）一起记：刚体转向/镜像都是直接改
+        # part.facing / part.flip 的，退回时必须一起还原，否则位置回来了、
+        # 每个件还是转过（翻过）的样子。
+        self.sel_home = [(c, t, [(getattr(p, "facing", None), getattr(p, "flip", None))
+                                 for p in self._each_part(t)])
                          for c, t in items]
         self.set_selection([c for c, _t in items])
 
@@ -909,10 +911,12 @@ class BuildState(State):
             for c, t in items:
                 self.board.cells[c] = t
         else:
-            for c, t, facings in home:
-                for p, f in zip(self._each_part(t), facings):
+            for c, t, snap in home:
+                for p, (f, fl) in zip(self._each_part(t), snap):
                     if f is not None and hasattr(p, "facing"):
                         p.facing = f
+                    if fl is not None and hasattr(p, "flip"):
+                        p.flip = fl
                 self.board.cells[c] = t
             self.app.say("No room there!", 1.2)
         self.sel_carry = None
@@ -1054,16 +1058,38 @@ class BuildState(State):
             return (tile.over, tile.under)
         return (tile,)
 
+    def hmirror_parts(self, tile):
+        """原版 hmirror：一件左右镜像。分支器换 png_flip 那一版，偶数朝向再 +2。"""
+        for p in self._each_part(tile):
+            if isinstance(p, (BlueRedPuller, GreenYellowPuller)):
+                p.flip = not p.flip
+                if p.facing % 2 == 0:
+                    p.facing = (p.facing + 2) % 4
+            elif hasattr(p, "facing") and p.facing % 2 == 0:
+                p.facing = (p.facing + 2) % 4
+
     def flip_selected(self):
         """选中已放的件翻转（原版 SelectTool.flip → 每个成员 hmirror）。"""
         for _cell, tile in self.sel_items():
-            for p in self._each_part(tile):
-                if isinstance(p, (BlueRedPuller, GreenYellowPuller)):
-                    p.flip = not p.flip
-                    if p.facing % 2 == 0:
-                        p.facing = (p.facing + 2) % 4
-                elif hasattr(p, "facing") and p.facing % 2 == 0:
-                    p.facing = (p.facing + 2) % 4
+            self.hmirror_parts(tile)
+
+    def flip_selection(self):
+        """空格：把整个选区当刚体左右镜像——位置按包围盒左右对折，朝向按 hmirror 一起翻。
+
+        多选时不能各件原地翻：那会把摆好的造型拆散（朝左的还朝左、朝右的翻成朝左，
+        相对走向全乱）。整体镜像后每一件的左右关系和朝向同时反，跑起来才是镜像机。
+        """
+        if not self.sel:
+            return
+        self.begin_carry()
+        xs = [c[0] for c, _t in self.sel_carry]
+        left, right = min(xs), max(xs)
+        out = []
+        for (x, y), tile in self.sel_carry:
+            self.hmirror_parts(tile)
+            out.append(((left + (right - x), y), tile))
+        self.sel_carry = out
+        self.set_selection([c for c, _t in out])
 
     def set_facing(self, face):
         """把选区里每个元件直接朝 face（UP/LEFT/DOWN/RIGHT）——和手里拿着件时按 WASD 一样。
@@ -1143,7 +1169,10 @@ class BuildState(State):
                     self.facing = face
             elif e.key == pygame.K_SPACE:
                 if self.sel:
-                    self.flip_selected()      # 原版 SelectTool：空格翻转选中件
+                    if self.sel_carry is not None or len(self.sel) > 1:
+                        self.flip_selection()   # 多选：整组刚性左右镜像
+                    else:
+                        self.flip_selected()    # 原版 SelectTool：空格翻转选中件
                 else:
                     self.flip_tool()
             elif e.key == pygame.K_ESCAPE:
@@ -1368,7 +1397,10 @@ class BuildState(State):
             self.rotate(-1)
         else:
             if self.tool == "select" and self.sel:
-                self.flip_selected()
+                if self.sel_carry is not None or len(self.sel) > 1:
+                    self.flip_selection()       # 多选：整组刚性左右镜像
+                else:
+                    self.flip_selected()
             else:
                 self.flip_tool()
 

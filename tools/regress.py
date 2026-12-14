@@ -2769,6 +2769,53 @@ def bug_66_undo_leaves_selection():
     check("66", "转完放不下时 undo 仍能正常回退", b.board.dump() != was, b.board.dump())
 
 
+def bug_67_flip_rigid():
+    """BUG-67：多选按空格是每个元件各自原地翻转，造型被拆散；要整组刚性左右镜像。"""
+    g = new_game()
+    b = open_level(g, 9)
+    a, m = Belt(RIGHT), Belt(RIGHT)
+    p = BlueRedPuller(facing=LEFT, flip=False)
+    b.board.put(10, 4, a)
+    b.board.put(11, 4, m)
+    b.board.put(10, 5, p)
+    b.set_selection([(10, 4), (11, 4), (10, 5)])
+    b.flip_selection()
+    at = {id(t): c for c, t in b.sel_carry}
+    check("67", "整组镜像：左右按包围盒对折、y 不动",
+          (at[id(a)], at[id(m)], at[id(p)]) == ((11, 4), (10, 4), (11, 5)),
+          (at[id(a)], at[id(m)], at[id(p)]))
+    check("67", "整组镜像：带子朝向左右对调（右→左）",
+          (a.facing, m.facing) == (LEFT, LEFT), (a.facing, m.facing))
+    check("67", "整组镜像：分支器 flip 取反、朝左的翻成朝右",
+          p.flip is True and p.facing == RIGHT, (p.flip, p.facing))
+    # 镜像后走向还得连得上：换到右边那件朝左，正好指回原来左边那件
+    step = {LEFT: (-1, 0), UP: (0, -1), RIGHT: (1, 0), DOWN: (0, 1)}
+    dx, dy = step[a.facing]
+    check("67", "整组镜像：镜像后 A 仍指向 B",
+          (at[id(a)][0] + dx, at[id(a)][1] + dy) == at[id(m)],
+          (at[id(a)], a.facing, at[id(m)]))
+    b.settle_selection()
+    check("67", "镜像放得下就落盘",
+          sorted(b.board.cells) == [(10, 4), (11, 4), (11, 5), (12, 3), (12, 11)],
+          sorted(b.board.cells))
+
+    # 镜像后压到别的件：整组退回，flip 也要一起还原
+    g2 = new_game()
+    b2 = open_level(g2, 9)
+    q = BlueRedPuller(facing=LEFT, flip=False)
+    b2.board.put(10, 4, q)
+    b2.board.put(11, 5, Belt(DOWN))
+    b2.board.put(11, 4, Belt(UP))              # 挡住镜像后的位置
+    b2.set_selection([(10, 4), (11, 5)])
+    b2.flip_selection()
+    check("67", "镜像压到别的件算放不下", not b2.carry_ok(), b2.sel_carry)
+    b2.settle_selection()
+    back = b2.board.get(10, 4)
+    check("67", "放不下时整组退回原位", back is q, back)
+    check("67", "退回时 flip 也还原（不是翻过的样子）",
+          (q.facing, q.flip) == (LEFT, False), (q.facing, q.flip))
+
+
 def main():
     groups = [bug_01_malevo_reset, bug_02_empty_toast, bug_03_timeout, bug_04_garbage_tool,
               bug_05_drag_delete, bug_06_autosave, bug_07_success_dead_zone,
@@ -2792,7 +2839,8 @@ def main():
               bug_58_arm_lines_and_drag, bug_59_editor_fields,
               bug_60_test_list_scroll, bug_61_scrollbar_style, bug_62_caret_clip,
               bug_63_save_level_order, bug_64_level_numbers,
-              bug_65_rotate_handedness, bug_66_undo_leaves_selection]
+              bug_65_rotate_handedness, bug_66_undo_leaves_selection,
+              bug_67_flip_rigid]
     for fn in groups:
         print("\n== %s ==" % fn.__name__)
         try:

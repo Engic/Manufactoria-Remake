@@ -293,7 +293,7 @@ API，而且原版是 Flash Player 时代的 AS3，这条路比读源码更不�
 
 ## 版本管理
 
-当前版本：**`v1.6.2-qcartoon` 整组旋转方向修正、选区里按 undo/redo 自动退出选择**
+当前版本：**`v1.6.3-qcartoon` 多选按空格改成整组刚性镜像**
 
 - **一关可以有很多台机器**，最新的排在最前：`Manufactoria-Save.json` 的 `solutions[关名]` 从「一条串」
   变成 `[{"code": 机器码, "ok": 是否通关}, ...]`。老的一条条都必须是通了关的，只有最前
@@ -505,6 +505,7 @@ API，而且原版是 Flash Player 时代的 AS3，这条路比读源码更不�
 | `v1.5.7-qcartoon` | **撤销/重做 + 剪贴板历史 + 滚动裁剪**（BUG-46/BUG-47/BUG-48）：`EditBox` 加快照式 undo/redo（连打/连删合一步，Ctrl+Z/Y、Ctrl+Shift+Z，换内容即清空）；`clipboard.py` 自记 12 条历史并用 `GetClipboardSequenceNumber` 每帧抓系统剪贴板变化，框里 Ctrl+Shift+V 开列表挑一条（上下/Enter/点击/Esc）；`draw.text` 排队时带上 `Canvas.clip`，`flush` 逐条还原裁剪，历史列表铺底前先落地已排队文字 |
 | `v1.5.8-qcartoon` | **存档界面排版**：IMPORTANT 156→172（压到按钮上方 10px），OVERWRITE 开关 262,200 → 252,176，与 IMPORTANT 同横带、紧贴其右；`bug_45` 补三条「开关在文字右侧 / 同一横带 / 文字到按钮不留大片空」 |
 | `v1.5.10-qcartoon` | **每关存一串机器历史**（BUG-50）：`solutions` 从一条串变成「最新在前、带 ok 标记」的列表；跑通即存并去重、改盘即存成未通过、串化次序统一成 `Board.dump()` 标准次序、比对与提升老串留到退出这一关时做；OVERWRITE 开关与 IMPORTANT 声明拆除，老存档自动迁移成一条通过的历史 |
+| `v1.6.3-qcartoon` | **多选按空格 = 整组刚性镜像**（BUG-67）：原来是每个成员各自 hmirror（`flip_selected`），多选时把摆好的造型拆散。现在多选/整组转过之后按空格（或右侧 Flip 按钮）走 `flip_selection()`：位置按包围盒左右对折（`x → left+right-x`），朝向按原版 hmirror 一起翻（左↔右、上下不动；分支器 `flip` 取反、偶数朝向再 +2），整组是一个刚体。`sel_home` 快照顺手把 `flip` 位也记下来，放不下退回时不会留下「翻过一半」的样子 |
 | `v1.6.2-qcartoon` | **整组旋转方向修正 + 选区里 undo/redo 自动退出**（BUG-65/BUG-66）：`rotate_selection` 里位置用的是逆时针矩阵（`(u,v)→(v,-u)`），朝向却是顺时针 `+1`，整组转完位置与朝向反向、看着像被扭过一把——改成顺时针 `(-v,u)`。`undo/redo` 不再要求先退出选择：`do_undo`/`do_redo` 先调 `settle_selection()`（放得下就落盘、放不下整组退回选择之前），`can_undo`/`can_redo` 在选区里也亮着 |
 | `v1.6.1-qcartoon` | **关卡名后面缀编号**（BUG-64）：`levels.tag(i)` 出 `(lvl n)`、`levels.label(i)` 出`名字 (lvl n)`，编号从 1 数、自定义关接着官方关往后排（官方 31 关 → 自定义第 32 关起）。主菜单左下信息栏、悬停气泡（含 `Locked!`）、棋盘顶部标题、自定义关成功页的 `CUSTOM LEVEL:` 全部带上编号；主菜单名字的字号改成按「名字 + 编号」量宽度（上限 150px） |
 | `v1.6.0-qcartoon` | **solutions 与关卡表对齐**（BUG-63）：`solutions` 的关卡次序原来按写入先后乱排（自定义关常排在最前、官方关倒着来），自定义关删掉/同槽换关后名字还赖在 `solutions` 里。现在 `Save._tidy()` 在每次 `write()` 与 `load()` 后都跑一遍：先丢掉「既不是官方关、也不是现有自定义关」的残渣（`times` / `parts` 一并清），再按关卡编号递增排序（官方关按 `LEVELS` 顺序，自定义关按 `CUSTOM_OFFSET + 槽位`）。现有存档已被就地整理，备份 `Manufactoria-Save.json.bak-<时间戳>` |
