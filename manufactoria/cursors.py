@@ -62,7 +62,7 @@ def _prep(name, k):
 
 
 def forget():
-    """换窗口倍率后清缓存（draw.SCALE 变了，图要重缩）。"""
+    """换窗口倍率后清缓存（ui.canvas.SCALE 变了，图要重缩）。"""
     _cache.clear()
 
 

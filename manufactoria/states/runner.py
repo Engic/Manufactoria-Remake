@@ -3,7 +3,8 @@
 
 import pygame
 
-from .. import assets, draw
+from .. import assets, ui
+
 from ..tiles import GRID
 
 from .constants import FLASH_COLORS, FLASH_TIME, ROBOT_SPEED, SPIN_TIME
@@ -252,7 +253,7 @@ class Runner:
         if self.bot.dead and self.flash > 0:
             alpha = int(255 * self.flash / FLASH_TIME)
             color = (0x60, 0xFF, 0x60) if self.bot.accepted else (0xFF, 0x60, 0x60)
-            img = draw.tint(img, color, alpha)
+            img = ui.tint(img, color, alpha)
             surf.blit(img, (px + 0.5, py + 0.5))
             return
         surf.blit(img, (px + 0.5, py + 0.5))

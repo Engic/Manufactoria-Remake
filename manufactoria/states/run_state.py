@@ -3,7 +3,8 @@
 
 import pygame
 
-from .. import assets, audio, draw, keys
+from .. import assets, audio, keys, ui
+
 from ..levels import FINAL_LEVEL, get as get_level
 
 from .base import State
@@ -31,11 +32,11 @@ class RunState(State):
         # 13x13 盘面的纸边从 x=95 起，所以这一串到 93 为止，跟棋盘留 2px 不碰着；
         # 暂停键紧贴速度条右端，中间不留空。
         self.slider = SliderBar(28, 215)     # 原版默认 sliderPos=4 → timeScale 1.0
-        self.back = draw.Button((5, 215, 20, 20), assets.ui("back.png"), "Back!",
+        self.back = ui.Button((5, 215, 20, 20), assets.ui("back.png"), "Back!",
                                 "Back to the machine! (ESC!)")
         self.pause_rect = pygame.Rect(73, 215, 20, 20)
         self._speed = 4                      # 暂停前记下的档位，继续时还原
-        self.tooltip = draw.Tooltip()
+        self.tooltip = ui.Tooltip()
         self._pressed = False
         self.runner = None
         self.times = []
@@ -143,7 +144,7 @@ class RunState(State):
             self.spawn()
 
     def draw(self, surf):
-        surf.fill(draw.BG)
+        surf.fill(ui.BG)
         runner = self.runner
         draw_tape_panel(surf, 5, 10, runner.bot.tape.data if runner else [],
                         binary=self.level.binary, w=88)

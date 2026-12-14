@@ -16,7 +16,8 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import pygame  # noqa: E402
 
-from manufactoria import assets, clipboard, custom, draw, levels, share  # noqa: E402
+from manufactoria import assets, clipboard, custom, levels, share, ui  # noqa: E402
+
 from manufactoria.engine import TIMEOUT, Bot, run as engine_run  # noqa: E402
 from manufactoria.game import Game  # noqa: E402
 from manufactoria.levels import BONUS_OFFSET, LEVELS, MAIN_COUNT  # noqa: E402
@@ -433,7 +434,7 @@ def bug_21_menu_text_size():
     """BUG-21：主菜单说明与气泡字号各画各的。"""
     g = new_game()
     name_sz, fluff_sz = menu_text_sizes()
-    widest = max(draw.text_w(lv.name, name_sz) for lv in LEVELS if lv.index < 28)
+    widest = max(ui.text_w(lv.name, name_sz) for lv in LEVELS if lv.index < 28)
     check("21", "关名字号统一且放得下", widest <= 95.5, widest)
     check("21", "说明字号统一且不溢出", fluff_sz <= name_sz, (name_sz, fluff_sz))
 
@@ -1014,7 +1015,7 @@ def bug_41_symbol_sparks():
         rr.age = u * Runner.CELL_TIME
         surf = pygame.Surface((320, 240))
         surf.fill((0, 0, 0))
-        rr._draw_sparks(draw.Canvas(surf, 1.0))
+        rr._draw_sparks(ui.Canvas(surf, 1.0))
         cell = pygame.Rect(12 * 16, (y0 + 1) * 16, 16, 16)
         return sum(1 for y in range(cell.top, cell.bottom)
                    for x in range(cell.left, cell.right)
@@ -1067,7 +1068,7 @@ def bug_42_spark_anchor():
         rr.age = 0.5 * Runner.CELL_TIME
         surf = pygame.Surface((320, 240))
         surf.fill((0, 0, 0))
-        rr._draw_sparks(draw.Canvas(surf, 1.0))
+        rr._draw_sparks(ui.Canvas(surf, 1.0))
         sx = sy = n = 0
         for y in range(cell[1] * 16, cell[1] * 16 + 16):
             for x in range(cell[0] * 16, cell[0] * 16 + 16):
@@ -1092,7 +1093,7 @@ def bug_42_spark_anchor():
     rr = Runner(board, "")
     rr.sparks = [((12, y0 + 1), 1, "write", 0.0)]
     rr.age = 0.999 * Runner.CELL_TIME
-    rr._draw_sparks(draw.Canvas(surf, 1.0))
+    rr._draw_sparks(ui.Canvas(surf, 1.0))
     cell = pygame.Rect(12 * 16, (y0 + 1) * 16, 16, 16)
     bleed = [(x, y) for y in range(max(0, cell.top - 3), cell.bottom + 3)
              for x in range(cell.left - 3, cell.right + 3)
@@ -1406,10 +1407,11 @@ def bug_46_winv_paste():
     g.handle_events()
     check("46", "不在存档界面时 Win+V 静默丢弃", g.wm_paste is None, g.wm_paste)
 
-    from manufactoria import clipboard, widgets
+    from manufactoria import clipboard, ui
+
     check("46", "内置剪贴板历史已拆掉（不留旧接口）",
           not hasattr(clipboard, "remember") and not hasattr(clipboard, "history")
-          and not hasattr(widgets.EditBox, "history_open"), "still there")
+          and not hasattr(ui.EditBox, "history_open"), "still there")
 
 
 def bug_50_solution_history():
@@ -1632,18 +1634,18 @@ def bug_53_editor_layout():
 
     # 五个按钮 = Writer 转盘：本色占自己那一格（蓝右上/红左上/黄左下/绿右下），其余灰
     def quad(idx, q):
-        art = draw.symbol_disc(idx, 16)
+        art = ui.symbol_disc(idx, 16)
         x, y = [(94, 34), (34, 34), (34, 94), (94, 94)][q]
         return tuple(art.surf.get_at((x, y))[:3])
 
     check("53", "删除按钮四格全灰",
-          all(quad(0, q) == draw.DISC_GREY for q in range(4)),
+          all(quad(0, q) == ui.DISC_GREY for q in range(4)),
           [quad(0, q) for q in range(4)])
     for idx, q, name in ((1, 0, "蓝"), (2, 1, "红"), (3, 2, "黄"), (4, 3, "绿")):
         lit = quad(idx, q)
         others = [quad(idx, k) for k in range(4) if k != q]
         check("53", "%s按钮自己那格是彩色、另外三格是灰" % name,
-              lit == draw.DISC_COLORS[idx] and all(o == draw.DISC_GREY for o in others),
+              lit == ui.DISC_COLORS[idx] and all(o == ui.DISC_GREY for o in others),
               (lit, others))
     check("53", "编辑器里的五个符号按钮就是这套转盘",
           len(st.colors) == 5 and all(pygame.Rect(x, y, 16, 16) for x, y in st.colors),
@@ -1654,8 +1656,8 @@ def bug_53_editor_layout():
     check("53", "Input 界面的五个按钮也是这套转盘（16x16、右列）",
           len(inp.buttons) == 5
           and all(r.w == 16 and r.h == 16 and r.x == 304 for r, _c, _a, _h in inp.buttons)
-          and inp.buttons[0][2] is draw.symbol_disc(1, 16)   # 1 = 蓝
-          and inp.buttons[4][2] is draw.symbol_disc(0, 16),
+          and inp.buttons[0][2] is ui.symbol_disc(1, 16)   # 1 = 蓝
+          and inp.buttons[4][2] is ui.symbol_disc(0, 16),
           [(tuple(r), c) for r, c, _a, _h in inp.buttons])
 
 
@@ -1664,7 +1666,7 @@ def bug_54_editor_polish():
     两组 ± 隔了 72px、拨盘贴着上面的框、说明文字离指示灯太远、左下三键戳进棋盘、
     Input 界面的暂停键（原版根本没有这个键）。
 
-    现在：四个框都用 draw.field 的 1px 细边框；纸带内容裁在边框里侧；± 之间只留
+    现在：四个框都用 ui.field 的 1px 细边框；纸带内容裁在边框里侧；± 之间只留
     比 "13" 略宽的空当且两组等宽；三个拨盘同一横线、在各自框下方、说明文字挨着
     指示灯；左下 返回|速度条|按钮 一串到 93 为止（13x13 盘面纸边在 95）；Input 的
     第三个按钮是 Reset。
@@ -1682,24 +1684,24 @@ def bug_54_editor_polish():
     tape = pygame.Rect(240, 10, 76, 205)
     for name, b in (("名字框", st.name_field.rect), ("描述框", st.desc_field.rect),
                     ("测试列表", st.list.rect), ("输入串纸带", tape)):
-        check("54", "%s 是统一的 1px 细边框" % name, px(b.x, b.y) == draw.FIELD_LINE,
-              (tuple(b), px(b.x, b.y), draw.FIELD_LINE))
+        check("54", "%s 是统一的 1px 细边框" % name, px(b.x, b.y) == ui.FIELD_LINE,
+              (tuple(b), px(b.x, b.y), ui.FIELD_LINE))
     check("54", "名字框/描述框/纸带底色统一",
-          px(st.name_field.rect.x + 2, st.name_field.rect.bottom - 2) == draw.FIELD_BG
-          and px(st.desc_field.rect.x + 2, st.desc_field.rect.bottom - 2) == draw.FIELD_BG
-          and px(tape.x + 2, tape.bottom - 2) == draw.FIELD_BG,
+          px(st.name_field.rect.x + 2, st.name_field.rect.bottom - 2) == ui.FIELD_BG
+          and px(st.desc_field.rect.x + 2, st.desc_field.rect.bottom - 2) == ui.FIELD_BG
+          and px(tape.x + 2, tape.bottom - 2) == ui.FIELD_BG,
           (px(st.name_field.rect.x + 2, st.name_field.rect.bottom - 2),
            px(tape.x + 2, tape.bottom - 2)))
     check("54", "纸带内容不压住右边框（写字头超宽被裁掉）",
-          px(tape.right - 1, 40) == draw.FIELD_LINE, px(tape.right - 1, 40))
-    check("54", "纸带内容不压住上边框", px(tape.centerx, tape.y) == draw.FIELD_LINE,
+          px(tape.right - 1, 40) == ui.FIELD_LINE, px(tape.right - 1, 40))
+    check("54", "纸带内容不压住上边框", px(tape.centerx, tape.y) == ui.FIELD_LINE,
           px(tape.centerx, tape.y))
 
     # ± 收紧：中间的空当够放下两位数字，两组一样宽，各自在框下居中
     m, p_ = st.buttons["size_minus"], st.buttons["size_plus"]
     tm, tp = st.buttons["test_minus"], st.buttons["test_plus"]
     gap = p_.x - m.right
-    check("54", "size 的 ± 只隔一个三位数字宽", 0 < gap <= draw.text_w("13", 8) + 12, gap)
+    check("54", "size 的 ± 只隔一个三位数字宽", 0 < gap <= ui.text_w("13", 8) + 12, gap)
     check("54", "两组 ± 的空当一样宽", (tp.x - tm.right) == gap, (gap, tp.x - tm.right))
     check("54", "size 的 ± 在描述框下居中",
           abs((m.x + p_.right) / 2 - st.desc_field.rect.centerx) <= 2,
@@ -1719,7 +1721,7 @@ def bug_54_editor_polish():
     spans = []
     for d in (st.binary, st.output_dial, st.accept_dial):
         x_off, x_on = d.label_positions()
-        spans.append((x_off, x_on + draw.text_w(d.on_text, 8)))
+        spans.append((x_off, x_on + ui.text_w(d.on_text, 8)))
     check("54", "三个拨盘的说明文字都在屏幕内",
           all(0 <= a and b <= W for a, b in spans), spans)
     check("54", "Reject/Accept 拨盘在输入串那一列里",
@@ -1771,7 +1773,7 @@ def bug_55_tape_panel_binary():
     """
     from manufactoria.states import binary_display
     from manufactoria.tiles import BLUE, RED
-    from manufactoria.widgets import Dial
+    from manufactoria.ui import Dial
 
     # 二进制读数（原版 BinaryHelper）
     check("55", "空串读 0", binary_display("") == "0", binary_display(""))
@@ -1799,9 +1801,9 @@ def bug_55_tape_panel_binary():
         return tuple(g.canvas.surf.get_at((int(x * k), int(y * k)))[:3])
 
     out_box = pygame.Rect(240, 10, 76, 205)
-    check("55", "Output+Filter 页那个框还在", px(out_box.x, out_box.y) == draw.FIELD_LINE
-          and px(out_box.right - 1, out_box.y) == draw.FIELD_LINE
-          and px(out_box.x, out_box.bottom - 1) == draw.FIELD_LINE,
+    check("55", "Output+Filter 页那个框还在", px(out_box.x, out_box.y) == ui.FIELD_LINE
+          and px(out_box.right - 1, out_box.y) == ui.FIELD_LINE
+          and px(out_box.x, out_box.bottom - 1) == ui.FIELD_LINE,
           (px(out_box.x, out_box.y), px(out_box.right - 1, out_box.y)))
     check("55", "Reject/Accept 开关在框里、正对框的中线",
           out_box.x < st.accept_dial.x
@@ -1813,10 +1815,10 @@ def bug_55_tape_panel_binary():
     for name, d in (("Normal/Binary", st.binary), ("Filter/Output", st.output_dial),
                     ("Reject/Accept", st.accept_dial)):
         x_off, x_on = d.label_positions()
-        gap = x_on - (x_off + draw.text_w(d.off_text, 8))
-        total = x_on - x_off + draw.text_w(d.on_text, 8)
+        gap = x_on - (x_off + ui.text_w(d.off_text, 8))
+        total = x_on - x_off + ui.text_w(d.on_text, 8)
         check("55", "%s 的两段文字只隔一个空格" % name,
-              abs(gap - draw.text_w(" ", 8)) < 0.5, (gap, draw.text_w(" ", 8)))
+              abs(gap - ui.text_w(" ", 8)) < 0.5, (gap, ui.text_w(" ", 8)))
         check("55", "%s 的文字整串在开关上方居中" % name,
               abs((x_off + total / 2.0) - (d.x + 15)) <= 0.5,
               (x_off + total / 2.0, d.x + 15))
@@ -1832,17 +1834,17 @@ def bug_55_tape_panel_binary():
         inp._feed(1)
     pump(g, 1 / 60)
     check("55", "Input 的纸带框不贴窗口左上角",
-          px(0, 0) == draw.BG and px(3, 6) == draw.BG, (px(0, 0), px(3, 6)))
+          px(0, 0) == ui.BG and px(3, 6) == ui.BG, (px(0, 0), px(3, 6)))
     check("55", "Input 的纸带框 (5,10)，宽 88 = 左下三键总宽",
-          px(5, 10) == draw.FIELD_LINE and px(5 + 88 - 1, 10) == draw.FIELD_LINE
+          px(5, 10) == ui.FIELD_LINE and px(5 + 88 - 1, 10) == ui.FIELD_LINE
           and inp.back.rect.x == 5 and inp.reset_rect.right == 5 + 88,
           (px(5, 10), px(5 + 87, 10), inp.reset_rect.right))
     # 数字框里的字是黑的、框底是灰的：单开一张 3 倍画布画这条纸带，数一下有没有黑墨
     plate = pygame.Surface((W * 3, H * 3))
-    plate.fill(draw.BG)
-    c3 = draw.Canvas(plate, 3)
+    plate.fill(ui.BG)
+    c3 = ui.Canvas(plate, 3)
     draw_tape_panel(c3, 5, 10, [1, 1, 1, 1], binary=True, w=88)   # 四个蓝点 = 15
-    draw.flush(c3)
+    ui.flush(c3)
     ink = 0
     for xxx in range(9 * 3, 92 * 3):
         for yyy in range(174 * 3, 210 * 3):
@@ -1919,9 +1921,10 @@ def bug_47_undo_redo():
     现在每次改动前存一份快照：连着敲的字/连着退格合成一步，粘贴/剪切各算一步；
     Ctrl+Z 撤、Ctrl+Y（或 Ctrl+Shift+Z）重做；重新灌内容时旧步数作废。
     """
-    from manufactoria import widgets
+    from manufactoria import ui
+
     from manufactoria.states import SHARE_CHARS
-    box = widgets.EditBox(pygame.Rect(5, 5, 310, 120), size=7,
+    box = ui.EditBox(pygame.Rect(5, 5, 310, 120), size=7,
                           allow=lambda ch: ch in SHARE_CHARS)
     box.focused = True
     box.set_text("")
@@ -1975,19 +1978,19 @@ def bug_48_text_clip():
     裁剪早被还原成不裁剪了。现在排队时连裁剪一起记下，flush 里逐个还原。
     """
     g = Game(scale=3, headless=True)       # 先建一台，字体才会装上
-    old = draw.SCALE
-    draw.SCALE = 3
+    old = ui.canvas.SCALE
+    ui.canvas.SCALE = 3
 
     # 单元级：同一批排队文字，压在裁剪区上方的不能画出来，区里的照画
     surf = pygame.Surface((320 * 3, 240 * 3))
     surf.fill((0, 0, 0))
-    cv = draw.Canvas(surf, 3)
+    cv = ui.Canvas(surf, 3)
     cv.set_clip(pygame.Rect(10, 10, 100, 20))
-    draw.text(cv, "GGGGGGGG", 12, 2, 10, (0xFF, 0xFF, 0xFF))     # 全在裁剪区上方
-    draw.text(cv, "HHHHHHHH", 12, 12, 10, (0xFF, 0xFF, 0xFF))    # 在裁剪区里
+    ui.text(cv, "GGGGGGGG", 12, 2, 10, (0xFF, 0xFF, 0xFF))     # 全在裁剪区上方
+    ui.text(cv, "HHHHHHHH", 12, 12, 10, (0xFF, 0xFF, 0xFF))    # 在裁剪区里
     cv.set_clip(None)
-    draw.flush(surf)
-    draw.SCALE = old
+    ui.flush(surf)
+    ui.canvas.SCALE = old
     above = surf.get_at((13 * 3, 4 * 3))[:3]
     inside = any(surf.get_at((x, 14 * 3))[:3] != (0, 0, 0)
                  for x in range(13 * 3, 30 * 3, 3))
@@ -1999,13 +2002,13 @@ def bug_48_text_clip():
     box = g.state.box
     box.text = "?lvl=3&code=" + "c11:6f3;" * 200
     box.scroll = 6.5                       # 故意停在半行上
-    draw.SCALE = 3
+    ui.canvas.SCALE = 3
     surf2 = pygame.Surface((W * 3, H * 3))
-    cv2 = draw.Canvas(surf2, 3)
+    cv2 = ui.Canvas(surf2, 3)
     g.state.draw(cv2)
-    draw.flush(surf2)
-    draw.SCALE = old
-    bg = tuple(draw.BG[:3])
+    ui.flush(surf2)
+    ui.canvas.SCALE = old
+    bg = tuple(ui.BG[:3])
     band = [surf2.get_at((x, y))[:3]
             for y in range(0, 5 * 3) for x in range(6 * 3, 314 * 3, 2)]
     bad = [c for c in band if c != bg]
@@ -2037,9 +2040,9 @@ def bug_56_tape_boxes():
     box = pygame.Rect(240, 10, 76, 205)
     num_y = box.bottom - (NUM_LINES * NUM_LINE_H + 4)
     check("56", "数字框在圆点框下方、同宽，中间只有一条分隔线",
-          px(box.x + 1, num_y) == draw.FIELD_LINE
-          and px(box.right - 2, num_y) == draw.FIELD_LINE
-          and px(box.right - 12, num_y + 2) == draw.FIELD_BG,
+          px(box.x + 1, num_y) == ui.FIELD_LINE
+          and px(box.right - 2, num_y) == ui.FIELD_LINE
+          and px(box.right - 12, num_y + 2) == ui.FIELD_BG,
           (px(box.x + 1, num_y), px(box.right - 2, num_y), px(box.right - 12, num_y + 2)))
 
     cols = (box.w - 2 - TAPE_BAR_W) // TAPE_GAP_X
@@ -2055,8 +2058,8 @@ def bug_56_tape_boxes():
 
     # 打印臂：四色转盘跟圆点一样大、盘心对圆点中心，臂有立体感、底下有影
     plate = pygame.Surface((120 * 3, 40 * 3))
-    plate.fill(draw.FIELD_BG)
-    cv3 = draw.Canvas(plate, 3)
+    plate.fill(ui.FIELD_BG)
+    cv3 = ui.Canvas(plate, 3)
     draw_tape_panel(cv3, 2, 2, [2], binary=False, w=76, h=30)
 
     def centre(targets, tol=26):
@@ -2074,13 +2077,13 @@ def bug_56_tape_boxes():
         return ((min(xs) + max(xs)) / 2.0 / 3.0, (min(ys) + max(ys)) / 2.0 / 3.0)
 
     dot = centre((0xFF, 0x60, 0x60))              # 红点（col 0）
-    quad = [draw.DISC_COLORS[i] for i in (1, 2, 3, 4)]
+    quad = [ui.DISC_COLORS[i] for i in (1, 2, 3, 4)]
     disc = centre(quad, 22)                       # 转盘四格合起来的包围盒中心
     check("56", "打印臂的转盘盘心正对圆点中心（同一行、差一列）",
           dot and disc and abs(dot[1] - disc[1]) <= 1.0
           and abs((disc[0] - dot[0]) - TAPE_GAP_X) <= 1.0,
           (dot, disc))
-    seen = [centre(draw.DISC_COLORS[i], 22) is not None for i in (1, 2, 3, 4)]
+    seen = [centre(ui.DISC_COLORS[i], 22) is not None for i in (1, 2, 3, 4)]
     check("56", "转盘蓝红黄绿四色配齐", all(seen), seen)
     arm_x = dot[0] + 24
     arm_y = dot[1]
@@ -2091,13 +2094,13 @@ def bug_56_tape_boxes():
           body == (0xC2, 0xC2, 0xBA) and any(sum(c) < 200 for c in column),
           (body, column))
     shadow = cv3.get_at((arm_x, arm_y + 5))[:3]
-    check("56", "臂底下压着一道淡影", shadow != draw.FIELD_BG and sum(shadow) < sum(draw.FIELD_BG),
+    check("56", "臂底下压着一道淡影", shadow != ui.FIELD_BG and sum(shadow) < sum(ui.FIELD_BG),
           shadow)
 
     # 棋盘格子线：50% 灰，不再有纯黑线
     plate2 = pygame.Surface((320 * 3, 240 * 3))
-    plate2.fill(draw.BG)
-    cv4 = draw.Canvas(plate2, 3)
+    plate2.fill(ui.BG)
+    cv4 = ui.Canvas(plate2, 3)
     bd = Board(5)
     draw_board_paper(cv4, bd)
     edge = cv4.get_at((bd.bx - 1, bd.by - 1))[:3]
@@ -2121,8 +2124,8 @@ def bug_57_tape_polish():
 
     # 1) 相邻圆点左右只留一丝缝
     plate = pygame.Surface((120 * 3, 40 * 3))
-    plate.fill(draw.FIELD_BG)
-    cv3 = draw.Canvas(plate, 3)
+    plate.fill(ui.FIELD_BG)
+    cv3 = ui.Canvas(plate, 3)
     draw_tape_panel(cv3, 2, 2, [2, 2], binary=False, w=76, h=30)
     def red_centres():
         xs, run = [], []
@@ -2144,8 +2147,8 @@ def bug_57_tape_polish():
 
     # 2) 滚轮：长串先把偏移夹在范围内，然后真能滚
     plate2 = pygame.Surface((100 * 3, 230 * 3))
-    plate2.fill(draw.FIELD_BG)
-    cv4 = draw.Canvas(plate2, 3)
+    plate2.fill(ui.FIELD_BG)
+    cv4 = ui.Canvas(plate2, 3)
     data = [1, 4] * 60                       # 蓝/绿相间：数字被切成很多截，能排到 4 行以上
     draw_tape_panel(cv4, 5, 10, data, binary=True, w=88)
     view = _tape_view(5, 10, 88, 205)
@@ -2200,8 +2203,8 @@ def bug_57_tape_polish():
 
     # 5) 打印臂头 = 缩小版符号按钮；影子跟头同形状
     plate3 = pygame.Surface((120 * 3, 40 * 3))
-    plate3.fill(draw.FIELD_BG)
-    cv5 = draw.Canvas(plate3, 3)
+    plate3.fill(ui.FIELD_BG)
+    cv5 = ui.Canvas(plate3, 3)
     draw_tape_panel(cv5, 2, 2, [2], binary=False, w=76, h=30)
     cx = 2 + 1 + TAPE_DOT / 2.0 + TAPE_GAP_X      # 臂头盘心（第 2 个位置）
     cy = 2 + 1 + TAPE_DOT / 2.0
@@ -2219,7 +2222,7 @@ def bug_57_tape_polish():
     shadow_dot = at(cx - 2, cy + 5)                     # 臂的左边、圆的右下方：只有圆的剪影
     shadow_arm = at(cx + 24, cy + 5)
     check("57", "影子跟头一个形状（圆的正下方也有影，不是一条直条）",
-          shadow_dot != draw.FIELD_BG and shadow_arm != draw.FIELD_BG,
+          shadow_dot != ui.FIELD_BG and shadow_arm != ui.FIELD_BG,
           (shadow_dot, shadow_arm))
 
 
@@ -2233,9 +2236,9 @@ def bug_58_arm_lines_and_drag():
 
     # 1) 亮线/暗线：都只是半格，暗线要够黑（跟影子分得开）
     plate = pygame.Surface((120 * 3, 60 * 3))
-    plate.fill(draw.FIELD_BG)
-    cv3 = draw.Canvas(plate, 3)
-    draw.writehead(cv3, 30.0, 22.5, 60, 9)
+    plate.fill(ui.FIELD_BG)
+    cv3 = ui.Canvas(plate, 3)
+    ui.writehead(cv3, 30.0, 22.5, 60, 9)
     col = [cv3.get_at((50, 22.5 + d))[:3] for d in range(-5, 8)]
     light = [c for c in col if sum(c) > 660]
     dark = [c for c in col if sum(c) < 170]
@@ -2248,8 +2251,8 @@ def bug_58_arm_lines_and_drag():
 
     # 2) 滚动条能拖
     plate2 = pygame.Surface((100 * 3, 230 * 3))
-    plate2.fill(draw.FIELD_BG)
-    cv4 = draw.Canvas(plate2, 3)
+    plate2.fill(ui.FIELD_BG)
+    cv4 = ui.Canvas(plate2, 3)
     data = [1, 4] * 60
     draw_tape_panel(cv4, 5, 10, data, binary=True, w=88)
     view = _tape_view(5, 10, 88, 205)
@@ -2435,7 +2438,7 @@ def bug_61_scrollbar_style():
     """BUG-61：三个地方三套滚动条——纸带面板一套、测试列表一套（宽度颜色都不一样）、
     存档码框又是一套（4px 灰条还带白框），风格和操作都对不上。
 
-    现在全游戏只有 `draw.BAR_*` 这一套：纸带面板（编辑器 in/out 栏）、测试列表、存档码框
+    现在全游戏只有 `ui.BAR_*` 这一套：纸带面板（编辑器 in/out 栏）、测试列表、存档码框
     都是同宽同色的深轨 + 浅滑块，贴右 2px、上下各留 1px；滚轮、按住滑块拖、点轨道跳，三处一样。
     """
     from manufactoria.states import _bar_tracks, tape_panel_boxes
@@ -2461,9 +2464,9 @@ def bug_61_scrollbar_style():
     code_box.set_text("c11:6f3;" * 120)
     box_track = code_box._bar_rects()[0]
 
-    check("61", "三处滚动条同宽（都是 draw.BAR_W）",
-          tape_track.w == list_track.w == box_track.w == draw.BAR_W,
-          (tape_track.w, list_track.w, box_track.w, draw.BAR_W))
+    check("61", "三处滚动条同宽（都是 ui.BAR_W）",
+          tape_track.w == list_track.w == box_track.w == ui.BAR_W,
+          (tape_track.w, list_track.w, box_track.w, ui.BAR_W))
     check("61", "三处滚动条都贴框右侧 2px",
           tape_track.right == box.right - 2 and list_track.right == st.list.rect.right - 2
           and box_track.right == code_box.rect.right - 2,
@@ -2474,7 +2477,7 @@ def bug_61_scrollbar_style():
     def colors_of(track, total, visible, top):
         plate = pygame.Surface((320, 240))
         plate.fill((0, 0, 0))
-        thumb, _span = draw.bar_draw(plate, track, total, visible, top)
+        thumb, _span = ui.bar_draw(plate, track, total, visible, top)
         return (plate.get_at((track.x + track.w // 2, track.bottom - 1))[:3],
                 plate.get_at(thumb.center)[:3])
 
@@ -2482,7 +2485,7 @@ def bug_61_scrollbar_style():
     list_col = colors_of(list_track, 12, 8, 0)
     box_col = colors_of(box_track, len(code_box._lines), code_box._visible, 0)
     check("61", "三处都是深轨 + 浅滑块，颜色完全一致",
-          tape_col == list_col == box_col == (draw.BAR_TRACK, draw.BAR_THUMB), 
+          tape_col == list_col == box_col == (ui.BAR_TRACK, ui.BAR_THUMB), 
           (tape_col, list_col, box_col))
 
     # 3) 操作：三处都能按住滑块拖到底
@@ -2648,7 +2651,8 @@ def bug_63_save_level_order():
 
 def bug_64_level_numbers():
     """BUG-64：界面上只显示关卡名，看不出它是第几关（对着存档/编辑器核对时全靠猜）。"""
-    from manufactoria import draw as D
+    from manufactoria import ui as D
+
     from manufactoria.levels import CUSTOM_OFFSET, LEVELS, label, tag
     from manufactoria.states import BuildState, MenuState
 

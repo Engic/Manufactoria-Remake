@@ -12,7 +12,9 @@
 
 import pygame
 
-from . import assets, audio, clipboard, cursors, custom, draw, share
+from . import assets, audio, clipboard, cursors, custom, share, ui
+from .ui import canvas
+
 from .levels import get as get_level
 from .platform import Window, install_aspect_hook
 from .platform.win32 import (WM_CHAR, WM_KEYDOWN, WM_KEYUP, WM_SIZING,  # noqa: F401
@@ -148,8 +150,8 @@ class Game:
         old = getattr(self, "canvas", None)
         surf, s = self.win.layout(size)
         if old is None or abs(old.k - s) > 1e-6:
-            draw._measure.clear()              # 字宽缓存是按旧缩放算的
-        self.canvas = draw.Canvas(surf, s)
+            canvas._measure.clear()              # 字宽缓存是按旧缩放算的
+        self.canvas = ui.Canvas(surf, s)
 
     def ensure_aspect_hook(self):
         """set_mode 可能把窗口重建掉，钩子跟着丢；句柄变了就重新挂一次。"""
@@ -285,14 +287,14 @@ class Game:
 
     def draw(self):
         # 文字按屏幕分辨率绘制，所以先把缩放比告诉 draw
-        draw.SCALE = self.scale
-        self.canvas.k = draw.SCALE
+        canvas.SCALE = self.scale
+        self.canvas.k = canvas.SCALE
         self.win.clear((0, 0, 0))               # 视口以外是黑边
         self.state.draw(self.canvas)
         # 鼠标形象自己画（原版那五个光标）；窗口里系统箭头要藏掉，否则两个叠在一起
         if not self.headless:
             cursors.draw(self.canvas, self.state.cursor_name(), self.mouse)
-        draw.flush(self.view_surf)
+        ui.flush(self.view_surf)
         self.win.flip()
 
     def run(self):
@@ -319,12 +321,12 @@ class Game:
 
     def shot(self, path):
         """无头渲染一帧存图，供测试/对比用。"""
-        old = draw.SCALE
-        draw.SCALE = self.scale
+        old = canvas.SCALE
+        canvas.SCALE = self.scale
         out = pygame.Surface((W * self.scale, H * self.scale)).convert()
-        cv = draw.Canvas(out, self.scale)
+        cv = ui.Canvas(out, self.scale)
         self.state.draw(cv)
-        draw.flush(out)
-        draw.SCALE = old
+        ui.flush(out)
+        canvas.SCALE = old
         pygame.image.save(out, path)
         return path

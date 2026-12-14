@@ -9,7 +9,7 @@
   6. hd/gen/menu/      主菜单五个按钮图标（512 方形透明，统一底板版式）
   7. hd/gen/bg/        失败判决页背景（三张等高圆角卡片，`tools/hd_failure_bg.py` 4 倍现画）
 
-manifest.json 记每张图的倍率 f = 高清宽 / 原图宽，运行时 draw.Canvas 用它
+manifest.json 记每张图的倍率 f = 高清宽 / 原图宽，运行时 ui.Canvas 用它
 把 320 空间坐标换算成高清像素。
 
     python tools/hd_build.py

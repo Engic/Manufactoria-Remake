@@ -11,7 +11,8 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import pygame  # noqa: E402
 
-from manufactoria import custom, draw  # noqa: E402
+from manufactoria import custom, ui  # noqa: E402
+
 from manufactoria.game import Game  # noqa: E402
 from manufactoria.save import Save  # noqa: E402
 from manufactoria.states import LevelEditState, LevelSelectState, W, H  # noqa: E402
@@ -21,10 +22,10 @@ TMP = os.path.join(OUT, "_editor_save.json")
 
 
 def render(game):
-    draw.SCALE = 3.0
+    ui.canvas.SCALE = 3.0
     surf = pygame.Surface((W * 3, H * 3)).convert()
-    game.state.draw(draw.Canvas(surf, 3))
-    draw.flush(surf)
+    game.state.draw(ui.Canvas(surf, 3))
+    ui.flush(surf)
     return surf
 
 

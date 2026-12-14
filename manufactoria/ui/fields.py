@@ -1,17 +1,19 @@
-"""关卡编辑器用到的小控件：原版 FlxInputText / SelectField / Dial 的复刻。
+"""编辑器用的小控件：原版 FlxInputText / SelectField / Dial 的复刻。
 
-原版这三个都是 Flixel 里的类：
 - `FlxInputText`：灰底白框的输入框，`backgroundColor = (~color) ^ 0x888888`，
   `borderColor = color`；名字框 16 号居中、描述框 8 号多行。
 - `SelectField`：8 行列表 + 右侧滚动条（scroll_up / scroll_down / 页码）。
 - `Dial`：`dial_on/off.png` 加左右两行小字，关着的那半粉、开着的那半绿。
 """
 
+from .. import assets
+from .. import clipboard
 import pygame
 
-from . import assets, clipboard, draw
-
-
+from .colors import BAR_THUMB, BAR_TRACK, WHITE
+from .shapes import rect
+from .text import line_h, text, text_w
+from .bars import BAR_W, bar_draw, bar_offset, bar_thumb, bar_track, field
 class TextField:
     """可聚焦的输入框（名字框 / 描述框 / 分享串框共用），编辑行为按正常输入框来。
 
@@ -72,8 +74,8 @@ class TextField:
     # ---------------------------------------------------------------- 几何
     def _cache(self):
         """等宽字体，直接按字宽算每行几个字、框里能看几行。"""
-        self._lh = draw.line_h(self.size) + 1
-        self._cw = max(1.0, draw.text_w("0" * 10, self.size) / 10.0)
+        self._lh = line_h(self.size) + 1
+        self._cw = max(1.0, text_w("0" * 10, self.size) / 10.0)
         self._per = max(1, int((self.rect.w - 2 * self.PAD) // self._cw))
         rows = max(1, int((self.rect.h - 2 * self.PAD) // self._lh))
         self._rows = rows if self.multiline else 1
@@ -353,7 +355,7 @@ class TextField:
 
     # ---------------------------------------------------------------- 绘制
     def draw(self, surf):
-        draw.field(surf, self.rect)            # 四个框共用同一套细边框
+        field(surf, self.rect)            # 四个框共用同一套细边框
         inner = pygame.Rect(self.rect.x + self.PAD, self.rect.y + self.PAD,
                             self.rect.w - 2 * self.PAD, self.rect.h - 2 * self.PAD)
         old = surf.get_clip() if hasattr(surf, "get_clip") else None
@@ -373,10 +375,10 @@ class TextField:
                     band.fill(self.SEL_COLOR)
                     surf.blit(band, (x0 + (sa - a) * self._cw, ty))
             if b > a:
-                draw.text(surf, self._text[a:b], x0, ty, self.size, draw.WHITE)
+                text(surf, self._text[a:b], x0, ty, self.size, WHITE)
         if self.focused:                       # 光标：真按光标位置画
             cx, cy = self._caret_xy()
-            draw.rect(surf, draw.WHITE, (int(cx), int(cy), 1, max(1, int(self._lh) - 1)))
+            rect(surf, WHITE, (int(cx), int(cy), 1, max(1, int(self._lh) - 1)))
         if old is not None:
             try:
                 surf.set_clip(old)
@@ -398,7 +400,7 @@ class EditBox:
     """
 
     PAD = 3
-    BAR = draw.BAR_W            # 滚动条宽（全游戏统一那一条）
+    BAR = BAR_W            # 滚动条宽（全游戏统一那一条）
     SEL_COLOR = (0x60, 0x80, 0xC0, 0x70)
     TYPING_GAP = 800            # 连续打字/连删合成一步 undo 的时间窗（毫秒）
 
@@ -441,8 +443,8 @@ class EditBox:
     # ---------------------------------------------------------------- 几何
     def _cache(self):
         """重算「每行几个字 / 有几行 / 框里能看几行」。等宽字体，直接按字宽算。"""
-        self._lh = draw.line_h(self.size) + 1
-        self._cw = max(1.0, draw.text_w("0" * 10, self.size) / 10.0)
+        self._lh = line_h(self.size) + 1
+        self._cw = max(1.0, text_w("0" * 10, self.size) / 10.0)
         self._visible = max(1, int((self.rect.h - 2 * self.PAD) // self._lh))
         self._rewrap()
 
@@ -461,7 +463,7 @@ class EditBox:
         self._per = per
         # 行数超出可视区 → 右侧要占一条滚动条，正文宽度得让出来，重折一次
         if len(lines) > self._visible:
-            bar = draw.bar_track(self.rect)
+            bar = bar_track(self.rect)
             per = max(1, int((bar.x - 1 - (self.rect.x + self.PAD)) // self._cw))
             if per != self._per:
                 lines, i = [], 0
@@ -508,8 +510,8 @@ class EditBox:
         return max(a, min(a + max(0, col), b))
 
     def _bar_rects(self):
-        track = draw.bar_track(self.rect)
-        thumb, _span = draw.bar_thumb(track, len(self._lines), self._visible, self.scroll)
+        track = bar_track(self.rect)
+        thumb, _span = bar_thumb(track, len(self._lines), self._visible, self.scroll)
         return track, thumb
 
     # ---------------------------------------------------------------- 编辑
@@ -778,12 +780,12 @@ class EditBox:
     def _scroll_from_y(self, y):
         track, thumb = self._bar_rects()
         span = max(0, len(self._lines) - self._visible)
-        return draw.bar_offset(y, track, thumb) * span
+        return bar_offset(y, track, thumb) * span
 
     # ---------------------------------------------------------------- 绘制
     def draw(self, surf):
-        draw.rect(surf, self.bg, self.rect)
-        draw.rect(surf, (0x20, 0x20, 0x20) if self.focused else self.border,
+        rect(surf, self.bg, self.rect)
+        rect(surf, (0x20, 0x20, 0x20) if self.focused else self.border,
                   self.rect, 1)
         inner = pygame.Rect(self.rect.x + self.PAD, self.rect.y + self.PAD,
                             self.rect.w - 2 * self.PAD, self.rect.h - 2 * self.PAD)
@@ -805,23 +807,24 @@ class EditBox:
                     band.fill(self.SEL_COLOR)
                     surf.blit(band, (self._x_of(sa), ty))
             if b > a:
-                draw.text(surf, self.text[a:b], self.rect.x + self.PAD, ty,
+                text(surf, self.text[a:b], self.rect.x + self.PAD, ty,
                           self.size, self.fg)
         if not self.text and self.placeholder:
-            draw.text(surf, self.placeholder[:self._per],
+            text(surf, self.placeholder[:self._per],
                       self.rect.x + self.PAD, self.rect.y + self.PAD,
                       self.size, (0x80, 0x80, 0x80))
         if self.focused:                        # 光标也在裁剪区里画：滚出去就不许露在框外
             cx, cy = self._caret_xy()
-            draw.rect(surf, (0, 0, 0), (int(cx), int(cy), 1, int(self._lh) - 1))
+            rect(surf, (0, 0, 0), (int(cx), int(cy), 1, int(self._lh) - 1))
         if old_clip is not None:
             try:
                 surf.set_clip(old_clip)
             except (AttributeError, pygame.error):
                 pass
         if self.overflow:                       # 右侧滚动条（全游戏统一外观）
-            draw.bar_draw(surf, draw.bar_track(self.rect),
+            bar_draw(surf, bar_track(self.rect),
                           len(self._lines), self._visible, self.scroll)
+
 
 class SelectField:
     """条目列表：rows 行可见 + 右侧细滚动条（跟纸带面板同款，没有上下箭头）。
@@ -831,9 +834,9 @@ class SelectField:
     """
 
     PAD = 2
-    BAR = draw.BAR_W              # 滚动条宽（全游戏统一那一条）
-    TRACK_COLOR = draw.BAR_TRACK  # 跟纸带面板同一组颜色
-    THUMB_COLOR = draw.BAR_THUMB
+    BAR = BAR_W              # 滚动条宽（全游戏统一那一条）
+    TRACK_COLOR = BAR_TRACK  # 跟纸带面板同一组颜色
+    THUMB_COLOR = BAR_THUMB
 
     def __init__(self, rect, rows=8):
         self.rect = pygame.Rect(rect)
@@ -880,7 +883,7 @@ class SelectField:
 
     def track_rect(self):
         """滚动条轨道：跟纸带面板同一处（贴右 2px、上下各 1px）。"""
-        return draw.bar_track(self.rect)
+        return bar_track(self.rect)
 
     def body_rect(self):
         """条目区：右边让出滚动条那条，不管现在用不用的上。"""
@@ -894,13 +897,13 @@ class SelectField:
         return pygame.Rect(body.x, int(round(y)), body.w, int(round(self.row_h)))
 
     def _thumb(self):
-        return draw.bar_thumb(self.track_rect(), len(self.items), self.rows, self.scroll)
+        return bar_thumb(self.track_rect(), len(self.items), self.rows, self.scroll)
 
     def _scroll_from_y(self, y):
         """轨道上的 y -> 偏移（0 = 最上面是第一条）。"""
         track = self.track_rect()
         thumb, span = self._thumb()
-        return draw.bar_offset(y, track, thumb, self._grab) * span
+        return bar_offset(y, track, thumb, self._grab) * span
 
     # ---------------------------------------------------------------- 交互
     def click(self, pos):
@@ -954,7 +957,7 @@ class SelectField:
 
     # ---------------------------------------------------------------- 绘制
     def draw(self, surf):
-        draw.field(surf, self.rect)            # 和名字/描述/纸带同一个框
+        field(surf, self.rect)            # 和名字/描述/纸带同一个框
         body = self.body_rect()
         old = surf.get_clip() if hasattr(surf, "get_clip") else None
         try:                                   # 滚出去的行裁在框里
@@ -962,26 +965,25 @@ class SelectField:
         except (AttributeError, pygame.error):
             old = None
         for i, label in enumerate(self.items):
-            rect = self.row_rect(i)
-            if rect.bottom <= body.y or rect.y >= body.bottom:
+            row = self.row_rect(i)
+            if row.bottom <= body.y or row.y >= body.bottom:
                 continue
             selected = i == self.selection
             color = (0xC0, 0xC0, 0xC0) if selected else ((0x88, 0x88, 0x88) if i % 2
                                                          else (0x99, 0x99, 0x99))
-            draw.rect(surf, color, rect)
-            text = label
-            while text and draw.text_w(text, 8) > rect.w - 4:
-                text = text[:-1]
-            draw.text(surf, text, rect.x + 2, rect.y + 1, 8,
-                      (0x10, 0x10, 0x10) if selected else draw.WHITE)
+            rect(surf, color, row)
+            caption = label
+            while caption and text_w(caption, 8) > row.w - 4:
+                caption = caption[:-1]
+            text(surf, caption, row.x + 2, row.y + 1, 8,
+                 (0x10, 0x10, 0x10) if selected else WHITE)
         if old is not None:
             try:
                 surf.set_clip(old)
             except (AttributeError, pygame.error):
                 pass
         if self.max_scroll > 0:                # 装不下才有滚动条（统一外观）
-            draw.bar_draw(surf, self.track_rect(), len(self.items), self.rows, self.scroll)
-
+            bar_draw(surf, self.track_rect(), len(self.items), self.rows, self.scroll)
 
 
 class Dial:
@@ -1018,9 +1020,9 @@ class Dial:
 
     def label_positions(self):
         """两段说明文字的左边 x：off 与 on 只隔一个空格，整串在开关正上方居中。"""
-        w_off = draw.text_w(self.off_text, 8)
-        gap = draw.text_w(" ", 8)
-        total = w_off + gap + draw.text_w(self.on_text, 8)
+        w_off = text_w(self.off_text, 8)
+        gap = text_w(" ", 8)
+        total = w_off + gap + text_w(self.on_text, 8)
         x0 = self.x + 15 - total / 2.0
         return x0, x0 + w_off + gap
 
@@ -1030,7 +1032,7 @@ class Dial:
         surf.blit(assets.ui("%s_%s.png" % (pre, "on" if self.on else "off")),
                   (self.x, self.y))
         x_off, x_on = self.label_positions()
-        draw.text(surf, self.off_text, x_off, self.y - 12, 8,
+        text(surf, self.off_text, x_off, self.y - 12, 8,
                   off_lit if not self.on else (0x60, 0x60, 0x60))
-        draw.text(surf, self.on_text, x_on, self.y - 12, 8,
+        text(surf, self.on_text, x_on, self.y - 12, 8,
                   self.ON_COLOR if self.on else (0x60, 0x60, 0x60))

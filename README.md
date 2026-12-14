@@ -118,7 +118,7 @@ run.cmd                 双击启动（纯 ASCII 批处理）
 manufactoria/
   assets.py             素材与字体加载（所有贴图/字体走这里）
   audio.py              音效（跑机器的 run.wav；无音频设备时静默）
-  draw.py               320×240 绘图原语、Tooltip 气泡、按钮
+  ui/                   绘制与控件包（画布 / 配色 / 几何 / 文字 / 滚动条 / 图标 / 控件，见「界面绘制层」）
   levels/               关卡数据包（模型 / MALEVOLENCE 过滤器 / 主线 28 关 / 隐藏 3 关，见「关卡数据」）
   tiles.py              元件模型、盘面、存档码
   engine.py             无头引擎：跑机器、恶意引擎分块扫描
@@ -167,6 +167,27 @@ tools/shots.py          生成流程截图（输出到 shots/，按需重建，�
 要新的判定方式就在 `model.py` 加构造器；要新的 MALEVOLENCE 策略就
 `register_filter("名字", 谓词)`，然后数据里写 `malevo="名字"`。
 MALEVOLENCE 的策略是怎么被数据描述的，见 `LEVELS.md`。
+
+## 界面绘制层
+
+`manufactoria/ui/` 一个模块管一类画法，界面里统一 `from .. import ui` 后用 `ui.xxx(...)`：
+
+| 模块 | 管什么 |
+| --- | --- |
+| `canvas.py` | 逻辑画布 320x240 → 屏幕像素；`Canvas`、`flush`、`hd_size`、`_unpack` |
+| `colors.py` | 原版配色常量（bgColor、输入框灰底白框、滚动条、颜色圆盘） |
+| `shapes.py` | `rect` / `line` / `blit_center` / `sprite` / `tint` |
+| `text.py` | `text` / `text_w` / `wrap` / `text_block(_fit)` / `fit_size` / `centered` |
+| `bars.py` | 滚动条 `bar_*` 与输入框底板 `field` |
+| `art.py` | 程序画的小图标：`symbol_disc` / `symbol_dot` / `writehead` / `keycap` |
+| `controls.py` | 悬停气泡 `Tooltip`、按钮 `Button` |
+| `fields.py` | 编辑器控件：`TextField` / `EditBox` / `SelectField` / `Dial` |
+
+**唯一的可变量在 `canvas.py`**：`SCALE`（屏幕宽/320）、`_pending`（等放大后再画的文字）、
+`_measure`（字宽缓存）。谁要改就写 `ui.canvas.SCALE = ...`，所有模块运行时现读，
+所以不存在「拿到一份改了不生效的副本」；`ui/__init__.py` 故意不导出这三个名字。
+文字之所以"先记账后绘制"，是因为 8-9 号字放大 3 倍必然糊，必须等画面放大到屏幕
+分辨率之后再按屏幕字号画（见 `canvas.py` 开头）。
 
 ## 平台分层
 

@@ -4,7 +4,8 @@ import random
 
 import pygame
 
-from .. import assets, draw
+from .. import assets, ui
+
 from ..engine import malevo_scan
 from ..levels import get as get_level, is_custom, label
 from ..tiles import Destination, Source
@@ -25,7 +26,7 @@ class MalevolenceState(State):
         self.timer = 0.0
         self.result = None
         self.trials_hint = 0
-        self.back = draw.Button((5, 215, 20, 20), assets.ui("back.png"), "Back!",
+        self.back = ui.Button((5, 215, 20, 20), assets.ui("back.png"), "Back!",
                                 "Give up on this test! (ESC!)")
 
     def handle(self, e):
@@ -53,11 +54,11 @@ class MalevolenceState(State):
             self.app.set_state(RunState(self.app, self.index))
 
     def draw(self, surf):
-        surf.fill(draw.BG)
+        surf.fill(ui.BG)
         if self.result is None:
-            draw.centered(surf, "THE MALEVOLENCE ENGINE BROODS.", 160, 100, 14, (0x40, 0, 0))
+            ui.centered(surf, "THE MALEVOLENCE ENGINE BROODS.", 160, 100, 14, (0x40, 0, 0))
         else:
-            draw.centered(surf, "THE MALEVOLENCE ENGINE HAS FOUND NO FLAW!", 160, 100, 8,
+            ui.centered(surf, "THE MALEVOLENCE ENGINE HAS FOUND NO FLAW!", 160, 100, 8,
                           (0x40, 0, 0))
         self.back.draw(surf, self.app.mouse)
 
@@ -74,7 +75,7 @@ class SuccessState(State):
         self.remember = random.choice(["SEES ALL", "GUARDS YOU FROM ERROR", "IS ALWAYS WATCHING",
                                        "ABHORS FALSEHOOD", "HATES CHEATS & LIARS",
                                        "NEVER SLEEPS", "EXISTS TO SERVE"])
-        self.tooltip = draw.Tooltip()
+        self.tooltip = ui.Tooltip()
 
     def handle(self, e):
         from .entry import entry_state
@@ -95,7 +96,7 @@ class SuccessState(State):
     def draw(self, surf):
         from .menu import _Desc
         surf.blit(assets.bg("success.png"), (0, 0))
-        draw.centered(surf, "Success!", 160, 4, 16, draw.DARK_GREEN)
+        ui.centered(surf, "Success!", 160, 4, 16, ui.DARK_GREEN)
         res = self.res
         total = res.get("time") or 0
         trials = res.get("trials") or 1
@@ -114,8 +115,8 @@ class SuccessState(State):
                         "TRIALS, OVER %d TESTS. YOU AVERAGED %s TIME UNITS PER TEST, THE SLOWEST "
                         "BEING %s, AT %d TIME UNITS."
                         % (total, trials, avg, slow, res.get("slowest") or 0))
-            draw.text_block(surf, body, 8, 50, 140, 9, (0x10, 0x10, 0x10))
-            draw.text_block(surf, "REMEMBER: IT " + self.remember + ".",
+            ui.text_block(surf, body, 8, 50, 140, 9, (0x10, 0x10, 0x10))
+            ui.text_block(surf, "REMEMBER: IT " + self.remember + ".",
                             8, 176, 140, 9, (0x60, 0, 0))
         else:
             # 原版自定义关的成功页：左栏逐条列每个测试的用时，下面总计。
@@ -126,7 +127,7 @@ class SuccessState(State):
                      "BINARY: %s" % ("YES" if self.level.binary else "NO")]
             y = 50
             for ln in lines:
-                draw.text(surf, ln, 8, y, 9, (0x10, 0x10, 0x10))
+                ui.text(surf, ln, 8, y, 9, (0x10, 0x10, 0x10))
                 y += 18
 
         parts = {}
@@ -136,13 +137,13 @@ class SuccessState(State):
             parts[tile.name] = parts.get(tile.name, 0) + 1
         py = 50
         for name, n in sorted(parts.items()):
-            draw.text(surf, "%s: %d" % (name, n), 175, py, 9, (0x10, 0x10, 0x10))
+            ui.text(surf, "%s: %d" % (name, n), 175, py, 9, (0x10, 0x10, 0x10))
             py += 20
         total_parts = sum(parts.values())
-        draw.text(surf, "Total Parts: %d" % total_parts, 230, 210, 9, (0x10, 0x10, 0x10))
+        ui.text(surf, "Total Parts: %d" % total_parts, 230, 210, 9, (0x10, 0x10, 0x10))
         if not is_custom(self.index):
             best = self.app.save.parts.get(self.level.name)
-            draw.text(surf, "Fewest Parts: %s" % (best if best else total_parts),
+            ui.text(surf, "Fewest Parts: %s" % (best if best else total_parts),
                       230, 222, 9, (0x10, 0x10, 0x10))
         # 原版：图标即按钮，说明只在悬浮气泡里
         surf.blit(assets.ui("run.png"), (107, 214))
@@ -181,7 +182,7 @@ class FailureState(State):
                              else self.level.expected(test))
         else:
             self.expected = ""
-        self.tooltip = draw.Tooltip()
+        self.tooltip = ui.Tooltip()
 
     def handle(self, e):
         from .build import BuildState
@@ -218,8 +219,8 @@ class FailureState(State):
     @staticmethod
     def label(surf, s, cx, y, size, color, max_w):
         """按栏宽缩字号、按中线居中；三栏共用，保证同一字号同一基线。"""
-        size = draw.fit_size(s, size, max_w=max_w, min_size=5)
-        draw.text(surf, s, cx - draw.text_w(s, size) / 2.0, y, size, color)
+        size = ui.fit_size(s, size, max_w=max_w, min_size=5)
+        ui.text(surf, s, cx - ui.text_w(s, size) / 2.0, y, size, color)
 
     def draw(self, surf):
         from .menu import _Desc
@@ -239,7 +240,7 @@ class FailureState(State):
             self.label(surf, "TIMEOUT", col_m, head_y, head_size, pink, col_w[1])
             self.label(surf, self.right_label(), col_r, head_y, head_size, mint, col_w[2])
             why = "Looped forever on '%s'." % self.test
-            for i, ln in enumerate(draw.wrap(why, col_w[1], 8)):
+            for i, ln in enumerate(ui.wrap(why, col_w[1], 8)):
                 self.label(surf, ln, col_m, 118 + i * 9, 8, light, col_w[1])
         elif self.is_output_test:
             # 原版 FailureState：输出关左栏是「你交出来的纸带」，右栏是「本该交出的」；

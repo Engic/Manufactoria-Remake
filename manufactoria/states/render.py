@@ -1,9 +1,10 @@
-"""棋盘与元件的画法、关卡图几何：只依赖 draw/assets，不碰状态机。"""
+"""棋盘与元件的画法、关卡图几何：只依赖 ui/assets，不碰状态机。"""
 
 
 import pygame
 
-from .. import assets, draw
+from .. import assets, ui
+
 from ..levels import BONUS_OFFSET, LEVELS, MAIN_COUNT
 from ..tiles import (
     GRID, LEFT, DOWN, UP, RIGHT, BlueRedPuller, Belt, Destination, GreenYellowPuller,
@@ -96,7 +97,7 @@ def draw_board_paper(surf, board):
     x, y, size = board.bx, board.by, board.size
     src = pygame.Rect(x - 1 - 76, y - 1, size + 1, size + 1)
     surf.blit(plate, (x - 1, y - 1), src)
-    draw.rect(surf, GRID_LINE, (x - 1, y - 1, size + 1, size + 1), 1)
+    ui.rect(surf, GRID_LINE, (x - 1, y - 1, size + 1, size + 1), 1)
 
 
 def draw_selection_mask(surf, cells, sel_color=None):
@@ -136,8 +137,8 @@ def draw_tiles(surf, board, frame=0, highlight=None, skip=(), sel_color=None):
 
 
 def draw_symbol(surf, x, y, color_index, alpha=255):
-    """纸带上的一个圆点：高分辨率圆片（draw.symbol_dot），不再是 9x9 帧放大的马赛克。"""
-    art = draw.symbol_dot(SYMBOL_COLORS[color_index], TAPE_DOT)
+    """纸带上的一个圆点：高分辨率圆片（ui.symbol_dot），不再是 9x9 帧放大的马赛克。"""
+    art = ui.symbol_dot(SYMBOL_COLORS[color_index], TAPE_DOT)
     if alpha >= 255:
         surf.blit(art, (x, y))
         return

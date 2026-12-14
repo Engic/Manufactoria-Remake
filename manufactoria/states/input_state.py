@@ -3,7 +3,8 @@
 
 import pygame
 
-from .. import assets, draw, keys
+from .. import assets, keys, ui
+
 from ..levels import get as get_level
 from ..tiles import BLUE, RED, YELLOW, GREEN
 
@@ -37,19 +38,19 @@ class InputState(State):
         self.runner.sprite = assets.robot_icon(self.level.robot)
         # 和 Run 界面同样的左下一串：返回 + 速度条 + 紧贴的按钮（这里是 Reset）
         self.slider = SliderBar(28, 215, 0)     # 原版 InputState 一开始停在最左
-        self.back = draw.Button((5, 215, 20, 20), assets.ui("back.png"), "Back!",
+        self.back = ui.Button((5, 215, 20, 20), assets.ui("back.png"), "Back!",
                                 "Back to the machine! (ESC!)")
         self.reset_rect = pygame.Rect(73, 215, 20, 20)
-        self.tooltip = draw.Tooltip()
+        self.tooltip = ui.Tooltip()
         self._pressed = False
         self.buttons = []
         y = 32
         for i, (color, _png) in enumerate(self.SYMBOLS):
             self.buttons.append((pygame.Rect(304, y + i * 30, 16, 16), color,
-                                 draw.symbol_disc(color, 16), i + 1))
+                                 ui.symbol_disc(color, 16), i + 1))
         y_grey = 32 + len(self.SYMBOLS) * 30
         self.buttons.append((pygame.Rect(304, y_grey, 16, 16), None,
-                             draw.symbol_disc(0, 16), 5))
+                             ui.symbol_disc(0, 16), 5))
 
     def _reset(self):
         """Reset：机器人回入口重跑，纸带上没吃完的符号留着，速度档位不动。"""
@@ -138,7 +139,7 @@ class InputState(State):
         self.tooltip.update(dt)
 
     def draw(self, surf):
-        surf.fill(draw.BG)
+        surf.fill(ui.BG)
         draw_tape_panel(surf, 5, 10, self.runner.bot.tape.data,
                         binary=self.level.binary, w=88)
         draw_board_paper(surf, self.board)
@@ -154,8 +155,8 @@ class InputState(State):
             cy = rect.bottom
             surf.blit(cap, (cx, cy))
             n = str(hot)
-            draw.text(surf, n, cx + (cap.get_width() - draw.text_w(n, 7)) / 2,
-                      cy + (cap.get_height() - draw.line_h(7)) / 2, 7, (0x30, 0x30, 0x30))
+            ui.text(surf, n, cx + (cap.get_width() - ui.text_w(n, 7)) / 2,
+                      cy + (cap.get_height() - ui.line_h(7)) / 2, 7, (0x30, 0x30, 0x30))
         self.tooltip.draw(surf, self.app.mouse)
 
 

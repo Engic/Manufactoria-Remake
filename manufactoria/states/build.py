@@ -3,7 +3,8 @@
 
 import pygame
 
-from .. import assets, draw, keys
+from .. import assets, keys, ui
+
 from ..levels import BASIC, COLOR, FULL, PROTO, WRITING, get as get_level, is_custom, label
 from ..tiles import (
     GRID, LEFT, DOWN, UP, RIGHT, BluePusher, BlueRedPuller, Board, Belt, Bridge,
@@ -46,7 +47,7 @@ class BuildState(State):
         self.drag = None            # 选择工具的拖动/框选状态，见 _on_down_select
         self.dragging = False
         self.last_cell = None
-        self.tooltip = draw.Tooltip()
+        self.tooltip = ui.Tooltip()
         self.buttons = []
         self.palette_hits = []
         self.autosave = 0.0
@@ -94,24 +95,24 @@ class BuildState(State):
         self.app.malevo = None
         self.buttons = []
         # 动作按钮（原版 BuildState.create）
-        self.run_btn = draw.Button((3, 112, 20, 20), assets.ui("run.png"), "Run!",
+        self.run_btn = ui.Button((3, 112, 20, 20), assets.ui("run.png"), "Run!",
                                    "Run your machine! See if it works!")
-        self.input_btn = draw.Button((28, 112, 20, 20), assets.ui("edit.png"), "Input!",
+        self.input_btn = ui.Button((28, 112, 20, 20), assets.ui("edit.png"), "Input!",
                                      "Create your own set of input! Experiment with your machine!")
-        self.save_btn = draw.Button((53, 112, 20, 20), assets.ui("floppy.png"), "Save / Load!",
+        self.save_btn = ui.Button((53, 112, 20, 20), assets.ui("floppy.png"), "Save / Load!",
                                     "Copy this machine's code to the clipboard, or paste "
                                     "somebody else's code in!")
-        self.help_btn = draw.Button((54, 215, 20, 20), assets.ui("huh.png"), "Help!",
+        self.help_btn = ui.Button((54, 215, 20, 20), assets.ui("huh.png"), "Help!",
                                     "Confused about controls? Want advanced techniques? Well...")
-        self.clear_btn = draw.Button((29, 215, 20, 20), assets.ui("clear.png"), "Clear!",
+        self.clear_btn = ui.Button((29, 215, 20, 20), assets.ui("clear.png"), "Clear!",
                                      "Erase the current machine! Destroy all parts! Permament! Be careful!")
-        self.menu_btn = draw.Button((5, 215, 20, 20), assets.ui("back.png"), "Main Menu!",
+        self.menu_btn = ui.Button((5, 215, 20, 20), assets.ui("back.png"), "Main Menu!",
                                     "Return to Main Menu! (Choose another level?)")
         # undo/redo：和右侧旋转列同尺寸（16×16）、同款板子（黑边 + 内圈白边），
         # 排在 CCW(128) 正下方：组内节距 24 和上面那组一样，与上组之间留 16。
-        self.undo_btn = draw.Button((79, 160, 16, 16), assets.ui("undo.png"), "Undo!",
+        self.undo_btn = ui.Button((79, 160, 16, 16), assets.ui("undo.png"), "Undo!",
                                     "Step back one change! Back to how the level started, if you keep going.")
-        self.redo_btn = draw.Button((79, 184, 16, 16), assets.ui("redo.png"), "Redo!",
+        self.redo_btn = ui.Button((79, 184, 16, 16), assets.ui("redo.png"), "Redo!",
                                     "Put back the change you just undid!")
         self.buttons = [self.run_btn]
         # 原版：Input 按钮要 PROTO2（第 2 关）通关后才出现，而且自定义关没有
@@ -126,11 +127,11 @@ class BuildState(State):
         self.palette_hits.append((pygame.Rect(55, 76, 19, 19), "garbage", PROTO, 3))
         # 旋转/翻转（只在选中或拿着分支器时可用）。这一组和下面的 undo/redo 用
         # 同一套节距 24（16 的图标 + 8 的缝），两组之间留 16 分出一组。
-        self.cw_btn = draw.Button((79, 80, 16, 16), assets.ui("cw_button.png"), "Rotate CW!",
+        self.cw_btn = ui.Button((79, 80, 16, 16), assets.ui("cw_button.png"), "Rotate CW!",
                                   "Rotate the current selection clockwise by 90 degrees!")
-        self.flip_btn = draw.Button((79, 104, 16, 16), assets.ui("flip_button.png"), "Flip!",
+        self.flip_btn = ui.Button((79, 104, 16, 16), assets.ui("flip_button.png"), "Flip!",
                                     "Flip the current selection horizontally!")
-        self.ccw_btn = draw.Button((79, 128, 16, 16), assets.ui("ccw_button.png"), "Rotate CCW!",
+        self.ccw_btn = ui.Button((79, 128, 16, 16), assets.ui("ccw_button.png"), "Rotate CCW!",
                                    "Rotate the current selection counterclockwise by 90 degrees!")
 
     # ---- 输入 ----
@@ -818,10 +819,10 @@ class BuildState(State):
         surf.blit(cap, (cx, cy))
         n = str(hot)
         # 按数字字形自身的高度居中（不能拿行高算，行高含上下留白，看起来会偏下）
-        f = assets.font(draw.hd_size(7))
+        f = assets.font(ui.hd_size(7))
         gw, gh = f.size(n)
-        draw.text(surf, n, cx + (cap.get_width() - gw / draw.SCALE) / 2,
-                  cy + (cap.get_height() - gh / draw.SCALE) / 2 - 0.4, 7,
+        ui.text(surf, n, cx + (cap.get_width() - gw / ui.canvas.SCALE) / 2,
+                  cy + (cap.get_height() - gh / ui.canvas.SCALE) / 2 - 0.4, 7,
                   (0x30, 0x30, 0x30) if live else (0x78, 0x78, 0x78))
 
     @staticmethod
@@ -836,20 +837,20 @@ class BuildState(State):
     def draw_wasd_hint(self, surf, mouse):
         """原版 WASDHint：第 1/2 关手里拿着件时，鼠标周围浮出 A W D S 键帽。"""
         cap = assets.image("key.png")
-        idle = draw.tint(cap, (0xB8, 0xB8, 0xB8))
-        hot = draw.tint(cap, (0xFF, 0xFF, 0xFF))
+        idle = ui.tint(cap, (0xB8, 0xB8, 0xB8))
+        hot = ui.tint(cap, (0xFF, 0xFF, 0xFF))
         for ch, letter_, (dx, dy) in (("a", "A", (-20, 0)), ("w", "W", (0, -20)),
                                       ("d", "D", (20, 0)), ("s", "S", (0, 20))):
             cx, cy = mouse[0] + dx, mouse[1] + dy
             surf.blit(hot if self._key_down(ch) else idle, (cx - 9, cy - 9))
-            draw.centered(surf, letter_, cx, cy - draw.line_h(7) / 2, 7, (0x20, 0x20, 0x20))
+            ui.centered(surf, letter_, cx, cy - ui.line_h(7) / 2, 7, (0x20, 0x20, 0x20))
         if self.tool in (BlueRedPuller, GreenYellowPuller):
-            bar = draw.tint(assets.image("spacebar.png"), (0xB8, 0xB8, 0xB8))
+            bar = ui.tint(assets.image("spacebar.png"), (0xB8, 0xB8, 0xB8))
             surf.blit(bar, (mouse[0] - 36, mouse[1] + 40))
 
     def draw(self, surf):
         from .menu import _Desc
-        surf.fill(draw.BG)
+        surf.fill(ui.BG)
         draw_board_paper(surf, self.board)
         mouse = self.app.mouse
         # 拖动中：原件不画（skip），改画到鼠标落点上；落点放不下就整体标红
@@ -887,7 +888,7 @@ class BuildState(State):
             band = pygame.Surface(r.size, pygame.SRCALPHA)
             band.fill((0x80, 0x80, 0x80, 0x50))
             surf.blit(band, r.topleft)
-            draw.rect(surf, (0xE0, 0xE0, 0xE0), r, 1)
+            ui.rect(surf, (0xE0, 0xE0, 0xE0), r, 1)
 
         for rect, cls, need, hot in self.palette_hits:
             # 本关没有的元件整个藏起来（连数字键帽也不画）——原版就是这样，
@@ -905,7 +906,7 @@ class BuildState(State):
         surf.blit(assets.ui("selection_box.png" if self.tool == "select" else "nonselection_box.png"),
                   (29, 76))
         # 16x16 的图标放进 19x19 的格子：按设备像素居中，别靠 +2 那种硬偏移
-        draw.blit_center(surf, assets.ui("select_icon.png"), (29, 76, 19, 19))
+        ui.blit_center(surf, assets.ui("select_icon.png"), (29, 76, 19, 19))
         self.keycap(surf, 29, 76, 2, True)
 
         surf.blit(assets.ui("selection_box.png" if self.tool is None else "nonselection_box.png"),
@@ -922,16 +923,16 @@ class BuildState(State):
         best = self.app.save.parts.get(self.level.name)
         if best:
             title += "; Best: %d" % best
-        draw.centered(surf, title, 200, 2)
+        ui.centered(surf, title, 200, 2)
 
         # 侧栏说明
-        draw.text_block_fit(surf, self.level.desc, 3, 136, 70, 212, 9, 6)
+        ui.text_block_fit(surf, self.level.desc, 3, 136, 70, 212, 9, 6)
 
         # 底部提示（原版 toolText）
-        draw.centered(surf, self.hint_text(), 200, 225)
+        ui.centered(surf, self.hint_text(), 200, 225)
 
         if self.app.toast:
-            draw.centered(surf, self.app.toast, 200, 210, 8, (0x20, 0x40, 0x90))
+            ui.centered(surf, self.app.toast, 200, 210, 8, (0x20, 0x40, 0x90))
 
         # 手里的件挂在鼠标上（原版 activateComponent：FlxG.mouse.cursor = component），
         # 这样按 W/A/S/D 能立刻看见朝向变了

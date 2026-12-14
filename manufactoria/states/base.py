@@ -2,7 +2,8 @@
 
 
 
-from .. import draw
+from .. import ui
+
 from ..levels import BASIC, COLOR, FULL, PROTO, WRITING
 
 
@@ -46,12 +47,12 @@ class State:
 
 def _block_fits(s, x, y, width, max_y, size):
     """text_block_fit 的判定条件（抄一遍，好在不画的时候先试字号）。"""
-    longest = max((draw.text_w(w, size) for para in s.split("\n") for w in para.split(" ")),
+    longest = max((ui.text_w(w, size) for para in s.split("\n") for w in para.split(" ")),
                   default=0)
     if longest > width:
         return False
-    lines = draw.wrap(s, width, size)
-    return y + len(lines) * (draw.line_h(size) + 1) <= max_y + 0.5
+    lines = ui.wrap(s, width, size)
+    return y + len(lines) * (ui.line_h(size) + 1) <= max_y + 0.5
 
 
 def tool_available(level, need):

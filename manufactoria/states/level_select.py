@@ -3,7 +3,8 @@
 
 import pygame
 
-from .. import assets, custom, draw, widgets
+from .. import assets, custom, ui
+
 from ..levels import CUSTOM_MAX, CUSTOM_OFFSET, get as get_level
 
 from .base import State
@@ -20,22 +21,22 @@ class LevelSelectState(State):
         super().__init__(app)
         self.slot = max(0, min(CUSTOM_MAX - 1, getattr(app, "editor_slot", 0)))
         custom.refresh(app.save)
-        self.field = widgets.TextField((10, 17, 135, 138), "", size=8, max_len=138,
+        self.field = ui.TextField((10, 17, 135, 138), "", size=8, max_len=138,
                                        multiline=True,
                                        allow=lambda ch: ch.isprintable())
         self.field.on_enter = self.load_from_field
-        self.list = widgets.SelectField((175, 17, 135, 138), rows=8)
+        self.list = ui.SelectField((175, 17, 135, 138), rows=8)
         self.list.on_select = self.select_slot
-        self.play = draw.Button((200, 185, 20, 20), assets.ui("run.png"), "Play!",
+        self.play = ui.Button((200, 185, 20, 20), assets.ui("run.png"), "Play!",
                                 "Play the selected level!")
-        self.edit = draw.Button((240, 185, 20, 20), assets.ui("edit.png"), "Edit!",
+        self.edit = ui.Button((240, 185, 20, 20), assets.ui("edit.png"), "Edit!",
                                 "Edit an existing level! Fill it with delights & splendors!")
-        self.new = draw.Button((240, 185, 20, 20), assets.ui("new.png"), "New Level!",
+        self.new = ui.Button((240, 185, 20, 20), assets.ui("new.png"), "New Level!",
                                "Make a new level! Fill that empty slot in your life!")
-        self.delete = draw.Button((280, 185, 20, 20), assets.ui("clear.png"), "Delete!",
+        self.delete = ui.Button((280, 185, 20, 20), assets.ui("clear.png"), "Delete!",
                                   "Delete the selected level!")
         self.back = _back_button(5, 215)
-        self.tooltip = draw.Tooltip()
+        self.tooltip = ui.Tooltip()
         self.refresh()
 
     # ---- 数据 ----
@@ -126,7 +127,7 @@ class LevelSelectState(State):
         has = self.level() is not None
         desc = ("Copy this string and send it to others to share your level!" if has
                 else "Paste level-strings into the box to load them!")
-        draw.text_block_fit(surf, desc, 10, 160, 135, 208, 8, 6, (0x10, 0x10, 0x10))
+        ui.text_block_fit(surf, desc, 10, 160, 135, 208, 8, 6, (0x10, 0x10, 0x10))
         if has:
             for b in (self.play, self.edit, self.delete):
                 b.draw(surf, self.app.mouse)

@@ -3,7 +3,8 @@
 
 import pygame
 
-from .. import assets, draw, keys
+from .. import assets, keys, ui
+
 
 from .base import State
 
@@ -15,7 +16,7 @@ class EndState(State):
         super().__init__(app)
         self.page = 0
         self.from_tabs = from_tabs
-        self.back = draw.Button((5, 215, 20, 20), assets.ui("back.png"), "Back!",
+        self.back = ui.Button((5, 215, 20, 20), assets.ui("back.png"), "Back!",
                                 "Done reading! (ESC!)")
 
     def exit(self):
@@ -49,4 +50,4 @@ class EndState(State):
         surf.blit(assets.image("Slides/letter_flat.png"), (0, 0))
         surf.blit(assets.image("Slides/lettertext%d.png" % self.page), (80, 20))
         self.back.draw(surf, self.app.mouse)
-        draw.centered(surf, DECK_TIP, 160, 226, 8, (0xFF, 0xFF, 0xFF))
+        ui.centered(surf, DECK_TIP, 160, 226, 8, (0xFF, 0xFF, 0xFF))

@@ -3,7 +3,8 @@
 
 import pygame
 
-from .. import assets, draw
+from .. import assets, ui
+
 from ..engine import render_time
 from ..levels import BONUS_OFFSET, LEVELS, MAIN_COUNT, label, tag
 from ..save import BEATEN, LOCKED, UNLOCKED
@@ -17,13 +18,13 @@ _MENU_TXT = {}
 
 def menu_text_sizes():
     """(名字字号, 说明字号)：全主菜单一套，按当前缩放缓存。"""
-    key = round(draw.SCALE, 3)
+    key = round(ui.canvas.SCALE, 3)
     hit = _MENU_TXT.get(key)
     if hit is not None:
         return hit
     main = [lv for lv in LEVELS if lv.index < MAIN_COUNT]
     name_sz = 14
-    while name_sz > 8 and max(draw.text_w(label(lv.index), name_sz) for lv in main) > 150:
+    while name_sz > 8 and max(ui.text_w(label(lv.index), name_sz) for lv in main) > 150:
         name_sz -= 1
     fluff_sz = 9
     while fluff_sz > 5 and not all(_block_fits(lv.fluff, 5, 165, 95, 232, fluff_sz) for lv in main):
@@ -37,7 +38,7 @@ class MenuState(State):
         self.hovered = None
         self.app.level_entry = "menu"          # 从菜单进的关，退出时回菜单
         self.buttons = []
-        self.buttons = [draw.Button((x, 40, 20, 20), assets.ui(icon), short, long_)
+        self.buttons = [ui.Button((x, 40, 20, 20), assets.ui(icon), short, long_)
                      for x, icon, short, long_ in [
                          (80, "camera_button.png", "Education!",
                           "Re-watch educational presentations! Don't go blind!"),
@@ -58,7 +59,7 @@ class MenuState(State):
             if idx >= BONUS_OFFSET and not bonus_visible:
                 continue
             self.levels.append((idx, pygame.Rect(x, y, 19, 19)))
-        self.tooltip = draw.Tooltip()
+        self.tooltip = ui.Tooltip()
 
     def level_button(self, surf, idx, rect, mouse):
         state = self.app.save.unlocked[idx]
@@ -68,7 +69,7 @@ class MenuState(State):
         if moused and pygame.mouse.get_pressed()[0]:
             surf.blit(assets.ui("levelbutton_shadow.png"), rect.move(1, 1))
             rect = rect.move(-1, -1)
-        draw.rect(surf, color, rect)
+        ui.rect(surf, color, rect)
         surf.blit(assets.ui("levelbutton_border.png"), rect)
         surf.blit(assets.robot_icon(LEVELS[idx].robot), (rect.x + 2, rect.y + 2))
         if state == LOCKED:
@@ -76,7 +77,7 @@ class MenuState(State):
         return moused
 
     def draw(self, surf):
-        surf.fill(draw.BG)
+        surf.fill(ui.BG)
         mouse = self.app.mouse
         surf.blit(assets.bg("Manufactoria.png"), (8, 4))
 
@@ -101,7 +102,7 @@ class MenuState(State):
                 # 于是每一段"水平"连线都歪了 1px，看着就是全部有点斜。
                 pc = (px + 9, py + 9)
                 col = (0x36, 0xF0, 0x36) if self.app.save.unlocked[pidx] == BEATEN else (0xCF, 0xCF, 0xCF)
-                draw.line(surf, col, core, pc, 3)
+                ui.line(surf, col, core, pc, 3)
 
         hovered = None
         for idx, rect in self.levels:
@@ -113,15 +114,15 @@ class MenuState(State):
         name_sz, fluff_sz = menu_text_sizes()
         if hovered is not None:
             lv = LEVELS[hovered]
-            draw.text(surf, label(hovered), 5, 70, name_sz)
+            ui.text(surf, label(hovered), 5, 70, name_sz)
             if self.app.save.unlocked[hovered] == BEATEN:
                 t = self.app.save.times.get(lv.name)
                 p = self.app.save.parts.get(lv.name)
-                draw.text(surf, "Best time: " + (render_time(t) if t else "(no record)"), 5, 95, fluff_sz)
-                draw.text(surf, "Fewest parts: " + (str(p) if p else "(no record)"), 5, 115, fluff_sz)
-            draw.text_block(surf, lv.fluff, 5, 165, 95, fluff_sz, max_y=232)
+                ui.text(surf, "Best time: " + (render_time(t) if t else "(no record)"), 5, 95, fluff_sz)
+                ui.text(surf, "Fewest parts: " + (str(p) if p else "(no record)"), 5, 115, fluff_sz)
+            ui.text_block(surf, lv.fluff, 5, 165, 95, fluff_sz, max_y=232)
 
-        draw.text(surf, "v1.30l!", 320 - draw.text_w("v1.30l!") - 2, 225)
+        ui.text(surf, "v1.30l!", 320 - ui.text_w("v1.30l!") - 2, 225)
 
         # 悬停说明：优先关卡按钮，其次顶部按钮
         target = None

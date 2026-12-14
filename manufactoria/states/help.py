@@ -3,7 +3,8 @@
 
 import pygame
 
-from .. import assets, draw
+from .. import assets, ui
+
 
 from .base import State
 
@@ -20,9 +21,9 @@ class HelpState(State):
     def __init__(self, app, back=None):
         super().__init__(app)
         self.back_state = back
-        self.back = draw.Button((5, 215, 20, 20), assets.ui("back.png"), "Back!",
+        self.back = ui.Button((5, 215, 20, 20), assets.ui("back.png"), "Back!",
                                 "Go back to building your machine!")
-        self.tooltip = draw.Tooltip()
+        self.tooltip = ui.Tooltip()
 
     def leave(self):
         from .build import BuildState
@@ -39,35 +40,35 @@ class HelpState(State):
     def draw(self, surf):
         surf.fill((0, 0, 0))                      # 原版 FlxState 底色是黑
         red = (0xD8, 0x30, 0x30)
-        draw.rect(surf, red, (5, 5, 310, 125))
-        draw.rect(surf, red, (5, 130, 90, 80))
+        ui.rect(surf, red, (5, 5, 310, 125))
+        ui.rect(surf, red, (5, 130, 90, 80))
 
-        draw.centered(surf, "The Only Things You Need To Know!", 160, 8, 9, (0, 0, 0))
+        ui.centered(surf, "The Only Things You Need To Know!", 160, 8, 9, (0, 0, 0))
 
         w = self.WHITE
-        draw.text_block_fit(surf, "Click on a component in the sidebar to pick it up!",
+        ui.text_block_fit(surf, "Click on a component in the sidebar to pick it up!",
                             10, 20, 90, 62, 8, 5, w)
-        draw.text_block_fit(surf, "Use WASD to set which way it points...",
+        ui.text_block_fit(surf, "Use WASD to set which way it points...",
                             110, 20, 100, 62, 8, 5, w)
-        draw.text_block_fit(surf, "And click (or click and drag!) anywhere on the grid to place it!",
+        ui.text_block_fit(surf, "And click (or click and drag!) anywhere on the grid to place it!",
                             220, 20, 90, 62, 8, 5, w)
         surf.blit(assets.image("help_1.png"), (10, 65))
         surf.blit(assets.image("help_2.png"), (110, 65))
         surf.blit(assets.image("help_3.png"), (220, 65))
 
-        draw.text_block_fit(surf, "Then press the 'run' button to see what your machine does!",
+        ui.text_block_fit(surf, "Then press the 'run' button to see what your machine does!",
                             10, 130, 88, 172, 8, 5, w)
         surf.blit(assets.image("help_4b.png"), (10, 175))
 
         # 原版这个标题是黑色画在黑底上（照抄等于看不见），这里改成白色
-        draw.centered(surf, "Other Useful Things!", 202, 130, 9, w)
-        draw.text_block_fit(surf, "While using the 'select' tool (hotkey '2'!), Shift-C copies, "
+        ui.centered(surf, "Other Useful Things!", 202, 130, 9, w)
+        ui.text_block_fit(surf, "While using the 'select' tool (hotkey '2'!), Shift-C copies, "
                                   "Shift-V pastes, and 'Delete' deletes!",
                             100, 145, 62, 212, 8, 5, w)
-        draw.text_block_fit(surf, "1 through 9 select components, and WASD, arrow-keys, mousewheel, "
+        ui.text_block_fit(surf, "1 through 9 select components, and WASD, arrow-keys, mousewheel, "
                                   "and the numpad all rotate!",
                             164, 145, 68, 212, 8, 5, w)
-        draw.text_block_fit(surf, "Remember: build to match the description, not the tests! If you "
+        ui.text_block_fit(surf, "Remember: build to match the description, not the tests! If you "
                                   "build it right, your machine will pass for ANY test!",
                             236, 145, 82, 212, 8, 5, w)
 
@@ -84,7 +85,7 @@ class CreditsState(State):
         from .story import _back_button
         super().__init__(app)
         self.back = _back_button(5, 215)
-        self.tooltip = draw.Tooltip()
+        self.tooltip = ui.Tooltip()
 
     def handle(self, e):
         from .menu import MenuState
@@ -97,7 +98,7 @@ class CreditsState(State):
     def draw(self, surf):
         surf.fill((0, 0, 0))
         surf.blit(assets.bg("credits.png"), (10, 25))
-        draw.text(surf, "THANKS TO:", 120, 77)
+        ui.text(surf, "THANKS TO:", 120, 77)
 
         body = [
             (90, "Adam Saltsman - creator of the splendid Flixel! http://www.flixel.org - "
@@ -112,11 +113,11 @@ class CreditsState(State):
         ]
         for i, (y, text) in enumerate(body):
             limit = body[i + 1][0] - 3 if i + 1 < len(body) else 206
-            draw.text_block_fit(surf, text, 15, y, 290, limit, 8, 5)
+            ui.text_block_fit(surf, text, 15, y, 290, limit, 8, 5)
 
-        draw.text_block_fit(surf, "Visit the website: pleasingfungus.com!", 150, 208, 140, 218,
+        ui.text_block_fit(surf, "Visit the website: pleasingfungus.com!", 150, 208, 140, 218,
                             8, 5, align="right")
-        draw.text(surf, "(C) Nicholas Feinberg, 2010", 32, 220)
+        ui.text(surf, "(C) Nicholas Feinberg, 2010", 32, 220)
 
         self.back.draw(surf, self.app.mouse)
         self.tooltip.set(self.back if self.back.hit(self.app.mouse) else None)

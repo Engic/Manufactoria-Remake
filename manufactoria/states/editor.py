@@ -3,7 +3,8 @@
 
 import pygame
 
-from .. import assets, custom, draw, widgets
+from .. import assets, custom, ui
+
 from ..levels import CUSTOM_OFFSET, get as get_level
 from ..tiles import Board
 
@@ -36,32 +37,32 @@ class LevelEditState(State):
         self.app.editor_slot = slot
         self.loading = True
         lv = get_level(self.index)
-        self.name_field = widgets.TextField(
+        self.name_field = ui.TextField(
             (5, 10, 200, 22), lv.name if lv else "Level Name!", size=16, max_len=20,
             align="center")
-        self.desc_field = widgets.TextField(
+        self.desc_field = ui.TextField(
             (5, 38, 97, 90), lv.desc if lv else "Level description!", size=8, multiline=True)
         self.name_field.on_focus = self.desc_field.blur    # 两个框只有一个拿焦点
         self.desc_field.on_focus = self.name_field.blur
         self.dim = lv.dim if lv else 13
-        self.binary = widgets.Dial(38, 176, "Normal", "Binary", on=bool(lv and lv.binary), lamps="bg")
+        self.binary = ui.Dial(38, 176, "Normal", "Binary", on=bool(lv and lv.binary), lamps="bg")
         self.io = ([t.copy() for t in lv.io] if lv else custom.default_tests())
         self.mode_out = self.FILTER
         self.accept = True
         self.io_is_out = self.IN
         self.tape = ""
         self.out_memo = {}          # 测试序号 -> 拨回 Output 时要还原的那条输出圆点串
-        self.output_dial = widgets.Dial(141, 176, "Filter", "Output",
+        self.output_dial = ui.Dial(141, 176, "Filter", "Output",
                                         on=self.mode_out, lamps="bg")
         # Reject/Accept 塞进右列那个框里：水平跟另两个开关同一条线，竖直正对框的中线
-        self.accept_dial = widgets.Dial(263, 176, "Reject", "Accept", on=self.accept)
-        self.list = widgets.SelectField((108, 38, 97, 90), rows=8)
+        self.accept_dial = ui.Dial(263, 176, "Reject", "Accept", on=self.accept)
+        self.list = ui.SelectField((108, 38, 97, 90), rows=8)
         self.list.load([t.name for t in self.io])
         self.list.selection = 0
         self.list.on_select = self.select_test
 
         # 两组 ± 用同一个空当：中间只比两位数字宽一点（13 是最宽的情况）
-        gap = draw.text_w("13", 8) + 10
+        gap = ui.text_w("13", 8) + 10
         span = 9 + gap + 9
         size_x, test_x = 53 - span // 2, 156 - span // 2
         self.buttons = {
@@ -80,7 +81,7 @@ class LevelEditState(State):
         self.colors = [(222, 16 + 33 * i) for i in range(5)]
         # 别写成 "brgy"[i-1]——那个串的第 3 位是 g，黄绿会反过来。
         self.color_letters = ("b", "r", "y", "g", "")
-        self.tooltip = draw.Tooltip()
+        self.tooltip = ui.Tooltip()
         self.dirty_tape = True
         self.load_current()
         self.loading = False
@@ -332,22 +333,22 @@ class LevelEditState(State):
         self.name_field.draw(surf)
         self.desc_field.draw(surf)
 
-        draw.centered(surf, "LEVEL SIZE:", 53, 129, 8, draw.WHITE)
+        ui.centered(surf, "LEVEL SIZE:", 53, 129, 8, ui.WHITE)
         digits = str(self.dim)
         r = self.buttons
         mid = (r["size_minus"].right + r["size_plus"].x) / 2.0
-        draw.text(surf, digits, mid - draw.text_w(digits, 8) / 2, 141, 8, draw.WHITE)
+        ui.text(surf, digits, mid - ui.text_w(digits, 8) / 2, 141, 8, ui.WHITE)
         surf.blit(assets.ui("minus_up.png"), r["size_minus"].topleft)
         surf.blit(assets.ui("plus_up.png"), r["size_plus"].topleft)
         self.binary.draw(surf)
 
-        draw.centered(surf, "TESTS:", 156, 129, 8, draw.WHITE)
+        ui.centered(surf, "TESTS:", 156, 129, 8, ui.WHITE)
         self.list.draw(surf)
         surf.blit(assets.ui("minus_up.png"), r["test_minus"].topleft)
         surf.blit(assets.ui("plus_up.png"), r["test_plus"].topleft)
 
         # 背景图右列自带一条旧的队列装饰（左侧阴影 + 右侧亮边），跟现在统一的 1px 细框不搭，先盖平
-        draw.rect(surf, draw.BG, (234, 0, 86, 215), 0)
+        ui.rect(surf, ui.BG, (234, 0, 86, 215), 0)
 
         # 右列那个框常驻（Output+Filter 页里放的是 Reject/Accept 开关），
         # 五个符号按钮就在框左边，编辑哪条纸带都得看得见、点得着
@@ -357,10 +358,10 @@ class LevelEditState(State):
             draw_tape_panel(surf, 240, 10, [SYMBOL_OF[ch] for ch in self.tape],
                             binary=self.binary.on)
         else:
-            draw.field(surf, pygame.Rect(240, 10, 76, 205))
+            ui.field(surf, pygame.Rect(240, 10, 76, 205))
         for i, (x, y) in enumerate(self.colors):
-            surf.blit(draw.symbol_disc(disc_index(i), 16), (x, y))
-            draw.keycap(surf, pygame.Rect(x, y, 16, 16), i + 1)
+            surf.blit(ui.symbol_disc(disc_index(i), 16), (x, y))
+            ui.keycap(surf, pygame.Rect(x, y, 16, 16), i + 1)
 
         self.output_dial.on = self.mode_out
         self.output_dial.draw(surf)
@@ -372,14 +373,14 @@ class LevelEditState(State):
         for key, name in zip(tabs, ("input_tab.png", "output_tab.png")):
             img = assets.ui(name)
             if (key == "in_tab") == (self.io_is_out == self.IN):
-                img = draw.tint(img, (0xFF, 0xFF, 0xFF))
+                img = ui.tint(img, (0xFF, 0xFF, 0xFF))
             else:
-                img = draw.tint(img, (0x80, 0x80, 0x80))
+                img = ui.tint(img, (0x80, 0x80, 0x80))
             surf.blit(img, self.buttons[key].topleft)
 
-        surf.blit(draw.tint(assets.ui("back.png"), (0xFF, 0x80, 0x80)), (5, 215))
+        surf.blit(ui.tint(assets.ui("back.png"), (0xFF, 0x80, 0x80)), (5, 215))
         surf.blit(assets.ui("run.png"), (30, 215))
-        surf.blit(draw.tint(assets.ui("floppy.png"), (0x80, 0xFF, 0x80)), (55, 215))
+        surf.blit(ui.tint(assets.ui("floppy.png"), (0x80, 0xFF, 0x80)), (55, 215))
 
         target = None
         mouse = self.app.mouse

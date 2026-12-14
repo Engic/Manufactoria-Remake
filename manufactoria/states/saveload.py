@@ -3,7 +3,8 @@
 
 import pygame
 
-from .. import assets, custom, draw, share, widgets
+from .. import assets, custom, share, ui
+
 from ..levels import CUSTOM_MAX, CUSTOM_OFFSET, LEVELS, get as get_level, is_custom
 from ..save import LOCKED
 from ..tiles import Board
@@ -29,7 +30,7 @@ class SaveLoadState(State):
     """原版 States/SaveLoadState.as：一个大输入框 + 剪贴板。
 
     原版的输入框里是 `?lvl=N&code=...`（浏览器地址栏用的分享串）。这里照样：
-    - 框是真正能编辑的（`widgets.EditBox`）：点击定位光标、拖选、Ctrl+A/C/X/V、
+    - 框是真正能编辑的（`ui.EditBox`）：点击定位光标、拖选、Ctrl+A/C/X/V、
       Backspace/Delete、Home/End、超出时右侧滚动条；只收合法字符；
     - Enter 或底部 Load 按钮把串解析出来载入；
     - 串里带 lvl=N 就切到那一关（只允许已解锁的关，和原版一致）。
@@ -44,11 +45,11 @@ class SaveLoadState(State):
         super().__init__(app)
         self.index = index
         self.copied_hint = 0.0
-        self.tooltip = draw.Tooltip()
+        self.tooltip = ui.Tooltip()
         # 输入框高度按用户要求翻倍（原版 60 → 120），字号缩小到 7 以便一行塞更多字；
         # 内容超出时框里出滚动条，框本身可以像记事本一样编辑。
         self.field = pygame.Rect(5, 5, 310, 120)
-        self.box = widgets.EditBox(
+        self.box = ui.EditBox(
             self.field, size=7, max_len=4000,
             allow=lambda ch: ch in SHARE_CHARS,
             placeholder="Paste a level code here, like ?lvl=3&code=c12:6f3;")
@@ -188,15 +189,15 @@ class SaveLoadState(State):
 
     # ---- 绘制 ----
     def draw(self, surf):
-        surf.fill(draw.BG)
+        surf.fill(ui.BG)
         self.box.draw(surf)
-        draw.text_block(surf,
+        ui.text_block(surf,
                         "Copy this string and send it to others to share your machine! "
                         "Edit or paste a code into the box, then press Enter to load.",
                         5, self.hint_y, 310, 8, (0x20, 0x20, 0x20))
         # 每关存一条历史：最新在前，只有最新那条可能还没通关，所以这里不再需要
         # OVERWRITE 开关——布局跟老串一样就只是把它提到最新，不一样才多留一条。
-        draw.text_block(surf,
+        ui.text_block(surf,
                         "This machine becomes this level's newest version. Old versions "
                         "are kept: a layout equal to an earlier successful one is just "
                         "moved back to the top, never stored twice.",
@@ -204,7 +205,7 @@ class SaveLoadState(State):
         surf.blit(assets.ui("run.png"), self.load_btn.topleft)
         surf.blit(assets.ui("back.png"), self.back.topleft)
         if self.copied_hint > 0:
-            draw.centered(surf, "Copied to clipboard!", 160, 190, 10, draw.DARK_GREEN)
+            ui.centered(surf, "Copied to clipboard!", 160, 190, 10, ui.DARK_GREEN)
         self.tooltip.draw(surf, self.app.mouse)
 
 

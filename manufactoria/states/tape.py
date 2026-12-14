@@ -3,7 +3,8 @@
 
 import pygame
 
-from .. import assets, draw
+from .. import assets, ui
+
 
 from .constants import (
     NUM_LINES, NUM_LINE_H, TAPE_BAR_W, TAPE_COLS, TAPE_DOT, TAPE_GAP_X, TAPE_GAP_Y)
@@ -54,13 +55,13 @@ def _tape_rows(data, cols=TAPE_COLS):
 
 
 def _bar_thumb(track, total, visible, top):
-    """滑块该在哪、能走多远（全游戏共用 draw.bar_thumb 那一套）。"""
-    return draw.bar_thumb(track, total, visible, top)
+    """滑块该在哪、能走多远（全游戏共用 ui.bar_thumb 那一套）。"""
+    return ui.bar_thumb(track, total, visible, top)
 
 
 def _scroll_bar(surf, track, total, visible, top=0):
-    """内容装不下时画一条滚动条（统一外观见 draw.BAR_*）。"""
-    return draw.bar_draw(surf, track, total, visible, top)
+    """内容装不下时画一条滚动条（统一外观见 ui.BAR_*）。"""
+    return ui.bar_draw(surf, track, total, visible, top)
 
 
 def tape_panel_boxes(x, y, w=76, h=205, binary=False):
@@ -107,9 +108,9 @@ def tape_panel_wheel(x, y, w, h, binary, pos, dy, n):
 
 def _bar_tracks(box, tape, num):
     """两条滚动条的轨道（跟 draw_tape_panel 里画的完全同一处）。"""
-    tracks = {"tape": draw.bar_track(box, tape.y + 1, tape.bottom - 1)}
+    tracks = {"tape": ui.bar_track(box, tape.y + 1, tape.bottom - 1)}
     if num is not None:
-        tracks["num"] = draw.bar_track(box, num.y + 2, num.bottom - 2)
+        tracks["num"] = ui.bar_track(box, num.y + 2, num.bottom - 2)
     return tracks
 
 
@@ -191,9 +192,9 @@ def draw_tape_panel(surf, x, y, data, binary=False, w=76, h=205):
     默认滚到看得见打印臂那一行，两个框都能用滚轮往上翻（`tape_panel_wheel`）。
     """
     box, tape, num = tape_panel_boxes(x, y, w, h, binary)
-    draw.field(surf, box)
+    ui.field(surf, box)
     if num is not None:
-        draw.rect(surf, draw.FIELD_LINE, (num.x + 1, num.y, num.w - 2, 1))   # 中间就一条线
+        ui.rect(surf, ui.FIELD_LINE, (num.x + 1, num.y, num.w - 2, 1))   # 中间就一条线
     view = _tape_view(x, y, w, h)
     if view["n"] != len(data):
         view["n"] = len(data)
@@ -217,7 +218,7 @@ def draw_tape_panel(surf, x, y, data, binary=False, w=76, h=205):
     if 0 <= hy < vis:
         cx = tape.x + hx * TAPE_GAP_X + TAPE_DOT / 2.0
         cy = tape.y + hy * TAPE_GAP_Y + TAPE_DOT / 2.0
-        draw.writehead(surf, cx, cy, max(1, tape.right - cx), TAPE_DOT)
+        ui.writehead(surf, cx, cy, max(1, tape.right - cx), TAPE_DOT)
     surf.set_clip(prev)
     tracks = _bar_tracks(box, tape, num)
     view["tape_bar"] = None
@@ -230,7 +231,7 @@ def draw_tape_panel(surf, x, y, data, binary=False, w=76, h=205):
         view["num"] = min(view["num"], view["num_max"])
         start = max(0, len(lines) - NUM_LINES - view["num"])
         for k, ln in enumerate(lines[start:start + NUM_LINES]):
-            draw.text(surf, ln, num.x + 2, num.y + 2 + k * NUM_LINE_H, 7, draw.BLACK)
+            ui.text(surf, ln, num.x + 2, num.y + 2 + k * NUM_LINE_H, 7, ui.BLACK)
         view["num_bar"] = None
         if len(lines) > NUM_LINES:
             thumb, span = _scroll_bar(surf, tracks["num"], len(lines), NUM_LINES, start)

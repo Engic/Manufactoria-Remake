@@ -14,7 +14,8 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import pygame  # noqa: E402
 
-from manufactoria import draw
+from manufactoria import ui
+
 from manufactoria.game import Game, fit_aspect_rect, WMSZ  # noqa: E402
 from manufactoria.levels import LEVELS  # noqa: E402
 from manufactoria.states import (BuildState, FailureState, HelpState,  # noqa: E402
@@ -1444,7 +1445,7 @@ def play_fail_buttons(game):
         return bug("这台机器居然没失败", type(game.state).__name__)
     # Retry 已经取消，左下角只有并排的「返回 + Re-run」两个键，右边那块是空的
     surf = pygame.Surface((W, H)).convert()
-    game.state.draw(draw.Canvas(surf, 1))     # 1 倍画布，坐标就是像素坐标
+    game.state.draw(ui.Canvas(surf, 1))     # 1 倍画布，坐标就是像素坐标
     hit = sum(1 for x in range(52, 76) for y in range(215, 236)
               if surf.get_at((x, y))[:3] != surf.get_at((60, 230))[:3])
     if hit >= 20:

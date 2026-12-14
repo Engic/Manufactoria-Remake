@@ -4,7 +4,8 @@ import random
 
 import pygame
 
-from .. import assets, draw, keys
+from .. import assets, keys, ui
+
 from ..levels import BASIC, COLOR, WRITING, get as get_level, is_custom
 
 from .base import State
@@ -74,7 +75,7 @@ def intro_deck_for(app, index):
 
 
 def _back_button(x, y):
-    return draw.Button((x, y, 20, 20), assets.ui("back.png"), "Main Menu!",
+    return ui.Button((x, y, 20, 20), assets.ui("back.png"), "Main Menu!",
                        "Return to Main Menu! (Choose another level?)")
 
 
@@ -90,10 +91,10 @@ class TabState(State):
         for i in range(6):
             if scene_seen(app, i):
                 img = assets.ui("t%d.png" % i)
-                self.tabs.append((i, draw.Button((i * 50 + 10, 2, img.get_width(),
+                self.tabs.append((i, ui.Button((i * 50 + 10, 2, img.get_width(),
                                                   img.get_height()), img)))
         self.back = _back_button(5, 215)
-        self.tooltip = draw.Tooltip()
+        self.tooltip = ui.Tooltip()
 
     def handle(self, e):
         from .end_state import EndState
@@ -136,7 +137,7 @@ class IntroState(State):
         self.slides = DECKS[deck]
         self.page = 0
         self._plates = {}
-        self.back = draw.Button((5, 215, 20, 20), assets.ui("back.png"), "Back!",
+        self.back = ui.Button((5, 215, 20, 20), assets.ui("back.png"), "Back!",
                                 "Leave the slides! (ESC!)")
 
     def plate(self):
@@ -190,4 +191,4 @@ class IntroState(State):
             surf.blit(glow, (0, 0))
         surf.blit(self.plate(), SLIDE_POS)
         self.back.draw(surf, self.app.mouse)
-        draw.centered(surf, DECK_TIP, 160, 226, 8, (0xFF, 0xFF, 0xFF))
+        ui.centered(surf, DECK_TIP, 160, 226, 8, (0xFF, 0xFF, 0xFF))
