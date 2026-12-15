@@ -1,0 +1,57 @@
+# 能力矩阵（COMPATIBILITY）
+
+行 = 一个实现；列 = 一项能力；格 = 该项能力**已验证到**的 `spec_version`。
+空格表示没实现或没验。此表是多语言并行的唯一进度真相：谁落后一眼看得出。
+
+## 能力口径
+
+| 能力 | 含义 | 验证手段 |
+|---|---|---|
+| `engine` | 无头引擎：tick 循环、元件语义、判定与 ticks | `vectors/engine@*` 全过 |
+| `judges` | 31 关判定器与期望输出 | `vectors/judges@*` 全过 |
+| `codec` | 机器码 dump/load、分享串 make/parse | `vectors/codec@*` 全过 |
+| `save` | `Manufactoria-Save.json` 读入（含坏值/老形状） | `vectors/save@*` 全过 |
+| `levels` | 读 `core/data/levels/*` 并能列出 31 关 | 关卡数与名字、依赖与被测一致 |
+| `strings` | 文案取自 `core/data/strings/en.json`，不硬编码 | 抽查 + 与数据逐条比对 |
+| `render` | 六屏齐备、信息要素齐备、骨架在容差内 | `layout.json` 四指标 + 人工过目 |
+| `interaction` | 按键与流程符合 `spec/interaction.md` | `gameplay.md` GM-19..GM-39 手测 |
+| `malevolence` | 枚举 + 实跑 + 预算，结果字段一致 | GM-16..GM-18 手测 + 抽查 tick |
+| `packaging` | 能产出可分发产物（exe/二进制/包） | 干净目录冒烟通过 |
+
+## 当前矩阵
+
+| 实现 | engine | judges | codec | save | levels | strings | render | interaction | malevolence | packaging |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `impl/python`（参考实现，本仓库 `manufactoria/`） | 0.1.0 | 0.1.0 | 0.1.0 | 0.1.0 | 0.1.0 | 0.1.0 | 0.1.0 | 0.1.0 | 0.1.0 | 0.1.0 |
+
+### 关于「参考实现全绿」的诚实说明
+
+`core/conformance/vectors/*` 是**参考实现自己算出来的**。因此上表 Python 列全绿，
+本质上只证明「向量与当前实现一致」，**不构成独立验证**。真正的验证来自两处：
+
+1. **人工 review 向量**：每条 `expect` 是否说得通（尤其 `judges` 的边界串、
+   `engine` 的 ticks 数）。
+2. **第二个实现**：只有当 Rust/C++/Haskell 之一也全绿，这张表才有交叉验证的意义。
+   届时两列都绿，才说明契约写得够清楚、没有藏着 Python 特有的假设。
+
+## 怎么加一行
+
+1. 在 `impl/<lang>/` 下建实现，读 `core/data/*` 与 `core/spec/*`。
+2. 实现 runner：`./<binary> --conformance-runner < vectors/<组>@0.1.0.jsonl`，
+   输出格式见 `core/conformance/protocol.md`。
+3. 全组 `fail = 0` 才在本表填 `0.1.0`；有 `skip` 就在下面「已知差异」里写清楚。
+4. `render` / `interaction` / `malevolence` / `packaging` 按 `gameplay.md` 手测后填。
+
+## 已知差异（留痕）
+
+| 实现 | 项 | 说明 |
+|---|---|---|
+| — | — | 暂无第二个实现，尚无差异记录 |
+
+## 版本对齐
+
+- 本表只认 `core/spec/*` 的 `spec_version`，不认各实现的内部版本号。
+- 升 `spec_version` 的条件：**语义有变**（条款改了、向量 `--update` 了）。
+  纯重构、纯性能优化、纯修 bug 但不改语义 → 不升。
+- 升版流程：改 `spec/*.md` → `gen_vectors.py --update` → 看 diff → 本表所有行
+  逐个重跑、逐格更新。没重跑的格子**清零**，不许留着旧绿。

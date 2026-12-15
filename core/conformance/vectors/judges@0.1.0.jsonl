@@ -1,0 +1,1923 @@
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0001", "level": 0, "s": "brb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0002", "level": 0, "s": "b"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0003", "level": 0, "s": "r"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0004", "level": 0, "s": "bb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0005", "level": 0, "s": "br"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0006", "level": 0, "s": "rb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0007", "level": 0, "s": "rr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0008", "level": 0, "s": "bbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0009", "level": 0, "s": "bbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0010", "level": 0, "s": "brr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0011", "level": 0, "s": "rbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0012", "level": 0, "s": "rbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0013", "level": 0, "s": "rrb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0014", "level": 0, "s": "rrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0015", "level": 0, "s": "bbbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0016", "level": 0, "s": "bbbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0017", "level": 0, "s": "bbrb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0018", "level": 0, "s": "bbrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0019", "level": 0, "s": "brbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0020", "level": 0, "s": "brbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0021", "level": 0, "s": "brrb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0022", "level": 0, "s": "brrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0023", "level": 0, "s": "rbbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0024", "level": 0, "s": "rbbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0025", "level": 0, "s": "rbrb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0026", "level": 0, "s": "rbrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0027", "level": 0, "s": "rrbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0028", "level": 0, "s": "rrbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0029", "level": 0, "s": "rrrb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0030", "level": 0, "s": "rrrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0031", "level": 0, "s": "brrrbbbrb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0032", "level": 0, "s": "rbbbrrbrrrbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0033", "level": 0, "s": "rrrbrrb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0034", "level": 0, "s": "bbbbrbrrrb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0035", "level": 0, "s": "bbrrbrbrrrb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0036", "level": 0, "s": "bbrrrbrrrb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0037", "level": 0, "s": "brbrbrrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0038", "level": 0, "s": "bbrbrbbbbrbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0039", "level": 0, "s": "rbbrbrbrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0040", "level": 0, "s": "rrrrbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0041", "level": 0, "s": "bbbbbbrrrbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0042", "level": 0, "s": "brbbbrbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0043", "level": 0, "s": "rrrrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0044", "level": 0, "s": "brbbbrbbbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0045", "level": 0, "s": "bbbrrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0046", "level": 0, "s": "rrrbbbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0047", "level": 0, "s": "brbrrbbrrrrb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0048", "level": 0, "s": "brbbrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0049", "level": 0, "s": "bbbrrrrbbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0050", "level": 0, "s": "rbbrb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0051", "level": 0, "s": "brbbbbbrrbbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0052", "level": 0, "s": "bbrbbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0053", "level": 0, "s": "bbbbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0054", "level": 0, "s": "bbbbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0055", "level": 0, "s": "bbbbbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0056", "level": 0, "s": "rrrrrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0057", "level": 0, "s": "bbbbrrrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0058", "level": 0, "s": "brbrbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0059", "level": 0, "s": "brbrbrbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0060", "level": 1, "s": "br"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0061", "level": 1, "s": "rb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0062", "level": 1, "s": "b"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0063", "level": 1, "s": "r"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0064", "level": 1, "s": "bb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0065", "level": 1, "s": "rr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0066", "level": 1, "s": "bbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0067", "level": 1, "s": "bbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0068", "level": 1, "s": "brb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0069", "level": 1, "s": "brr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0070", "level": 1, "s": "rbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0071", "level": 1, "s": "rbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0072", "level": 1, "s": "rrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0073", "level": 1, "s": "rrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0074", "level": 1, "s": "bbbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0075", "level": 1, "s": "bbbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0076", "level": 1, "s": "bbrb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0077", "level": 1, "s": "bbrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0078", "level": 1, "s": "brbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0079", "level": 1, "s": "brbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0080", "level": 1, "s": "brrb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0081", "level": 1, "s": "brrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0082", "level": 1, "s": "rbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0083", "level": 1, "s": "rbbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0084", "level": 1, "s": "rbrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0085", "level": 1, "s": "rbrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0086", "level": 1, "s": "rrbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0087", "level": 1, "s": "rrbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0088", "level": 1, "s": "rrrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0089", "level": 1, "s": "rrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0090", "level": 1, "s": "rbrrb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0091", "level": 1, "s": "bbrrrrbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0092", "level": 1, "s": "brbbrrbrbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0093", "level": 1, "s": "rbbrb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0094", "level": 1, "s": "bbbrbrrbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0095", "level": 1, "s": "bbrrbrrrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0096", "level": 1, "s": "bbbrbbbrrbrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0097", "level": 1, "s": "rrbbbbbrbrrb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0098", "level": 1, "s": "bbrrrbbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0099", "level": 1, "s": "bbrbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0100", "level": 1, "s": "rrbbrbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0101", "level": 1, "s": "rbbrbrbbrrbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0102", "level": 1, "s": "bbrrrbrrrbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0103", "level": 1, "s": "rrbrbrbbrrbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0104", "level": 1, "s": "rrrrbbbrbbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0105", "level": 1, "s": "rrrrrb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0106", "level": 1, "s": "bbrrbrbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0107", "level": 1, "s": "brbbbbrrrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0108", "level": 1, "s": "rrrrbrrbbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0109", "level": 1, "s": "brrrbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0110", "level": 1, "s": "bbbbrbrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0111", "level": 1, "s": "rrbrbbbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0112", "level": 1, "s": "bbbbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0113", "level": 1, "s": "bbbbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0114", "level": 1, "s": "rrrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0115", "level": 1, "s": "rrrrrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0116", "level": 1, "s": "bbbrrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0117", "level": 1, "s": "bbbbrrrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0118", "level": 1, "s": "brbrbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0119", "level": 1, "s": "brbrbrbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0120", "level": 2, "s": "rrrrrrrbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0121", "level": 2, "s": "rrrrrrrrbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0122", "level": 2, "s": "b"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0123", "level": 2, "s": "r"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0124", "level": 2, "s": "bb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0125", "level": 2, "s": "br"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0126", "level": 2, "s": "rb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0127", "level": 2, "s": "rr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0128", "level": 2, "s": "bbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0129", "level": 2, "s": "bbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0130", "level": 2, "s": "brb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0131", "level": 2, "s": "brr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0132", "level": 2, "s": "rbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0133", "level": 2, "s": "rbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0134", "level": 2, "s": "rrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0135", "level": 2, "s": "rrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0136", "level": 2, "s": "bbbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0137", "level": 2, "s": "bbbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0138", "level": 2, "s": "bbrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0139", "level": 2, "s": "bbrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0140", "level": 2, "s": "brbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0141", "level": 2, "s": "brbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0142", "level": 2, "s": "brrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0143", "level": 2, "s": "brrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0144", "level": 2, "s": "rbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0145", "level": 2, "s": "rbbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0146", "level": 2, "s": "rbrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0147", "level": 2, "s": "rbrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0148", "level": 2, "s": "rrbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0149", "level": 2, "s": "rrbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0150", "level": 2, "s": "rrrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0151", "level": 2, "s": "rrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0152", "level": 2, "s": "rrbrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0153", "level": 2, "s": "brbbrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0154", "level": 2, "s": "rbbrrbrbbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0155", "level": 2, "s": "bbbbrbbrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0156", "level": 2, "s": "brrrrbrbrrrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0157", "level": 2, "s": "rrbbbrrbbrb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0158", "level": 2, "s": "bbbbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0159", "level": 2, "s": "rrrrbbrrrbrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0160", "level": 2, "s": "rrrrbrbrbbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0161", "level": 2, "s": "brbbbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0162", "level": 2, "s": "brrrbbrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0163", "level": 2, "s": "rrrbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0164", "level": 2, "s": "rrbrrbbbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0165", "level": 2, "s": "bbbrrbbbbrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0166", "level": 2, "s": "brbrrrbrbrrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0167", "level": 2, "s": "bbrbbbrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0168", "level": 2, "s": "brrbrrbbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0169", "level": 2, "s": "rbrbrrbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0170", "level": 2, "s": "rrbbbbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0171", "level": 2, "s": "brrbrbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0172", "level": 2, "s": "rrbbrbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0173", "level": 2, "s": "bbbbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0174", "level": 2, "s": "rrrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0175", "level": 2, "s": "rrrrrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0176", "level": 2, "s": "bbbrrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0177", "level": 2, "s": "bbbbrrrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0178", "level": 2, "s": "brbrbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0179", "level": 2, "s": "brbrbrbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0180", "level": 3, "s": "bbbbbbbbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0181", "level": 3, "s": "bbbbbbbbrb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0182", "level": 3, "s": "b"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0183", "level": 3, "s": "r"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0184", "level": 3, "s": "bb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0185", "level": 3, "s": "br"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0186", "level": 3, "s": "rb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0187", "level": 3, "s": "rr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0188", "level": 3, "s": "bbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0189", "level": 3, "s": "bbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0190", "level": 3, "s": "brb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0191", "level": 3, "s": "brr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0192", "level": 3, "s": "rbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0193", "level": 3, "s": "rbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0194", "level": 3, "s": "rrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0195", "level": 3, "s": "rrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0196", "level": 3, "s": "bbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0197", "level": 3, "s": "bbbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0198", "level": 3, "s": "bbrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0199", "level": 3, "s": "bbrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0200", "level": 3, "s": "brbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0201", "level": 3, "s": "brbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0202", "level": 3, "s": "brrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0203", "level": 3, "s": "brrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0204", "level": 3, "s": "rbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0205", "level": 3, "s": "rbbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0206", "level": 3, "s": "rbrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0207", "level": 3, "s": "rbrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0208", "level": 3, "s": "rrbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0209", "level": 3, "s": "rrbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0210", "level": 3, "s": "rrrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0211", "level": 3, "s": "rrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0212", "level": 3, "s": "brrbrrrbrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0213", "level": 3, "s": "rbbbrrbrrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0214", "level": 3, "s": "bbbbrrrrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0215", "level": 3, "s": "brbbbbrbrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0216", "level": 3, "s": "rrbrbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0217", "level": 3, "s": "brrrrrbrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0218", "level": 3, "s": "rrbbbbrbbbbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0219", "level": 3, "s": "brbrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0220", "level": 3, "s": "rrbbbrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0221", "level": 3, "s": "bbbrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0222", "level": 3, "s": "rbrrbrbbbbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0223", "level": 3, "s": "rrrbbrbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0224", "level": 3, "s": "brrbbbrrrrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0225", "level": 3, "s": "rbbbrrbrrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0226", "level": 3, "s": "rbrbrrbrbrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0227", "level": 3, "s": "rrrbrrrrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0228", "level": 3, "s": "rrrbbrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0229", "level": 3, "s": "brbbrbbrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0230", "level": 3, "s": "bbrrrbrrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0231", "level": 3, "s": "rbrrrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0232", "level": 3, "s": "bbrrbrrrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0233", "level": 3, "s": "brrbrrrbrrrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0234", "level": 3, "s": "rrbrbrbbbbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0235", "level": 3, "s": "bbbbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0236", "level": 3, "s": "bbbbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0237", "level": 3, "s": "rrrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0238", "level": 3, "s": "rrrrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0239", "level": 3, "s": "bbbrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0240", "level": 3, "s": "bbbbrrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0241", "level": 3, "s": "brbrbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0242", "level": 3, "s": "brbrbrbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0243", "level": 4, "s": "brbrbrbrbrbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0244", "level": 4, "s": "brbrbrbrbbrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0245", "level": 4, "s": "b"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0246", "level": 4, "s": "r"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0247", "level": 4, "s": "bb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0248", "level": 4, "s": "br"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0249", "level": 4, "s": "rb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0250", "level": 4, "s": "rr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0251", "level": 4, "s": "bbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0252", "level": 4, "s": "bbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0253", "level": 4, "s": "brb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0254", "level": 4, "s": "brr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0255", "level": 4, "s": "rbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0256", "level": 4, "s": "rbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0257", "level": 4, "s": "rrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0258", "level": 4, "s": "rrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0259", "level": 4, "s": "bbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0260", "level": 4, "s": "bbbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0261", "level": 4, "s": "bbrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0262", "level": 4, "s": "bbrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0263", "level": 4, "s": "brbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0264", "level": 4, "s": "brbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0265", "level": 4, "s": "brrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0266", "level": 4, "s": "brrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0267", "level": 4, "s": "rbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0268", "level": 4, "s": "rbbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0269", "level": 4, "s": "rbrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0270", "level": 4, "s": "rbrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0271", "level": 4, "s": "rrbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0272", "level": 4, "s": "rrbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0273", "level": 4, "s": "rrrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0274", "level": 4, "s": "rrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0275", "level": 4, "s": "rbbbrrbrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0276", "level": 4, "s": "brbrrbrrrbbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0277", "level": 4, "s": "rbbbrbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0278", "level": 4, "s": "rrbrbrrrrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0279", "level": 4, "s": "bbbbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0280", "level": 4, "s": "bbrrrbrbrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0281", "level": 4, "s": "bbrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0282", "level": 4, "s": "rbbrrrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0283", "level": 4, "s": "bbrbrrbrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0284", "level": 4, "s": "rbrbbrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0285", "level": 4, "s": "rrbbrrrbbbbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0286", "level": 4, "s": "rbbbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0287", "level": 4, "s": "rbrbbbbbrrbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0288", "level": 4, "s": "rrrbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0289", "level": 4, "s": "brbrrbrbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0290", "level": 4, "s": "brrrrbbbbbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0291", "level": 4, "s": "brrrbrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0292", "level": 4, "s": "rbbrbbrbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0293", "level": 4, "s": "brrrrbrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0294", "level": 4, "s": "brrbrbrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0295", "level": 4, "s": "rrrrbrrbbbrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0296", "level": 4, "s": "bbrbrrbrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0297", "level": 4, "s": "bbbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0298", "level": 4, "s": "rrrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0299", "level": 4, "s": "rrrrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0300", "level": 4, "s": "bbbrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0301", "level": 4, "s": "bbbbrrrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0302", "level": 4, "s": "brbrbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0303", "level": 4, "s": "brbrbrbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0304", "level": 5, "s": "brbrrbrrb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0305", "level": 5, "s": "brbrbrrbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0306", "level": 5, "s": "b"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0307", "level": 5, "s": "r"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0308", "level": 5, "s": "bb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0309", "level": 5, "s": "br"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0310", "level": 5, "s": "rb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0311", "level": 5, "s": "rr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0312", "level": 5, "s": "bbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0313", "level": 5, "s": "bbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0314", "level": 5, "s": "brb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0315", "level": 5, "s": "brr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0316", "level": 5, "s": "rbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0317", "level": 5, "s": "rbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0318", "level": 5, "s": "rrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0319", "level": 5, "s": "rrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0320", "level": 5, "s": "bbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0321", "level": 5, "s": "bbbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0322", "level": 5, "s": "bbrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0323", "level": 5, "s": "bbrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0324", "level": 5, "s": "brbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0325", "level": 5, "s": "brbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0326", "level": 5, "s": "brrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0327", "level": 5, "s": "brrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0328", "level": 5, "s": "rbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0329", "level": 5, "s": "rbbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0330", "level": 5, "s": "rbrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0331", "level": 5, "s": "rbrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0332", "level": 5, "s": "rrbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0333", "level": 5, "s": "rrbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0334", "level": 5, "s": "rrrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0335", "level": 5, "s": "rrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0336", "level": 5, "s": "brrrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0337", "level": 5, "s": "bbbrbbrrb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0338", "level": 5, "s": "rbbbbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0339", "level": 5, "s": "bbrrbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0340", "level": 5, "s": "brbrbrbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0341", "level": 5, "s": "brbbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0342", "level": 5, "s": "rrbbrbrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0343", "level": 5, "s": "brbbrbbbbbbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0344", "level": 5, "s": "rbrrbrrrrbrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0345", "level": 5, "s": "rbbrb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0346", "level": 5, "s": "rbbbrbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0347", "level": 5, "s": "rrrbrrb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0348", "level": 5, "s": "brrrrrbrbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0349", "level": 5, "s": "rbrbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0350", "level": 5, "s": "bbrbbbbrrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0351", "level": 5, "s": "rbbbbbrrrbrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0352", "level": 5, "s": "rrrrb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0353", "level": 5, "s": "rbbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0354", "level": 5, "s": "bbrbbrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0355", "level": 5, "s": "bbrbrrrbrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0356", "level": 5, "s": "rbbbrbbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0357", "level": 5, "s": "bbbbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0358", "level": 5, "s": "bbbbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0359", "level": 5, "s": "rrrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0360", "level": 5, "s": "rrrrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0361", "level": 5, "s": "bbbrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0362", "level": 5, "s": "bbbbrrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0363", "level": 5, "s": "brbrbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0364", "level": 6, "s": "brbrrrbrrrbrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0365", "level": 6, "s": "brbrrrbrrrbbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0366", "level": 6, "s": "b"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0367", "level": 6, "s": "r"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0368", "level": 6, "s": "bb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0369", "level": 6, "s": "br"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0370", "level": 6, "s": "rb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0371", "level": 6, "s": "rr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0372", "level": 6, "s": "bbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0373", "level": 6, "s": "bbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0374", "level": 6, "s": "brb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0375", "level": 6, "s": "brr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0376", "level": 6, "s": "rbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0377", "level": 6, "s": "rbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0378", "level": 6, "s": "rrb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0379", "level": 6, "s": "rrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0380", "level": 6, "s": "bbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0381", "level": 6, "s": "bbbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0382", "level": 6, "s": "bbrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0383", "level": 6, "s": "bbrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0384", "level": 6, "s": "brbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0385", "level": 6, "s": "brbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0386", "level": 6, "s": "brrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0387", "level": 6, "s": "brrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0388", "level": 6, "s": "rbbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0389", "level": 6, "s": "rbbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0390", "level": 6, "s": "rbrb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0391", "level": 6, "s": "rbrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0392", "level": 6, "s": "rrbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0393", "level": 6, "s": "rrbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0394", "level": 6, "s": "rrrb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0395", "level": 6, "s": "rrrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0396", "level": 6, "s": "bbbrbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0397", "level": 6, "s": "rbrrbbbrbrbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0398", "level": 6, "s": "bbrbbbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0399", "level": 6, "s": "rbbbrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0400", "level": 6, "s": "rrrbrrrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0401", "level": 6, "s": "brrbbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0402", "level": 6, "s": "rbbrbrbbbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0403", "level": 6, "s": "bbrbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0404", "level": 6, "s": "rbbbbbrbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0405", "level": 6, "s": "bbrrbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0406", "level": 6, "s": "bbbbrbbrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0407", "level": 6, "s": "rbbbrrrrrbrb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0408", "level": 6, "s": "bbbbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0409", "level": 6, "s": "rrrrrbrrbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0410", "level": 6, "s": "bbbbbrbrrrbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0411", "level": 6, "s": "brrrbbrbbrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0412", "level": 6, "s": "brrrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0413", "level": 6, "s": "brrrrrrbbrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0414", "level": 6, "s": "rrbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0415", "level": 6, "s": "brrbrrrrrrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0416", "level": 6, "s": "bbbrrbrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0417", "level": 6, "s": "brbbbrbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0418", "level": 6, "s": "bbbbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0419", "level": 6, "s": "rrrrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0420", "level": 6, "s": "rrrrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0421", "level": 6, "s": "bbbrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0422", "level": 6, "s": "bbbbrrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0423", "level": 6, "s": "brbrbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0424", "level": 6, "s": "brbrbrbr"}
+{"expect": {"accept": false, "out": "rbrbbbrbb"}, "group": "judges", "id": "JUDGE-0425", "level": 7, "s": "brbrbbbrb"}
+{"expect": {"accept": false, "out": "b"}, "group": "judges", "id": "JUDGE-0426", "level": 7, "s": "b"}
+{"expect": {"accept": false, "out": "r"}, "group": "judges", "id": "JUDGE-0427", "level": 7, "s": "r"}
+{"expect": {"accept": false, "out": "bb"}, "group": "judges", "id": "JUDGE-0428", "level": 7, "s": "bb"}
+{"expect": {"accept": false, "out": "rb"}, "group": "judges", "id": "JUDGE-0429", "level": 7, "s": "br"}
+{"expect": {"accept": false, "out": "br"}, "group": "judges", "id": "JUDGE-0430", "level": 7, "s": "rb"}
+{"expect": {"accept": false, "out": "rr"}, "group": "judges", "id": "JUDGE-0431", "level": 7, "s": "rr"}
+{"expect": {"accept": false, "out": "bbb"}, "group": "judges", "id": "JUDGE-0432", "level": 7, "s": "bbb"}
+{"expect": {"accept": false, "out": "brb"}, "group": "judges", "id": "JUDGE-0433", "level": 7, "s": "bbr"}
+{"expect": {"accept": false, "out": "rbb"}, "group": "judges", "id": "JUDGE-0434", "level": 7, "s": "brb"}
+{"expect": {"accept": false, "out": "rrb"}, "group": "judges", "id": "JUDGE-0435", "level": 7, "s": "brr"}
+{"expect": {"accept": false, "out": "bbr"}, "group": "judges", "id": "JUDGE-0436", "level": 7, "s": "rbb"}
+{"expect": {"accept": false, "out": "brr"}, "group": "judges", "id": "JUDGE-0437", "level": 7, "s": "rbr"}
+{"expect": {"accept": false, "out": "rbr"}, "group": "judges", "id": "JUDGE-0438", "level": 7, "s": "rrb"}
+{"expect": {"accept": false, "out": "rrr"}, "group": "judges", "id": "JUDGE-0439", "level": 7, "s": "rrr"}
+{"expect": {"accept": false, "out": "bbbb"}, "group": "judges", "id": "JUDGE-0440", "level": 7, "s": "bbbb"}
+{"expect": {"accept": false, "out": "bbrb"}, "group": "judges", "id": "JUDGE-0441", "level": 7, "s": "bbbr"}
+{"expect": {"accept": false, "out": "brbb"}, "group": "judges", "id": "JUDGE-0442", "level": 7, "s": "bbrb"}
+{"expect": {"accept": false, "out": "brrb"}, "group": "judges", "id": "JUDGE-0443", "level": 7, "s": "bbrr"}
+{"expect": {"accept": false, "out": "rbbb"}, "group": "judges", "id": "JUDGE-0444", "level": 7, "s": "brbb"}
+{"expect": {"accept": false, "out": "rbrb"}, "group": "judges", "id": "JUDGE-0445", "level": 7, "s": "brbr"}
+{"expect": {"accept": false, "out": "rrbb"}, "group": "judges", "id": "JUDGE-0446", "level": 7, "s": "brrb"}
+{"expect": {"accept": false, "out": "rrrb"}, "group": "judges", "id": "JUDGE-0447", "level": 7, "s": "brrr"}
+{"expect": {"accept": false, "out": "bbbr"}, "group": "judges", "id": "JUDGE-0448", "level": 7, "s": "rbbb"}
+{"expect": {"accept": false, "out": "bbrr"}, "group": "judges", "id": "JUDGE-0449", "level": 7, "s": "rbbr"}
+{"expect": {"accept": false, "out": "brbr"}, "group": "judges", "id": "JUDGE-0450", "level": 7, "s": "rbrb"}
+{"expect": {"accept": false, "out": "brrr"}, "group": "judges", "id": "JUDGE-0451", "level": 7, "s": "rbrr"}
+{"expect": {"accept": false, "out": "rbbr"}, "group": "judges", "id": "JUDGE-0452", "level": 7, "s": "rrbb"}
+{"expect": {"accept": false, "out": "rbrr"}, "group": "judges", "id": "JUDGE-0453", "level": 7, "s": "rrbr"}
+{"expect": {"accept": false, "out": "rrbr"}, "group": "judges", "id": "JUDGE-0454", "level": 7, "s": "rrrb"}
+{"expect": {"accept": false, "out": "rrrr"}, "group": "judges", "id": "JUDGE-0455", "level": 7, "s": "rrrr"}
+{"expect": {"accept": false, "out": "bbrbrbbrbrb"}, "group": "judges", "id": "JUDGE-0456", "level": 7, "s": "bbbrbrbbrbr"}
+{"expect": {"accept": false, "out": "brbbbbb"}, "group": "judges", "id": "JUDGE-0457", "level": 7, "s": "bbrbbbb"}
+{"expect": {"accept": false, "out": "rrbbbr"}, "group": "judges", "id": "JUDGE-0458", "level": 7, "s": "rrrbbb"}
+{"expect": {"accept": false, "out": "rbrbr"}, "group": "judges", "id": "JUDGE-0459", "level": 7, "s": "rrbrb"}
+{"expect": {"accept": false, "out": "bbbbbrbrrb"}, "group": "judges", "id": "JUDGE-0460", "level": 7, "s": "bbbbbbrbrr"}
+{"expect": {"accept": false, "out": "bbrbb"}, "group": "judges", "id": "JUDGE-0461", "level": 7, "s": "bbbrb"}
+{"expect": {"accept": false, "out": "rbbrrrbbbrr"}, "group": "judges", "id": "JUDGE-0462", "level": 7, "s": "rrbbrrrbbbr"}
+{"expect": {"accept": false, "out": "rbbrb"}, "group": "judges", "id": "JUDGE-0463", "level": 7, "s": "brbbr"}
+{"expect": {"accept": false, "out": "bbbbbr"}, "group": "judges", "id": "JUDGE-0464", "level": 7, "s": "rbbbbb"}
+{"expect": {"accept": false, "out": "bbrrrrrbrr"}, "group": "judges", "id": "JUDGE-0465", "level": 7, "s": "rbbrrrrrbr"}
+{"expect": {"accept": false, "out": "brrrrbrbrbbr"}, "group": "judges", "id": "JUDGE-0466", "level": 7, "s": "rbrrrrbrbrbb"}
+{"expect": {"accept": false, "out": "rbbbbrbbb"}, "group": "judges", "id": "JUDGE-0467", "level": 7, "s": "brbbbbrbb"}
+{"expect": {"accept": false, "out": "bbrrbrr"}, "group": "judges", "id": "JUDGE-0468", "level": 7, "s": "rbbrrbr"}
+{"expect": {"accept": false, "out": "brbbrrbb"}, "group": "judges", "id": "JUDGE-0469", "level": 7, "s": "bbrbbrrb"}
+{"expect": {"accept": false, "out": "bbbrrrb"}, "group": "judges", "id": "JUDGE-0470", "level": 7, "s": "bbbbrrr"}
+{"expect": {"accept": false, "out": "brrrb"}, "group": "judges", "id": "JUDGE-0471", "level": 7, "s": "bbrrr"}
+{"expect": {"accept": false, "out": "brrbbrrrrr"}, "group": "judges", "id": "JUDGE-0472", "level": 7, "s": "rbrrbbrrrr"}
+{"expect": {"accept": false, "out": "brrrrrbrr"}, "group": "judges", "id": "JUDGE-0473", "level": 7, "s": "rbrrrrrbr"}
+{"expect": {"accept": false, "out": "brrrrrbbr"}, "group": "judges", "id": "JUDGE-0474", "level": 7, "s": "rbrrrrrbb"}
+{"expect": {"accept": false, "out": "rrrrrrrbrr"}, "group": "judges", "id": "JUDGE-0475", "level": 7, "s": "rrrrrrrrbr"}
+{"expect": {"accept": false, "out": "rrrrrrbbrrrb"}, "group": "judges", "id": "JUDGE-0476", "level": 7, "s": "brrrrrrbbrrr"}
+{"expect": {"accept": false, "out": "bbbbb"}, "group": "judges", "id": "JUDGE-0477", "level": 7, "s": "bbbbb"}
+{"expect": {"accept": false, "out": "bbbbbb"}, "group": "judges", "id": "JUDGE-0478", "level": 7, "s": "bbbbbb"}
+{"expect": {"accept": false, "out": "rrrrr"}, "group": "judges", "id": "JUDGE-0479", "level": 7, "s": "rrrrr"}
+{"expect": {"accept": false, "out": "rrrrrr"}, "group": "judges", "id": "JUDGE-0480", "level": 7, "s": "rrrrrr"}
+{"expect": {"accept": false, "out": "bbrrrb"}, "group": "judges", "id": "JUDGE-0481", "level": 7, "s": "bbbrrr"}
+{"expect": {"accept": false, "out": "bbbrrrrb"}, "group": "judges", "id": "JUDGE-0482", "level": 7, "s": "bbbbrrrr"}
+{"expect": {"accept": false, "out": "rbrbrb"}, "group": "judges", "id": "JUDGE-0483", "level": 7, "s": "brbrbr"}
+{"expect": {"accept": false, "out": "rbrbrbrb"}, "group": "judges", "id": "JUDGE-0484", "level": 7, "s": "brbrbrbr"}
+{"expect": {"accept": false, "out": "ygygyyyg"}, "group": "judges", "id": "JUDGE-0485", "level": 8, "s": "rbrbrrrb"}
+{"expect": {"accept": false, "out": "g"}, "group": "judges", "id": "JUDGE-0486", "level": 8, "s": "b"}
+{"expect": {"accept": false, "out": "y"}, "group": "judges", "id": "JUDGE-0487", "level": 8, "s": "r"}
+{"expect": {"accept": false, "out": "gg"}, "group": "judges", "id": "JUDGE-0488", "level": 8, "s": "bb"}
+{"expect": {"accept": false, "out": "gy"}, "group": "judges", "id": "JUDGE-0489", "level": 8, "s": "br"}
+{"expect": {"accept": false, "out": "yg"}, "group": "judges", "id": "JUDGE-0490", "level": 8, "s": "rb"}
+{"expect": {"accept": false, "out": "yy"}, "group": "judges", "id": "JUDGE-0491", "level": 8, "s": "rr"}
+{"expect": {"accept": false, "out": "ggg"}, "group": "judges", "id": "JUDGE-0492", "level": 8, "s": "bbb"}
+{"expect": {"accept": false, "out": "ggy"}, "group": "judges", "id": "JUDGE-0493", "level": 8, "s": "bbr"}
+{"expect": {"accept": false, "out": "gyg"}, "group": "judges", "id": "JUDGE-0494", "level": 8, "s": "brb"}
+{"expect": {"accept": false, "out": "gyy"}, "group": "judges", "id": "JUDGE-0495", "level": 8, "s": "brr"}
+{"expect": {"accept": false, "out": "ygg"}, "group": "judges", "id": "JUDGE-0496", "level": 8, "s": "rbb"}
+{"expect": {"accept": false, "out": "ygy"}, "group": "judges", "id": "JUDGE-0497", "level": 8, "s": "rbr"}
+{"expect": {"accept": false, "out": "yyg"}, "group": "judges", "id": "JUDGE-0498", "level": 8, "s": "rrb"}
+{"expect": {"accept": false, "out": "yyy"}, "group": "judges", "id": "JUDGE-0499", "level": 8, "s": "rrr"}
+{"expect": {"accept": false, "out": "gggg"}, "group": "judges", "id": "JUDGE-0500", "level": 8, "s": "bbbb"}
+{"expect": {"accept": false, "out": "gggy"}, "group": "judges", "id": "JUDGE-0501", "level": 8, "s": "bbbr"}
+{"expect": {"accept": false, "out": "ggyg"}, "group": "judges", "id": "JUDGE-0502", "level": 8, "s": "bbrb"}
+{"expect": {"accept": false, "out": "ggyy"}, "group": "judges", "id": "JUDGE-0503", "level": 8, "s": "bbrr"}
+{"expect": {"accept": false, "out": "gygg"}, "group": "judges", "id": "JUDGE-0504", "level": 8, "s": "brbb"}
+{"expect": {"accept": false, "out": "gygy"}, "group": "judges", "id": "JUDGE-0505", "level": 8, "s": "brbr"}
+{"expect": {"accept": false, "out": "gyyg"}, "group": "judges", "id": "JUDGE-0506", "level": 8, "s": "brrb"}
+{"expect": {"accept": false, "out": "gyyy"}, "group": "judges", "id": "JUDGE-0507", "level": 8, "s": "brrr"}
+{"expect": {"accept": false, "out": "yggg"}, "group": "judges", "id": "JUDGE-0508", "level": 8, "s": "rbbb"}
+{"expect": {"accept": false, "out": "yggy"}, "group": "judges", "id": "JUDGE-0509", "level": 8, "s": "rbbr"}
+{"expect": {"accept": false, "out": "ygyg"}, "group": "judges", "id": "JUDGE-0510", "level": 8, "s": "rbrb"}
+{"expect": {"accept": false, "out": "ygyy"}, "group": "judges", "id": "JUDGE-0511", "level": 8, "s": "rbrr"}
+{"expect": {"accept": false, "out": "yygg"}, "group": "judges", "id": "JUDGE-0512", "level": 8, "s": "rrbb"}
+{"expect": {"accept": false, "out": "yygy"}, "group": "judges", "id": "JUDGE-0513", "level": 8, "s": "rrbr"}
+{"expect": {"accept": false, "out": "yyyg"}, "group": "judges", "id": "JUDGE-0514", "level": 8, "s": "rrrb"}
+{"expect": {"accept": false, "out": "yyyy"}, "group": "judges", "id": "JUDGE-0515", "level": 8, "s": "rrrr"}
+{"expect": {"accept": false, "out": "gggggygygygg"}, "group": "judges", "id": "JUDGE-0516", "level": 8, "s": "bbbbbrbrbrbb"}
+{"expect": {"accept": false, "out": "gyyggyyyggy"}, "group": "judges", "id": "JUDGE-0517", "level": 8, "s": "brrbbrrrbbr"}
+{"expect": {"accept": false, "out": "yggyg"}, "group": "judges", "id": "JUDGE-0518", "level": 8, "s": "rbbrb"}
+{"expect": {"accept": false, "out": "yyygggygg"}, "group": "judges", "id": "JUDGE-0519", "level": 8, "s": "rrrbbbrbb"}
+{"expect": {"accept": false, "out": "yyygyy"}, "group": "judges", "id": "JUDGE-0520", "level": 8, "s": "rrrbrr"}
+{"expect": {"accept": false, "out": "gyyygyygyy"}, "group": "judges", "id": "JUDGE-0521", "level": 8, "s": "brrrbrrbrr"}
+{"expect": {"accept": false, "out": "gyggggy"}, "group": "judges", "id": "JUDGE-0522", "level": 8, "s": "brbbbbr"}
+{"expect": {"accept": false, "out": "ggyyyg"}, "group": "judges", "id": "JUDGE-0523", "level": 8, "s": "bbrrrb"}
+{"expect": {"accept": false, "out": "yyggygygggy"}, "group": "judges", "id": "JUDGE-0524", "level": 8, "s": "rrbbrbrbbbr"}
+{"expect": {"accept": false, "out": "gyygggggyygg"}, "group": "judges", "id": "JUDGE-0525", "level": 8, "s": "brrbbbbbrrbb"}
+{"expect": {"accept": false, "out": "gygyggyg"}, "group": "judges", "id": "JUDGE-0526", "level": 8, "s": "brbrbbrb"}
+{"expect": {"accept": false, "out": "gyygyggggg"}, "group": "judges", "id": "JUDGE-0527", "level": 8, "s": "brrbrbbbbb"}
+{"expect": {"accept": false, "out": "yyyyggy"}, "group": "judges", "id": "JUDGE-0528", "level": 8, "s": "rrrrbbr"}
+{"expect": {"accept": false, "out": "gyggyyygyggy"}, "group": "judges", "id": "JUDGE-0529", "level": 8, "s": "brbbrrrbrbbr"}
+{"expect": {"accept": false, "out": "ggyggyy"}, "group": "judges", "id": "JUDGE-0530", "level": 8, "s": "bbrbbrr"}
+{"expect": {"accept": false, "out": "ggygyyg"}, "group": "judges", "id": "JUDGE-0531", "level": 8, "s": "bbrbrrb"}
+{"expect": {"accept": false, "out": "yggyy"}, "group": "judges", "id": "JUDGE-0532", "level": 8, "s": "rbbrr"}
+{"expect": {"accept": false, "out": "ygyyygg"}, "group": "judges", "id": "JUDGE-0533", "level": 8, "s": "rbrrrbb"}
+{"expect": {"accept": false, "out": "ygyggg"}, "group": "judges", "id": "JUDGE-0534", "level": 8, "s": "rbrbbb"}
+{"expect": {"accept": false, "out": "gyggy"}, "group": "judges", "id": "JUDGE-0535", "level": 8, "s": "brbbr"}
+{"expect": {"accept": false, "out": "yggygygy"}, "group": "judges", "id": "JUDGE-0536", "level": 8, "s": "rbbrbrbr"}
+{"expect": {"accept": false, "out": "ggggg"}, "group": "judges", "id": "JUDGE-0537", "level": 8, "s": "bbbbb"}
+{"expect": {"accept": false, "out": "gggggg"}, "group": "judges", "id": "JUDGE-0538", "level": 8, "s": "bbbbbb"}
+{"expect": {"accept": false, "out": "yyyyy"}, "group": "judges", "id": "JUDGE-0539", "level": 8, "s": "rrrrr"}
+{"expect": {"accept": false, "out": "yyyyyy"}, "group": "judges", "id": "JUDGE-0540", "level": 8, "s": "rrrrrr"}
+{"expect": {"accept": false, "out": "gggyyy"}, "group": "judges", "id": "JUDGE-0541", "level": 8, "s": "bbbrrr"}
+{"expect": {"accept": false, "out": "ggggyyyy"}, "group": "judges", "id": "JUDGE-0542", "level": 8, "s": "bbbbrrrr"}
+{"expect": {"accept": false, "out": "gygygy"}, "group": "judges", "id": "JUDGE-0543", "level": 8, "s": "brbrbr"}
+{"expect": {"accept": false, "out": "gygygygy"}, "group": "judges", "id": "JUDGE-0544", "level": 8, "s": "brbrbrbr"}
+{"expect": {"accept": false, "out": "grrbrbrbbry"}, "group": "judges", "id": "JUDGE-0545", "level": 9, "s": "rrbrbrbbr"}
+{"expect": {"accept": false, "out": "gby"}, "group": "judges", "id": "JUDGE-0546", "level": 9, "s": "b"}
+{"expect": {"accept": false, "out": "gry"}, "group": "judges", "id": "JUDGE-0547", "level": 9, "s": "r"}
+{"expect": {"accept": false, "out": "gbby"}, "group": "judges", "id": "JUDGE-0548", "level": 9, "s": "bb"}
+{"expect": {"accept": false, "out": "gbry"}, "group": "judges", "id": "JUDGE-0549", "level": 9, "s": "br"}
+{"expect": {"accept": false, "out": "grby"}, "group": "judges", "id": "JUDGE-0550", "level": 9, "s": "rb"}
+{"expect": {"accept": false, "out": "grry"}, "group": "judges", "id": "JUDGE-0551", "level": 9, "s": "rr"}
+{"expect": {"accept": false, "out": "gbbby"}, "group": "judges", "id": "JUDGE-0552", "level": 9, "s": "bbb"}
+{"expect": {"accept": false, "out": "gbbry"}, "group": "judges", "id": "JUDGE-0553", "level": 9, "s": "bbr"}
+{"expect": {"accept": false, "out": "gbrby"}, "group": "judges", "id": "JUDGE-0554", "level": 9, "s": "brb"}
+{"expect": {"accept": false, "out": "gbrry"}, "group": "judges", "id": "JUDGE-0555", "level": 9, "s": "brr"}
+{"expect": {"accept": false, "out": "grbby"}, "group": "judges", "id": "JUDGE-0556", "level": 9, "s": "rbb"}
+{"expect": {"accept": false, "out": "grbry"}, "group": "judges", "id": "JUDGE-0557", "level": 9, "s": "rbr"}
+{"expect": {"accept": false, "out": "grrby"}, "group": "judges", "id": "JUDGE-0558", "level": 9, "s": "rrb"}
+{"expect": {"accept": false, "out": "grrry"}, "group": "judges", "id": "JUDGE-0559", "level": 9, "s": "rrr"}
+{"expect": {"accept": false, "out": "gbbbby"}, "group": "judges", "id": "JUDGE-0560", "level": 9, "s": "bbbb"}
+{"expect": {"accept": false, "out": "gbbbry"}, "group": "judges", "id": "JUDGE-0561", "level": 9, "s": "bbbr"}
+{"expect": {"accept": false, "out": "gbbrby"}, "group": "judges", "id": "JUDGE-0562", "level": 9, "s": "bbrb"}
+{"expect": {"accept": false, "out": "gbbrry"}, "group": "judges", "id": "JUDGE-0563", "level": 9, "s": "bbrr"}
+{"expect": {"accept": false, "out": "gbrbby"}, "group": "judges", "id": "JUDGE-0564", "level": 9, "s": "brbb"}
+{"expect": {"accept": false, "out": "gbrbry"}, "group": "judges", "id": "JUDGE-0565", "level": 9, "s": "brbr"}
+{"expect": {"accept": false, "out": "gbrrby"}, "group": "judges", "id": "JUDGE-0566", "level": 9, "s": "brrb"}
+{"expect": {"accept": false, "out": "gbrrry"}, "group": "judges", "id": "JUDGE-0567", "level": 9, "s": "brrr"}
+{"expect": {"accept": false, "out": "grbbby"}, "group": "judges", "id": "JUDGE-0568", "level": 9, "s": "rbbb"}
+{"expect": {"accept": false, "out": "grbbry"}, "group": "judges", "id": "JUDGE-0569", "level": 9, "s": "rbbr"}
+{"expect": {"accept": false, "out": "grbrby"}, "group": "judges", "id": "JUDGE-0570", "level": 9, "s": "rbrb"}
+{"expect": {"accept": false, "out": "grbrry"}, "group": "judges", "id": "JUDGE-0571", "level": 9, "s": "rbrr"}
+{"expect": {"accept": false, "out": "grrbby"}, "group": "judges", "id": "JUDGE-0572", "level": 9, "s": "rrbb"}
+{"expect": {"accept": false, "out": "grrbry"}, "group": "judges", "id": "JUDGE-0573", "level": 9, "s": "rrbr"}
+{"expect": {"accept": false, "out": "grrrby"}, "group": "judges", "id": "JUDGE-0574", "level": 9, "s": "rrrb"}
+{"expect": {"accept": false, "out": "grrrry"}, "group": "judges", "id": "JUDGE-0575", "level": 9, "s": "rrrr"}
+{"expect": {"accept": false, "out": "grrrbry"}, "group": "judges", "id": "JUDGE-0576", "level": 9, "s": "rrrbr"}
+{"expect": {"accept": false, "out": "gbbbbbbrrbbbry"}, "group": "judges", "id": "JUDGE-0577", "level": 9, "s": "bbbbbbrrbbbr"}
+{"expect": {"accept": false, "out": "gbbrbbrbbby"}, "group": "judges", "id": "JUDGE-0578", "level": 9, "s": "bbrbbrbbb"}
+{"expect": {"accept": false, "out": "grbbbbbrbby"}, "group": "judges", "id": "JUDGE-0579", "level": 9, "s": "rbbbbbrbb"}
+{"expect": {"accept": false, "out": "grrrbbrbrbrrby"}, "group": "judges", "id": "JUDGE-0580", "level": 9, "s": "rrrbbrbrbrrb"}
+{"expect": {"accept": false, "out": "grrrrrrbbrbry"}, "group": "judges", "id": "JUDGE-0581", "level": 9, "s": "rrrrrrbbrbr"}
+{"expect": {"accept": false, "out": "gbrrbbbry"}, "group": "judges", "id": "JUDGE-0582", "level": 9, "s": "brrbbbr"}
+{"expect": {"accept": false, "out": "gbbbrrbrbrbrry"}, "group": "judges", "id": "JUDGE-0583", "level": 9, "s": "bbbrrbrbrbrr"}
+{"expect": {"accept": false, "out": "grrrrrbbrry"}, "group": "judges", "id": "JUDGE-0584", "level": 9, "s": "rrrrrbbrr"}
+{"expect": {"accept": false, "out": "grrrrbbbrbrby"}, "group": "judges", "id": "JUDGE-0585", "level": 9, "s": "rrrrbbbrbrb"}
+{"expect": {"accept": false, "out": "grbbrry"}, "group": "judges", "id": "JUDGE-0586", "level": 9, "s": "rbbrr"}
+{"expect": {"accept": false, "out": "gbrrbbrby"}, "group": "judges", "id": "JUDGE-0587", "level": 9, "s": "brrbbrb"}
+{"expect": {"accept": false, "out": "grbbbrbbrrby"}, "group": "judges", "id": "JUDGE-0588", "level": 9, "s": "rbbbrbbrrb"}
+{"expect": {"accept": false, "out": "gbrbrbrrbry"}, "group": "judges", "id": "JUDGE-0589", "level": 9, "s": "brbrbrrbr"}
+{"expect": {"accept": false, "out": "gbrbrbrrbrby"}, "group": "judges", "id": "JUDGE-0590", "level": 9, "s": "brbrbrrbrb"}
+{"expect": {"accept": false, "out": "grrbbby"}, "group": "judges", "id": "JUDGE-0591", "level": 9, "s": "rrbbb"}
+{"expect": {"accept": false, "out": "gbrrrbrrbry"}, "group": "judges", "id": "JUDGE-0592", "level": 9, "s": "brrrbrrbr"}
+{"expect": {"accept": false, "out": "gbrbbbry"}, "group": "judges", "id": "JUDGE-0593", "level": 9, "s": "brbbbr"}
+{"expect": {"accept": false, "out": "gbrbbrrrby"}, "group": "judges", "id": "JUDGE-0594", "level": 9, "s": "brbbrrrb"}
+{"expect": {"accept": false, "out": "gbbbrbbrrbbrby"}, "group": "judges", "id": "JUDGE-0595", "level": 9, "s": "bbbrbbrrbbrb"}
+{"expect": {"accept": false, "out": "gbbbbby"}, "group": "judges", "id": "JUDGE-0596", "level": 9, "s": "bbbbb"}
+{"expect": {"accept": false, "out": "gbbbbbby"}, "group": "judges", "id": "JUDGE-0597", "level": 9, "s": "bbbbbb"}
+{"expect": {"accept": false, "out": "grrrrry"}, "group": "judges", "id": "JUDGE-0598", "level": 9, "s": "rrrrr"}
+{"expect": {"accept": false, "out": "grrrrrry"}, "group": "judges", "id": "JUDGE-0599", "level": 9, "s": "rrrrrr"}
+{"expect": {"accept": false, "out": "gbbbrrry"}, "group": "judges", "id": "JUDGE-0600", "level": 9, "s": "bbbrrr"}
+{"expect": {"accept": false, "out": "gbbbbrrrry"}, "group": "judges", "id": "JUDGE-0601", "level": 9, "s": "bbbbrrrr"}
+{"expect": {"accept": false, "out": "gbrbrbry"}, "group": "judges", "id": "JUDGE-0602", "level": 9, "s": "brbrbr"}
+{"expect": {"accept": false, "out": "gbrbrbrbry"}, "group": "judges", "id": "JUDGE-0603", "level": 9, "s": "brbrbrbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0604", "level": 10, "s": "brrrrbrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0605", "level": 10, "s": "brrrrbbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0606", "level": 10, "s": "b"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0607", "level": 10, "s": "r"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0608", "level": 10, "s": "bb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0609", "level": 10, "s": "br"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0610", "level": 10, "s": "rb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0611", "level": 10, "s": "rr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0612", "level": 10, "s": "bbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0613", "level": 10, "s": "bbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0614", "level": 10, "s": "brb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0615", "level": 10, "s": "brr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0616", "level": 10, "s": "rbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0617", "level": 10, "s": "rbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0618", "level": 10, "s": "rrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0619", "level": 10, "s": "rrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0620", "level": 10, "s": "bbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0621", "level": 10, "s": "bbbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0622", "level": 10, "s": "bbrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0623", "level": 10, "s": "bbrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0624", "level": 10, "s": "brbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0625", "level": 10, "s": "brbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0626", "level": 10, "s": "brrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0627", "level": 10, "s": "brrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0628", "level": 10, "s": "rbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0629", "level": 10, "s": "rbbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0630", "level": 10, "s": "rbrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0631", "level": 10, "s": "rbrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0632", "level": 10, "s": "rrbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0633", "level": 10, "s": "rrbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0634", "level": 10, "s": "rrrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0635", "level": 10, "s": "rrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0636", "level": 10, "s": "brbrbbrrbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0637", "level": 10, "s": "rbbbbrrrrbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0638", "level": 10, "s": "rbbrbbrrbbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0639", "level": 10, "s": "brrrrbbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0640", "level": 10, "s": "brrrbrrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0641", "level": 10, "s": "bbrrbbrrrrbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0642", "level": 10, "s": "bbbbrb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0643", "level": 10, "s": "brbbrrrrrbbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0644", "level": 10, "s": "rrrrbrrbrrb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0645", "level": 10, "s": "rbrrbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0646", "level": 10, "s": "brrrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0647", "level": 10, "s": "rbbbbbbrrbrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0648", "level": 10, "s": "rbbbrrbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0649", "level": 10, "s": "bbbrrrbbbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0650", "level": 10, "s": "rrrrb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0651", "level": 10, "s": "bbrbrbbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0652", "level": 10, "s": "rrbrb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0653", "level": 10, "s": "rbrrrbbrrbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0654", "level": 10, "s": "rbrbrbrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0655", "level": 10, "s": "rrbrrrbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0656", "level": 10, "s": "bbrrrbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0657", "level": 10, "s": "rrrbbrbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0658", "level": 10, "s": "bbrrb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0659", "level": 10, "s": "bbbbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0660", "level": 10, "s": "bbbbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0661", "level": 10, "s": "rrrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0662", "level": 10, "s": "rrrrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0663", "level": 10, "s": "bbbrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0664", "level": 10, "s": "bbbbrrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0665", "level": 10, "s": "brbrbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0666", "level": 10, "s": "brbrbrbr"}
+{"expect": {"accept": false, "out": "brbbrbrrrr"}, "group": "judges", "id": "JUDGE-0667", "level": 11, "s": "rbrbbrbr"}
+{"expect": {"accept": false, "out": "brrr"}, "group": "judges", "id": "JUDGE-0668", "level": 11, "s": "b"}
+{"expect": {"accept": true, "out": ""}, "group": "judges", "id": "JUDGE-0669", "level": 11, "s": "r"}
+{"expect": {"accept": false, "out": "bbrrr"}, "group": "judges", "id": "JUDGE-0670", "level": 11, "s": "bb"}
+{"expect": {"accept": false, "out": "brrrr"}, "group": "judges", "id": "JUDGE-0671", "level": 11, "s": "br"}
+{"expect": {"accept": false, "out": "brrr"}, "group": "judges", "id": "JUDGE-0672", "level": 11, "s": "rb"}
+{"expect": {"accept": true, "out": ""}, "group": "judges", "id": "JUDGE-0673", "level": 11, "s": "rr"}
+{"expect": {"accept": false, "out": "bbbrrr"}, "group": "judges", "id": "JUDGE-0674", "level": 11, "s": "bbb"}
+{"expect": {"accept": false, "out": "bbrrrr"}, "group": "judges", "id": "JUDGE-0675", "level": 11, "s": "bbr"}
+{"expect": {"accept": false, "out": "brbrrr"}, "group": "judges", "id": "JUDGE-0676", "level": 11, "s": "brb"}
+{"expect": {"accept": false, "out": "brrrrr"}, "group": "judges", "id": "JUDGE-0677", "level": 11, "s": "brr"}
+{"expect": {"accept": false, "out": "bbrrr"}, "group": "judges", "id": "JUDGE-0678", "level": 11, "s": "rbb"}
+{"expect": {"accept": false, "out": "brrrr"}, "group": "judges", "id": "JUDGE-0679", "level": 11, "s": "rbr"}
+{"expect": {"accept": false, "out": "brrr"}, "group": "judges", "id": "JUDGE-0680", "level": 11, "s": "rrb"}
+{"expect": {"accept": true, "out": ""}, "group": "judges", "id": "JUDGE-0681", "level": 11, "s": "rrr"}
+{"expect": {"accept": false, "out": "bbbbrrr"}, "group": "judges", "id": "JUDGE-0682", "level": 11, "s": "bbbb"}
+{"expect": {"accept": false, "out": "bbbrrrr"}, "group": "judges", "id": "JUDGE-0683", "level": 11, "s": "bbbr"}
+{"expect": {"accept": false, "out": "bbrbrrr"}, "group": "judges", "id": "JUDGE-0684", "level": 11, "s": "bbrb"}
+{"expect": {"accept": false, "out": "bbrrrrr"}, "group": "judges", "id": "JUDGE-0685", "level": 11, "s": "bbrr"}
+{"expect": {"accept": false, "out": "brbbrrr"}, "group": "judges", "id": "JUDGE-0686", "level": 11, "s": "brbb"}
+{"expect": {"accept": false, "out": "brbrrrr"}, "group": "judges", "id": "JUDGE-0687", "level": 11, "s": "brbr"}
+{"expect": {"accept": false, "out": "brrbrrr"}, "group": "judges", "id": "JUDGE-0688", "level": 11, "s": "brrb"}
+{"expect": {"accept": false, "out": "brrrrrr"}, "group": "judges", "id": "JUDGE-0689", "level": 11, "s": "brrr"}
+{"expect": {"accept": false, "out": "bbbrrr"}, "group": "judges", "id": "JUDGE-0690", "level": 11, "s": "rbbb"}
+{"expect": {"accept": false, "out": "bbrrrr"}, "group": "judges", "id": "JUDGE-0691", "level": 11, "s": "rbbr"}
+{"expect": {"accept": false, "out": "brbrrr"}, "group": "judges", "id": "JUDGE-0692", "level": 11, "s": "rbrb"}
+{"expect": {"accept": false, "out": "brrrrr"}, "group": "judges", "id": "JUDGE-0693", "level": 11, "s": "rbrr"}
+{"expect": {"accept": false, "out": "bbrrr"}, "group": "judges", "id": "JUDGE-0694", "level": 11, "s": "rrbb"}
+{"expect": {"accept": false, "out": "brrrr"}, "group": "judges", "id": "JUDGE-0695", "level": 11, "s": "rrbr"}
+{"expect": {"accept": false, "out": "brrr"}, "group": "judges", "id": "JUDGE-0696", "level": 11, "s": "rrrb"}
+{"expect": {"accept": true, "out": ""}, "group": "judges", "id": "JUDGE-0697", "level": 11, "s": "rrrr"}
+{"expect": {"accept": false, "out": "brrrbbrrr"}, "group": "judges", "id": "JUDGE-0698", "level": 11, "s": "brrrbb"}
+{"expect": {"accept": false, "out": "brrrrrr"}, "group": "judges", "id": "JUDGE-0699", "level": 11, "s": "rbrrr"}
+{"expect": {"accept": false, "out": "bbbbrrr"}, "group": "judges", "id": "JUDGE-0700", "level": 11, "s": "rbbbb"}
+{"expect": {"accept": false, "out": "brbbbbrrr"}, "group": "judges", "id": "JUDGE-0701", "level": 11, "s": "brbbbb"}
+{"expect": {"accept": false, "out": "bbrbbrrbbrbbrrr"}, "group": "judges", "id": "JUDGE-0702", "level": 11, "s": "bbrbbrrbbrbb"}
+{"expect": {"accept": false, "out": "bbrbrbrrrr"}, "group": "judges", "id": "JUDGE-0703", "level": 11, "s": "rrrrbbrbrbr"}
+{"expect": {"accept": false, "out": "brbbrbrbbrrr"}, "group": "judges", "id": "JUDGE-0704", "level": 11, "s": "brbbrbrbb"}
+{"expect": {"accept": false, "out": "brrrbrbbrrr"}, "group": "judges", "id": "JUDGE-0705", "level": 11, "s": "brrrbrbb"}
+{"expect": {"accept": false, "out": "brrbbrrrbrrrr"}, "group": "judges", "id": "JUDGE-0706", "level": 11, "s": "brrbbrrrbr"}
+{"expect": {"accept": false, "out": "brrrbbrbbrrrr"}, "group": "judges", "id": "JUDGE-0707", "level": 11, "s": "rrbrrrbbrbbr"}
+{"expect": {"accept": false, "out": "brrbbrrrrrr"}, "group": "judges", "id": "JUDGE-0708", "level": 11, "s": "rrrbrrbbrrr"}
+{"expect": {"accept": false, "out": "bbbbbrbbrbrrr"}, "group": "judges", "id": "JUDGE-0709", "level": 11, "s": "bbbbbrbbrb"}
+{"expect": {"accept": false, "out": "bbbrbrrbrrr"}, "group": "judges", "id": "JUDGE-0710", "level": 11, "s": "rbbbrbrrb"}
+{"expect": {"accept": false, "out": "bbrbrrrbbrrrrr"}, "group": "judges", "id": "JUDGE-0711", "level": 11, "s": "rbbrbrrrbbrr"}
+{"expect": {"accept": false, "out": "brbrbrrbbbrrr"}, "group": "judges", "id": "JUDGE-0712", "level": 11, "s": "brbrbrrbbb"}
+{"expect": {"accept": false, "out": "bbbrrrrrrrr"}, "group": "judges", "id": "JUDGE-0713", "level": 11, "s": "bbbrrrrr"}
+{"expect": {"accept": false, "out": "brbrrrrrr"}, "group": "judges", "id": "JUDGE-0714", "level": 11, "s": "brbrrr"}
+{"expect": {"accept": false, "out": "bbbbrrrr"}, "group": "judges", "id": "JUDGE-0715", "level": 11, "s": "bbbbr"}
+{"expect": {"accept": false, "out": "brbrrrrr"}, "group": "judges", "id": "JUDGE-0716", "level": 11, "s": "brbrr"}
+{"expect": {"accept": false, "out": "bbrrrrrrrr"}, "group": "judges", "id": "JUDGE-0717", "level": 11, "s": "rbbrrrrr"}
+{"expect": {"accept": false, "out": "bbbbbrrr"}, "group": "judges", "id": "JUDGE-0718", "level": 11, "s": "bbbbb"}
+{"expect": {"accept": false, "out": "bbbbbbrrr"}, "group": "judges", "id": "JUDGE-0719", "level": 11, "s": "bbbbbb"}
+{"expect": {"accept": true, "out": ""}, "group": "judges", "id": "JUDGE-0720", "level": 11, "s": "rrrrr"}
+{"expect": {"accept": true, "out": ""}, "group": "judges", "id": "JUDGE-0721", "level": 11, "s": "rrrrrr"}
+{"expect": {"accept": false, "out": "bbbrrrrrr"}, "group": "judges", "id": "JUDGE-0722", "level": 11, "s": "bbbrrr"}
+{"expect": {"accept": false, "out": "bbbbrrrrrrr"}, "group": "judges", "id": "JUDGE-0723", "level": 11, "s": "bbbbrrrr"}
+{"expect": {"accept": false, "out": "brbrbrrrr"}, "group": "judges", "id": "JUDGE-0724", "level": 11, "s": "brbrbr"}
+{"expect": {"accept": false, "out": "brbrbrbrrrr"}, "group": "judges", "id": "JUDGE-0725", "level": 11, "s": "brbrbrbr"}
+{"expect": {"accept": false, "out": "brrbbrrrr"}, "group": "judges", "id": "JUDGE-0726", "level": 12, "s": "brrbrbbbb"}
+{"expect": {"accept": false, "out": "br"}, "group": "judges", "id": "JUDGE-0727", "level": 12, "s": "b"}
+{"expect": {"accept": false, "out": "b"}, "group": "judges", "id": "JUDGE-0728", "level": 12, "s": "r"}
+{"expect": {"accept": false, "out": "brr"}, "group": "judges", "id": "JUDGE-0729", "level": 12, "s": "bb"}
+{"expect": {"accept": false, "out": "bb"}, "group": "judges", "id": "JUDGE-0730", "level": 12, "s": "br"}
+{"expect": {"accept": false, "out": "br"}, "group": "judges", "id": "JUDGE-0731", "level": 12, "s": "rb"}
+{"expect": {"accept": false, "out": "b"}, "group": "judges", "id": "JUDGE-0732", "level": 12, "s": "rr"}
+{"expect": {"accept": false, "out": "brrr"}, "group": "judges", "id": "JUDGE-0733", "level": 12, "s": "bbb"}
+{"expect": {"accept": false, "out": "bbb"}, "group": "judges", "id": "JUDGE-0734", "level": 12, "s": "bbr"}
+{"expect": {"accept": false, "out": "bbr"}, "group": "judges", "id": "JUDGE-0735", "level": 12, "s": "brb"}
+{"expect": {"accept": false, "out": "brb"}, "group": "judges", "id": "JUDGE-0736", "level": 12, "s": "brr"}
+{"expect": {"accept": false, "out": "brr"}, "group": "judges", "id": "JUDGE-0737", "level": 12, "s": "rbb"}
+{"expect": {"accept": false, "out": "bb"}, "group": "judges", "id": "JUDGE-0738", "level": 12, "s": "rbr"}
+{"expect": {"accept": false, "out": "br"}, "group": "judges", "id": "JUDGE-0739", "level": 12, "s": "rrb"}
+{"expect": {"accept": false, "out": "b"}, "group": "judges", "id": "JUDGE-0740", "level": 12, "s": "rrr"}
+{"expect": {"accept": false, "out": "brrrr"}, "group": "judges", "id": "JUDGE-0741", "level": 12, "s": "bbbb"}
+{"expect": {"accept": false, "out": "bbbb"}, "group": "judges", "id": "JUDGE-0742", "level": 12, "s": "bbbr"}
+{"expect": {"accept": false, "out": "bbbr"}, "group": "judges", "id": "JUDGE-0743", "level": 12, "s": "bbrb"}
+{"expect": {"accept": false, "out": "bbrb"}, "group": "judges", "id": "JUDGE-0744", "level": 12, "s": "bbrr"}
+{"expect": {"accept": false, "out": "bbrr"}, "group": "judges", "id": "JUDGE-0745", "level": 12, "s": "brbb"}
+{"expect": {"accept": false, "out": "brbb"}, "group": "judges", "id": "JUDGE-0746", "level": 12, "s": "brbr"}
+{"expect": {"accept": false, "out": "brbr"}, "group": "judges", "id": "JUDGE-0747", "level": 12, "s": "brrb"}
+{"expect": {"accept": false, "out": "brrb"}, "group": "judges", "id": "JUDGE-0748", "level": 12, "s": "brrr"}
+{"expect": {"accept": false, "out": "brrr"}, "group": "judges", "id": "JUDGE-0749", "level": 12, "s": "rbbb"}
+{"expect": {"accept": false, "out": "bbb"}, "group": "judges", "id": "JUDGE-0750", "level": 12, "s": "rbbr"}
+{"expect": {"accept": false, "out": "bbr"}, "group": "judges", "id": "JUDGE-0751", "level": 12, "s": "rbrb"}
+{"expect": {"accept": false, "out": "brb"}, "group": "judges", "id": "JUDGE-0752", "level": 12, "s": "rbrr"}
+{"expect": {"accept": false, "out": "brr"}, "group": "judges", "id": "JUDGE-0753", "level": 12, "s": "rrbb"}
+{"expect": {"accept": false, "out": "bb"}, "group": "judges", "id": "JUDGE-0754", "level": 12, "s": "rrbr"}
+{"expect": {"accept": false, "out": "br"}, "group": "judges", "id": "JUDGE-0755", "level": 12, "s": "rrrb"}
+{"expect": {"accept": false, "out": "b"}, "group": "judges", "id": "JUDGE-0756", "level": 12, "s": "rrrr"}
+{"expect": {"accept": false, "out": "brbbb"}, "group": "judges", "id": "JUDGE-0757", "level": 12, "s": "brbbr"}
+{"expect": {"accept": false, "out": "bbrrbrbbr"}, "group": "judges", "id": "JUDGE-0758", "level": 12, "s": "rbbrrbrbrb"}
+{"expect": {"accept": false, "out": "bbrbrbr"}, "group": "judges", "id": "JUDGE-0759", "level": 12, "s": "rrrbbrbrrb"}
+{"expect": {"accept": false, "out": "bbrbr"}, "group": "judges", "id": "JUDGE-0760", "level": 12, "s": "rrbbrrb"}
+{"expect": {"accept": false, "out": "bbbrbbrrrb"}, "group": "judges", "id": "JUDGE-0761", "level": 12, "s": "rrbbbrbbrrrr"}
+{"expect": {"accept": false, "out": "bb"}, "group": "judges", "id": "JUDGE-0762", "level": 12, "s": "rrrrbr"}
+{"expect": {"accept": false, "out": "bbrbbbbrrr"}, "group": "judges", "id": "JUDGE-0763", "level": 12, "s": "bbrbbbrbbb"}
+{"expect": {"accept": false, "out": "brrrrbrbr"}, "group": "judges", "id": "JUDGE-0764", "level": 12, "s": "rbrrrrbrrb"}
+{"expect": {"accept": false, "out": "brbbbbrbbrb"}, "group": "judges", "id": "JUDGE-0765", "level": 12, "s": "brbbbbrbbrr"}
+{"expect": {"accept": false, "out": "bbrrbbrb"}, "group": "judges", "id": "JUDGE-0766", "level": 12, "s": "bbrrbbrr"}
+{"expect": {"accept": false, "out": "bbbrbr"}, "group": "judges", "id": "JUDGE-0767", "level": 12, "s": "rrbbbrrb"}
+{"expect": {"accept": false, "out": "bbr"}, "group": "judges", "id": "JUDGE-0768", "level": 12, "s": "rrrrbrb"}
+{"expect": {"accept": false, "out": "brrrrbbr"}, "group": "judges", "id": "JUDGE-0769", "level": 12, "s": "brrrrbrb"}
+{"expect": {"accept": false, "out": "brbbr"}, "group": "judges", "id": "JUDGE-0770", "level": 12, "s": "brbrb"}
+{"expect": {"accept": false, "out": "brbrrb"}, "group": "judges", "id": "JUDGE-0771", "level": 12, "s": "brbrrr"}
+{"expect": {"accept": false, "out": "brbbrbrb"}, "group": "judges", "id": "JUDGE-0772", "level": 12, "s": "rrbrbbrbrr"}
+{"expect": {"accept": false, "out": "brrbbbbrbrbr"}, "group": "judges", "id": "JUDGE-0773", "level": 12, "s": "brrbbbbrbrrb"}
+{"expect": {"accept": false, "out": "brbrbbbbb"}, "group": "judges", "id": "JUDGE-0774", "level": 12, "s": "brbrbbbbr"}
+{"expect": {"accept": false, "out": "brrrrr"}, "group": "judges", "id": "JUDGE-0775", "level": 12, "s": "bbbbb"}
+{"expect": {"accept": false, "out": "brrrrrr"}, "group": "judges", "id": "JUDGE-0776", "level": 12, "s": "bbbbbb"}
+{"expect": {"accept": false, "out": "b"}, "group": "judges", "id": "JUDGE-0777", "level": 12, "s": "rrrrr"}
+{"expect": {"accept": false, "out": "b"}, "group": "judges", "id": "JUDGE-0778", "level": 12, "s": "rrrrrr"}
+{"expect": {"accept": false, "out": "bbbrrb"}, "group": "judges", "id": "JUDGE-0779", "level": 12, "s": "bbbrrr"}
+{"expect": {"accept": false, "out": "bbbbrrrb"}, "group": "judges", "id": "JUDGE-0780", "level": 12, "s": "bbbbrrrr"}
+{"expect": {"accept": false, "out": "brbrbb"}, "group": "judges", "id": "JUDGE-0781", "level": 12, "s": "brbrbr"}
+{"expect": {"accept": false, "out": "brbrbrbb"}, "group": "judges", "id": "JUDGE-0782", "level": 12, "s": "brbrbrbr"}
+{"expect": {"accept": false, "out": "brrbrbbbr"}, "group": "judges", "id": "JUDGE-0783", "level": 13, "s": "brrbrbbbb"}
+{"expect": {"accept": true, "out": ""}, "group": "judges", "id": "JUDGE-0784", "level": 13, "s": "b"}
+{"expect": {"accept": true, "out": ""}, "group": "judges", "id": "JUDGE-0785", "level": 13, "s": "r"}
+{"expect": {"accept": false, "out": "br"}, "group": "judges", "id": "JUDGE-0786", "level": 13, "s": "bb"}
+{"expect": {"accept": false, "out": "b"}, "group": "judges", "id": "JUDGE-0787", "level": 13, "s": "br"}
+{"expect": {"accept": true, "out": ""}, "group": "judges", "id": "JUDGE-0788", "level": 13, "s": "rb"}
+{"expect": {"accept": true, "out": ""}, "group": "judges", "id": "JUDGE-0789", "level": 13, "s": "rr"}
+{"expect": {"accept": false, "out": "bbr"}, "group": "judges", "id": "JUDGE-0790", "level": 13, "s": "bbb"}
+{"expect": {"accept": false, "out": "brb"}, "group": "judges", "id": "JUDGE-0791", "level": 13, "s": "bbr"}
+{"expect": {"accept": false, "out": "brr"}, "group": "judges", "id": "JUDGE-0792", "level": 13, "s": "brb"}
+{"expect": {"accept": false, "out": "bb"}, "group": "judges", "id": "JUDGE-0793", "level": 13, "s": "brr"}
+{"expect": {"accept": false, "out": "br"}, "group": "judges", "id": "JUDGE-0794", "level": 13, "s": "rbb"}
+{"expect": {"accept": false, "out": "b"}, "group": "judges", "id": "JUDGE-0795", "level": 13, "s": "rbr"}
+{"expect": {"accept": true, "out": ""}, "group": "judges", "id": "JUDGE-0796", "level": 13, "s": "rrb"}
+{"expect": {"accept": true, "out": ""}, "group": "judges", "id": "JUDGE-0797", "level": 13, "s": "rrr"}
+{"expect": {"accept": false, "out": "bbbr"}, "group": "judges", "id": "JUDGE-0798", "level": 13, "s": "bbbb"}
+{"expect": {"accept": false, "out": "bbrb"}, "group": "judges", "id": "JUDGE-0799", "level": 13, "s": "bbbr"}
+{"expect": {"accept": false, "out": "bbrr"}, "group": "judges", "id": "JUDGE-0800", "level": 13, "s": "bbrb"}
+{"expect": {"accept": false, "out": "brbb"}, "group": "judges", "id": "JUDGE-0801", "level": 13, "s": "bbrr"}
+{"expect": {"accept": false, "out": "brbr"}, "group": "judges", "id": "JUDGE-0802", "level": 13, "s": "brbb"}
+{"expect": {"accept": false, "out": "brrb"}, "group": "judges", "id": "JUDGE-0803", "level": 13, "s": "brbr"}
+{"expect": {"accept": false, "out": "brrr"}, "group": "judges", "id": "JUDGE-0804", "level": 13, "s": "brrb"}
+{"expect": {"accept": false, "out": "bbb"}, "group": "judges", "id": "JUDGE-0805", "level": 13, "s": "brrr"}
+{"expect": {"accept": false, "out": "bbr"}, "group": "judges", "id": "JUDGE-0806", "level": 13, "s": "rbbb"}
+{"expect": {"accept": false, "out": "brb"}, "group": "judges", "id": "JUDGE-0807", "level": 13, "s": "rbbr"}
+{"expect": {"accept": false, "out": "brr"}, "group": "judges", "id": "JUDGE-0808", "level": 13, "s": "rbrb"}
+{"expect": {"accept": false, "out": "bb"}, "group": "judges", "id": "JUDGE-0809", "level": 13, "s": "rbrr"}
+{"expect": {"accept": false, "out": "br"}, "group": "judges", "id": "JUDGE-0810", "level": 13, "s": "rrbb"}
+{"expect": {"accept": false, "out": "b"}, "group": "judges", "id": "JUDGE-0811", "level": 13, "s": "rrbr"}
+{"expect": {"accept": true, "out": ""}, "group": "judges", "id": "JUDGE-0812", "level": 13, "s": "rrrb"}
+{"expect": {"accept": true, "out": ""}, "group": "judges", "id": "JUDGE-0813", "level": 13, "s": "rrrr"}
+{"expect": {"accept": false, "out": "brrrbbbrb"}, "group": "judges", "id": "JUDGE-0814", "level": 13, "s": "rbrrrbbbbr"}
+{"expect": {"accept": false, "out": "bbrrbbr"}, "group": "judges", "id": "JUDGE-0815", "level": 13, "s": "bbrrbbb"}
+{"expect": {"accept": false, "out": "bbbrrb"}, "group": "judges", "id": "JUDGE-0816", "level": 13, "s": "bbbrbr"}
+{"expect": {"accept": false, "out": "bbbbbr"}, "group": "judges", "id": "JUDGE-0817", "level": 13, "s": "bbbbbb"}
+{"expect": {"accept": false, "out": "brbrrrr"}, "group": "judges", "id": "JUDGE-0818", "level": 13, "s": "brbrrrb"}
+{"expect": {"accept": false, "out": "bbrrrbb"}, "group": "judges", "id": "JUDGE-0819", "level": 13, "s": "bbrrbrr"}
+{"expect": {"accept": false, "out": "brrbrbr"}, "group": "judges", "id": "JUDGE-0820", "level": 13, "s": "brrbrbb"}
+{"expect": {"accept": false, "out": "bbrrbrbb"}, "group": "judges", "id": "JUDGE-0821", "level": 13, "s": "rbbrrbbrr"}
+{"expect": {"accept": false, "out": "brbbrr"}, "group": "judges", "id": "JUDGE-0822", "level": 13, "s": "rbrbbrb"}
+{"expect": {"accept": false, "out": "brrrrbrb"}, "group": "judges", "id": "JUDGE-0823", "level": 13, "s": "rrbrrrrbbr"}
+{"expect": {"accept": false, "out": "brrbbb"}, "group": "judges", "id": "JUDGE-0824", "level": 13, "s": "rbrbrrr"}
+{"expect": {"accept": false, "out": "brbrbbbb"}, "group": "judges", "id": "JUDGE-0825", "level": 13, "s": "rbrbbrrrr"}
+{"expect": {"accept": false, "out": "bbbbbrrr"}, "group": "judges", "id": "JUDGE-0826", "level": 13, "s": "rbbbbbrrb"}
+{"expect": {"accept": false, "out": "brbrbrbbr"}, "group": "judges", "id": "JUDGE-0827", "level": 13, "s": "brbrbrbbb"}
+{"expect": {"accept": false, "out": "brrrr"}, "group": "judges", "id": "JUDGE-0828", "level": 13, "s": "brrrb"}
+{"expect": {"accept": true, "out": ""}, "group": "judges", "id": "JUDGE-0829", "level": 13, "s": "rrrrb"}
+{"expect": {"accept": false, "out": "bbbrb"}, "group": "judges", "id": "JUDGE-0830", "level": 13, "s": "bbbbr"}
+{"expect": {"accept": false, "out": "bbbbrrrrbr"}, "group": "judges", "id": "JUDGE-0831", "level": 13, "s": "bbbbrrrrbb"}
+{"expect": {"accept": false, "out": "brbrbb"}, "group": "judges", "id": "JUDGE-0832", "level": 13, "s": "brbbrr"}
+{"expect": {"accept": false, "out": "bbbrbrrrbbr"}, "group": "judges", "id": "JUDGE-0833", "level": 13, "s": "rbbbrbrrrbbb"}
+{"expect": {"accept": false, "out": "bbrbrbrrrr"}, "group": "judges", "id": "JUDGE-0834", "level": 13, "s": "bbrbrbrrrb"}
+{"expect": {"accept": false, "out": "bbbbr"}, "group": "judges", "id": "JUDGE-0835", "level": 13, "s": "bbbbb"}
+{"expect": {"accept": true, "out": ""}, "group": "judges", "id": "JUDGE-0836", "level": 13, "s": "rrrrr"}
+{"expect": {"accept": true, "out": ""}, "group": "judges", "id": "JUDGE-0837", "level": 13, "s": "rrrrrr"}
+{"expect": {"accept": false, "out": "bbrbbb"}, "group": "judges", "id": "JUDGE-0838", "level": 13, "s": "bbbrrr"}
+{"expect": {"accept": false, "out": "bbbrbbbb"}, "group": "judges", "id": "JUDGE-0839", "level": 13, "s": "bbbbrrrr"}
+{"expect": {"accept": false, "out": "brbrrb"}, "group": "judges", "id": "JUDGE-0840", "level": 13, "s": "brbrbr"}
+{"expect": {"accept": false, "out": "brbrbrrb"}, "group": "judges", "id": "JUDGE-0841", "level": 13, "s": "brbrbrbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0842", "level": 14, "s": "rrrrrbbbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0843", "level": 14, "s": "rrrrbbbbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0844", "level": 14, "s": "b"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0845", "level": 14, "s": "r"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0846", "level": 14, "s": "bb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0847", "level": 14, "s": "br"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0848", "level": 14, "s": "rb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0849", "level": 14, "s": "rr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0850", "level": 14, "s": "bbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0851", "level": 14, "s": "bbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0852", "level": 14, "s": "brb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0853", "level": 14, "s": "brr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0854", "level": 14, "s": "rbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0855", "level": 14, "s": "rbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0856", "level": 14, "s": "rrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0857", "level": 14, "s": "rrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0858", "level": 14, "s": "bbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0859", "level": 14, "s": "bbbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0860", "level": 14, "s": "bbrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0861", "level": 14, "s": "bbrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0862", "level": 14, "s": "brbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0863", "level": 14, "s": "brbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0864", "level": 14, "s": "brrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0865", "level": 14, "s": "brrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0866", "level": 14, "s": "rbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0867", "level": 14, "s": "rbbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0868", "level": 14, "s": "rbrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0869", "level": 14, "s": "rbrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0870", "level": 14, "s": "rrbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0871", "level": 14, "s": "rrbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0872", "level": 14, "s": "rrrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0873", "level": 14, "s": "rrrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0874", "level": 14, "s": "rbrbbbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0875", "level": 14, "s": "bbrrbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0876", "level": 14, "s": "rbbrrrrbrb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0877", "level": 14, "s": "rbrrrrb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0878", "level": 14, "s": "rbrbrbbbbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0879", "level": 14, "s": "rbrrbbrbrrrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0880", "level": 14, "s": "bbbbbbbrbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0881", "level": 14, "s": "bbbbrrbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0882", "level": 14, "s": "brrbrrbbrrrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0883", "level": 14, "s": "brrbbbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0884", "level": 14, "s": "bbrrrrrbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0885", "level": 14, "s": "bbrrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0886", "level": 14, "s": "bbrrrbbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0887", "level": 14, "s": "brrrb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0888", "level": 14, "s": "brbbrbrbbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0889", "level": 14, "s": "brrbbbbbbrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0890", "level": 14, "s": "brrrbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0891", "level": 14, "s": "bbbbrrbrbrb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0892", "level": 14, "s": "brbrrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0893", "level": 14, "s": "rbrrbbbbrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0894", "level": 14, "s": "bbbbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0895", "level": 14, "s": "bbbbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0896", "level": 14, "s": "rrrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0897", "level": 14, "s": "rrrrrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0898", "level": 14, "s": "bbbrrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0899", "level": 14, "s": "bbbbrrrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0900", "level": 14, "s": "brbrbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0901", "level": 14, "s": "brbrbrbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0902", "level": 15, "s": "brrrrrrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0903", "level": 15, "s": "brrrrrbrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0904", "level": 15, "s": "b"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0905", "level": 15, "s": "r"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0906", "level": 15, "s": "bb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0907", "level": 15, "s": "br"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0908", "level": 15, "s": "rb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0909", "level": 15, "s": "rr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0910", "level": 15, "s": "bbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0911", "level": 15, "s": "bbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0912", "level": 15, "s": "brb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0913", "level": 15, "s": "brr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0914", "level": 15, "s": "rbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0915", "level": 15, "s": "rbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0916", "level": 15, "s": "rrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0917", "level": 15, "s": "rrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0918", "level": 15, "s": "bbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0919", "level": 15, "s": "bbbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0920", "level": 15, "s": "bbrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0921", "level": 15, "s": "bbrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0922", "level": 15, "s": "brbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0923", "level": 15, "s": "brbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0924", "level": 15, "s": "brrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0925", "level": 15, "s": "brrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0926", "level": 15, "s": "rbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0927", "level": 15, "s": "rbbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0928", "level": 15, "s": "rbrb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0929", "level": 15, "s": "rbrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0930", "level": 15, "s": "rrbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0931", "level": 15, "s": "rrbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0932", "level": 15, "s": "rrrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0933", "level": 15, "s": "rrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0934", "level": 15, "s": "bbrbbbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0935", "level": 15, "s": "rrrrrrrrrrbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0936", "level": 15, "s": "brbrbbbbbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0937", "level": 15, "s": "rrbbbrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0938", "level": 15, "s": "rrbbbrbrbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0939", "level": 15, "s": "rrrrrrrrbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0940", "level": 15, "s": "brbbbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0941", "level": 15, "s": "brrbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0942", "level": 15, "s": "bbbbbrbbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0943", "level": 15, "s": "rbrbrrrrrrrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0944", "level": 15, "s": "bbrbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0945", "level": 15, "s": "brrrrbbbrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0946", "level": 15, "s": "rbrrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0947", "level": 15, "s": "brbrbrbrbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0948", "level": 15, "s": "bbbrbrrrrbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0949", "level": 15, "s": "bbbrrbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0950", "level": 15, "s": "brbrrrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0951", "level": 15, "s": "brbrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0952", "level": 15, "s": "rbbrrrbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0953", "level": 15, "s": "rrbrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0954", "level": 15, "s": "rrbbrbbrbrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0955", "level": 15, "s": "bbbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0956", "level": 15, "s": "bbbbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0957", "level": 15, "s": "rrrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0958", "level": 15, "s": "rrrrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0959", "level": 15, "s": "bbbrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0960", "level": 15, "s": "bbbbrrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0961", "level": 15, "s": "brbrbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0962", "level": 15, "s": "brbrbrbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0963", "level": 16, "s": "bbbbrrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0964", "level": 16, "s": "bbbbrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0965", "level": 16, "s": "b"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0966", "level": 16, "s": "r"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0967", "level": 16, "s": "bb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0968", "level": 16, "s": "br"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0969", "level": 16, "s": "rb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0970", "level": 16, "s": "rr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0971", "level": 16, "s": "bbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0972", "level": 16, "s": "bbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0973", "level": 16, "s": "brb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0974", "level": 16, "s": "brr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0975", "level": 16, "s": "rbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0976", "level": 16, "s": "rbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0977", "level": 16, "s": "rrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0978", "level": 16, "s": "rrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0979", "level": 16, "s": "bbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0980", "level": 16, "s": "bbbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0981", "level": 16, "s": "bbrb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-0982", "level": 16, "s": "bbrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0983", "level": 16, "s": "brbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0984", "level": 16, "s": "brbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0985", "level": 16, "s": "brrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0986", "level": 16, "s": "brrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0987", "level": 16, "s": "rbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0988", "level": 16, "s": "rbbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0989", "level": 16, "s": "rbrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0990", "level": 16, "s": "rbrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0991", "level": 16, "s": "rrbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0992", "level": 16, "s": "rrbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0993", "level": 16, "s": "rrrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0994", "level": 16, "s": "rrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0995", "level": 16, "s": "rbrrbrbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0996", "level": 16, "s": "brrbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0997", "level": 16, "s": "bbbrbbbrbbrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0998", "level": 16, "s": "brbbbbrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-0999", "level": 16, "s": "brrbbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1000", "level": 16, "s": "bbbrbbrrbrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1001", "level": 16, "s": "rrbrbrbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1002", "level": 16, "s": "rrbrbrbbbrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1003", "level": 16, "s": "rrbbrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1004", "level": 16, "s": "bbrrbbbbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1005", "level": 16, "s": "rrbrbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1006", "level": 16, "s": "rbrbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1007", "level": 16, "s": "bbbrrbbbbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1008", "level": 16, "s": "rrrrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1009", "level": 16, "s": "bbbbrrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1010", "level": 16, "s": "brbrrbrbrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1011", "level": 16, "s": "rrrbrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1012", "level": 16, "s": "bbbrrrbrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1013", "level": 16, "s": "rrbrrbrbrbrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1014", "level": 16, "s": "brrrbbrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1015", "level": 16, "s": "rbbbbbrbbbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1016", "level": 16, "s": "rrbrbrbbbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1017", "level": 16, "s": "bbbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1018", "level": 16, "s": "bbbbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1019", "level": 16, "s": "rrrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1020", "level": 16, "s": "rrrrrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1021", "level": 16, "s": "bbbrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1022", "level": 16, "s": "brbrbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1023", "level": 16, "s": "brbrbrbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1024", "level": 17, "s": "rrbbbrbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1025", "level": 17, "s": "bbrrbrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1026", "level": 17, "s": "b"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1027", "level": 17, "s": "r"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1028", "level": 17, "s": "bb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1029", "level": 17, "s": "br"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1030", "level": 17, "s": "rb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1031", "level": 17, "s": "rr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1032", "level": 17, "s": "bbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1033", "level": 17, "s": "bbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1034", "level": 17, "s": "brb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1035", "level": 17, "s": "brr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1036", "level": 17, "s": "rbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1037", "level": 17, "s": "rbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1038", "level": 17, "s": "rrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1039", "level": 17, "s": "rrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1040", "level": 17, "s": "bbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1041", "level": 17, "s": "bbbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1042", "level": 17, "s": "bbrb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1043", "level": 17, "s": "bbrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1044", "level": 17, "s": "brbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1045", "level": 17, "s": "brbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1046", "level": 17, "s": "brrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1047", "level": 17, "s": "brrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1048", "level": 17, "s": "rbbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1049", "level": 17, "s": "rbbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1050", "level": 17, "s": "rbrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1051", "level": 17, "s": "rbrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1052", "level": 17, "s": "rrbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1053", "level": 17, "s": "rrbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1054", "level": 17, "s": "rrrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1055", "level": 17, "s": "rrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1056", "level": 17, "s": "rrrrrbrrrrrb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1057", "level": 17, "s": "bbrbbrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1058", "level": 17, "s": "rbrrrrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1059", "level": 17, "s": "brbrrrrrbrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1060", "level": 17, "s": "rbrbbbbrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1061", "level": 17, "s": "rbbrrbbbbrbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1062", "level": 17, "s": "brbrrrrrrbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1063", "level": 17, "s": "rrbrrbrrrrrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1064", "level": 17, "s": "rrrrrrrrbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1065", "level": 17, "s": "rbbrrrbrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1066", "level": 17, "s": "brbrrrrbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1067", "level": 17, "s": "bbrrrrrrrb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1068", "level": 17, "s": "rbrbrrbrbbbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1069", "level": 17, "s": "brrrrbrrrrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1070", "level": 17, "s": "brbbrrrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1071", "level": 17, "s": "rrbbrbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1072", "level": 17, "s": "bbbbbrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1073", "level": 17, "s": "rbbrrbrbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1074", "level": 17, "s": "rbrbrbbbrbrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1075", "level": 17, "s": "brrbbrbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1076", "level": 17, "s": "brrrrbrrbbrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1077", "level": 17, "s": "rbbbbrrbbrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1078", "level": 17, "s": "bbbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1079", "level": 17, "s": "bbbbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1080", "level": 17, "s": "rrrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1081", "level": 17, "s": "rrrrrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1082", "level": 17, "s": "bbbrrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1083", "level": 17, "s": "bbbbrrrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1084", "level": 17, "s": "brbrbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1085", "level": 17, "s": "brbrbrbr"}
+{"expect": {"accept": false, "out": "rbbbyrrbr"}, "group": "judges", "id": "JUDGE-1086", "level": 18, "s": "rbbbrrbr"}
+{"expect": {"accept": false, "out": "yb"}, "group": "judges", "id": "JUDGE-1087", "level": 18, "s": "b"}
+{"expect": {"accept": false, "out": "yr"}, "group": "judges", "id": "JUDGE-1088", "level": 18, "s": "r"}
+{"expect": {"accept": false, "out": "byb"}, "group": "judges", "id": "JUDGE-1089", "level": 18, "s": "bb"}
+{"expect": {"accept": false, "out": "byr"}, "group": "judges", "id": "JUDGE-1090", "level": 18, "s": "br"}
+{"expect": {"accept": false, "out": "ryb"}, "group": "judges", "id": "JUDGE-1091", "level": 18, "s": "rb"}
+{"expect": {"accept": false, "out": "ryr"}, "group": "judges", "id": "JUDGE-1092", "level": 18, "s": "rr"}
+{"expect": {"accept": false, "out": "bybb"}, "group": "judges", "id": "JUDGE-1093", "level": 18, "s": "bbb"}
+{"expect": {"accept": false, "out": "bybr"}, "group": "judges", "id": "JUDGE-1094", "level": 18, "s": "bbr"}
+{"expect": {"accept": false, "out": "byrb"}, "group": "judges", "id": "JUDGE-1095", "level": 18, "s": "brb"}
+{"expect": {"accept": false, "out": "byrr"}, "group": "judges", "id": "JUDGE-1096", "level": 18, "s": "brr"}
+{"expect": {"accept": false, "out": "rybb"}, "group": "judges", "id": "JUDGE-1097", "level": 18, "s": "rbb"}
+{"expect": {"accept": false, "out": "rybr"}, "group": "judges", "id": "JUDGE-1098", "level": 18, "s": "rbr"}
+{"expect": {"accept": false, "out": "ryrb"}, "group": "judges", "id": "JUDGE-1099", "level": 18, "s": "rrb"}
+{"expect": {"accept": false, "out": "ryrr"}, "group": "judges", "id": "JUDGE-1100", "level": 18, "s": "rrr"}
+{"expect": {"accept": false, "out": "bbybb"}, "group": "judges", "id": "JUDGE-1101", "level": 18, "s": "bbbb"}
+{"expect": {"accept": false, "out": "bbybr"}, "group": "judges", "id": "JUDGE-1102", "level": 18, "s": "bbbr"}
+{"expect": {"accept": false, "out": "bbyrb"}, "group": "judges", "id": "JUDGE-1103", "level": 18, "s": "bbrb"}
+{"expect": {"accept": false, "out": "bbyrr"}, "group": "judges", "id": "JUDGE-1104", "level": 18, "s": "bbrr"}
+{"expect": {"accept": false, "out": "brybb"}, "group": "judges", "id": "JUDGE-1105", "level": 18, "s": "brbb"}
+{"expect": {"accept": false, "out": "brybr"}, "group": "judges", "id": "JUDGE-1106", "level": 18, "s": "brbr"}
+{"expect": {"accept": false, "out": "bryrb"}, "group": "judges", "id": "JUDGE-1107", "level": 18, "s": "brrb"}
+{"expect": {"accept": false, "out": "bryrr"}, "group": "judges", "id": "JUDGE-1108", "level": 18, "s": "brrr"}
+{"expect": {"accept": false, "out": "rbybb"}, "group": "judges", "id": "JUDGE-1109", "level": 18, "s": "rbbb"}
+{"expect": {"accept": false, "out": "rbybr"}, "group": "judges", "id": "JUDGE-1110", "level": 18, "s": "rbbr"}
+{"expect": {"accept": false, "out": "rbyrb"}, "group": "judges", "id": "JUDGE-1111", "level": 18, "s": "rbrb"}
+{"expect": {"accept": false, "out": "rbyrr"}, "group": "judges", "id": "JUDGE-1112", "level": 18, "s": "rbrr"}
+{"expect": {"accept": false, "out": "rrybb"}, "group": "judges", "id": "JUDGE-1113", "level": 18, "s": "rrbb"}
+{"expect": {"accept": false, "out": "rrybr"}, "group": "judges", "id": "JUDGE-1114", "level": 18, "s": "rrbr"}
+{"expect": {"accept": false, "out": "rryrb"}, "group": "judges", "id": "JUDGE-1115", "level": 18, "s": "rrrb"}
+{"expect": {"accept": false, "out": "rryrr"}, "group": "judges", "id": "JUDGE-1116", "level": 18, "s": "rrrr"}
+{"expect": {"accept": false, "out": "bbbbyrrrr"}, "group": "judges", "id": "JUDGE-1117", "level": 18, "s": "bbbbrrrr"}
+{"expect": {"accept": false, "out": "brrbyrbrrr"}, "group": "judges", "id": "JUDGE-1118", "level": 18, "s": "brrbrbrrr"}
+{"expect": {"accept": false, "out": "brrbyrrbb"}, "group": "judges", "id": "JUDGE-1119", "level": 18, "s": "brrbrrbb"}
+{"expect": {"accept": false, "out": "brrrbybrrrr"}, "group": "judges", "id": "JUDGE-1120", "level": 18, "s": "brrrbbrrrr"}
+{"expect": {"accept": false, "out": "rrbbrybrbrb"}, "group": "judges", "id": "JUDGE-1121", "level": 18, "s": "rrbbrbrbrb"}
+{"expect": {"accept": false, "out": "rrbrybrbb"}, "group": "judges", "id": "JUDGE-1122", "level": 18, "s": "rrbrbrbb"}
+{"expect": {"accept": false, "out": "rrbbryrrbbbr"}, "group": "judges", "id": "JUDGE-1123", "level": 18, "s": "rrbbrrrbbbr"}
+{"expect": {"accept": false, "out": "rbbbrybrrbrb"}, "group": "judges", "id": "JUDGE-1124", "level": 18, "s": "rbbbrbrrbrb"}
+{"expect": {"accept": false, "out": "rrbryrrbbb"}, "group": "judges", "id": "JUDGE-1125", "level": 18, "s": "rrbrrrbbb"}
+{"expect": {"accept": false, "out": "brbryrbrrr"}, "group": "judges", "id": "JUDGE-1126", "level": 18, "s": "brbrrbrrr"}
+{"expect": {"accept": false, "out": "rrrryrrbb"}, "group": "judges", "id": "JUDGE-1127", "level": 18, "s": "rrrrrrbb"}
+{"expect": {"accept": false, "out": "brbrbyrbbbrb"}, "group": "judges", "id": "JUDGE-1128", "level": 18, "s": "brbrbrbbbrb"}
+{"expect": {"accept": false, "out": "rrrrryrbrrrb"}, "group": "judges", "id": "JUDGE-1129", "level": 18, "s": "rrrrrrbrrrb"}
+{"expect": {"accept": false, "out": "rrrryrrrrr"}, "group": "judges", "id": "JUDGE-1130", "level": 18, "s": "rrrrrrrrr"}
+{"expect": {"accept": false, "out": "brrbbyrrbrb"}, "group": "judges", "id": "JUDGE-1131", "level": 18, "s": "brrbbrrbrb"}
+{"expect": {"accept": false, "out": "brbybbbr"}, "group": "judges", "id": "JUDGE-1132", "level": 18, "s": "brbbbbr"}
+{"expect": {"accept": false, "out": "rbryrrb"}, "group": "judges", "id": "JUDGE-1133", "level": 18, "s": "rbrrrb"}
+{"expect": {"accept": false, "out": "bryrrb"}, "group": "judges", "id": "JUDGE-1134", "level": 18, "s": "brrrb"}
+{"expect": {"accept": false, "out": "rbrbybbrr"}, "group": "judges", "id": "JUDGE-1135", "level": 18, "s": "rbrbbbrr"}
+{"expect": {"accept": false, "out": "rrybbb"}, "group": "judges", "id": "JUDGE-1136", "level": 18, "s": "rrbbb"}
+{"expect": {"accept": false, "out": "bbbybbb"}, "group": "judges", "id": "JUDGE-1137", "level": 18, "s": "bbbbbb"}
+{"expect": {"accept": false, "out": "brbrbybbrrb"}, "group": "judges", "id": "JUDGE-1138", "level": 18, "s": "brbrbbbrrb"}
+{"expect": {"accept": false, "out": "bbybbb"}, "group": "judges", "id": "JUDGE-1139", "level": 18, "s": "bbbbb"}
+{"expect": {"accept": false, "out": "rryrrr"}, "group": "judges", "id": "JUDGE-1140", "level": 18, "s": "rrrrr"}
+{"expect": {"accept": false, "out": "rrryrrr"}, "group": "judges", "id": "JUDGE-1141", "level": 18, "s": "rrrrrr"}
+{"expect": {"accept": false, "out": "bbbyrrr"}, "group": "judges", "id": "JUDGE-1142", "level": 18, "s": "bbbrrr"}
+{"expect": {"accept": false, "out": "brbyrbr"}, "group": "judges", "id": "JUDGE-1143", "level": 18, "s": "brbrbr"}
+{"expect": {"accept": false, "out": "brbrybrbr"}, "group": "judges", "id": "JUDGE-1144", "level": 18, "s": "brbrbrbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1145", "level": 19, "s": "bbbrbbbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1146", "level": 19, "s": "rbbbrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1147", "level": 19, "s": "b"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1148", "level": 19, "s": "r"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1149", "level": 19, "s": "bb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1150", "level": 19, "s": "br"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1151", "level": 19, "s": "rb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1152", "level": 19, "s": "rr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1153", "level": 19, "s": "bbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1154", "level": 19, "s": "bbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1155", "level": 19, "s": "brb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1156", "level": 19, "s": "brr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1157", "level": 19, "s": "rbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1158", "level": 19, "s": "rbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1159", "level": 19, "s": "rrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1160", "level": 19, "s": "rrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1161", "level": 19, "s": "bbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1162", "level": 19, "s": "bbbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1163", "level": 19, "s": "bbrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1164", "level": 19, "s": "bbrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1165", "level": 19, "s": "brbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1166", "level": 19, "s": "brbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1167", "level": 19, "s": "brrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1168", "level": 19, "s": "brrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1169", "level": 19, "s": "rbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1170", "level": 19, "s": "rbbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1171", "level": 19, "s": "rbrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1172", "level": 19, "s": "rbrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1173", "level": 19, "s": "rrbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1174", "level": 19, "s": "rrbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1175", "level": 19, "s": "rrrb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1176", "level": 19, "s": "rrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1177", "level": 19, "s": "bbbbbrbrbrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1178", "level": 19, "s": "bbbbbbrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1179", "level": 19, "s": "bbrrrbbrbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1180", "level": 19, "s": "rrrrrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1181", "level": 19, "s": "rbbrbrrrrrrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1182", "level": 19, "s": "bbrrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1183", "level": 19, "s": "bbrrbbrrbrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1184", "level": 19, "s": "rbrbbrrbrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1185", "level": 19, "s": "brbbbrbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1186", "level": 19, "s": "rbrbbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1187", "level": 19, "s": "brrrrbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1188", "level": 19, "s": "rbrrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1189", "level": 19, "s": "brbbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1190", "level": 19, "s": "brrrrrbrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1191", "level": 19, "s": "rrbrbrrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1192", "level": 19, "s": "bbrrbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1193", "level": 19, "s": "bbbbbrbrrrbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1194", "level": 19, "s": "rrbrbbbrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1195", "level": 19, "s": "bbrbbrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1196", "level": 19, "s": "rrrbrrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1197", "level": 19, "s": "bbrbbbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1198", "level": 19, "s": "brrbrrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1199", "level": 19, "s": "rbrbbbrrbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1200", "level": 19, "s": "bbbbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1201", "level": 19, "s": "bbbbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1202", "level": 19, "s": "rrrrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1203", "level": 19, "s": "rrrrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1204", "level": 19, "s": "bbbrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1205", "level": 19, "s": "bbbbrrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1206", "level": 19, "s": "brbrbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1207", "level": 19, "s": "brbrbrbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1208", "level": 20, "s": "bbrrbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1209", "level": 20, "s": "bbbrrrbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1210", "level": 20, "s": "b"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1211", "level": 20, "s": "r"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1212", "level": 20, "s": "bb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1213", "level": 20, "s": "br"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1214", "level": 20, "s": "rb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1215", "level": 20, "s": "rr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1216", "level": 20, "s": "bbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1217", "level": 20, "s": "bbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1218", "level": 20, "s": "brb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1219", "level": 20, "s": "brr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1220", "level": 20, "s": "rbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1221", "level": 20, "s": "rbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1222", "level": 20, "s": "rrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1223", "level": 20, "s": "rrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1224", "level": 20, "s": "bbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1225", "level": 20, "s": "bbbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1226", "level": 20, "s": "bbrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1227", "level": 20, "s": "bbrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1228", "level": 20, "s": "brbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1229", "level": 20, "s": "brbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1230", "level": 20, "s": "brrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1231", "level": 20, "s": "brrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1232", "level": 20, "s": "rbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1233", "level": 20, "s": "rbbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1234", "level": 20, "s": "rbrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1235", "level": 20, "s": "rbrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1236", "level": 20, "s": "rrbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1237", "level": 20, "s": "rrbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1238", "level": 20, "s": "rrrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1239", "level": 20, "s": "rrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1240", "level": 20, "s": "rrrbbrrbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1241", "level": 20, "s": "rrrrrrbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1242", "level": 20, "s": "rrbrrbrbbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1243", "level": 20, "s": "brrrrbrrbbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1244", "level": 20, "s": "brbbrrbbrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1245", "level": 20, "s": "brbrbbrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1246", "level": 20, "s": "bbbbbrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1247", "level": 20, "s": "rbbbbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1248", "level": 20, "s": "bbbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1249", "level": 20, "s": "brbrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1250", "level": 20, "s": "rrrrbbbbbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1251", "level": 20, "s": "rbbrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1252", "level": 20, "s": "brrrrbrbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1253", "level": 20, "s": "rbbrbbrrbrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1254", "level": 20, "s": "bbbrbbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1255", "level": 20, "s": "brrrbrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1256", "level": 20, "s": "rbbrbbrrbbbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1257", "level": 20, "s": "rrbrbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1258", "level": 20, "s": "bbbbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1259", "level": 20, "s": "rrrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1260", "level": 20, "s": "rrrrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1261", "level": 20, "s": "bbbrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1262", "level": 20, "s": "bbbbrrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1263", "level": 20, "s": "brbrbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1264", "level": 20, "s": "brbrbrbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1265", "level": 21, "s": "rbbrbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1266", "level": 21, "s": "bbbrbrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1267", "level": 21, "s": "b"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1268", "level": 21, "s": "r"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1269", "level": 21, "s": "bb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1270", "level": 21, "s": "br"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1271", "level": 21, "s": "rb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1272", "level": 21, "s": "rr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1273", "level": 21, "s": "bbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1274", "level": 21, "s": "bbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1275", "level": 21, "s": "brb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1276", "level": 21, "s": "brr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1277", "level": 21, "s": "rbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1278", "level": 21, "s": "rbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1279", "level": 21, "s": "rrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1280", "level": 21, "s": "rrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1281", "level": 21, "s": "bbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1282", "level": 21, "s": "bbbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1283", "level": 21, "s": "bbrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1284", "level": 21, "s": "bbrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1285", "level": 21, "s": "brbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1286", "level": 21, "s": "brbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1287", "level": 21, "s": "brrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1288", "level": 21, "s": "brrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1289", "level": 21, "s": "rbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1290", "level": 21, "s": "rbbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1291", "level": 21, "s": "rbrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1292", "level": 21, "s": "rbrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1293", "level": 21, "s": "rrbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1294", "level": 21, "s": "rrbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1295", "level": 21, "s": "rrrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1296", "level": 21, "s": "rrrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1297", "level": 21, "s": "brbbbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1298", "level": 21, "s": "brrrbbrbbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1299", "level": 21, "s": "bbrrrrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1300", "level": 21, "s": "bbbrbrbbbrb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1301", "level": 21, "s": "rbbbbrbbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1302", "level": 21, "s": "bbrrbbrrbbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1303", "level": 21, "s": "rbbrbrrbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1304", "level": 21, "s": "bbbbbbbbbrrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1305", "level": 21, "s": "rrrrbbbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1306", "level": 21, "s": "rrbbbrbrbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1307", "level": 21, "s": "rrrrrrbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1308", "level": 21, "s": "bbrbrbrrrrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1309", "level": 21, "s": "rbrbbrbbrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1310", "level": 21, "s": "rbrrbbbbrbbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1311", "level": 21, "s": "rrbrbbbbbrbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1312", "level": 21, "s": "brbbbrrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1313", "level": 21, "s": "rrrbrrbrbbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1314", "level": 21, "s": "brbbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1315", "level": 21, "s": "brbbbbrrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1316", "level": 21, "s": "bbrbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1317", "level": 21, "s": "bbbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1318", "level": 21, "s": "bbbbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1319", "level": 21, "s": "rrrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1320", "level": 21, "s": "rrrrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1321", "level": 21, "s": "bbbrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1322", "level": 21, "s": "bbbbrrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1323", "level": 21, "s": "brbrbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1324", "level": 21, "s": "brbrbrbr"}
+{"expect": {"accept": false, "out": "bbbbrrrr"}, "group": "judges", "id": "JUDGE-1325", "level": 22, "s": "rrrrbbbb"}
+{"expect": {"accept": false, "out": "b"}, "group": "judges", "id": "JUDGE-1326", "level": 22, "s": "b"}
+{"expect": {"accept": false, "out": "r"}, "group": "judges", "id": "JUDGE-1327", "level": 22, "s": "r"}
+{"expect": {"accept": false, "out": "bb"}, "group": "judges", "id": "JUDGE-1328", "level": 22, "s": "bb"}
+{"expect": {"accept": false, "out": "rb"}, "group": "judges", "id": "JUDGE-1329", "level": 22, "s": "br"}
+{"expect": {"accept": false, "out": "br"}, "group": "judges", "id": "JUDGE-1330", "level": 22, "s": "rb"}
+{"expect": {"accept": false, "out": "rr"}, "group": "judges", "id": "JUDGE-1331", "level": 22, "s": "rr"}
+{"expect": {"accept": false, "out": "bbb"}, "group": "judges", "id": "JUDGE-1332", "level": 22, "s": "bbb"}
+{"expect": {"accept": false, "out": "rbb"}, "group": "judges", "id": "JUDGE-1333", "level": 22, "s": "bbr"}
+{"expect": {"accept": false, "out": "brb"}, "group": "judges", "id": "JUDGE-1334", "level": 22, "s": "brb"}
+{"expect": {"accept": false, "out": "rrb"}, "group": "judges", "id": "JUDGE-1335", "level": 22, "s": "brr"}
+{"expect": {"accept": false, "out": "bbr"}, "group": "judges", "id": "JUDGE-1336", "level": 22, "s": "rbb"}
+{"expect": {"accept": false, "out": "rbr"}, "group": "judges", "id": "JUDGE-1337", "level": 22, "s": "rbr"}
+{"expect": {"accept": false, "out": "brr"}, "group": "judges", "id": "JUDGE-1338", "level": 22, "s": "rrb"}
+{"expect": {"accept": false, "out": "rrr"}, "group": "judges", "id": "JUDGE-1339", "level": 22, "s": "rrr"}
+{"expect": {"accept": false, "out": "bbbb"}, "group": "judges", "id": "JUDGE-1340", "level": 22, "s": "bbbb"}
+{"expect": {"accept": false, "out": "rbbb"}, "group": "judges", "id": "JUDGE-1341", "level": 22, "s": "bbbr"}
+{"expect": {"accept": false, "out": "brbb"}, "group": "judges", "id": "JUDGE-1342", "level": 22, "s": "bbrb"}
+{"expect": {"accept": false, "out": "rrbb"}, "group": "judges", "id": "JUDGE-1343", "level": 22, "s": "bbrr"}
+{"expect": {"accept": false, "out": "bbrb"}, "group": "judges", "id": "JUDGE-1344", "level": 22, "s": "brbb"}
+{"expect": {"accept": false, "out": "rbrb"}, "group": "judges", "id": "JUDGE-1345", "level": 22, "s": "brbr"}
+{"expect": {"accept": false, "out": "brrb"}, "group": "judges", "id": "JUDGE-1346", "level": 22, "s": "brrb"}
+{"expect": {"accept": false, "out": "rrrb"}, "group": "judges", "id": "JUDGE-1347", "level": 22, "s": "brrr"}
+{"expect": {"accept": false, "out": "bbbr"}, "group": "judges", "id": "JUDGE-1348", "level": 22, "s": "rbbb"}
+{"expect": {"accept": false, "out": "rbbr"}, "group": "judges", "id": "JUDGE-1349", "level": 22, "s": "rbbr"}
+{"expect": {"accept": false, "out": "brbr"}, "group": "judges", "id": "JUDGE-1350", "level": 22, "s": "rbrb"}
+{"expect": {"accept": false, "out": "rrbr"}, "group": "judges", "id": "JUDGE-1351", "level": 22, "s": "rbrr"}
+{"expect": {"accept": false, "out": "bbrr"}, "group": "judges", "id": "JUDGE-1352", "level": 22, "s": "rrbb"}
+{"expect": {"accept": false, "out": "rbrr"}, "group": "judges", "id": "JUDGE-1353", "level": 22, "s": "rrbr"}
+{"expect": {"accept": false, "out": "brrr"}, "group": "judges", "id": "JUDGE-1354", "level": 22, "s": "rrrb"}
+{"expect": {"accept": false, "out": "rrrr"}, "group": "judges", "id": "JUDGE-1355", "level": 22, "s": "rrrr"}
+{"expect": {"accept": false, "out": "bbrbbrrrrrr"}, "group": "judges", "id": "JUDGE-1356", "level": 22, "s": "rrrrrrbbrbb"}
+{"expect": {"accept": false, "out": "brrbbrbbrb"}, "group": "judges", "id": "JUDGE-1357", "level": 22, "s": "brbbrbbrrb"}
+{"expect": {"accept": false, "out": "rbbrrbbb"}, "group": "judges", "id": "JUDGE-1358", "level": 22, "s": "bbbrrbbr"}
+{"expect": {"accept": false, "out": "bbbrb"}, "group": "judges", "id": "JUDGE-1359", "level": 22, "s": "brbbb"}
+{"expect": {"accept": false, "out": "rrrbbbr"}, "group": "judges", "id": "JUDGE-1360", "level": 22, "s": "rbbbrrr"}
+{"expect": {"accept": false, "out": "rbbbr"}, "group": "judges", "id": "JUDGE-1361", "level": 22, "s": "rbbbr"}
+{"expect": {"accept": false, "out": "rbbrr"}, "group": "judges", "id": "JUDGE-1362", "level": 22, "s": "rrbbr"}
+{"expect": {"accept": false, "out": "rrbrbrbb"}, "group": "judges", "id": "JUDGE-1363", "level": 22, "s": "bbrbrbrr"}
+{"expect": {"accept": false, "out": "bbbbrrbr"}, "group": "judges", "id": "JUDGE-1364", "level": 22, "s": "rbrrbbbb"}
+{"expect": {"accept": false, "out": "bbbbrrrrrr"}, "group": "judges", "id": "JUDGE-1365", "level": 22, "s": "rrrrrrbbbb"}
+{"expect": {"accept": false, "out": "rrrbr"}, "group": "judges", "id": "JUDGE-1366", "level": 22, "s": "rbrrr"}
+{"expect": {"accept": false, "out": "bbrbbbrbbbr"}, "group": "judges", "id": "JUDGE-1367", "level": 22, "s": "rbbbrbbbrbb"}
+{"expect": {"accept": false, "out": "rrrbrbrbrrrr"}, "group": "judges", "id": "JUDGE-1368", "level": 22, "s": "rrrrbrbrbrrr"}
+{"expect": {"accept": false, "out": "rrrrbbbr"}, "group": "judges", "id": "JUDGE-1369", "level": 22, "s": "rbbbrrrr"}
+{"expect": {"accept": false, "out": "brrbbbrbrbbr"}, "group": "judges", "id": "JUDGE-1370", "level": 22, "s": "rbbrbrbbbrrb"}
+{"expect": {"accept": false, "out": "rrrbbrrrr"}, "group": "judges", "id": "JUDGE-1371", "level": 22, "s": "rrrrbbrrr"}
+{"expect": {"accept": false, "out": "brrbbbb"}, "group": "judges", "id": "JUDGE-1372", "level": 22, "s": "bbbbrrb"}
+{"expect": {"accept": false, "out": "rrrrbb"}, "group": "judges", "id": "JUDGE-1373", "level": 22, "s": "bbrrrr"}
+{"expect": {"accept": false, "out": "rrbbbrrbrbr"}, "group": "judges", "id": "JUDGE-1374", "level": 22, "s": "rbrbrrbbbrr"}
+{"expect": {"accept": false, "out": "rbbbbb"}, "group": "judges", "id": "JUDGE-1375", "level": 22, "s": "bbbbbr"}
+{"expect": {"accept": false, "out": "rrbbrr"}, "group": "judges", "id": "JUDGE-1376", "level": 22, "s": "rrbbrr"}
+{"expect": {"accept": false, "out": "rrbrrb"}, "group": "judges", "id": "JUDGE-1377", "level": 22, "s": "brrbrr"}
+{"expect": {"accept": false, "out": "rrbrb"}, "group": "judges", "id": "JUDGE-1378", "level": 22, "s": "brbrr"}
+{"expect": {"accept": false, "out": "bbbbb"}, "group": "judges", "id": "JUDGE-1379", "level": 22, "s": "bbbbb"}
+{"expect": {"accept": false, "out": "bbbbbb"}, "group": "judges", "id": "JUDGE-1380", "level": 22, "s": "bbbbbb"}
+{"expect": {"accept": false, "out": "rrrrr"}, "group": "judges", "id": "JUDGE-1381", "level": 22, "s": "rrrrr"}
+{"expect": {"accept": false, "out": "rrrrrr"}, "group": "judges", "id": "JUDGE-1382", "level": 22, "s": "rrrrrr"}
+{"expect": {"accept": false, "out": "rrrbbb"}, "group": "judges", "id": "JUDGE-1383", "level": 22, "s": "bbbrrr"}
+{"expect": {"accept": false, "out": "rrrrbbbb"}, "group": "judges", "id": "JUDGE-1384", "level": 22, "s": "bbbbrrrr"}
+{"expect": {"accept": false, "out": "rbrbrb"}, "group": "judges", "id": "JUDGE-1385", "level": 22, "s": "brbrbr"}
+{"expect": {"accept": false, "out": "rbrbrbrb"}, "group": "judges", "id": "JUDGE-1386", "level": 22, "s": "brbrbrbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1387", "level": 23, "s": "brbrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1388", "level": 23, "s": "rrbrbrbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1389", "level": 23, "s": "b"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1390", "level": 23, "s": "r"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1391", "level": 23, "s": "bb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1392", "level": 23, "s": "br"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1393", "level": 23, "s": "rb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1394", "level": 23, "s": "rr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1395", "level": 23, "s": "bbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1396", "level": 23, "s": "bbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1397", "level": 23, "s": "brb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1398", "level": 23, "s": "brr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1399", "level": 23, "s": "rbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1400", "level": 23, "s": "rbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1401", "level": 23, "s": "rrb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1402", "level": 23, "s": "rrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1403", "level": 23, "s": "bbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1404", "level": 23, "s": "bbbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1405", "level": 23, "s": "bbrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1406", "level": 23, "s": "bbrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1407", "level": 23, "s": "brbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1408", "level": 23, "s": "brbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1409", "level": 23, "s": "brrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1410", "level": 23, "s": "brrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1411", "level": 23, "s": "rbbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1412", "level": 23, "s": "rbbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1413", "level": 23, "s": "rbrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1414", "level": 23, "s": "rbrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1415", "level": 23, "s": "rrbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1416", "level": 23, "s": "rrbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1417", "level": 23, "s": "rrrb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1418", "level": 23, "s": "rrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1419", "level": 23, "s": "rrrrbbbrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1420", "level": 23, "s": "brbbrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1421", "level": 23, "s": "rrrbrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1422", "level": 23, "s": "brrbrrrbrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1423", "level": 23, "s": "brrrbrrbbrbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1424", "level": 23, "s": "rrbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1425", "level": 23, "s": "brbrbbrbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1426", "level": 23, "s": "brbrbrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1427", "level": 23, "s": "brbrbbbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1428", "level": 23, "s": "bbrbbbrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1429", "level": 23, "s": "bbrbbbbrbrb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1430", "level": 23, "s": "bbrbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1431", "level": 23, "s": "rbrrbbbrrrrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1432", "level": 23, "s": "rbrbrrbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1433", "level": 23, "s": "rbrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1434", "level": 23, "s": "brbrbrrbrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1435", "level": 23, "s": "rrrbrbrbrb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1436", "level": 23, "s": "rrrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1437", "level": 23, "s": "rbbrb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1438", "level": 23, "s": "bbbbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1439", "level": 23, "s": "bbbbbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1440", "level": 23, "s": "rrrrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1441", "level": 23, "s": "bbbrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1442", "level": 23, "s": "bbbbrrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1443", "level": 23, "s": "brbrbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1444", "level": 23, "s": "brbrbrbr"}
+{"expect": {"accept": false, "out": "rrbrbb"}, "group": "judges", "id": "JUDGE-1445", "level": 24, "s": "bbrbrr"}
+{"expect": {"accept": false, "out": "r"}, "group": "judges", "id": "JUDGE-1446", "level": 24, "s": "b"}
+{"expect": {"accept": false, "out": "b"}, "group": "judges", "id": "JUDGE-1447", "level": 24, "s": "r"}
+{"expect": {"accept": false, "out": "rr"}, "group": "judges", "id": "JUDGE-1448", "level": 24, "s": "bb"}
+{"expect": {"accept": false, "out": "rb"}, "group": "judges", "id": "JUDGE-1449", "level": 24, "s": "br"}
+{"expect": {"accept": false, "out": "br"}, "group": "judges", "id": "JUDGE-1450", "level": 24, "s": "rb"}
+{"expect": {"accept": false, "out": "bb"}, "group": "judges", "id": "JUDGE-1451", "level": 24, "s": "rr"}
+{"expect": {"accept": false, "out": "rrr"}, "group": "judges", "id": "JUDGE-1452", "level": 24, "s": "bbb"}
+{"expect": {"accept": false, "out": "rrb"}, "group": "judges", "id": "JUDGE-1453", "level": 24, "s": "bbr"}
+{"expect": {"accept": false, "out": "rbr"}, "group": "judges", "id": "JUDGE-1454", "level": 24, "s": "brb"}
+{"expect": {"accept": false, "out": "rbb"}, "group": "judges", "id": "JUDGE-1455", "level": 24, "s": "brr"}
+{"expect": {"accept": false, "out": "brr"}, "group": "judges", "id": "JUDGE-1456", "level": 24, "s": "rbb"}
+{"expect": {"accept": false, "out": "brb"}, "group": "judges", "id": "JUDGE-1457", "level": 24, "s": "rbr"}
+{"expect": {"accept": false, "out": "bbr"}, "group": "judges", "id": "JUDGE-1458", "level": 24, "s": "rrb"}
+{"expect": {"accept": false, "out": "bbb"}, "group": "judges", "id": "JUDGE-1459", "level": 24, "s": "rrr"}
+{"expect": {"accept": false, "out": "rrrr"}, "group": "judges", "id": "JUDGE-1460", "level": 24, "s": "bbbb"}
+{"expect": {"accept": false, "out": "rrrb"}, "group": "judges", "id": "JUDGE-1461", "level": 24, "s": "bbbr"}
+{"expect": {"accept": false, "out": "rrbr"}, "group": "judges", "id": "JUDGE-1462", "level": 24, "s": "bbrb"}
+{"expect": {"accept": false, "out": "rrbb"}, "group": "judges", "id": "JUDGE-1463", "level": 24, "s": "bbrr"}
+{"expect": {"accept": false, "out": "rbrr"}, "group": "judges", "id": "JUDGE-1464", "level": 24, "s": "brbb"}
+{"expect": {"accept": false, "out": "rbrb"}, "group": "judges", "id": "JUDGE-1465", "level": 24, "s": "brbr"}
+{"expect": {"accept": false, "out": "rbbr"}, "group": "judges", "id": "JUDGE-1466", "level": 24, "s": "brrb"}
+{"expect": {"accept": false, "out": "rbbb"}, "group": "judges", "id": "JUDGE-1467", "level": 24, "s": "brrr"}
+{"expect": {"accept": false, "out": "brrr"}, "group": "judges", "id": "JUDGE-1468", "level": 24, "s": "rbbb"}
+{"expect": {"accept": false, "out": "brrb"}, "group": "judges", "id": "JUDGE-1469", "level": 24, "s": "rbbr"}
+{"expect": {"accept": false, "out": "brbr"}, "group": "judges", "id": "JUDGE-1470", "level": 24, "s": "rbrb"}
+{"expect": {"accept": false, "out": "brbb"}, "group": "judges", "id": "JUDGE-1471", "level": 24, "s": "rbrr"}
+{"expect": {"accept": false, "out": "bbrr"}, "group": "judges", "id": "JUDGE-1472", "level": 24, "s": "rrbb"}
+{"expect": {"accept": false, "out": "bbrb"}, "group": "judges", "id": "JUDGE-1473", "level": 24, "s": "rrbr"}
+{"expect": {"accept": false, "out": "bbbr"}, "group": "judges", "id": "JUDGE-1474", "level": 24, "s": "rrrb"}
+{"expect": {"accept": false, "out": "bbbb"}, "group": "judges", "id": "JUDGE-1475", "level": 24, "s": "rrrr"}
+{"expect": {"accept": false, "out": "bbbbrbb"}, "group": "judges", "id": "JUDGE-1476", "level": 24, "s": "rrrrbrr"}
+{"expect": {"accept": false, "out": "rrbrrbrrbrb"}, "group": "judges", "id": "JUDGE-1477", "level": 24, "s": "bbrbbrbbrbr"}
+{"expect": {"accept": false, "out": "brbrbrrbrbbr"}, "group": "judges", "id": "JUDGE-1478", "level": 24, "s": "rbrbrbbrbrrb"}
+{"expect": {"accept": false, "out": "brbrrbr"}, "group": "judges", "id": "JUDGE-1479", "level": 24, "s": "rbrbbrb"}
+{"expect": {"accept": false, "out": "brrrb"}, "group": "judges", "id": "JUDGE-1480", "level": 24, "s": "rbbbr"}
+{"expect": {"accept": false, "out": "rrbbbbrbr"}, "group": "judges", "id": "JUDGE-1481", "level": 24, "s": "bbrrrrbrb"}
+{"expect": {"accept": false, "out": "bbrrbr"}, "group": "judges", "id": "JUDGE-1482", "level": 24, "s": "rrbbrb"}
+{"expect": {"accept": false, "out": "brbbrb"}, "group": "judges", "id": "JUDGE-1483", "level": 24, "s": "rbrrbr"}
+{"expect": {"accept": false, "out": "rbbbbbrrrbb"}, "group": "judges", "id": "JUDGE-1484", "level": 24, "s": "brrrrrbbbrr"}
+{"expect": {"accept": false, "out": "rbbbrbbr"}, "group": "judges", "id": "JUDGE-1485", "level": 24, "s": "brrrbrrb"}
+{"expect": {"accept": false, "out": "bbrrbrbbrrbb"}, "group": "judges", "id": "JUDGE-1486", "level": 24, "s": "rrbbrbrrbbrr"}
+{"expect": {"accept": false, "out": "rbbrrbb"}, "group": "judges", "id": "JUDGE-1487", "level": 24, "s": "brrbbrr"}
+{"expect": {"accept": false, "out": "rrbrrrrbr"}, "group": "judges", "id": "JUDGE-1488", "level": 24, "s": "bbrbbbbrb"}
+{"expect": {"accept": false, "out": "rrrbbb"}, "group": "judges", "id": "JUDGE-1489", "level": 24, "s": "bbbrrr"}
+{"expect": {"accept": false, "out": "rrbbbrbbbrb"}, "group": "judges", "id": "JUDGE-1490", "level": 24, "s": "bbrrrbrrrbr"}
+{"expect": {"accept": false, "out": "rbrrr"}, "group": "judges", "id": "JUDGE-1491", "level": 24, "s": "brbbb"}
+{"expect": {"accept": false, "out": "brrbbrbbbr"}, "group": "judges", "id": "JUDGE-1492", "level": 24, "s": "rbbrrbrrrb"}
+{"expect": {"accept": false, "out": "rrrbbrr"}, "group": "judges", "id": "JUDGE-1493", "level": 24, "s": "bbbrrbb"}
+{"expect": {"accept": false, "out": "rbrbbr"}, "group": "judges", "id": "JUDGE-1494", "level": 24, "s": "brbrrb"}
+{"expect": {"accept": false, "out": "rbbbr"}, "group": "judges", "id": "JUDGE-1495", "level": 24, "s": "brrrb"}
+{"expect": {"accept": false, "out": "bbbrrrbr"}, "group": "judges", "id": "JUDGE-1496", "level": 24, "s": "rrrbbbrb"}
+{"expect": {"accept": false, "out": "rrrbrbbrrrb"}, "group": "judges", "id": "JUDGE-1497", "level": 24, "s": "bbbrbrrbbbr"}
+{"expect": {"accept": false, "out": "brrbrrb"}, "group": "judges", "id": "JUDGE-1498", "level": 24, "s": "rbbrbbr"}
+{"expect": {"accept": false, "out": "rrrrr"}, "group": "judges", "id": "JUDGE-1499", "level": 24, "s": "bbbbb"}
+{"expect": {"accept": false, "out": "rrrrrr"}, "group": "judges", "id": "JUDGE-1500", "level": 24, "s": "bbbbbb"}
+{"expect": {"accept": false, "out": "bbbbb"}, "group": "judges", "id": "JUDGE-1501", "level": 24, "s": "rrrrr"}
+{"expect": {"accept": false, "out": "bbbbbb"}, "group": "judges", "id": "JUDGE-1502", "level": 24, "s": "rrrrrr"}
+{"expect": {"accept": false, "out": "rrrrbbbb"}, "group": "judges", "id": "JUDGE-1503", "level": 24, "s": "bbbbrrrr"}
+{"expect": {"accept": false, "out": "rbrbrb"}, "group": "judges", "id": "JUDGE-1504", "level": 24, "s": "brbrbr"}
+{"expect": {"accept": false, "out": "rbrbrbrb"}, "group": "judges", "id": "JUDGE-1505", "level": 24, "s": "brbrbrbr"}
+{"expect": {"accept": false, "out": "bbbb"}, "group": "judges", "id": "JUDGE-1506", "level": 25, "s": "rrbrrbbbr"}
+{"expect": {"accept": false, "out": "b"}, "group": "judges", "id": "JUDGE-1507", "level": 25, "s": "b"}
+{"expect": {"accept": true, "out": ""}, "group": "judges", "id": "JUDGE-1508", "level": 25, "s": "r"}
+{"expect": {"accept": false, "out": "bb"}, "group": "judges", "id": "JUDGE-1509", "level": 25, "s": "bb"}
+{"expect": {"accept": false, "out": "b"}, "group": "judges", "id": "JUDGE-1510", "level": 25, "s": "br"}
+{"expect": {"accept": false, "out": "b"}, "group": "judges", "id": "JUDGE-1511", "level": 25, "s": "rb"}
+{"expect": {"accept": true, "out": ""}, "group": "judges", "id": "JUDGE-1512", "level": 25, "s": "rr"}
+{"expect": {"accept": false, "out": "bbb"}, "group": "judges", "id": "JUDGE-1513", "level": 25, "s": "bbb"}
+{"expect": {"accept": false, "out": "bb"}, "group": "judges", "id": "JUDGE-1514", "level": 25, "s": "bbr"}
+{"expect": {"accept": false, "out": "bb"}, "group": "judges", "id": "JUDGE-1515", "level": 25, "s": "brb"}
+{"expect": {"accept": false, "out": "b"}, "group": "judges", "id": "JUDGE-1516", "level": 25, "s": "brr"}
+{"expect": {"accept": false, "out": "bb"}, "group": "judges", "id": "JUDGE-1517", "level": 25, "s": "rbb"}
+{"expect": {"accept": false, "out": "b"}, "group": "judges", "id": "JUDGE-1518", "level": 25, "s": "rbr"}
+{"expect": {"accept": false, "out": "b"}, "group": "judges", "id": "JUDGE-1519", "level": 25, "s": "rrb"}
+{"expect": {"accept": true, "out": ""}, "group": "judges", "id": "JUDGE-1520", "level": 25, "s": "rrr"}
+{"expect": {"accept": false, "out": "bbbb"}, "group": "judges", "id": "JUDGE-1521", "level": 25, "s": "bbbb"}
+{"expect": {"accept": false, "out": "bbb"}, "group": "judges", "id": "JUDGE-1522", "level": 25, "s": "bbbr"}
+{"expect": {"accept": false, "out": "bbb"}, "group": "judges", "id": "JUDGE-1523", "level": 25, "s": "bbrb"}
+{"expect": {"accept": false, "out": "bb"}, "group": "judges", "id": "JUDGE-1524", "level": 25, "s": "bbrr"}
+{"expect": {"accept": false, "out": "bbb"}, "group": "judges", "id": "JUDGE-1525", "level": 25, "s": "brbb"}
+{"expect": {"accept": false, "out": "bb"}, "group": "judges", "id": "JUDGE-1526", "level": 25, "s": "brbr"}
+{"expect": {"accept": false, "out": "bb"}, "group": "judges", "id": "JUDGE-1527", "level": 25, "s": "brrb"}
+{"expect": {"accept": false, "out": "b"}, "group": "judges", "id": "JUDGE-1528", "level": 25, "s": "brrr"}
+{"expect": {"accept": false, "out": "bbb"}, "group": "judges", "id": "JUDGE-1529", "level": 25, "s": "rbbb"}
+{"expect": {"accept": false, "out": "bb"}, "group": "judges", "id": "JUDGE-1530", "level": 25, "s": "rbbr"}
+{"expect": {"accept": false, "out": "bb"}, "group": "judges", "id": "JUDGE-1531", "level": 25, "s": "rbrb"}
+{"expect": {"accept": false, "out": "b"}, "group": "judges", "id": "JUDGE-1532", "level": 25, "s": "rbrr"}
+{"expect": {"accept": false, "out": "bb"}, "group": "judges", "id": "JUDGE-1533", "level": 25, "s": "rrbb"}
+{"expect": {"accept": false, "out": "b"}, "group": "judges", "id": "JUDGE-1534", "level": 25, "s": "rrbr"}
+{"expect": {"accept": false, "out": "b"}, "group": "judges", "id": "JUDGE-1535", "level": 25, "s": "rrrb"}
+{"expect": {"accept": true, "out": ""}, "group": "judges", "id": "JUDGE-1536", "level": 25, "s": "rrrr"}
+{"expect": {"accept": false, "out": "bbbbb"}, "group": "judges", "id": "JUDGE-1537", "level": 25, "s": "rrbrrbrbbb"}
+{"expect": {"accept": false, "out": "bb"}, "group": "judges", "id": "JUDGE-1538", "level": 25, "s": "rbbrr"}
+{"expect": {"accept": false, "out": "bbbbbbb"}, "group": "judges", "id": "JUDGE-1539", "level": 25, "s": "brbbrrrbbbb"}
+{"expect": {"accept": false, "out": "bbb"}, "group": "judges", "id": "JUDGE-1540", "level": 25, "s": "rrbbbrrr"}
+{"expect": {"accept": false, "out": "bbbbbb"}, "group": "judges", "id": "JUDGE-1541", "level": 25, "s": "bbbbbrbr"}
+{"expect": {"accept": false, "out": "bb"}, "group": "judges", "id": "JUDGE-1542", "level": 25, "s": "brbrrrr"}
+{"expect": {"accept": false, "out": "bbbbbb"}, "group": "judges", "id": "JUDGE-1543", "level": 25, "s": "rrrbbbbbbr"}
+{"expect": {"accept": false, "out": "bbbb"}, "group": "judges", "id": "JUDGE-1544", "level": 25, "s": "brbbb"}
+{"expect": {"accept": false, "out": "bbb"}, "group": "judges", "id": "JUDGE-1545", "level": 25, "s": "rrrbrrbrbr"}
+{"expect": {"accept": false, "out": "bbbbbb"}, "group": "judges", "id": "JUDGE-1546", "level": 25, "s": "brbrbbbbrrr"}
+{"expect": {"accept": false, "out": "bbb"}, "group": "judges", "id": "JUDGE-1547", "level": 25, "s": "rbbbr"}
+{"expect": {"accept": false, "out": "bb"}, "group": "judges", "id": "JUDGE-1548", "level": 25, "s": "rrbbr"}
+{"expect": {"accept": false, "out": "bbb"}, "group": "judges", "id": "JUDGE-1549", "level": 25, "s": "bbrbr"}
+{"expect": {"accept": false, "out": "bb"}, "group": "judges", "id": "JUDGE-1550", "level": 25, "s": "rrrrrbb"}
+{"expect": {"accept": false, "out": "bbbbb"}, "group": "judges", "id": "JUDGE-1551", "level": 25, "s": "brbrrbrbrbr"}
+{"expect": {"accept": false, "out": "bb"}, "group": "judges", "id": "JUDGE-1552", "level": 25, "s": "rrrrbrrbrr"}
+{"expect": {"accept": false, "out": "bbb"}, "group": "judges", "id": "JUDGE-1553", "level": 25, "s": "brbrbrrrrr"}
+{"expect": {"accept": false, "out": "bbbb"}, "group": "judges", "id": "JUDGE-1554", "level": 25, "s": "bbrrbrb"}
+{"expect": {"accept": false, "out": "bbbb"}, "group": "judges", "id": "JUDGE-1555", "level": 25, "s": "rbbbbr"}
+{"expect": {"accept": false, "out": "bb"}, "group": "judges", "id": "JUDGE-1556", "level": 25, "s": "brrrrrrb"}
+{"expect": {"accept": false, "out": "bbbbbbb"}, "group": "judges", "id": "JUDGE-1557", "level": 25, "s": "bbbrbrrrbbb"}
+{"expect": {"accept": false, "out": "bbbbb"}, "group": "judges", "id": "JUDGE-1558", "level": 25, "s": "bbbbb"}
+{"expect": {"accept": false, "out": "bbbbbb"}, "group": "judges", "id": "JUDGE-1559", "level": 25, "s": "bbbbbb"}
+{"expect": {"accept": true, "out": ""}, "group": "judges", "id": "JUDGE-1560", "level": 25, "s": "rrrrr"}
+{"expect": {"accept": true, "out": ""}, "group": "judges", "id": "JUDGE-1561", "level": 25, "s": "rrrrrr"}
+{"expect": {"accept": false, "out": "bbb"}, "group": "judges", "id": "JUDGE-1562", "level": 25, "s": "bbbrrr"}
+{"expect": {"accept": false, "out": "bbbb"}, "group": "judges", "id": "JUDGE-1563", "level": 25, "s": "bbbbrrrr"}
+{"expect": {"accept": false, "out": "bbb"}, "group": "judges", "id": "JUDGE-1564", "level": 25, "s": "brbrbr"}
+{"expect": {"accept": false, "out": "bbbb"}, "group": "judges", "id": "JUDGE-1565", "level": 25, "s": "brbrbrbr"}
+{"expect": {"accept": false, "out": "bbbbrrrrrr"}, "group": "judges", "id": "JUDGE-1566", "level": 26, "s": "rbrbrbrrbr"}
+{"expect": {"accept": false, "out": "b"}, "group": "judges", "id": "JUDGE-1567", "level": 26, "s": "b"}
+{"expect": {"accept": false, "out": "r"}, "group": "judges", "id": "JUDGE-1568", "level": 26, "s": "r"}
+{"expect": {"accept": false, "out": "bb"}, "group": "judges", "id": "JUDGE-1569", "level": 26, "s": "bb"}
+{"expect": {"accept": false, "out": "br"}, "group": "judges", "id": "JUDGE-1570", "level": 26, "s": "br"}
+{"expect": {"accept": false, "out": "br"}, "group": "judges", "id": "JUDGE-1571", "level": 26, "s": "rb"}
+{"expect": {"accept": false, "out": "rr"}, "group": "judges", "id": "JUDGE-1572", "level": 26, "s": "rr"}
+{"expect": {"accept": false, "out": "bbb"}, "group": "judges", "id": "JUDGE-1573", "level": 26, "s": "bbb"}
+{"expect": {"accept": false, "out": "bbr"}, "group": "judges", "id": "JUDGE-1574", "level": 26, "s": "bbr"}
+{"expect": {"accept": false, "out": "bbr"}, "group": "judges", "id": "JUDGE-1575", "level": 26, "s": "brb"}
+{"expect": {"accept": false, "out": "brr"}, "group": "judges", "id": "JUDGE-1576", "level": 26, "s": "brr"}
+{"expect": {"accept": false, "out": "bbr"}, "group": "judges", "id": "JUDGE-1577", "level": 26, "s": "rbb"}
+{"expect": {"accept": false, "out": "brr"}, "group": "judges", "id": "JUDGE-1578", "level": 26, "s": "rbr"}
+{"expect": {"accept": false, "out": "brr"}, "group": "judges", "id": "JUDGE-1579", "level": 26, "s": "rrb"}
+{"expect": {"accept": false, "out": "rrr"}, "group": "judges", "id": "JUDGE-1580", "level": 26, "s": "rrr"}
+{"expect": {"accept": false, "out": "bbbb"}, "group": "judges", "id": "JUDGE-1581", "level": 26, "s": "bbbb"}
+{"expect": {"accept": false, "out": "bbbr"}, "group": "judges", "id": "JUDGE-1582", "level": 26, "s": "bbbr"}
+{"expect": {"accept": false, "out": "bbbr"}, "group": "judges", "id": "JUDGE-1583", "level": 26, "s": "bbrb"}
+{"expect": {"accept": false, "out": "bbrr"}, "group": "judges", "id": "JUDGE-1584", "level": 26, "s": "bbrr"}
+{"expect": {"accept": false, "out": "bbbr"}, "group": "judges", "id": "JUDGE-1585", "level": 26, "s": "brbb"}
+{"expect": {"accept": false, "out": "bbrr"}, "group": "judges", "id": "JUDGE-1586", "level": 26, "s": "brbr"}
+{"expect": {"accept": false, "out": "bbrr"}, "group": "judges", "id": "JUDGE-1587", "level": 26, "s": "brrb"}
+{"expect": {"accept": false, "out": "brrr"}, "group": "judges", "id": "JUDGE-1588", "level": 26, "s": "brrr"}
+{"expect": {"accept": false, "out": "bbbr"}, "group": "judges", "id": "JUDGE-1589", "level": 26, "s": "rbbb"}
+{"expect": {"accept": false, "out": "bbrr"}, "group": "judges", "id": "JUDGE-1590", "level": 26, "s": "rbbr"}
+{"expect": {"accept": false, "out": "bbrr"}, "group": "judges", "id": "JUDGE-1591", "level": 26, "s": "rbrb"}
+{"expect": {"accept": false, "out": "brrr"}, "group": "judges", "id": "JUDGE-1592", "level": 26, "s": "rbrr"}
+{"expect": {"accept": false, "out": "bbrr"}, "group": "judges", "id": "JUDGE-1593", "level": 26, "s": "rrbb"}
+{"expect": {"accept": false, "out": "brrr"}, "group": "judges", "id": "JUDGE-1594", "level": 26, "s": "rrbr"}
+{"expect": {"accept": false, "out": "brrr"}, "group": "judges", "id": "JUDGE-1595", "level": 26, "s": "rrrb"}
+{"expect": {"accept": false, "out": "rrrr"}, "group": "judges", "id": "JUDGE-1596", "level": 26, "s": "rrrr"}
+{"expect": {"accept": false, "out": "bbbbr"}, "group": "judges", "id": "JUDGE-1597", "level": 26, "s": "bbbbr"}
+{"expect": {"accept": false, "out": "bbbbbrrr"}, "group": "judges", "id": "JUDGE-1598", "level": 26, "s": "rbrbrbbb"}
+{"expect": {"accept": false, "out": "bbbbbbrrrrr"}, "group": "judges", "id": "JUDGE-1599", "level": 26, "s": "rbbrbbrrrbb"}
+{"expect": {"accept": false, "out": "bbbbbbrrrr"}, "group": "judges", "id": "JUDGE-1600", "level": 26, "s": "brbbrrbbrb"}
+{"expect": {"accept": false, "out": "bbbrr"}, "group": "judges", "id": "JUDGE-1601", "level": 26, "s": "brbrb"}
+{"expect": {"accept": false, "out": "bbbbbbrr"}, "group": "judges", "id": "JUDGE-1602", "level": 26, "s": "bbbrrbbb"}
+{"expect": {"accept": false, "out": "bbbbbrrrr"}, "group": "judges", "id": "JUDGE-1603", "level": 26, "s": "bbbrrrbrb"}
+{"expect": {"accept": false, "out": "bbbbbbrr"}, "group": "judges", "id": "JUDGE-1604", "level": 26, "s": "bbrbbbbr"}
+{"expect": {"accept": false, "out": "bbbbbbrrrr"}, "group": "judges", "id": "JUDGE-1605", "level": 26, "s": "rbrbbbrrbb"}
+{"expect": {"accept": false, "out": "bbbbbbbbrrrr"}, "group": "judges", "id": "JUDGE-1606", "level": 26, "s": "bbbbbbrbrrrb"}
+{"expect": {"accept": false, "out": "bbbbbrrr"}, "group": "judges", "id": "JUDGE-1607", "level": 26, "s": "rbrbbbbr"}
+{"expect": {"accept": false, "out": "bbbbbbbrr"}, "group": "judges", "id": "JUDGE-1608", "level": 26, "s": "bbbbbbbrr"}
+{"expect": {"accept": false, "out": "rrrrrr"}, "group": "judges", "id": "JUDGE-1609", "level": 26, "s": "rrrrrr"}
+{"expect": {"accept": false, "out": "bbbbrrr"}, "group": "judges", "id": "JUDGE-1610", "level": 26, "s": "brrrbbb"}
+{"expect": {"accept": false, "out": "brrrrr"}, "group": "judges", "id": "JUDGE-1611", "level": 26, "s": "rrrrbr"}
+{"expect": {"accept": false, "out": "bbbbbbbbr"}, "group": "judges", "id": "JUDGE-1612", "level": 26, "s": "bbbrbbbbb"}
+{"expect": {"accept": false, "out": "bbbbbbbbbrrr"}, "group": "judges", "id": "JUDGE-1613", "level": 26, "s": "bbbbrbbbbbrr"}
+{"expect": {"accept": false, "out": "bbbbbrrrrrr"}, "group": "judges", "id": "JUDGE-1614", "level": 26, "s": "rrbrbbbrrrb"}
+{"expect": {"accept": false, "out": "bbbrrrrr"}, "group": "judges", "id": "JUDGE-1615", "level": 26, "s": "rrbrrbbr"}
+{"expect": {"accept": false, "out": "bbbrrrr"}, "group": "judges", "id": "JUDGE-1616", "level": 26, "s": "rrbbrrb"}
+{"expect": {"accept": false, "out": "bbbbbbrrrrr"}, "group": "judges", "id": "JUDGE-1617", "level": 26, "s": "rrbrrbbbbbr"}
+{"expect": {"accept": false, "out": "bbbbb"}, "group": "judges", "id": "JUDGE-1618", "level": 26, "s": "bbbbb"}
+{"expect": {"accept": false, "out": "bbbbbb"}, "group": "judges", "id": "JUDGE-1619", "level": 26, "s": "bbbbbb"}
+{"expect": {"accept": false, "out": "rrrrr"}, "group": "judges", "id": "JUDGE-1620", "level": 26, "s": "rrrrr"}
+{"expect": {"accept": false, "out": "bbbrrr"}, "group": "judges", "id": "JUDGE-1621", "level": 26, "s": "bbbrrr"}
+{"expect": {"accept": false, "out": "bbbbrrrr"}, "group": "judges", "id": "JUDGE-1622", "level": 26, "s": "bbbbrrrr"}
+{"expect": {"accept": false, "out": "bbbrrr"}, "group": "judges", "id": "JUDGE-1623", "level": 26, "s": "brbrbr"}
+{"expect": {"accept": false, "out": "bbbbrrrr"}, "group": "judges", "id": "JUDGE-1624", "level": 26, "s": "brbrbrbr"}
+{"expect": {"accept": false, "out": "brrrbbr"}, "group": "judges", "id": "JUDGE-1625", "level": 27, "s": "rrrbbrb"}
+{"expect": {"accept": false, "out": "b"}, "group": "judges", "id": "JUDGE-1626", "level": 27, "s": "b"}
+{"expect": {"accept": false, "out": "r"}, "group": "judges", "id": "JUDGE-1627", "level": 27, "s": "r"}
+{"expect": {"accept": false, "out": "bb"}, "group": "judges", "id": "JUDGE-1628", "level": 27, "s": "bb"}
+{"expect": {"accept": false, "out": "rb"}, "group": "judges", "id": "JUDGE-1629", "level": 27, "s": "br"}
+{"expect": {"accept": false, "out": "br"}, "group": "judges", "id": "JUDGE-1630", "level": 27, "s": "rb"}
+{"expect": {"accept": false, "out": "rr"}, "group": "judges", "id": "JUDGE-1631", "level": 27, "s": "rr"}
+{"expect": {"accept": false, "out": "bbb"}, "group": "judges", "id": "JUDGE-1632", "level": 27, "s": "bbb"}
+{"expect": {"accept": false, "out": "rbb"}, "group": "judges", "id": "JUDGE-1633", "level": 27, "s": "bbr"}
+{"expect": {"accept": false, "out": "bbr"}, "group": "judges", "id": "JUDGE-1634", "level": 27, "s": "brb"}
+{"expect": {"accept": false, "out": "rbr"}, "group": "judges", "id": "JUDGE-1635", "level": 27, "s": "brr"}
+{"expect": {"accept": false, "out": "brb"}, "group": "judges", "id": "JUDGE-1636", "level": 27, "s": "rbb"}
+{"expect": {"accept": false, "out": "rrb"}, "group": "judges", "id": "JUDGE-1637", "level": 27, "s": "rbr"}
+{"expect": {"accept": false, "out": "brr"}, "group": "judges", "id": "JUDGE-1638", "level": 27, "s": "rrb"}
+{"expect": {"accept": false, "out": "rrr"}, "group": "judges", "id": "JUDGE-1639", "level": 27, "s": "rrr"}
+{"expect": {"accept": false, "out": "bbbb"}, "group": "judges", "id": "JUDGE-1640", "level": 27, "s": "bbbb"}
+{"expect": {"accept": false, "out": "rbbb"}, "group": "judges", "id": "JUDGE-1641", "level": 27, "s": "bbbr"}
+{"expect": {"accept": false, "out": "bbbr"}, "group": "judges", "id": "JUDGE-1642", "level": 27, "s": "bbrb"}
+{"expect": {"accept": false, "out": "rbbr"}, "group": "judges", "id": "JUDGE-1643", "level": 27, "s": "bbrr"}
+{"expect": {"accept": false, "out": "bbrb"}, "group": "judges", "id": "JUDGE-1644", "level": 27, "s": "brbb"}
+{"expect": {"accept": false, "out": "rbrb"}, "group": "judges", "id": "JUDGE-1645", "level": 27, "s": "brbr"}
+{"expect": {"accept": false, "out": "bbrr"}, "group": "judges", "id": "JUDGE-1646", "level": 27, "s": "brrb"}
+{"expect": {"accept": false, "out": "rbrr"}, "group": "judges", "id": "JUDGE-1647", "level": 27, "s": "brrr"}
+{"expect": {"accept": false, "out": "brbb"}, "group": "judges", "id": "JUDGE-1648", "level": 27, "s": "rbbb"}
+{"expect": {"accept": false, "out": "rrbb"}, "group": "judges", "id": "JUDGE-1649", "level": 27, "s": "rbbr"}
+{"expect": {"accept": false, "out": "brbr"}, "group": "judges", "id": "JUDGE-1650", "level": 27, "s": "rbrb"}
+{"expect": {"accept": false, "out": "rrbr"}, "group": "judges", "id": "JUDGE-1651", "level": 27, "s": "rbrr"}
+{"expect": {"accept": false, "out": "brrb"}, "group": "judges", "id": "JUDGE-1652", "level": 27, "s": "rrbb"}
+{"expect": {"accept": false, "out": "rrrb"}, "group": "judges", "id": "JUDGE-1653", "level": 27, "s": "rrbr"}
+{"expect": {"accept": false, "out": "brrr"}, "group": "judges", "id": "JUDGE-1654", "level": 27, "s": "rrrb"}
+{"expect": {"accept": false, "out": "rrrr"}, "group": "judges", "id": "JUDGE-1655", "level": 27, "s": "rrrr"}
+{"expect": {"accept": false, "out": "brrbb"}, "group": "judges", "id": "JUDGE-1656", "level": 27, "s": "rrbbb"}
+{"expect": {"accept": false, "out": "brbrbr"}, "group": "judges", "id": "JUDGE-1657", "level": 27, "s": "rbrbrb"}
+{"expect": {"accept": false, "out": "brbbbbb"}, "group": "judges", "id": "JUDGE-1658", "level": 27, "s": "rbbbbbb"}
+{"expect": {"accept": false, "out": "bbbbrbrbbbb"}, "group": "judges", "id": "JUDGE-1659", "level": 27, "s": "bbbrbrbbbbb"}
+{"expect": {"accept": false, "out": "rbbrbrbbbbbb"}, "group": "judges", "id": "JUDGE-1660", "level": 27, "s": "bbrbrbbbbbbr"}
+{"expect": {"accept": false, "out": "brrbrbrrr"}, "group": "judges", "id": "JUDGE-1661", "level": 27, "s": "rrbrbrrrb"}
+{"expect": {"accept": false, "out": "brbrbbbbrrr"}, "group": "judges", "id": "JUDGE-1662", "level": 27, "s": "rbrbbbbrrrb"}
+{"expect": {"accept": false, "out": "brbrrbr"}, "group": "judges", "id": "JUDGE-1663", "level": 27, "s": "rbrrbrb"}
+{"expect": {"accept": false, "out": "brbbb"}, "group": "judges", "id": "JUDGE-1664", "level": 27, "s": "rbbbb"}
+{"expect": {"accept": false, "out": "bbrrbbbb"}, "group": "judges", "id": "JUDGE-1665", "level": 27, "s": "brrbbbbb"}
+{"expect": {"accept": false, "out": "bbbbrbbbbbrb"}, "group": "judges", "id": "JUDGE-1666", "level": 27, "s": "bbbrbbbbbrbb"}
+{"expect": {"accept": false, "out": "rbrrbrbrrb"}, "group": "judges", "id": "JUDGE-1667", "level": 27, "s": "brrbrbrrbr"}
+{"expect": {"accept": false, "out": "bbrbr"}, "group": "judges", "id": "JUDGE-1668", "level": 27, "s": "brbrb"}
+{"expect": {"accept": false, "out": "rbrbb"}, "group": "judges", "id": "JUDGE-1669", "level": 27, "s": "brbbr"}
+{"expect": {"accept": false, "out": "bbbrbr"}, "group": "judges", "id": "JUDGE-1670", "level": 27, "s": "bbrbrb"}
+{"expect": {"accept": false, "out": "rrbbrr"}, "group": "judges", "id": "JUDGE-1671", "level": 27, "s": "rbbrrr"}
+{"expect": {"accept": false, "out": "brbbrrb"}, "group": "judges", "id": "JUDGE-1672", "level": 27, "s": "rbbrrbb"}
+{"expect": {"accept": false, "out": "rrbrbbbrbbr"}, "group": "judges", "id": "JUDGE-1673", "level": 27, "s": "rbrbbbrbbrr"}
+{"expect": {"accept": false, "out": "rrbrbbrrb"}, "group": "judges", "id": "JUDGE-1674", "level": 27, "s": "rbrbbrrbr"}
+{"expect": {"accept": false, "out": "rrbrbbbrbb"}, "group": "judges", "id": "JUDGE-1675", "level": 27, "s": "rbrbbbrbbr"}
+{"expect": {"accept": false, "out": "brbrrb"}, "group": "judges", "id": "JUDGE-1676", "level": 27, "s": "rbrrbb"}
+{"expect": {"accept": false, "out": "bbbbb"}, "group": "judges", "id": "JUDGE-1677", "level": 27, "s": "bbbbb"}
+{"expect": {"accept": false, "out": "bbbbbb"}, "group": "judges", "id": "JUDGE-1678", "level": 27, "s": "bbbbbb"}
+{"expect": {"accept": false, "out": "rrrrr"}, "group": "judges", "id": "JUDGE-1679", "level": 27, "s": "rrrrr"}
+{"expect": {"accept": false, "out": "rrrrrr"}, "group": "judges", "id": "JUDGE-1680", "level": 27, "s": "rrrrrr"}
+{"expect": {"accept": false, "out": "rbbbrr"}, "group": "judges", "id": "JUDGE-1681", "level": 27, "s": "bbbrrr"}
+{"expect": {"accept": false, "out": "rbbbbrrr"}, "group": "judges", "id": "JUDGE-1682", "level": 27, "s": "bbbbrrrr"}
+{"expect": {"accept": false, "out": "rbrbrb"}, "group": "judges", "id": "JUDGE-1683", "level": 27, "s": "brbrbr"}
+{"expect": {"accept": false, "out": "rbrbrbrb"}, "group": "judges", "id": "JUDGE-1684", "level": 27, "s": "brbrbrbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1685", "level": 28, "s": "brrgrbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1686", "level": 28, "s": "rbbgbrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1687", "level": 28, "s": "b"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1688", "level": 28, "s": "g"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1689", "level": 28, "s": "r"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1690", "level": 28, "s": "bb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1691", "level": 28, "s": "bg"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1692", "level": 28, "s": "br"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1693", "level": 28, "s": "gb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1694", "level": 28, "s": "gg"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1695", "level": 28, "s": "gr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1696", "level": 28, "s": "rb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1697", "level": 28, "s": "rg"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1698", "level": 28, "s": "rr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1699", "level": 28, "s": "bbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1700", "level": 28, "s": "bbg"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1701", "level": 28, "s": "bbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1702", "level": 28, "s": "bgb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1703", "level": 28, "s": "bgg"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1704", "level": 28, "s": "bgr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1705", "level": 28, "s": "brb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1706", "level": 28, "s": "brg"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1707", "level": 28, "s": "brr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1708", "level": 28, "s": "gbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1709", "level": 28, "s": "gbg"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1710", "level": 28, "s": "gbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1711", "level": 28, "s": "ggb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1712", "level": 28, "s": "ggg"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1713", "level": 28, "s": "ggr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1714", "level": 28, "s": "grb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1715", "level": 28, "s": "grg"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1716", "level": 28, "s": "grr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1717", "level": 28, "s": "rbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1718", "level": 28, "s": "rbg"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1719", "level": 28, "s": "rbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1720", "level": 28, "s": "rgb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1721", "level": 28, "s": "rgg"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1722", "level": 28, "s": "rgr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1723", "level": 28, "s": "rrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1724", "level": 28, "s": "rrg"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1725", "level": 28, "s": "rrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1726", "level": 28, "s": "rrbgr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1727", "level": 28, "s": "rrggrrgrrrbg"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1728", "level": 28, "s": "rrbbbrgrg"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1729", "level": 28, "s": "rbrggbgbg"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1730", "level": 28, "s": "rbbggrbrgbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1731", "level": 28, "s": "bbggb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1732", "level": 28, "s": "rrrbrrggb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1733", "level": 28, "s": "rrgbgrgg"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1734", "level": 28, "s": "rrgrbbbrg"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1735", "level": 28, "s": "rgbggbgb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1736", "level": 28, "s": "grbrrgrbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1737", "level": 28, "s": "bggrbbrg"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1738", "level": 28, "s": "brgggbrrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1739", "level": 28, "s": "rggbbbrrbrg"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1740", "level": 28, "s": "bgrbrrgbgg"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1741", "level": 28, "s": "grgrbggrgrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1742", "level": 28, "s": "grgrrg"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1743", "level": 28, "s": "gbgbbbrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1744", "level": 28, "s": "ggbgrgr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1745", "level": 28, "s": "brbggggggrg"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1746", "level": 28, "s": "rgrrgrbrggrg"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1747", "level": 28, "s": "bgbg"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1748", "level": 28, "s": "bgbbbbrgrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1749", "level": 28, "s": "bgrrrbbgbrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1750", "level": 28, "s": "bbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1751", "level": 28, "s": "bbbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1752", "level": 28, "s": "bbbbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1753", "level": 28, "s": "rrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1754", "level": 28, "s": "rrrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1755", "level": 28, "s": "rrrrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1756", "level": 28, "s": "bbrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1757", "level": 28, "s": "bbbrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1758", "level": 28, "s": "bbbbrrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1759", "level": 28, "s": "brbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1760", "level": 28, "s": "brbrbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1761", "level": 28, "s": "brbrbrbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1762", "level": 28, "s": "bbgbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1763", "level": 28, "s": "bbrgbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1764", "level": 28, "s": "brgbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1765", "level": 29, "s": "bbrgbrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1766", "level": 29, "s": "brrgbrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1767", "level": 29, "s": "b"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1768", "level": 29, "s": "g"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1769", "level": 29, "s": "r"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1770", "level": 29, "s": "bb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1771", "level": 29, "s": "bg"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1772", "level": 29, "s": "br"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1773", "level": 29, "s": "gb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1774", "level": 29, "s": "gg"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1775", "level": 29, "s": "gr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1776", "level": 29, "s": "rb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1777", "level": 29, "s": "rg"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1778", "level": 29, "s": "rr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1779", "level": 29, "s": "bbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1780", "level": 29, "s": "bbg"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1781", "level": 29, "s": "bbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1782", "level": 29, "s": "bgb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1783", "level": 29, "s": "bgg"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1784", "level": 29, "s": "bgr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1785", "level": 29, "s": "brb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1786", "level": 29, "s": "brg"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1787", "level": 29, "s": "brr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1788", "level": 29, "s": "gbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1789", "level": 29, "s": "gbg"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1790", "level": 29, "s": "gbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1791", "level": 29, "s": "ggb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1792", "level": 29, "s": "ggg"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1793", "level": 29, "s": "ggr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1794", "level": 29, "s": "grb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1795", "level": 29, "s": "grg"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1796", "level": 29, "s": "grr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1797", "level": 29, "s": "rbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1798", "level": 29, "s": "rbg"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1799", "level": 29, "s": "rbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1800", "level": 29, "s": "rgb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1801", "level": 29, "s": "rgg"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1802", "level": 29, "s": "rgr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1803", "level": 29, "s": "rrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1804", "level": 29, "s": "rrg"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1805", "level": 29, "s": "rrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1806", "level": 29, "s": "rbgrrgggr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1807", "level": 29, "s": "gbbgrggbrbr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1808", "level": 29, "s": "rbggrrggrrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1809", "level": 29, "s": "rgbggrrg"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1810", "level": 29, "s": "ggrbgrrgrrg"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1811", "level": 29, "s": "gbgbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1812", "level": 29, "s": "gbbg"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1813", "level": 29, "s": "gbrrgbrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1814", "level": 29, "s": "rrbbgbbbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1815", "level": 29, "s": "gbggrrbgbrgr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1816", "level": 29, "s": "bgbbgrbbrbbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1817", "level": 29, "s": "bbgrggggr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1818", "level": 29, "s": "gbbbgbgrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1819", "level": 29, "s": "bbrbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1820", "level": 29, "s": "brggggr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1821", "level": 29, "s": "gbbggrbrg"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1822", "level": 29, "s": "rbrr"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1823", "level": 29, "s": "brbrrggbgg"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1824", "level": 29, "s": "rbbgbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1825", "level": 29, "s": "bggrbgrgrrrg"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1826", "level": 29, "s": "rrgrrgg"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1827", "level": 29, "s": "rbrbrgrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1828", "level": 29, "s": "grgb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1829", "level": 29, "s": "gbrb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1830", "level": 29, "s": "bbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1831", "level": 29, "s": "bbbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1832", "level": 29, "s": "bbbbbb"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1833", "level": 29, "s": "rrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1834", "level": 29, "s": "rrrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1835", "level": 29, "s": "rrrrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1836", "level": 29, "s": "bbrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1837", "level": 29, "s": "bbbrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1838", "level": 29, "s": "bbbbrrrr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1839", "level": 29, "s": "brbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1840", "level": 29, "s": "brbrbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1841", "level": 29, "s": "brbrbrbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1842", "level": 29, "s": "bbgbb"}
+{"expect": {"accept": true}, "group": "judges", "id": "JUDGE-1843", "level": 29, "s": "bbrgbr"}
+{"expect": {"accept": false}, "group": "judges", "id": "JUDGE-1844", "level": 29, "s": "brgbr"}
+{"expect": {"accept": false, "out": "brb"}, "group": "judges", "id": "JUDGE-1845", "level": 30, "s": "bbgbr"}
+{"expect": {"accept": false, "out": "b"}, "group": "judges", "id": "JUDGE-1846", "level": 30, "s": "b"}
+{"expect": {"accept": true, "out": ""}, "group": "judges", "id": "JUDGE-1847", "level": 30, "s": "g"}
+{"expect": {"accept": true, "out": ""}, "group": "judges", "id": "JUDGE-1848", "level": 30, "s": "r"}
+{"expect": {"accept": false, "out": "brr"}, "group": "judges", "id": "JUDGE-1849", "level": 30, "s": "bb"}
+{"expect": {"accept": false, "out": "b"}, "group": "judges", "id": "JUDGE-1850", "level": 30, "s": "bg"}
+{"expect": {"accept": false, "out": "bb"}, "group": "judges", "id": "JUDGE-1851", "level": 30, "s": "br"}
+{"expect": {"accept": false, "out": "b"}, "group": "judges", "id": "JUDGE-1852", "level": 30, "s": "gb"}
+{"expect": {"accept": true, "out": ""}, "group": "judges", "id": "JUDGE-1853", "level": 30, "s": "gg"}
+{"expect": {"accept": true, "out": ""}, "group": "judges", "id": "JUDGE-1854", "level": 30, "s": "gr"}
+{"expect": {"accept": false, "out": "b"}, "group": "judges", "id": "JUDGE-1855", "level": 30, "s": "rb"}
+{"expect": {"accept": true, "out": ""}, "group": "judges", "id": "JUDGE-1856", "level": 30, "s": "rg"}
+{"expect": {"accept": true, "out": ""}, "group": "judges", "id": "JUDGE-1857", "level": 30, "s": "rr"}
+{"expect": {"accept": false, "out": "brbr"}, "group": "judges", "id": "JUDGE-1858", "level": 30, "s": "bbb"}
+{"expect": {"accept": false, "out": "bb"}, "group": "judges", "id": "JUDGE-1859", "level": 30, "s": "bbg"}
+{"expect": {"accept": false, "out": "brrb"}, "group": "judges", "id": "JUDGE-1860", "level": 30, "s": "bbr"}
+{"expect": {"accept": false, "out": "br"}, "group": "judges", "id": "JUDGE-1861", "level": 30, "s": "bgb"}
+{"expect": {"accept": false, "out": "b"}, "group": "judges", "id": "JUDGE-1862", "level": 30, "s": "bgg"}
+{"expect": {"accept": false, "out": "b"}, "group": "judges", "id": "JUDGE-1863", "level": 30, "s": "bgr"}
+{"expect": {"accept": false, "out": "bbb"}, "group": "judges", "id": "JUDGE-1864", "level": 30, "s": "brb"}
+{"expect": {"accept": false, "out": "br"}, "group": "judges", "id": "JUDGE-1865", "level": 30, "s": "brg"}
+{"expect": {"accept": false, "out": "bbr"}, "group": "judges", "id": "JUDGE-1866", "level": 30, "s": "brr"}
+{"expect": {"accept": false, "out": "bb"}, "group": "judges", "id": "JUDGE-1867", "level": 30, "s": "gbb"}
+{"expect": {"accept": true, "out": ""}, "group": "judges", "id": "JUDGE-1868", "level": 30, "s": "gbg"}
+{"expect": {"accept": false, "out": "br"}, "group": "judges", "id": "JUDGE-1869", "level": 30, "s": "gbr"}
+{"expect": {"accept": true, "out": ""}, "group": "judges", "id": "JUDGE-1870", "level": 30, "s": "ggb"}
+{"expect": {"accept": true, "out": ""}, "group": "judges", "id": "JUDGE-1871", "level": 30, "s": "ggg"}
+{"expect": {"accept": true, "out": ""}, "group": "judges", "id": "JUDGE-1872", "level": 30, "s": "ggr"}
+{"expect": {"accept": false, "out": "b"}, "group": "judges", "id": "JUDGE-1873", "level": 30, "s": "grb"}
+{"expect": {"accept": true, "out": ""}, "group": "judges", "id": "JUDGE-1874", "level": 30, "s": "grg"}
+{"expect": {"accept": true, "out": ""}, "group": "judges", "id": "JUDGE-1875", "level": 30, "s": "grr"}
+{"expect": {"accept": false, "out": "brr"}, "group": "judges", "id": "JUDGE-1876", "level": 30, "s": "rbb"}
+{"expect": {"accept": false, "out": "b"}, "group": "judges", "id": "JUDGE-1877", "level": 30, "s": "rbg"}
+{"expect": {"accept": false, "out": "bb"}, "group": "judges", "id": "JUDGE-1878", "level": 30, "s": "rbr"}
+{"expect": {"accept": false, "out": "b"}, "group": "judges", "id": "JUDGE-1879", "level": 30, "s": "rgb"}
+{"expect": {"accept": true, "out": ""}, "group": "judges", "id": "JUDGE-1880", "level": 30, "s": "rgg"}
+{"expect": {"accept": true, "out": ""}, "group": "judges", "id": "JUDGE-1881", "level": 30, "s": "rgr"}
+{"expect": {"accept": false, "out": "b"}, "group": "judges", "id": "JUDGE-1882", "level": 30, "s": "rrb"}
+{"expect": {"accept": true, "out": ""}, "group": "judges", "id": "JUDGE-1883", "level": 30, "s": "rrg"}
+{"expect": {"accept": true, "out": ""}, "group": "judges", "id": "JUDGE-1884", "level": 30, "s": "rrr"}
+{"expect": {"accept": true, "out": ""}, "group": "judges", "id": "JUDGE-1885", "level": 30, "s": "gggrrrbbrb"}
+{"expect": {"accept": true, "out": ""}, "group": "judges", "id": "JUDGE-1886", "level": 30, "s": "gbrgrb"}
+{"expect": {"accept": false, "out": "bb"}, "group": "judges", "id": "JUDGE-1887", "level": 30, "s": "bbgbrbbrrgb"}
+{"expect": {"accept": true, "out": ""}, "group": "judges", "id": "JUDGE-1888", "level": 30, "s": "grbggb"}
+{"expect": {"accept": false, "out": "brb"}, "group": "judges", "id": "JUDGE-1889", "level": 30, "s": "brbgrggbgbbg"}
+{"expect": {"accept": true, "out": ""}, "group": "judges", "id": "JUDGE-1890", "level": 30, "s": "ggbrb"}
+{"expect": {"accept": false, "out": "brbb"}, "group": "judges", "id": "JUDGE-1891", "level": 30, "s": "brbrgb"}
+{"expect": {"accept": true, "out": ""}, "group": "judges", "id": "JUDGE-1892", "level": 30, "s": "ggbggrrrbb"}
+{"expect": {"accept": true, "out": ""}, "group": "judges", "id": "JUDGE-1893", "level": 30, "s": "ggrbrgrrgbb"}
+{"expect": {"accept": false, "out": "bbrr"}, "group": "judges", "id": "JUDGE-1894", "level": 30, "s": "brrr"}
+{"expect": {"accept": false, "out": "b"}, "group": "judges", "id": "JUDGE-1895", "level": 30, "s": "rrbgrggr"}
+{"expect": {"accept": false, "out": "bbr"}, "group": "judges", "id": "JUDGE-1896", "level": 30, "s": "bbrg"}
+{"expect": {"accept": true, "out": ""}, "group": "judges", "id": "JUDGE-1897", "level": 30, "s": "ggbgbggbbr"}
+{"expect": {"accept": true, "out": ""}, "group": "judges", "id": "JUDGE-1898", "level": 30, "s": "ggrrrrgbgb"}
+{"expect": {"accept": true, "out": ""}, "group": "judges", "id": "JUDGE-1899", "level": 30, "s": "ggbrrgbb"}
+{"expect": {"accept": false, "out": "brr"}, "group": "judges", "id": "JUDGE-1900", "level": 30, "s": "brrgbgg"}
+{"expect": {"accept": false, "out": "b"}, "group": "judges", "id": "JUDGE-1901", "level": 30, "s": "bggrggbgbr"}
+{"expect": {"accept": true, "out": ""}, "group": "judges", "id": "JUDGE-1902", "level": 30, "s": "rgbgbrrbb"}
+{"expect": {"accept": false, "out": "bbrr"}, "group": "judges", "id": "JUDGE-1903", "level": 30, "s": "brrbgrrrbb"}
+{"expect": {"accept": false, "out": "b"}, "group": "judges", "id": "JUDGE-1904", "level": 30, "s": "rrrrbggr"}
+{"expect": {"accept": true, "out": ""}, "group": "judges", "id": "JUDGE-1905", "level": 30, "s": "gggbbrrb"}
+{"expect": {"accept": false, "out": "br"}, "group": "judges", "id": "JUDGE-1906", "level": 30, "s": "brgrbggbrbrg"}
+{"expect": {"accept": false, "out": "bbbr"}, "group": "judges", "id": "JUDGE-1907", "level": 30, "s": "bbbrgrg"}
+{"expect": {"accept": true, "out": ""}, "group": "judges", "id": "JUDGE-1908", "level": 30, "s": "gbgbrbgbgbb"}
+{"expect": {"accept": false, "out": "brbbr"}, "group": "judges", "id": "JUDGE-1909", "level": 30, "s": "bbbb"}
+{"expect": {"accept": false, "out": "brbbbr"}, "group": "judges", "id": "JUDGE-1910", "level": 30, "s": "bbbbb"}
+{"expect": {"accept": false, "out": "brbbbbr"}, "group": "judges", "id": "JUDGE-1911", "level": 30, "s": "bbbbbb"}
+{"expect": {"accept": true, "out": ""}, "group": "judges", "id": "JUDGE-1912", "level": 30, "s": "rrrr"}
+{"expect": {"accept": true, "out": ""}, "group": "judges", "id": "JUDGE-1913", "level": 30, "s": "rrrrr"}
+{"expect": {"accept": true, "out": ""}, "group": "judges", "id": "JUDGE-1914", "level": 30, "s": "rrrrrr"}
+{"expect": {"accept": false, "out": "brrbr"}, "group": "judges", "id": "JUDGE-1915", "level": 30, "s": "bbrr"}
+{"expect": {"accept": false, "out": "brbrbrr"}, "group": "judges", "id": "JUDGE-1916", "level": 30, "s": "bbbrrr"}
+{"expect": {"accept": false, "out": "brbbrbrrr"}, "group": "judges", "id": "JUDGE-1917", "level": 30, "s": "bbbbrrrr"}
+{"expect": {"accept": false, "out": "bbbb"}, "group": "judges", "id": "JUDGE-1918", "level": 30, "s": "brbr"}
+{"expect": {"accept": false, "out": "bbbbbb"}, "group": "judges", "id": "JUDGE-1919", "level": 30, "s": "brbrbr"}
+{"expect": {"accept": false, "out": "bbbbbbbb"}, "group": "judges", "id": "JUDGE-1920", "level": 30, "s": "brbrbrbr"}
+{"expect": {"accept": false, "out": "bbr"}, "group": "judges", "id": "JUDGE-1921", "level": 30, "s": "bbgbb"}
+{"expect": {"accept": false, "out": "brrr"}, "group": "judges", "id": "JUDGE-1922", "level": 30, "s": "bbrgbr"}
+{"expect": {"accept": false, "out": "brr"}, "group": "judges", "id": "JUDGE-1923", "level": 30, "s": "brgbr"}

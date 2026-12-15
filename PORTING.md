@@ -637,3 +637,41 @@ core/conformance/vectors/*.jsonl text eol=lf
 | 31 | Metatron | 以 g 分开的两段二进制相加 | `bin_split_add` |
 
 `judges.md` 的每条 op 都应对应本表至少一行；本表没出现的 op 不要加。
+
+
+---
+
+## 9. 第一步完成情况（2026-12-15）
+
+13 项全部落地，代码路径零改动（除 `main.py` 多了入口、`tools/regress.py` 多了 4 条用例）。
+实测数字（可复现，别凭记忆引用）：
+
+| 项 | 结果 |
+|---|---|
+| `tools/hash_assets.py --check` | 324 文件 / 12766523 字节（assets 206 + hdpack 118）一致 |
+| `tools/export_levels.py --check` | mainline 28 关 16752 B、bonus 3 关 1668 B 一致 |
+| `tools/export_strings.py --check` | 118 条（关卡 93 + 界面 25），动态串 0 条 |
+| `tools/export_layout.py --check` | 六屏 ink/bright/palette/text_grid 在 ±4px / 60‰ 内一致 |
+| `tools/gen_vectors.py --check` | 四组一致 |
+| `tools/verify_vectors.py` | 1993 条全过（engine 44 / judges 1923 / codec 22 / save 4） |
+| `tools/verify_vectors.py --via-runner` | 1993 条全过，stdout 纯 JSONL |
+| 五套测试 | selftest / uitest / regress / playtest / winv 全绿（regress 新增 `contract_runner` 4 条） |
+| `pyflakes manufactoria` | 0 条 |
+
+与计划的三处偏差，都是有意的：
+
+1. **`judges` 条数超出建议区间（1923 vs 300–2000 上限）**：按关卡字母表穷举到 3–4 层，
+   覆盖面比随机抽样稳；单组 197 KB，可接受。
+2. **`codec` / `save` 少于建议的 300 条**：这两组的输入空间本来就小，靠精选
+   （往返、越界、脏段、坏设置、老形状）比堆随机量有用；真要靠量，下一步加
+   `mutation` 组，而不是把同类样本灌进这两组。
+3. **`judge.ast` 仍是 `{"op":"ref"}` 占位**：真 AST 是第二步的活。现在 `judges` 向量
+   已经把 31 关的语义固定下来了，第二步换 AST 时以「向量零 diff」为验收条件。
+
+另外两件本步顺手做掉的事：
+
+- `export_layout.py` 改为使用**固定存档**（`%TEMP%\manufactoria_layout_fixture.json`，
+  31 关全解锁、六段过场都看过）。之前读的是量的人自己的存档，别人进度不同就会量出
+  不同骨架，那份 `layout.json` 也就没意义了。
+- `main.py` 顶部设 `PYGAME_HIDE_SUPPORT_PROMPT=1`：pygame 的启动欢迎语会写 stdout，
+  正好污染 runner 的 JSONL 管道（写 `verify_vectors.py` 时踩到过）。

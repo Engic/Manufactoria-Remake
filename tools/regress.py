@@ -2887,8 +2887,46 @@ def bug_69_cursor_over_text():
           "光标像素 %d 个，其中浮出文字颜色 %d 个" % (len(foot), len(red)))
 
 
+def contract_runner():
+    """契约层：`main.py --conformance-runner` 的 stdout 必须是纯 JSONL。
+
+    stdout 一脏（启动横幅、调试输出），别的语言按协议接进来就直接解析失败，
+    所以在入口这层咬住它，而不是等下游报错。
+    """
+    import json
+    import subprocess
+
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    vecs = [
+        {"id": "T-1", "group": "judges", "level": 2, "s": "bbr"},
+        {"id": "T-2", "group": "codec", "share": "?lvl=8&code=c9:3f3;"},
+        {"id": "T-3", "group": "engine", "board_dim": 5, "board": "", "tape": "brb",
+         "limit": 1000},
+    ]
+    proc = subprocess.run([sys.executable, os.path.join(root, "main.py"),
+                           "--conformance-runner"],
+                          input="\n".join(json.dumps(v) for v in vecs) + "\n",
+                          capture_output=True, text=True, cwd=root,
+                          env=dict(os.environ, SDL_VIDEODRIVER="dummy"))
+    lines = [ln for ln in proc.stdout.splitlines() if ln.strip()]
+    out = []
+    bad = []
+    for ln in lines:
+        try:
+            out.append(json.loads(ln))
+        except ValueError:
+            bad.append(ln[:60])
+    check("", "CR-1 runner 的 stdout 只有结果行", not bad, "混进了：%r" % bad[:2])
+    check("", "CR-2 三条向量都算出来了", len(out) == len(vecs),
+          "期望 %d 行，实际 %d 行" % (len(vecs), len(out)))
+    check("", "CR-3 三条向量全部 pass",
+          bool(out) and all(o.get("status") == "pass" for o in out),
+          [o.get("status") for o in out])
+    check("", "CR-4 退出码 0（没有 fail）", proc.returncode == 0, proc.returncode)
+
+
 def main():
-    groups = [bug_01_malevo_reset, bug_02_empty_toast, bug_03_timeout, bug_04_garbage_tool,
+    groups = [contract_runner, bug_01_malevo_reset, bug_02_empty_toast, bug_03_timeout, bug_04_garbage_tool,
               bug_05_drag_delete, bug_06_autosave, bug_07_success_dead_zone,
               bug_08_space_flip, bug_09_wasd_abs, bug_10_hmirror, bug_11_select_highlight,
               bug_12_held_buttons, bug_13_wasd_hint, bug_14_uppercase,

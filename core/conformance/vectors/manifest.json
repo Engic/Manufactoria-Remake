@@ -1,0 +1,24 @@
+{
+ "format": 1,
+ "generated_by": "tools/gen_vectors.py",
+ "groups": {
+  "codec": {
+   "count": 22,
+   "file": "codec@0.1.0.jsonl"
+  },
+  "engine": {
+   "count": 44,
+   "file": "engine@0.1.0.jsonl"
+  },
+  "judges": {
+   "count": 1923,
+   "file": "judges@0.1.0.jsonl"
+  },
+  "save": {
+   "count": 4,
+   "file": "save@0.1.0.jsonl"
+  }
+ },
+ "seed": 20261215,
+ "spec_version": "0.1.0"
+}

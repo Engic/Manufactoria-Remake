@@ -1,0 +1,59 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "manufactoria/levels@1",
+  "title": "关卡数据（语言无关）",
+  "type": "object",
+  "required": ["format", "spec_version", "count", "levels"],
+  "additionalProperties": false,
+  "properties": {
+    "format": {"type": "integer", "const": 1},
+    "spec_version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+    "source": {"type": "string"},
+    "generated_by": {"type": "string"},
+    "count": {"type": "integer", "minimum": 0},
+    "levels": {"type": "array", "items": {"$ref": "#/definitions/level"}}
+  },
+  "definitions": {
+    "level": {
+      "type": "object",
+      "required": ["index", "name", "parents", "dim", "tools", "mal_len", "robot",
+                   "binary", "malevo", "tests", "desc", "fluff", "judge"],
+      "additionalProperties": false,
+      "properties": {
+        "index": {"type": "integer", "minimum": 0,
+                  "description": "0 基关卡下标；游戏内显示与分享串用 index+1"},
+        "name": {"type": "string", "minLength": 1},
+        "parents": {"type": "array", "items": {"type": "string"}},
+        "dim": {"type": "integer", "enum": [5, 7, 9, 11, 13],
+                "description": "盘面边长（正方形），原版只有这五档"},
+        "tools": {"type": "string", "enum": ["PROTO", "BASIC", "WRITING", "COLOR", "FULL"]},
+        "mal_len": {"type": "integer", "minimum": 1,
+                    "description": "MALEVOLENCE 扫描的最大串长（原版 malevolenceLength）"},
+        "robot": {"type": "string",
+                  "description": "机器人贴图名，对应 assets/Robots/<name>.png"},
+        "binary": {"type": "boolean",
+                   "description": "二进制关：b=1 r=0，比较/输出前先去掉前导 r"},
+        "malevo": {"type": "string", "enum": ["default", "binary", "even", "gt0", "multi"]},
+        "tests": {"type": "array", "items": {"type": "string", "pattern": "^[brgy]*$"}},
+        "desc": {"type": "string", "description": "关卡说明（游戏内左侧栏）"},
+        "fluff": {"type": "string", "description": "关卡开场俏皮话"},
+        "judge": {"$ref": "#/definitions/judge"}
+      }
+    },
+    "judge": {
+      "type": "object",
+      "required": ["kind", "spec_ref", "ast"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {"type": "string", "enum": ["accept", "produce"]},
+        "spec_ref": {"type": "string",
+                     "description": "core/spec/judges.md 里的条款号；REF 表示还是占位实现"},
+        "ast": {
+          "type": "object",
+          "required": ["op"],
+          "description": "第一步是 {\"op\":\"ref\"} 占位；第二步换成真 AST（见 PORTING.md §4.3）"
+        }
+      }
+    }
+  }
+}

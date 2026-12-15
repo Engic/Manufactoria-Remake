@@ -1,0 +1,20 @@
+* text=auto eol=lf
+
+# 二进制素材：不做行尾/文本转换
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.mp3 binary
+*.wav binary
+*.ttf binary
+*.otf binary
+*.ico binary
+*.exe binary
+*.zip binary
+
+# 契约层：跨语言、跨平台必须字节一致（JSONL 里存的是哈希与期望值，
+# 一旦被 CRLF 污染，Windows 上会莫名其妙地红）
+core/data/**/*.json   text eol=lf
+core/conformance/**/*.jsonl text eol=lf
+core/conformance/**/*.json  text eol=lf

@@ -1,0 +1,92 @@
+{
+ "format": 1,
+ "spec_version": "0.1.0",
+ "source": "manufactoria/levels/{mainline,bonus}.py",
+ "generated_by": "tools/export_levels.py",
+ "count": 3,
+ "levels": [
+  {
+   "index": 28,
+   "name": "Seraphim",
+   "parents": [
+    "Engineers!"
+   ],
+   "dim": 11,
+   "tools": "FULL",
+   "mal_len": 9,
+   "robot": "seraphim",
+   "binary": false,
+   "malevo": "multi",
+   "tests": [
+    "brrgrbr",
+    "rbbgbrb"
+   ],
+   "desc": "ACCEPT: Two identical strings, separated by a green!",
+   "fluff": " - ",
+   "judge": {
+    "kind": "accept",
+    "spec_ref": "JUDGE-REF",
+    "ast": {
+     "op": "ref",
+     "impl": "python",
+     "id": "lvl.29"
+    }
+   }
+  },
+  {
+   "index": 29,
+   "name": "Ophanim",
+   "parents": [
+    "Seraphim"
+   ],
+   "dim": 13,
+   "tools": "FULL",
+   "mal_len": 6,
+   "robot": "ophanim",
+   "binary": true,
+   "malevo": "multi",
+   "tests": [
+    "bbrgbrb",
+    "brrgbrb"
+   ],
+   "desc": "ACCEPT: Read the tape as two numbers, A and B, split by a green: accept if A>B!",
+   "fluff": " -- ",
+   "judge": {
+    "kind": "accept",
+    "spec_ref": "JUDGE-REF",
+    "ast": {
+     "op": "ref",
+     "impl": "python",
+     "id": "lvl.30"
+    }
+   }
+  },
+  {
+   "index": 30,
+   "name": "Metatron",
+   "parents": [
+    "Ophanim"
+   ],
+   "dim": 13,
+   "tools": "FULL",
+   "mal_len": 6,
+   "robot": "metatron",
+   "binary": true,
+   "malevo": "multi",
+   "tests": [
+    "bbgbr"
+   ],
+   "desc": "OUTPUT: Read the tape as two numbers, A and B, split by a green: output A + B!",
+   "fluff": " ---- ",
+   "judge": {
+    "kind": "produce",
+    "spec_ref": "JUDGE-REF",
+    "ast": {
+     "op": "ref",
+     "impl": "python",
+     "id": "lvl.31"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,782 @@
+{
+ "format": 1,
+ "spec_version": "0.1.0",
+ "source": "manufactoria/levels/{mainline,bonus}.py",
+ "generated_by": "tools/export_levels.py",
+ "count": 28,
+ "levels": [
+  {
+   "index": 0,
+   "name": "Robotoast!",
+   "parents": [],
+   "dim": 5,
+   "tools": "PROTO",
+   "mal_len": 12,
+   "robot": "toaster",
+   "binary": false,
+   "malevo": "default",
+   "tests": [
+    "brb"
+   ],
+   "desc": "ACCEPT: Move robots from the entrance (top) to the exit (bottom)!",
+   "fluff": "You put bread in. With a click, heat begins to build. Then - a sound - motion - fresh toast! ROBO-TOAST. 49.99.",
+   "judge": {
+    "kind": "accept",
+    "spec_ref": "JUDGE-REF",
+    "ast": {
+     "op": "ref",
+     "impl": "python",
+     "id": "lvl.1"
+    }
+   }
+  },
+  {
+   "index": 1,
+   "name": "Robocoffee!",
+   "parents": [
+    "Robotoast!"
+   ],
+   "dim": 5,
+   "tools": "BASIC",
+   "mal_len": 12,
+   "robot": "coffee",
+   "binary": false,
+   "malevo": "default",
+   "tests": [
+    "br",
+    "rb"
+   ],
+   "desc": "If a robot's string starts with blue, accept. Otherwise, reject!",
+   "fluff": "Coffee - ambrosia - the 'water of life.' But - so hard to make! WORRY NO MORE. Robo Coffee: Never Sleep Again.",
+   "judge": {
+    "kind": "accept",
+    "spec_ref": "JUDGE-REF",
+    "ast": {
+     "op": "ref",
+     "impl": "python",
+     "id": "lvl.2"
+    }
+   }
+  },
+  {
+   "index": 2,
+   "name": "Robolamp!",
+   "parents": [
+    "Robocoffee!"
+   ],
+   "dim": 7,
+   "tools": "BASIC",
+   "mal_len": 12,
+   "robot": "lava",
+   "binary": false,
+   "malevo": "default",
+   "tests": [
+    "rrrrrrrbbb",
+    "rrrrrrrrbb"
+   ],
+   "desc": "ACCEPT: if there are three or more blues!",
+   "fluff": "Our hi-tech 'lavalamps' will sense your mood, glowing and moving as you think! 'Creepy'? Try 'incredible!'",
+   "judge": {
+    "kind": "accept",
+    "spec_ref": "JUDGE-REF",
+    "ast": {
+     "op": "ref",
+     "impl": "python",
+     "id": "lvl.3"
+    }
+   }
+  },
+  {
+   "index": 3,
+   "name": "Robofish!",
+   "parents": [
+    "Robolamp!"
+   ],
+   "dim": 5,
+   "tools": "BASIC",
+   "mal_len": 12,
+   "robot": "fishbot",
+   "binary": false,
+   "malevo": "default",
+   "tests": [
+    "bbbbbbbbbb",
+    "bbbbbbbbrb"
+   ],
+   "desc": "ACCEPT: if a robot contains NO red!",
+   "fluff": "Robot fish! Sold with ten amazing pre-programmed swim patterns, and almost always waterproofed!",
+   "judge": {
+    "kind": "accept",
+    "spec_ref": "JUDGE-REF",
+    "ast": {
+     "op": "ref",
+     "impl": "python",
+     "id": "lvl.4"
+    }
+   }
+  },
+  {
+   "index": 4,
+   "name": "Robobugs!",
+   "parents": [
+    "Robofish!"
+   ],
+   "dim": 9,
+   "tools": "BASIC",
+   "mal_len": 12,
+   "robot": "flybot",
+   "binary": false,
+   "malevo": "default",
+   "tests": [
+    "brbrbrbrbrbr",
+    "brbrbrbrbbrr"
+   ],
+   "desc": "ACCEPT: if the tape has only alternating colors!",
+   "fluff": "Robot flies! Ever thought, 'if I could be a fly on that wall?' Well, YOU can't - but these are the next best thing!",
+   "judge": {
+    "kind": "accept",
+    "spec_ref": "JUDGE-REF",
+    "ast": {
+     "op": "ref",
+     "impl": "python",
+     "id": "lvl.5"
+    }
+   }
+  },
+  {
+   "index": 5,
+   "name": "Robocats!",
+   "parents": [
+    "Robobugs!"
+   ],
+   "dim": 9,
+   "tools": "BASIC",
+   "mal_len": 12,
+   "robot": "catbot",
+   "binary": false,
+   "malevo": "default",
+   "tests": [
+    "brbrrbrrb",
+    "brbrbrrbb"
+   ],
+   "desc": "ACCEPT: if the tape ends with two blues!",
+   "fluff": "Robot kitties! Their lustrous fur is 100% authentic - each strand taken from the back of a real kitten, just for you!",
+   "judge": {
+    "kind": "accept",
+    "spec_ref": "JUDGE-REF",
+    "ast": {
+     "op": "ref",
+     "impl": "python",
+     "id": "lvl.6"
+    }
+   }
+  },
+  {
+   "index": 6,
+   "name": "Robobears!",
+   "parents": [
+    "Robocats!"
+   ],
+   "dim": 9,
+   "tools": "BASIC",
+   "mal_len": 12,
+   "robot": "bearbot",
+   "binary": false,
+   "malevo": "default",
+   "tests": [
+    "brbrrrbrrrbrb",
+    "brbrrrbrrrbbr"
+   ],
+   "desc": "ACCEPT: Strings that begin and end with the same color!",
+   "fluff": "Enormous metal polar bears! They like to catch fish, even though they can't eat any. It's disarming! Then they eat you.",
+   "judge": {
+    "kind": "accept",
+    "spec_ref": "JUDGE-REF",
+    "ast": {
+     "op": "ref",
+     "impl": "python",
+     "id": "lvl.7"
+    }
+   }
+  },
+  {
+   "index": 7,
+   "name": "RC Cars!",
+   "parents": [
+    "Robolamp!"
+   ],
+   "dim": 5,
+   "tools": "WRITING",
+   "mal_len": 12,
+   "robot": "rcbot",
+   "binary": false,
+   "malevo": "default",
+   "tests": [
+    "brbrbbbrb"
+   ],
+   "desc": "OUTPUT: The input, but with the first symbol at the end!",
+   "fluff": "They go 'vroom'! They're remote controlled! The best and last robo-toy your child will ever want!",
+   "judge": {
+    "kind": "produce",
+    "spec_ref": "JUDGE-REF",
+    "ast": {
+     "op": "ref",
+     "impl": "python",
+     "id": "lvl.8"
+    }
+   }
+  },
+  {
+   "index": 8,
+   "name": "Robocars!",
+   "parents": [
+    "RC Cars!"
+   ],
+   "dim": 7,
+   "tools": "COLOR",
+   "mal_len": 12,
+   "robot": "realcarbot",
+   "binary": false,
+   "malevo": "default",
+   "tests": [
+    "rbrbrrrb"
+   ],
+   "desc": "OUTPUT: Replace blue with green, and red with yellow!",
+   "fluff": "Robot-driven cars! Now, when you enjoy a glass or two of port on the way to work, you needn't feel guilty about it!",
+   "judge": {
+    "kind": "produce",
+    "spec_ref": "JUDGE-REF",
+    "ast": {
+     "op": "ref",
+     "impl": "python",
+     "id": "lvl.9"
+    }
+   }
+  },
+  {
+   "index": 9,
+   "name": "Robostilts!",
+   "parents": [
+    "Robocars!"
+   ],
+   "dim": 9,
+   "tools": "FULL",
+   "mal_len": 10,
+   "robot": "stiltsbot",
+   "binary": false,
+   "malevo": "default",
+   "tests": [
+    "rrbrbrbbr"
+   ],
+   "desc": "OUTPUT: Put a green at the beginning, and a yellow at the end!",
+   "fluff": "Want to tower above your fellow man? Of course you do! But you're probably afraid of falling. Well - FEAR NO LONGER!",
+   "judge": {
+    "kind": "produce",
+    "spec_ref": "JUDGE-REF",
+    "ast": {
+     "op": "ref",
+     "impl": "python",
+     "id": "lvl.10"
+    }
+   }
+  },
+  {
+   "index": 10,
+   "name": "Milidogs!",
+   "parents": [
+    "Robocats!"
+   ],
+   "dim": 7,
+   "tools": "BASIC",
+   "mal_len": 12,
+   "robot": "dogbot",
+   "binary": true,
+   "malevo": "binary",
+   "tests": [
+    "brrrrbrb",
+    "brrrrbbr"
+   ],
+   "desc": "ACCEPT: With blue as 1 and red as 0, accept odd binary strings!",
+   "fluff": "Our first defense contract: robot dogs! They sniff out the enemy with their mechani-noses, and then - well!",
+   "judge": {
+    "kind": "accept",
+    "spec_ref": "JUDGE-REF",
+    "ast": {
+     "op": "ref",
+     "impl": "python",
+     "id": "lvl.11"
+    }
+   }
+  },
+  {
+   "index": 11,
+   "name": "Soldiers!",
+   "parents": [
+    "Androids!",
+    "Milidogs!"
+   ],
+   "dim": 9,
+   "tools": "WRITING",
+   "mal_len": 12,
+   "robot": "soldier",
+   "binary": true,
+   "malevo": "binary",
+   "tests": [
+    "rbrbbrbr"
+   ],
+   "desc": "OUTPUT: With blue as 1 and red as 0, multiply by 8!",
+   "fluff": "Robot soldiers! Plated with armor, bristling with weapons, and ready to send the Reds all the way back to Moscow!",
+   "judge": {
+    "kind": "produce",
+    "spec_ref": "JUDGE-REF",
+    "ast": {
+     "op": "ref",
+     "impl": "python",
+     "id": "lvl.12"
+    }
+   }
+  },
+  {
+   "index": 12,
+   "name": "Officers!",
+   "parents": [
+    "Soldiers!"
+   ],
+   "dim": 13,
+   "tools": "FULL",
+   "mal_len": 9,
+   "robot": "officer",
+   "binary": true,
+   "malevo": "binary",
+   "tests": [
+    "brrbrbbbb"
+   ],
+   "desc": "OUTPUT: With blue as 1 and red as 0, add 1 to the binary string!",
+   "fluff": "Robotic officers serve in the newly formed Metal Regiments, commanding by radio-wave with uncanny speed!",
+   "judge": {
+    "kind": "produce",
+    "spec_ref": "JUDGE-REF",
+    "ast": {
+     "op": "ref",
+     "impl": "python",
+     "id": "lvl.13"
+    }
+   }
+  },
+  {
+   "index": 13,
+   "name": "Generals!",
+   "parents": [
+    "Officers!"
+   ],
+   "dim": 13,
+   "tools": "FULL",
+   "mal_len": 9,
+   "robot": "general",
+   "binary": true,
+   "malevo": "gt0",
+   "tests": [
+    "brrbrbbbb"
+   ],
+   "desc": "OUTPUT: Subtract 1 from the binary string! (Input >= 1)",
+   "fluff": "Robot generals analyze their goals and optimize, without human limits. They are literally unbeatable.",
+   "judge": {
+    "kind": "produce",
+    "spec_ref": "JUDGE-REF",
+    "ast": {
+     "op": "ref",
+     "impl": "python",
+     "id": "lvl.14"
+    }
+   }
+  },
+  {
+   "index": 14,
+   "name": "Robotanks!",
+   "parents": [
+    "Milidogs!"
+   ],
+   "dim": 11,
+   "tools": "BASIC",
+   "mal_len": 9,
+   "robot": "tankbot",
+   "binary": true,
+   "malevo": "binary",
+   "tests": [
+    "rrrrrbbbb",
+    "rrrrbbbbr"
+   ],
+   "desc": "ACCEPT: With blue as 1 and red as 0, accept binary strings > 15!",
+   "fluff": "Robotic armor! Rated 30% cheaper than human-crewed equivalents, and nearly 60% better at crushing foes!",
+   "judge": {
+    "kind": "accept",
+    "spec_ref": "JUDGE-REF",
+    "ast": {
+     "op": "ref",
+     "impl": "python",
+     "id": "lvl.15"
+    }
+   }
+  },
+  {
+   "index": 15,
+   "name": "Robospies!",
+   "parents": [
+    "Androids!",
+    "Robotanks!"
+   ],
+   "dim": 9,
+   "tools": "FULL",
+   "mal_len": 12,
+   "robot": "spybot",
+   "binary": true,
+   "malevo": "binary",
+   "tests": [
+    "brrrrrrrr",
+    "brrrrrbrr"
+   ],
+   "desc": "ACCEPT: With blue as 1 and red as 0, accept natural powers of four!",
+   "fluff": "Designation: HUM/ELINT primary infiltration/investigation asset. Further details: classified.",
+   "judge": {
+    "kind": "accept",
+    "spec_ref": "JUDGE-REF",
+    "ast": {
+     "op": "ref",
+     "impl": "python",
+     "id": "lvl.16"
+    }
+   }
+  },
+  {
+   "index": 16,
+   "name": "Androids!",
+   "parents": [
+    "Robocats!",
+    "Robostilts!"
+   ],
+   "dim": 9,
+   "tools": "FULL",
+   "mal_len": 12,
+   "robot": "and",
+   "binary": false,
+   "malevo": "default",
+   "tests": [
+    "bbbbrrrr",
+    "bbbbrrr"
+   ],
+   "desc": "ACCEPT: Some number of blue, then the same number of red!",
+   "fluff": "Robots in the shape of men - and with minds to match! A breakthrough like none before!",
+   "judge": {
+    "kind": "accept",
+    "spec_ref": "JUDGE-REF",
+    "ast": {
+     "op": "ref",
+     "impl": "python",
+     "id": "lvl.17"
+    }
+   }
+  },
+  {
+   "index": 17,
+   "name": "Robo-children!",
+   "parents": [
+    "Androids!"
+   ],
+   "dim": 11,
+   "tools": "FULL",
+   "mal_len": 12,
+   "robot": "childbot",
+   "binary": false,
+   "malevo": "default",
+   "tests": [
+    "rrbbbrbr",
+    "bbrrbrr"
+   ],
+   "desc": "ACCEPT: An equal number of blue and red, in any order!",
+   "fluff": "These robo-scamps are guaranteed to brighten your life, even without use of their vast, glowing eyes!",
+   "judge": {
+    "kind": "accept",
+    "spec_ref": "JUDGE-REF",
+    "ast": {
+     "op": "ref",
+     "impl": "python",
+     "id": "lvl.18"
+    }
+   }
+  },
+  {
+   "index": 18,
+   "name": "Police!",
+   "parents": [
+    "Androids!"
+   ],
+   "dim": 13,
+   "tools": "FULL",
+   "mal_len": 10,
+   "robot": "police",
+   "binary": false,
+   "malevo": "even",
+   "tests": [
+    "rbbbrrbr"
+   ],
+   "desc": "OUTPUT: Put a yellow in the middle of the (even-length) string!",
+   "fluff": "Overwhelmed by rampant crime? Upgrade your police force! Robo Cops: They Only Shoot People Who Really Deserve It.",
+   "judge": {
+    "kind": "produce",
+    "spec_ref": "JUDGE-REF",
+    "ast": {
+     "op": "ref",
+     "impl": "python",
+     "id": "lvl.19"
+    }
+   }
+  },
+  {
+   "index": 19,
+   "name": "Judiciary!",
+   "parents": [
+    "Police!"
+   ],
+   "dim": 13,
+   "tools": "FULL",
+   "mal_len": 10,
+   "robot": "judge",
+   "binary": false,
+   "malevo": "even",
+   "tests": [
+    "bbbrbbbr",
+    "rbbbrb"
+   ],
+   "desc": "ACCEPT: (Even-length) strings that repeat midway through!",
+   "fluff": "Robotic judges! Completely incorruptible, and utterly infallible! You'll never need HUMAN justices again!",
+   "judge": {
+    "kind": "accept",
+    "spec_ref": "JUDGE-REF",
+    "ast": {
+     "op": "ref",
+     "impl": "python",
+     "id": "lvl.20"
+    }
+   }
+  },
+  {
+   "index": 20,
+   "name": "Teachers!",
+   "parents": [
+    "Androids!"
+   ],
+   "dim": 13,
+   "tools": "FULL",
+   "mal_len": 12,
+   "robot": "teacher",
+   "binary": false,
+   "malevo": "default",
+   "tests": [
+    "bbrrbb",
+    "bbbrrrbb"
+   ],
+   "desc": "ACCEPT: X blue, then X red, then X more blue, for any X!",
+   "fluff": "Classes taught by robot teachers have, on average, 68% higher standardized test scores. They're simply superior!",
+   "judge": {
+    "kind": "accept",
+    "spec_ref": "JUDGE-REF",
+    "ast": {
+     "op": "ref",
+     "impl": "python",
+     "id": "lvl.21"
+    }
+   }
+  },
+  {
+   "index": 21,
+   "name": "Politicians!",
+   "parents": [
+    "Teachers!"
+   ],
+   "dim": 13,
+   "tools": "FULL",
+   "mal_len": 12,
+   "robot": "android",
+   "binary": false,
+   "malevo": "default",
+   "tests": [
+    "rbbrbr",
+    "bbbrbrb"
+   ],
+   "desc": "ACCEPT: If there are exactly twice as many blues as red!",
+   "fluff": "Robo-politicians: built so carefully, test models have replaced their targets with a detection rate below 1%!",
+   "judge": {
+    "kind": "accept",
+    "spec_ref": "JUDGE-REF",
+    "ast": {
+     "op": "ref",
+     "impl": "python",
+     "id": "lvl.22"
+    }
+   }
+  },
+  {
+   "index": 22,
+   "name": "Academics!",
+   "parents": [
+    "Teachers!"
+   ],
+   "dim": 13,
+   "tools": "FULL",
+   "mal_len": 9,
+   "robot": "academician",
+   "binary": false,
+   "malevo": "default",
+   "tests": [
+    "rrrrbbbb"
+   ],
+   "desc": "OUTPUT: Reverse the input string!",
+   "fluff": "Robot professors! The robot race can now debate Derrida, satire Socrates, and control the academic world!",
+   "judge": {
+    "kind": "produce",
+    "spec_ref": "JUDGE-REF",
+    "ast": {
+     "op": "ref",
+     "impl": "python",
+     "id": "lvl.23"
+    }
+   }
+  },
+  {
+   "index": 23,
+   "name": "Engineers!",
+   "parents": [
+    "Academics!"
+   ],
+   "dim": 13,
+   "tools": "FULL",
+   "mal_len": 9,
+   "robot": "engineer",
+   "binary": false,
+   "malevo": "default",
+   "tests": [
+    "brbrb",
+    "rrbrbrbr"
+   ],
+   "desc": "ACCEPT: Perfectly symmetrical strings!",
+   "fluff": "Robot engineers. Designed to build testing machines.\n\nHarmless.",
+   "judge": {
+    "kind": "accept",
+    "spec_ref": "JUDGE-REF",
+    "ast": {
+     "op": "ref",
+     "impl": "python",
+     "id": "lvl.24"
+    }
+   }
+  },
+  {
+   "index": 24,
+   "name": "Roborockets!",
+   "parents": [
+    "Robostilts!"
+   ],
+   "dim": 7,
+   "tools": "FULL",
+   "mal_len": 12,
+   "robot": "rocket",
+   "binary": false,
+   "malevo": "default",
+   "tests": [
+    "bbrbrr"
+   ],
+   "desc": "OUTPUT: Swap blue for red, and red for blue!",
+   "fluff": "Guided by a clever robotic navigation capsule, these rockets can carry nearly thirty tons of cargo into low Earth orbit!",
+   "judge": {
+    "kind": "produce",
+    "spec_ref": "JUDGE-REF",
+    "ast": {
+     "op": "ref",
+     "impl": "python",
+     "id": "lvl.25"
+    }
+   }
+  },
+  {
+   "index": 25,
+   "name": "Roboplanes!",
+   "parents": [
+    "Robostilts!"
+   ],
+   "dim": 7,
+   "tools": "FULL",
+   "mal_len": 9,
+   "robot": "plane",
+   "binary": false,
+   "malevo": "default",
+   "tests": [
+    "rrbrrbbbr"
+   ],
+   "desc": "OUTPUT: All of the blue, but none of the red!",
+   "fluff": "Using new, advanced 'jet engines', our automated planes will take you from here to there in half the time!",
+   "judge": {
+    "kind": "produce",
+    "spec_ref": "JUDGE-REF",
+    "ast": {
+     "op": "ref",
+     "impl": "python",
+     "id": "lvl.26"
+    }
+   }
+  },
+  {
+   "index": 26,
+   "name": "Rocket Planes!",
+   "parents": [
+    "Roborockets!",
+    "Roboplanes!"
+   ],
+   "dim": 9,
+   "tools": "FULL",
+   "mal_len": 9,
+   "robot": "rplane",
+   "binary": false,
+   "malevo": "default",
+   "tests": [
+    "rbrbrbrrbr"
+   ],
+   "desc": "OUTPUT: The input, but with all blues moved to the front!",
+   "fluff": "'The earth is the cradle of the mind - but one cannot live forever in a cradle.' Man's devices sojourn out to the stars.",
+   "judge": {
+    "kind": "produce",
+    "spec_ref": "JUDGE-REF",
+    "ast": {
+     "op": "ref",
+     "impl": "python",
+     "id": "lvl.27"
+    }
+   }
+  },
+  {
+   "index": 27,
+   "name": "Robomecha!",
+   "parents": [
+    "Robostilts!"
+   ],
+   "dim": 11,
+   "tools": "FULL",
+   "mal_len": 12,
+   "robot": "mech",
+   "binary": false,
+   "malevo": "default",
+   "tests": [
+    "rrrbbrb"
+   ],
+   "desc": "OUTPUT: The input, but with the last symbol moved to the front!",
+   "fluff": "Stilts are fine. But what's better - robot STILTS, or a GIANT WALKING ROBOT SUIT? We think you already know!",
+   "judge": {
+    "kind": "produce",
+    "spec_ref": "JUDGE-REF",
+    "ast": {
+     "op": "ref",
+     "impl": "python",
+     "id": "lvl.28"
+    }
+   }
+  }
+ ]
+}

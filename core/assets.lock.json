@@ -1,0 +1,1316 @@
+{
+ "format": 1,
+ "generated_by": "tools/hash_assets.py",
+ "roots": [
+  "assets",
+  "hdpack"
+ ],
+ "summary": {
+  "assets": {
+   "files": 206,
+   "bytes": 1982974
+  },
+  "hdpack": {
+   "files": 118,
+   "bytes": 10783549
+  }
+ },
+ "files": {
+  "assets/Backgrounds/Manufactoria-icon.png": [
+   "1a4dc8cd2b165f7237204d02df7a95a733216fc595da32bc25cfc88dda39425c",
+   2170
+  ],
+  "assets/Backgrounds/Manufactoria.png": [
+   "16c00f81cddc4ff399651973f34813f6b8053d23e312744b2d83e2fc3ceb7ab6",
+   4022
+  ],
+  "assets/Backgrounds/credits.png": [
+   "86fb78dd24821480fd89fc0613612245cd03b77679a0269d4cbd690d14409f25",
+   2533
+  ],
+  "assets/Backgrounds/failure.png": [
+   "f1da9fdb415c9fa411a0034ce4406ff21bb128858c528618a918eecff36598e7",
+   1790
+  ],
+  "assets/Backgrounds/folders.png": [
+   "1f2fef284be4e310d393285dc14dae98b432568f451cb743ee5e18da873386de",
+   57370
+  ],
+  "assets/Backgrounds/grid.png": [
+   "8873d3f62d9cadb335a1491320eba9fdbac53e573f76087f7d6e139c744b0fb3",
+   1544
+  ],
+  "assets/Backgrounds/intro.png": [
+   "bba4f471664f630b7afafade921dff8e62e79cb9cf7524cb4237bf8000f2ac97",
+   2968
+  ],
+  "assets/Backgrounds/leveledit.png": [
+   "9b67095727c99ea0e57560611456fdb5af1d89c03d4237ad77bf6e63a0e1f44a",
+   1142
+  ],
+  "assets/Backgrounds/levelselect.png": [
+   "3fac811565156af80d22d2c47e9c420bb9ce6cc1f7fc62c51b5f83e81799cda5",
+   1290
+  ],
+  "assets/Backgrounds/success.png": [
+   "7af1a733504ad565ebb62c614a72bc6798db2fa8fc22f7dcf096c6e8d74e4eb1",
+   1597
+  ],
+  "assets/Components/belt_d.png": [
+   "43bad8923ef161971aabb22aa6eee43e9d596e57cadd59ed6993ae61ecdd1892",
+   310
+  ],
+  "assets/Components/belt_l.png": [
+   "4b40e743c085cb963b6114637db3d7e754b0c4a966a7d6e1e220fbad6374f324",
+   390
+  ],
+  "assets/Components/belt_r.png": [
+   "f16c75a1aa1074ead67fa80f7e277cf70c1eb91b2524cf2a9eb22b6607e08b0d",
+   412
+  ],
+  "assets/Components/belt_u.png": [
+   "1351395a04c72b4c9b99cbb04f20cb811fb7629b918cbfe5e52e00823f0ce856",
+   291
+  ],
+  "assets/Components/pipe.png": [
+   "9e2cbaec7e56c411a2e11e5b3bd122e0a370413971e83819d6d33ae61515c4c3",
+   1319
+  ],
+  "assets/Components/pull_01_l.png": [
+   "c2fc8897017c70e6b1ef2f283f2563485652653d0ed2859208fca76a9527a5ac",
+   336
+  ],
+  "assets/Components/pull_01_r.png": [
+   "571c08a7ef11f97fba8fc43ef83acaac9d818f4bf9b5c0c54bc6d28cdc1820d7",
+   340
+  ],
+  "assets/Components/pull_gy_l.png": [
+   "8bded17234bd696213d358ee7d614026795dcf100da9f87007f5eef3dcaec071",
+   356
+  ],
+  "assets/Components/pull_gy_r.png": [
+   "4f449d3079a6058648829118906745a58c69ca027f9940caa8ece30b7df84ef4",
+   352
+  ],
+  "assets/Components/pull_rb_l.png": [
+   "f4196847c2939b1c5ba7d3b8dade20ec5570d92860d09ab5dbe50915935295d4",
+   354
+  ],
+  "assets/Components/pull_rb_r.png": [
+   "3fbc504b69629811fa669e64327bd9eee409443b06100d66689ceb4900007cdc",
+   347
+  ],
+  "assets/Components/push_b_l.png": [
+   "d3be7202923aaab0f754438aa887274f42f99b9e9eea1b0cfb7d4d7401a9864c",
+   322
+  ],
+  "assets/Components/push_g_l.png": [
+   "0f872811c399f515ed7d73b59dda121bb39d86e3524c6341e8f63a95b83ced3f",
+   322
+  ],
+  "assets/Components/push_r_l.png": [
+   "6df3738e776751167af6ab392336e659fbb84f768c2fe92ccc68b14616ca4be3",
+   319
+  ],
+  "assets/Components/push_y_l.png": [
+   "0d46b25a9d7159602b0d916f19497d5ab23202efc3d00c1568892e49e07fac74",
+   319
+  ],
+  "assets/Components/shaft.png": [
+   "3cd80cef039539941f029d60a4aa0cc9abb50c4919fc496e39d749e2efc514ed",
+   798
+  ],
+  "assets/Queue/binary0.png": [
+   "50a46eeff2e07538f642b2538a5d4b97efeef136c183910e0b76117e9517d6a7",
+   180
+  ],
+  "assets/Queue/binary1.png": [
+   "548ec0ff6151cd575d8f19dd8675c49e432baed15e779fa66eeb15a6be490e86",
+   174
+  ],
+  "assets/Queue/binaryBox.png": [
+   "8a0289aae95425f08f8f64de237ad2b4a0ec3fec0d3480b035e0be42872bb298",
+   942
+  ],
+  "assets/Queue/shadowmask.png": [
+   "e9814d7263da57c34574e6ed8098bc4cce03f17b5875b75be4fe5f8e62fa83c0",
+   1405
+  ],
+  "assets/Queue/stacksymbol-s.png": [
+   "8deac9039c97bcb81fc5c886030c6a298a534767dff9ae7dbb7b518e3b7efcc2",
+   327
+  ],
+  "assets/Queue/tape-s.png": [
+   "7ef0fa589e31cbcfbb1482ae424dd5512b1bea3d5d438895a4585c558e099ff9",
+   270
+  ],
+  "assets/Queue/tape_engine.png": [
+   "0578bf2156df92cd29b85d14f09d0955c4ee1ffb9ba060ae7ed8f7c0ecf209f9",
+   416
+  ],
+  "assets/Queue/writehead.png": [
+   "18fb67eb66debb5173f032091978e030805c309d0bc5fa21174c7fa47246272c",
+   721
+  ],
+  "assets/Robots/academician.png": [
+   "6296d95cb8d1066031c7d6fbdf5dbd93953fc6237064eac709b70fc86e4da426",
+   309
+  ],
+  "assets/Robots/admiral.png": [
+   "d381b3ed6638da7c014f7188a579a05d7d7ee0da730a3c9ef8f6cdc047b243dc",
+   574
+  ],
+  "assets/Robots/and.png": [
+   "453076bfad0a559f65b6662b7c04d04cbcfb6370be752f67c362146d62fda2d4",
+   363
+  ],
+  "assets/Robots/android.png": [
+   "5e618538a8aeee0afd9008b9a4c0e6df06cef6a51b6a229ca64ca1e3c9bace37",
+   320
+  ],
+  "assets/Robots/bearbot.png": [
+   "1663a44de67c9b5a16759125cc7083c677498003947bd01fea275ad87e57b6f2",
+   440
+  ],
+  "assets/Robots/bird.png": [
+   "98a880be2af47d1a543e069bd7fe3417e02e1a2a71b822e86793e929346c0159",
+   526
+  ],
+  "assets/Robots/carbot.png": [
+   "106c3f1dd86301d94dfa2f88312735af009d562b7062f4d106be21fe7f3a55db",
+   524
+  ],
+  "assets/Robots/catbot.png": [
+   "3b5144b8dccc834754c9ab7b51b7c44be35d0d27e7b14747981b375bf9ea24ad",
+   530
+  ],
+  "assets/Robots/childbot.png": [
+   "16669714a7564b1fd8340ab0d7a6487c1d02e35f99a5a9d7069c80d3ccaf0b49",
+   282
+  ],
+  "assets/Robots/coffee.png": [
+   "b6f159fb8b07fc3bffce0bbed39aa9296dc027e2535bdd376af6517d297b9ff3",
+   266
+  ],
+  "assets/Robots/dogbot.png": [
+   "ae9a5d1931928676955de09071dd04aef748d09dc49817105c9ada875dec142d",
+   421
+  ],
+  "assets/Robots/engineer.png": [
+   "586d175768bcb727e27006650a8845d0089ffab81ce0fffe82b7eb23aa0174bc",
+   344
+  ],
+  "assets/Robots/fishbot.png": [
+   "5168c0cc01b433555ebc46240b1adbd5432a8717e006d830f093d4ee5aa661b2",
+   428
+  ],
+  "assets/Robots/flybot.png": [
+   "09492833ba9d908ecd778b72a1f98c98ec4007d27e033f32c7de8b615e010890",
+   431
+  ],
+  "assets/Robots/general.png": [
+   "2a9acc4f81d958bc3333c7bb060d1ce7176992a6ccd62422297a7662cce9e483",
+   330
+  ],
+  "assets/Robots/gynoid.png": [
+   "3463e4290ec1e9764d098ad5afa003799e7f16fee8dbb776b2cb39a2a11efc94",
+   575
+  ],
+  "assets/Robots/hoverbot.png": [
+   "96bd2a8c874c2412f4976e8b877a5aeff57d7418e7c31ce0a8a898ecb9318bcb",
+   484
+  ],
+  "assets/Robots/judge.png": [
+   "48f6b541777c89135fa50b892d7d3940120f82d74777d01940223e53fc1911e5",
+   567
+  ],
+  "assets/Robots/lava.png": [
+   "4a01279fd8dc24425495075da79a3a32fc277e6d66484d286a18d8ed268232c9",
+   353
+  ],
+  "assets/Robots/mech.png": [
+   "7f3a5a94b27f64cfde1a3da6ff5255bd9575c841dc414a47019f6bf1c769255c",
+   611
+  ],
+  "assets/Robots/metatron.png": [
+   "6d5c19f17097120388d66bb536536316afeb98076e46fe31aabe3df1ef3c51ba",
+   666
+  ],
+  "assets/Robots/minirobo.png": [
+   "49fd4a01b1df95003404134f55e5f7d81e537dd30093ffd09d73f2a43e627862",
+   440
+  ],
+  "assets/Robots/officer.png": [
+   "4d2309550ed31f4d62dfef94101e856823830e2a109347c8c7335e29e4c7388e",
+   304
+  ],
+  "assets/Robots/ophanim.png": [
+   "44d5fface39ae177b7e397e5d908dfdf7a129efb90efa5c6f35c42a20f66acd4",
+   834
+  ],
+  "assets/Robots/pilot.png": [
+   "4d2216e7ca90c766f234e618391a70a24db6ff1486d639279ebf06b7d339ad5b",
+   554
+  ],
+  "assets/Robots/plane.png": [
+   "3c5793ed2520581e538e822cc762d50fd06be13e6497f9d160b97379a95f7fbd",
+   525
+  ],
+  "assets/Robots/police.png": [
+   "165493fbf171447f33fb348663042c001621bb706a40624baf32a8e28b9a970f",
+   313
+  ],
+  "assets/Robots/rcbot.png": [
+   "3334d6d450dea038bd6097fc1df59aa4a27fd07f360ec1e60f5bcfa10d340215",
+   537
+  ],
+  "assets/Robots/realcarbot.png": [
+   "ea1db458e3a328f8777c5779a5f68f97baa80d111be6d024a87b90e712aa7ab4",
+   499
+  ],
+  "assets/Robots/rocket.png": [
+   "c9b7db9913a924e40d75d8674af7e46df21d8b182005ab6793c241014815c1f0",
+   323
+  ],
+  "assets/Robots/rplane.png": [
+   "ca9a99507a7cfe7896d76d1fd0dfc1dccd62410f3971d0de7730feb14383e2fe",
+   503
+  ],
+  "assets/Robots/sailor.png": [
+   "8f1ff919d8dc6124240b3e9470399430a13814f86ccfefa0449d20fd610b7c20",
+   589
+  ],
+  "assets/Robots/seraphim.png": [
+   "cabc11fa598157899123f14270df1444076d4f199a90bc4868319fc1def27e43",
+   702
+  ],
+  "assets/Robots/shadesbot.png": [
+   "bb4d3340b732a300d03a29e4f0b0a145a14d22cf69bf8a561a56db8b6c3c8ff4",
+   473
+  ],
+  "assets/Robots/soldier.png": [
+   "d527ce604c58c2904ef5ae37629f75457563ab53573c6639ec38f272a03a7a63",
+   576
+  ],
+  "assets/Robots/spybot.png": [
+   "d3e121e732fd025811129a3b05cc589e92fef9ad4b20fd743a3b180fee640155",
+   327
+  ],
+  "assets/Robots/stiltsbot.png": [
+   "f7a46642ecf39556589f211e6d0b3b5cdaaeeba12becebd04adfd0e5bc6ede5b",
+   624
+  ],
+  "assets/Robots/tankbot.png": [
+   "2b8493c13a8c1984c5f321875b914db646f7cde412606253bf61555b6d3b988f",
+   541
+  ],
+  "assets/Robots/teacher.png": [
+   "e7b0d071488cb682d7986302e8cf055d0ed99a5c9e5a12e05075253fc1744b36",
+   299
+  ],
+  "assets/Robots/teacher_m.png": [
+   "b9d7363218c2e62d8a78e8c5dbfd8f52669d74778f4a44a70a678060f60af163",
+   317
+  ],
+  "assets/Robots/toaster.png": [
+   "8909cf81e7d6088886d035c4328bcc23d99a434ce812dc47c2c49416789e5993",
+   434
+  ],
+  "assets/Slides/0.png": [
+   "67cca993f1e50b8042fb46fb8bffcac882c63a57c0fe2217c92af49187f49c3c",
+   4665
+  ],
+  "assets/Slides/1.png": [
+   "6654f060f48047c9a1813bf19ae7bcd28a9f01e3c5d27eb7a3b0c83b609c7d88",
+   6513
+  ],
+  "assets/Slides/2.png": [
+   "17a78c808e9464c7ce6c8f0caee2d1eccc98f49ef57a9f8b6d58bb972c4294dc",
+   2347
+  ],
+  "assets/Slides/3.png": [
+   "4a4ac8a30787633ed37f09ab594421aafce011e61f605c3e0d3db89cf8884657",
+   3489
+  ],
+  "assets/Slides/4.png": [
+   "6cfd5b543bd4cf1f3dce545ce703b89cf4e7954d9cef83aaa63eb7ef675d3901",
+   3457
+  ],
+  "assets/Slides/5.png": [
+   "c5788417197221594953b0bdc2949d0d95da293d5b794b8219d324738424943d",
+   4586
+  ],
+  "assets/Slides/6.png": [
+   "15c8f1d19e6ebb10159bb1235f1c14dd3ff213c96c3470a3bd1e99ea41108a3c",
+   4386
+  ],
+  "assets/Slides/bin_0.png": [
+   "da1d25bff594fbcc995f620664ce0000aae649fd9b82fc4e7b790e245f071419",
+   5292
+  ],
+  "assets/Slides/bin_1.png": [
+   "509e342a90c6de099f890d9889dda783fd21f33b1936c78f8e007bed2038b532",
+   3522
+  ],
+  "assets/Slides/brh_0.png": [
+   "892dcf349016627eea85bd905d8972336fd3228e42b10fdf9faf51c5dde17580",
+   4405
+  ],
+  "assets/Slides/brh_1.png": [
+   "5de26a4d0292d6a94d9ec248abbdd226fbec04883d6b702d6f9fa6e427882781",
+   4164
+  ],
+  "assets/Slides/brh_2.png": [
+   "d59880c615be83c67f730cf692f90465929c9d605ecda86291ed05bffc10a2ec",
+   1464
+  ],
+  "assets/Slides/c_0.png": [
+   "542bf74f9599621f0007329864d2e59d5327c28cd3b922dac53a1811e86ee708",
+   5828
+  ],
+  "assets/Slides/c_1.png": [
+   "ba9caf9e04766bacb1a71ae685ced768b1e80346cbd34f2aa6f960988b277f3e",
+   4043
+  ],
+  "assets/Slides/c_2.png": [
+   "84e5fe849f683ccb953006b2163ba6793cb43c9c7acfe24c74e74994b5bdd7ad",
+   9554
+  ],
+  "assets/Slides/c_3.png": [
+   "011ce111d1f9cc7e23a9667c0759d338509d833eb92a2d85478ded99adcb19c3",
+   11074
+  ],
+  "assets/Slides/letter0.png": [
+   "0480f34c1de44c63dc6005657d3066815c7f11113a465a980a37d122ed1d5a14",
+   24677
+  ],
+  "assets/Slides/letter_flat.png": [
+   "2bd84cd878c467d084f7a7fc703d170b4597283ca57d14b108697109235cafe5",
+   7468
+  ],
+  "assets/Slides/letter_fold.png": [
+   "b6995c971a50960d3dcceb9191b06985b53b4fef9d898d4d0014993cffa01c71",
+   6693
+  ],
+  "assets/Slides/lettertext0.png": [
+   "51019ec7e56d912e09871be953aa17a81ef436633931f5db3f49128629d20880",
+   8882
+  ],
+  "assets/Slides/lettertext1.png": [
+   "e3d0bd612902d46c11b983205cf7822c201390473121faaffb91b50558fe1c44",
+   7734
+  ],
+  "assets/Slides/light.png": [
+   "fddbaf7e3fd0f434164d0fae503bb8861b429b033ae3196810202d9e1a6658b6",
+   104091
+  ],
+  "assets/Slides/ot_01.png": [
+   "2b3f7151c9853a63b0c60148679651aba3b9454db56e8caac758d3c1a520990f",
+   4557
+  ],
+  "assets/Slides/ot_02.png": [
+   "a13d3ff027119bca113e99bf284f8fbffd26f3ca2ea36788bb798b985aa8bb5b",
+   7441
+  ],
+  "assets/Slides/ot_03.png": [
+   "4b8636b713463dcd83e6d0b146bf5a5b54afd275406f6f1fa09f6cc61fbc7a61",
+   4574
+  ],
+  "assets/Slides/ot_04.png": [
+   "d5bb213629dc022ebc001e45b07fbf094d575cc7d8e6c02ba8d4410072189220",
+   2735
+  ],
+  "assets/Slides/ot_05.png": [
+   "8d32ce56a1999ccbec83c053929cf0747d9cacfad62e16c513b88c6ce9f2db48",
+   4098
+  ],
+  "assets/UI/RUS-a.png": [
+   "e7af7b7292d81449330afe0929a043dcd550370e26e57034c4cd4c92a104d80c",
+   310
+  ],
+  "assets/UI/RUS.png": [
+   "e632280173e9d0fc5e0f63f9d0437c8fbd9f1a3932cac439bd4507e4d524a54d",
+   227
+  ],
+  "assets/UI/USA.png": [
+   "c4ac2a6e4c0da1f523e9a182de8704a3d21d430300569aa6c2a542a540fa02d4",
+   273
+  ],
+  "assets/UI/audioff.png": [
+   "2e704495c5640ef1112985ca989f5a834ce1b96c21289d01843bb3a749f02205",
+   272
+  ],
+  "assets/UI/audion.png": [
+   "6aec6579e99ad9b803c571aeeff873587c62ee96de763b44772fca1b8a33226e",
+   275
+  ],
+  "assets/UI/back.png": [
+   "3aa8b004be1fa382857f27c342f3cbae1558e1274517826054430312c0b960dd",
+   417
+  ],
+  "assets/UI/blue_up.png": [
+   "3e2d7c9857711ba9b823d6f8a83b6b343730248781aaced77aa12b84b4692ac7",
+   545
+  ],
+  "assets/UI/button.png": [
+   "3ab9888330bc3c4a8783f702d9e6db40203ce8ebc4a96f118c49f883ca0b861a",
+   328
+  ],
+  "assets/UI/button_pressed.png": [
+   "d596e90e50fb3c14e0d6c26263e92791373b415543280bed63f5c200c025ac34",
+   1552
+  ],
+  "assets/UI/button_pressed_small.png": [
+   "a5422a24b6d0df9a37d78ea70ed39283c5b34e10fc1b691255db9835b57a2c08",
+   415
+  ],
+  "assets/UI/button_small.png": [
+   "04ca0742724ea1d4c8686d997815da266dd4abce820536cdda52091d881b3bdd",
+   304
+  ],
+  "assets/UI/camera_button.png": [
+   "a48dd33870a1fca74b00278cc8d50af162ed874dce2f5da0e576adb91e832725",
+   651
+  ],
+  "assets/UI/ccw_button.png": [
+   "5239d0722b7bb8d831e98a19cbc58e8082eccf2c1880aa40ddde1b963f921a96",
+   514
+  ],
+  "assets/UI/clear.png": [
+   "4ddc10dae3ddc3bb99f9bfdebf5ce5d0400d83d210cc0930d0a1643da253bfa4",
+   500
+  ],
+  "assets/UI/clenched_hand.png": [
+   "bb1053bd69feefaa7e3a4c48f81cd861699b8e1248bc2a2eb1633cf351dcf170",
+   239
+  ],
+  "assets/UI/cog.png": [
+   "f0f252cf1af72dc9f49cc515fc00c4cf324d1997e9e6b7beb05b631c9a4bb594",
+   570
+  ],
+  "assets/UI/credits_button.png": [
+   "3aa41d03d1d9b91149dcfca5f30a9122cec3b2abab99f0424e30268738c770fc",
+   379
+  ],
+  "assets/UI/cw_button.png": [
+   "70b13f63e395054e595c65bd9d26a2f78b41d14b40dbe7774fc7108424e58233",
+   526
+  ],
+  "assets/UI/dial_off.png": [
+   "5f27d67335aa439a0f191acf1c2b4886add13323665cddbf2278b016f8947bdd",
+   1200
+  ],
+  "assets/UI/dial_on.png": [
+   "0606f55bfde41dbf012dae74722acfa30a5fe6d2ce28ec5ccb9c305eb883b633",
+   1191
+  ],
+  "assets/UI/dialb_off.png": [
+   "8bf3b31e4afa5cf31cb28851698d89de87b6795e141fcaaff698b53ee6359279",
+   1074
+  ],
+  "assets/UI/dialb_on.png": [
+   "1cedc7c377bdfaabaebbe4c3e7bca6cd3a94459e5e30f10cec9efebc1ba66cf3",
+   1096
+  ],
+  "assets/UI/edit.png": [
+   "467dad9b333b10a84a3369d9bebf39b8cef1f5b9214297184c942b5a341c635a",
+   380
+  ],
+  "assets/UI/ff.png": [
+   "f07dfcfe644782b9bf525ccdbbe59b644871c10a1217ef6716bc9bda670b181b",
+   315
+  ],
+  "assets/UI/fff.png": [
+   "71d2834d39af66027ca029bd6a463e005f80902abac3d563d69fd28c12af9b61",
+   315
+  ],
+  "assets/UI/ffffffff.png": [
+   "dd56081971fe25d1d6c9e6f88682dacb5e528e1f6abe003c6c9cf0eb502553a7",
+   316
+  ],
+  "assets/UI/flip_button.png": [
+   "3a81e17e1af45c8923266e11d943ea6695fd8b5ffd7525410002f25d3ec08019",
+   510
+  ],
+  "assets/UI/floppy.png": [
+   "7f0c05682490b4420f290b8aa5706201a82a153ca54c1f45a789d31719d89709",
+   572
+  ],
+  "assets/UI/garbage.png": [
+   "34f921589d87e04b89938ddd909ed4db82bf2c989ca9f3eb45d24e2643082c25",
+   333
+  ],
+  "assets/UI/green_up.png": [
+   "bee1138e17a87442e91069a3b6ef69d4af184236982bb0cd7d216e963502526b",
+   547
+  ],
+  "assets/UI/grey_up.png": [
+   "985693f4b34a0da0121a75c58e2d198907988a19f0a008ca995c89ae86db11c2",
+   521
+  ],
+  "assets/UI/hotkey.png": [
+   "092e5a01965a9bf3b4f8bc99c79750a9d909fb4ef12395fa7c1265345ed07308",
+   446
+  ],
+  "assets/UI/huh.png": [
+   "427b0dc602fb94ec401926fac600c0ea27d73b84c079e995ba5a330761bb2ac3",
+   376
+  ],
+  "assets/UI/input_tab.png": [
+   "a94c7e3530a3e90e3f656195649489a4ed204d5ef9b1c94ed3453509c1ce10b8",
+   248
+  ],
+  "assets/UI/intro_button.png": [
+   "895c57b6ba36a48d2b3a9d4e31631fbff8f82ec25f3c1bfa85666cdfeec78541",
+   390
+  ],
+  "assets/UI/kongbrowse.png": [
+   "412ec117d915b07c7b73cd0904209aa164a3e7414037aaed6eb334e2de92c82b",
+   13070
+  ],
+  "assets/UI/kongsave.png": [
+   "ea4989a11934cc2da1951546515de9def547d5376228a49f786eb431ab197fcf",
+   10635
+  ],
+  "assets/UI/kongshare.png": [
+   "60b26279f26a7474c70e1e9e0260bd89f7c3b8e40a21374d48b2ce8042438080",
+   10439
+  ],
+  "assets/UI/levelbutton_border.png": [
+   "0785e00fe5ed3be29970aa3e0107de3b5e41a3b0ae99c2ac2ba65e5e227a3baf",
+   243
+  ],
+  "assets/UI/levelbutton_cover.png": [
+   "2bf3e4c737bab2c7ae8b576e9afe71d9e74e67299b8fda1a661774d8c03e94a1",
+   434
+  ],
+  "assets/UI/levelbutton_shadow.png": [
+   "ee60c7410f9d657e2652a92d8bec72b1fa92657dd8c1270dc7f2d6e1ffaa0dec",
+   332
+  ],
+  "assets/UI/light_green_off.png": [
+   "937aa66b7be0a18dbd2e161be336e47f3a0c2040145290a9bfa9123d8b050140",
+   306
+  ],
+  "assets/UI/light_green_on.png": [
+   "4b199cf796dc3c36d8c578f7e223bcc809683b5a610f0157de1234d042d42297",
+   293
+  ],
+  "assets/UI/light_red_off.png": [
+   "2c5334f46ff2bb228e0e2f7d1d5415807512daf2257fdac27d27c721a48f6498",
+   303
+  ],
+  "assets/UI/light_red_on.png": [
+   "acc17f66769e79870494dc160c032043038f327428646463bd87c19ef8fff5eb",
+   289
+  ],
+  "assets/UI/minus_down.png": [
+   "0da390855159d654246cf93bf2c4c3cdcbaa7d793bcbd975f5c03ace14fbf6d2",
+   381
+  ],
+  "assets/UI/minus_up.png": [
+   "bbdb395f879d852162e1fdb4b718f5c132d08ccef61bf90266cabd89bfa27097",
+   351
+  ],
+  "assets/UI/move_sprite.png": [
+   "778c8200eabfbbb1288a99869ad72ea0a2aef584067806bd2ad1ddcc561b25c1",
+   295
+  ],
+  "assets/UI/new.png": [
+   "880379367013eaa68ad3cf36ead971175fdb45256976eda482fba6f285cec07b",
+   421
+  ],
+  "assets/UI/nonselection_box.png": [
+   "492f1634e99948b077efbd1848e7c662fcd836b0652af9f57b0e843517d2aa01",
+   213
+  ],
+  "assets/UI/open_hand.png": [
+   "eeaa539d31af1803a7932d137d4ba0c8a80b8c678941300106cc7b8e3d84d5f1",
+   239
+  ],
+  "assets/UI/output_tab.png": [
+   "d3cb1e4620caa9c26529acf0be0ebc6b10df10d2134d5f786c01cfb5fc7b3e4e",
+   259
+  ],
+  "assets/UI/pause.png": [
+   "4de50c234768573f2f43f8cd98952a55c15653ce81ae5cb75e4a638eb328dd3a",
+   255
+  ],
+  "assets/UI/play.png": [
+   "acc1a470c144c321d6c304c23efcc8443a098d0dd57f43a687e01336480b3f04",
+   298
+  ],
+  "assets/UI/plus_down.png": [
+   "cf46503c789e9861c37854f43eeee11bbbf7df2c70452aa2d533d0ebba56ccd4",
+   388
+  ],
+  "assets/UI/plus_up.png": [
+   "a2d97fbb39ac981775b15e45f7f2f53f0b1813ae7a4fe77f03312682c2f2bbef",
+   365
+  ],
+  "assets/UI/r-USA.png": [
+   "f68623bd00ee34bfafbf3cc03550a4e6e5ceb7cd5a6f1f579b2f00ca82bb0817",
+   331
+  ],
+  "assets/UI/red_up.png": [
+   "72e4a42495f3c896942af54bcabc7afd07f760035d94b087fabc4d84c2953e65",
+   543
+  ],
+  "assets/UI/redo.png": [
+   "0fa862790bb19e69fea5db323ed5591d38abbc218e6b631d8ff703b115fc3241",
+   679
+  ],
+  "assets/UI/reset_button.png": [
+   "647fea41a229c348de881309cbe148495d116e4add2d97e4569b92bb8900fdde",
+   421
+  ],
+  "assets/UI/reset_up.png": [
+   "ed6025cde4fbfe6019ccea4ad229d8545fd54c3dc6cc77f23be64277763a400b",
+   574
+  ],
+  "assets/UI/retry.png": [
+   "72cd1856ad0b1f001bcdbf8bc78c48dbd74cd81d8121ded5d281757b91d61334",
+   665
+  ],
+  "assets/UI/rreset_button.png": [
+   "d7435d2b792c4d8962bd73718adde5f16c7426a9a273f5ce058de7f6d2a3b82f",
+   397
+  ],
+  "assets/UI/run.png": [
+   "767b5849a3c12e87de679268a089ad051ac23accce410cc319f63f8837442180",
+   411
+  ],
+  "assets/UI/scroll_down.png": [
+   "4a82905e5d8e7d579885bfee8e5090e10bdf8a8a3bc5198da5e578b02345a37b",
+   266
+  ],
+  "assets/UI/scroll_up.png": [
+   "300531c1296890f7d5edd4b4bfeda510e14a8789375d21ccd429427ad6724ea2",
+   263
+  ],
+  "assets/UI/select_cursor.png": [
+   "86a5f2852185c85655df538b0a11dfabd17457f923aa3ba8cebf2617fd0d5d49",
+   215
+  ],
+  "assets/UI/select_icon.png": [
+   "baa3bb1b8ee2ba4c9e9e9bf6b6beb26ba307c1056f743775f64983359850e4fa",
+   217
+  ],
+  "assets/UI/selection_box.png": [
+   "9e4be5f9099cd3c31f8b64bfdbbd6d47bce8b00909d795fbb91f04e11056d852",
+   212
+  ],
+  "assets/UI/share_button.png": [
+   "1fb7cb61abd5cc2b772c3f8f069fc46e1f67b953b603969c33fc804458d3bbd6",
+   433
+  ],
+  "assets/UI/share_success.png": [
+   "8bd2a67918700432d73579d0d3d4fccaf8487dc4bab3be7edf2546a6800e18d8",
+   419
+  ],
+  "assets/UI/slider.png": [
+   "c1a5d0c158a17ae370169a73a328b3173bc25a64b08182627aa968bcaa567a49",
+   280
+  ],
+  "assets/UI/sliderbar.png": [
+   "b026070370c27be57aaf7a5a7b06b9759b310c5c302da256a704e8adfdac0642",
+   323
+  ],
+  "assets/UI/stop.png": [
+   "f74600d10cdbe873ba2fbaebad6ef9d10bd9b414d7123e0881f591b00709b079",
+   255
+  ],
+  "assets/UI/t0.png": [
+   "ce2db92c733e0d26c38cf3b91a465816f85b555a26f653d1db94462b025e048c",
+   413
+  ],
+  "assets/UI/t1.png": [
+   "a7b4ada5fe3283cb7cbd333dad8130aa66f81dd64c4841943724098532b07018",
+   345
+  ],
+  "assets/UI/t2.png": [
+   "00d30c6ac2e4a2d1e7d65bec6a02411d12500539f50a2327b07afb56bf3819c4",
+   707
+  ],
+  "assets/UI/t3.png": [
+   "01af642217dfd035c84e5a107e9fc27eebbfbbab54ce6cfe743d07d40d9bd1c3",
+   634
+  ],
+  "assets/UI/t4.png": [
+   "dc7e433e43befc4e1f1b381e00e84b3ed9f48330d3efbdc848f181bd01b44a49",
+   645
+  ],
+  "assets/UI/t5.png": [
+   "38f87745b6c95c08e5f39bbf3553e9b0c386d63dccb3d56c097be8f7c3eeac39",
+   601
+  ],
+  "assets/UI/tab1.png": [
+   "9dc9228e95755f44641ac4cc5d0d473c2685d49b1419c088866df4ba382ffd4c",
+   645
+  ],
+  "assets/UI/tab2.png": [
+   "2180f1f2a1484c022bf6a5d95c07d9822df5e4c5836d36d5c0b60f033ea8fa8b",
+   773
+  ],
+  "assets/UI/tab3.png": [
+   "d37aca59eb5af762250b373dcd508d2788cc90c7748039b2684923e880307a01",
+   656
+  ],
+  "assets/UI/tab4.png": [
+   "791f04f56d40924b237906a31d91235d9877fa734c45bd7a6929de81de422211",
+   705
+  ],
+  "assets/UI/tabs.png": [
+   "3d99db32988afb305190dec291be3576a9402f1912ca33c578c97ed6bf24bbd1",
+   4462
+  ],
+  "assets/UI/undo.png": [
+   "d1a1117c6b5c97e4e01c436dd50f788b3eb8ef79979148ca437c89a355bbe55e",
+   680
+  ],
+  "assets/UI/usk.png": [
+   "c95655e10c8f676e12d6eb9c7bbc95509273103a60b5181e5120d8d364c5c71e",
+   428
+  ],
+  "assets/UI/window_default.png": [
+   "17d07e9f9df948259b4e2257094583c32f056da46e455e2e114cb3f4bf9d38db",
+   684
+  ],
+  "assets/UI/x.png": [
+   "4ad8022c72fb4fed88b7ee66dc3d9172ac52c3cd8b6e647955ed45dab2790879",
+   254
+  ],
+  "assets/UI/yellow_up.png": [
+   "47cc5b86f9b8cb641574e393a6031f3bbe6cc55af04eb5a19ca5fc01da20e617",
+   543
+  ],
+  "assets/UglyQua-Italic.ttf": [
+   "f6073e9ffb55312f49088c85a56e72a6d20ae6abd3045c90388e54c7af01e200",
+   184300
+  ],
+  "assets/UglyQua.ttf": [
+   "5e9a1534890c71afdbba8445194d08154e309575db99ab405eb490a32febc60d",
+   120424
+  ],
+  "assets/help_1.png": [
+   "f44c9071f0c73ba0b0cb433a570cf26f16197f723f9cdee6f8af29ce94f77835",
+   698
+  ],
+  "assets/help_2.png": [
+   "8823137ad8078b7f9f0be22acddffacf65b11b7f84e1292db5107ad14b686a9a",
+   1039
+  ],
+  "assets/help_3.png": [
+   "700c8484bf05d06bdcbab5a5b65ffe9df01970538eb59e1b8a1fb6e5a65a26ed",
+   526
+  ],
+  "assets/help_4.png": [
+   "625acbd6779ac46c07fbe9ff4167bccb62cc6ca3b462b886400d5c516573a6ba",
+   817
+  ],
+  "assets/help_4b.png": [
+   "08590e6a214a1a4ec367be76e5c1e86118299f7907c3d9b0e57fe5012a9b9d1d",
+   886
+  ],
+  "assets/key.png": [
+   "101c81f99445c752cafb3096dd2ff2493e078a3f3c756b52312bea54337213ee",
+   470
+  ],
+  "assets/sound/18582__Hell_s_Sound_Guy__35mm_SLIDE_PROJECTOR.mp3": [
+   "5c20bdc842b1ef670fec32fbd19df182459c6b8214ef090ac5987c4ad55a1ed9",
+   229936
+  ],
+  "assets/sound/fade-in.mp3": [
+   "ac425a09532f31fa8a5bb8427207af01b5649336a4bd77c2d986d4a4c780ce8c",
+   20539
+  ],
+  "assets/sound/fade-out.mp3": [
+   "cf4063a6117a10fbcb7d0a0870e22ab814197911468eb5afc1841ba3bda11401",
+   39765
+  ],
+  "assets/sound/projector-run.mp3": [
+   "238ee757d0c8f26fa6878b465fa0e6c43c7780f389a23a011a8239206028a932",
+   54393
+  ],
+  "assets/sound/run.wav": [
+   "29d00ad5a71580d6760d59d8d0987d1383dc7a2f9098a589d4fb4a692a46ea8a",
+   882044
+  ],
+  "assets/spacebar.png": [
+   "5d75aecaf47f1ed650c1096b99c94e177cabe1bec881429841c6844b9f70e9f7",
+   577
+  ],
+  "hdpack/Backgrounds/Manufactoria.png": [
+   "5a721d153f9a813e15cca616a4330a0f09c57a766f5e8f7fc6055f5839a6c21d",
+   23462
+  ],
+  "hdpack/Backgrounds/credits.png": [
+   "32df7075aafeb48c8669e8ea57c9e5d1f7ee94773431247e55768ac4e31983e8",
+   21019
+  ],
+  "hdpack/Backgrounds/failure.png": [
+   "1f8bce9939747c270490b5001a2514f2e7a2e4c31e29f968791e96b01d552594",
+   8689
+  ],
+  "hdpack/Backgrounds/folders.png": [
+   "2908f5b0854d123e07c958e846fc3e0942950413f97eee3fe13a3c76c5652472",
+   93203
+  ],
+  "hdpack/Backgrounds/success.png": [
+   "8759866cdfd7200244b8376eaa429c3d0c344273d3d885d6cd97f5a85558f066",
+   12839
+  ],
+  "hdpack/Components/belt_d.png": [
+   "ba5aa8c6ad6dc320996d4e294ad147c117a473ac85571a05e9033cfdc9035957",
+   93707
+  ],
+  "hdpack/Components/belt_l.png": [
+   "5e0b17bb2c29f57a3fd82a87c9f7bf3485324bce6d663871cf236789790ab0ac",
+   78596
+  ],
+  "hdpack/Components/belt_r.png": [
+   "d4164491707fcf8934878446ea9cdfb781afc7e302521315bf74bd3e4deeb776",
+   79552
+  ],
+  "hdpack/Components/belt_u.png": [
+   "e17f5037f06b5be8c450ac0138a4b0fe821470f5ef83efb942981809ca16664e",
+   95648
+  ],
+  "hdpack/Components/pipe.png": [
+   "2b70331c25cfea0775dd8dab380a97ec446483d8d15e2e04a72caff1cdc705ba",
+   790173
+  ],
+  "hdpack/Components/pull_gy_l.png": [
+   "7bddfcfb3fe41e45b1bee0eb7b656e6f73673f16744e52cd87a2d40492b0b31e",
+   71245
+  ],
+  "hdpack/Components/pull_gy_r.png": [
+   "dabadaad165d8b02dfa65f039f7463e005c5154022cfda87039c7050e68c8246",
+   71016
+  ],
+  "hdpack/Components/pull_rb_l.png": [
+   "ad53c80c4675f0f29b5171eacbf07f1799e5fa5a6a6680e581f4b59427f8ed8d",
+   71304
+  ],
+  "hdpack/Components/pull_rb_r.png": [
+   "0ce3db4c52ef329c63b9771ef84e6643b133174f3ea4dac33f1ae865fae7e86f",
+   70537
+  ],
+  "hdpack/Components/push_b_l.png": [
+   "08e6eb9b78e860594d8159777fb9d64acf72fc9c93cf28b1bf1bf18554f54b86",
+   74896
+  ],
+  "hdpack/Components/push_g_l.png": [
+   "a8683e16401685b8ba695dd833a7c202d9abb7375be8f41e373b4911c6e0fa70",
+   74183
+  ],
+  "hdpack/Components/push_r_l.png": [
+   "617b533e043deef18001e2c975164d61b1fb5fce619ff0bf2c96a2d33f97391f",
+   74076
+  ],
+  "hdpack/Components/push_y_l.png": [
+   "781f808fa27fee1acc402db643205236e54284adfd1777ab88caea4c9431a489",
+   74628
+  ],
+  "hdpack/Components/shaft.png": [
+   "14347a4a260ad7d824cd8a57b5e38c5ed9add939fffd32220e84752cc2d09878",
+   762100
+  ],
+  "hdpack/Robots/academician.png": [
+   "9d00428d06dce4a114dc5ca1eb8f51a5c8c2f972ec6d987fcfff801a49043131",
+   164514
+  ],
+  "hdpack/Robots/and.png": [
+   "2ad4782767bf2959c8845d47d1da78901d24dc53c619bf5fbffa5e5d65516376",
+   153927
+  ],
+  "hdpack/Robots/android.png": [
+   "06eaeab075463a933457ff4eee3d4db2c87768a4b58e64cf30f1595df28b184f",
+   190926
+  ],
+  "hdpack/Robots/bearbot.png": [
+   "46484e6c92b53cf4887131b61ab6f4948b97662ffd1e8008747764e23f60be54",
+   165092
+  ],
+  "hdpack/Robots/carbot.png": [
+   "9a2972c68488d5cfadbf0efe5b76d3a9a3efa17534a356dd1f466260883c424f",
+   87696
+  ],
+  "hdpack/Robots/catbot.png": [
+   "8d50ff56d7f2f7776960ef5b655001a8deccf423102f599b4b6eb78c19820d2e",
+   215188
+  ],
+  "hdpack/Robots/childbot.png": [
+   "900ad50b11469fc651273b30ba17c6c5edfee25dab1c7b4d69ec9633168064c5",
+   189874
+  ],
+  "hdpack/Robots/coffee.png": [
+   "85fcffd0cd8e11a4c192a38423ca5533dc18317584381bf48aeb9d260535f562",
+   185012
+  ],
+  "hdpack/Robots/dogbot.png": [
+   "a81cdf49ba8bd62ab51394d3e227636a32a94ab1b352c6359ff1ceab871904b4",
+   179417
+  ],
+  "hdpack/Robots/engineer.png": [
+   "5db283da021d5371af9e74a8693ae4ef3b74f822b397fe06bb0b417ec3bed648",
+   172647
+  ],
+  "hdpack/Robots/fishbot.png": [
+   "bb93856405657852e4f43a0f1bfcc56f928c0a2293abf59806b28c5b0b20287c",
+   181023
+  ],
+  "hdpack/Robots/flybot.png": [
+   "3dccab490e13fde3efaa92d30c09064f9666b45625048c0c3290205ab5138bef",
+   228399
+  ],
+  "hdpack/Robots/general.png": [
+   "34895a2248c3e6561ce7175261f82828c071f81427943da71d4211f4a8369523",
+   179579
+  ],
+  "hdpack/Robots/judge.png": [
+   "bd74c1c602a0772b7df6b88f12cfdd54cd7f2bb19b5b4ce7cb31821d86be5807",
+   187656
+  ],
+  "hdpack/Robots/lava.png": [
+   "31425d87f23205b42e579715bd9f7089152a0b85380485452319b0b7f6b8b36b",
+   199415
+  ],
+  "hdpack/Robots/mech.png": [
+   "4f76ba515178ed911ce2d04f8566174c7a54895aa4fa24cd1c32ed880abe1d41",
+   238714
+  ],
+  "hdpack/Robots/metatron.png": [
+   "d2ee6b4f467a8230d3457b80ce4b01e32488b0ca74c584c16c6157cf509abb80",
+   562535
+  ],
+  "hdpack/Robots/minirobo.png": [
+   "d1e06dc8dea0dc19b8b9456199a4b585ee330a31a5f6910a7035f68419625c77",
+   161621
+  ],
+  "hdpack/Robots/officer.png": [
+   "439166665a5ee5588b885ff53cb42ae7a675461c308ec752ca714d1e4fe299ca",
+   174005
+  ],
+  "hdpack/Robots/ophanim.png": [
+   "6ef2f4476f4ac084d72a175e62e78ce080bfe3b2c119e4a28fddd4a5cdbfcf72",
+   599071
+  ],
+  "hdpack/Robots/plane.png": [
+   "26622b8a874c38b26e78e6b40ff95f503f91dd4c686ec9d13d1a6f4184cf8b08",
+   154916
+  ],
+  "hdpack/Robots/police.png": [
+   "9cc0d2af84e53fea7c5012d7492a81b6799146d80600be70e7fb933229804bdf",
+   157413
+  ],
+  "hdpack/Robots/rcbot.png": [
+   "3c4eb508916842828b95e73e72d366cc0cfa2670f7989bb53b6aec1adf61ae0a",
+   177767
+  ],
+  "hdpack/Robots/realcarbot.png": [
+   "1901b77822c0f9aedc3aef783656405c64f12b5e543671a52e16bc0cb5c9a9ec",
+   185357
+  ],
+  "hdpack/Robots/rocket.png": [
+   "b8d7d77ac8b1853f1c57f95f220053a55b4f19e077c9513d614ecb4e5668fa66",
+   198195
+  ],
+  "hdpack/Robots/rplane.png": [
+   "1883e128b5b34825780ebd1d898f11de26d785fcbfa655c9ebf6bbad8e789717",
+   169930
+  ],
+  "hdpack/Robots/seraphim.png": [
+   "ab5346b8e1482d4b7ea94f25819f9ef97faa0b3a023f4956fb76d7016d4218f6",
+   511709
+  ],
+  "hdpack/Robots/soldier.png": [
+   "a072c96d19a0612e5a9c25bfb75c44c9eb39fa9a2e75332526b1b90d2e99f079",
+   160969
+  ],
+  "hdpack/Robots/spybot.png": [
+   "21fc4d7dd12aa521709cd78a9d981abfdabd1e3910122de7ef124326b2203b3e",
+   187451
+  ],
+  "hdpack/Robots/stiltsbot.png": [
+   "aa78fb78a1243f939d56cf32888386c71863d9414c98b7a644b4c0898f38ebb4",
+   160228
+  ],
+  "hdpack/Robots/tankbot.png": [
+   "a9a56b244eb45ab359d97517e37dc84a87597b9e1b242037304087883051883d",
+   163684
+  ],
+  "hdpack/Robots/teacher.png": [
+   "450635103b67e2e23efc9b9e85f8929d85b05db268882a9214f6ff47a4eaf766",
+   153983
+  ],
+  "hdpack/Robots/toaster.png": [
+   "d33de50b5dab98ea0e12807a2e9c1587a69a3773d86ba433d7884208862f0f85",
+   197207
+  ],
+  "hdpack/UI/back.png": [
+   "2060d24c8f04d102a64a56e2af5aa160ad1ba694e30d6a4da806d47a1905bc04",
+   6839
+  ],
+  "hdpack/UI/blue_up.png": [
+   "6cc2b2a73fb06622f15e136085bd227cd633893dd3693531deb0a934002f24f1",
+   6278
+  ],
+  "hdpack/UI/camera_button.png": [
+   "172d1e30be47e567cc87138b5cdc2d0dafb07e6f99860c67d52982f65018c594",
+   206204
+  ],
+  "hdpack/UI/ccw_button.png": [
+   "edbe1e5af15979b61eb87b0ac392915ef9dca5d7211ed7b05ee8eac7cc987af3",
+   8903
+  ],
+  "hdpack/UI/clear.png": [
+   "5e4e95873a5f47bc27497184397620fdb67d06a596c58e0f05bd26208595b475",
+   11203
+  ],
+  "hdpack/UI/clenched_hand.png": [
+   "2dc6c0f59f041a23c63e3f7cd99da9cc2f159cef63a522781e714c961f9fbbcb",
+   23002
+  ],
+  "hdpack/UI/cog.png": [
+   "e24dc4639aabea1d9e1b557214d40c92d80ef9ed919aea8a54d599fea92583ab",
+   16674
+  ],
+  "hdpack/UI/credits_button.png": [
+   "c4b0d74d67a809e54dc9b9da54ee5d2a8860e501da62957714fa4a1e0ce616bd",
+   158929
+  ],
+  "hdpack/UI/cw_button.png": [
+   "37da5f0800f0cdde935b38086cb1f2bbe97dabeb6c85d122e6439feeac85c1ff",
+   8972
+  ],
+  "hdpack/UI/dial_off.png": [
+   "df50ebf6209f89ff2fbb5f9693729b51c8ba28ec042f736486c4557d50e51184",
+   28339
+  ],
+  "hdpack/UI/dial_on.png": [
+   "dcf3605bb6b4a06e3ce1a9310d1d3a21f499421481517c253318e6ad3cb89358",
+   28494
+  ],
+  "hdpack/UI/dialb_off.png": [
+   "623581748670d4d27bb7bca43251344fdd85eca2e88a0bdd3a22d3408023fa17",
+   28830
+  ],
+  "hdpack/UI/dialb_on.png": [
+   "efbada363268d2406077a9cf9f3ef3d6fb6b24320d29d9a9f5dae4d6f491771b",
+   28668
+  ],
+  "hdpack/UI/edit.png": [
+   "68aa4ede4e6a3840ac277a00efe755ac791912bde175bd412f1c6e89faad9a58",
+   8849
+  ],
+  "hdpack/UI/flip_button.png": [
+   "30cbcc90f96c0050843724d26c7924187f994f947f098021240c36e5a175c97b",
+   6023
+  ],
+  "hdpack/UI/floppy.png": [
+   "043d3458e8fdb557423468aa69b4656e2f54400758a233f19feddb31fe65c536",
+   6595
+  ],
+  "hdpack/UI/garbage.png": [
+   "118069f608a00a32eefc8b3cb4b1d35f6fcc69171527ba63d1036dfd9549cda2",
+   3889
+  ],
+  "hdpack/UI/green_up.png": [
+   "812f32d72645e0017d1eaed2d50bba6b155a4a96ad405e49ddd0cf8a449b2747",
+   6161
+  ],
+  "hdpack/UI/grey_up.png": [
+   "94177a0d9da66a2f3f9580bf9c69354da75cd610e157ebdae5a02a59c1b98172",
+   5656
+  ],
+  "hdpack/UI/hotkey.png": [
+   "9415e59ce080f84dfd4a57b6f08dd228be569579c455b268cf6b3de8e9df1fb8",
+   1908
+  ],
+  "hdpack/UI/huh.png": [
+   "093c509f00709cec9e35ac0c5b8ccfaa7ceb9ad73eff0ffe082269f734f5ef46",
+   10523
+  ],
+  "hdpack/UI/input_tab.png": [
+   "be9dde0a1721a59990a85f00a6b51638aa56202ab2f19eb51c5ef8661309a046",
+   3487
+  ],
+  "hdpack/UI/intro_button.png": [
+   "df6a791838f8c14fbe142e9cbd9c0159ecab37725e7369cd31f7151efbbca9b0",
+   6021
+  ],
+  "hdpack/UI/levelbutton_border.png": [
+   "2e7e9d1ac8aaa2166a7f827de444ce57ad6daad167f433660f59e8d6496ba847",
+   4831
+  ],
+  "hdpack/UI/levelbutton_cover.png": [
+   "ecca43ed37b31db7d10ecaa1bd5bd96c2fd88906adf4f4bbc18a70aee0a23641",
+   1488
+  ],
+  "hdpack/UI/levelbutton_shadow.png": [
+   "90b7e020559926d7a9730ff07668f656618a9a8c09841a5b672161744ec6e401",
+   2857
+  ],
+  "hdpack/UI/minus_down.png": [
+   "26af931f85b294b84039bdbe27d64723b35f13370ae9f4e8db578217a0678b08",
+   2072
+  ],
+  "hdpack/UI/minus_up.png": [
+   "435d654a9dc59c2ba21dcdd3a55dbf0a6d47972fd2cbf76339d7ca2745f67481",
+   2043
+  ],
+  "hdpack/UI/move_sprite.png": [
+   "e02704a9c8653ef2072a8bba163ed2bcdc1335f99426265a35345fe0f38ba86b",
+   155151
+  ],
+  "hdpack/UI/new.png": [
+   "7e85806221d98ca6224d68c76f2605fc27dfa36506881ff5a490c2d071d04816",
+   5550
+  ],
+  "hdpack/UI/nonselection_box.png": [
+   "349104abaebe00ab1b1bca6636dc4fd027d984aa692d163a2e22474767ad1b3e",
+   492
+  ],
+  "hdpack/UI/open_hand.png": [
+   "4454a5c95bac823ecce5cba1e0de6c0fec51d02854ceb80c76e83bc4adc88493",
+   22161
+  ],
+  "hdpack/UI/output_tab.png": [
+   "dde22f46b5d02edc521d8629dec493e57d7a3f9ceeb41637ef8f6245f250bbad",
+   6140
+  ],
+  "hdpack/UI/pause.png": [
+   "438281c6f147a96c940e6fa4d6e6bd6a489265384a51e8495b10d522893d9638",
+   5280
+  ],
+  "hdpack/UI/play.png": [
+   "b9e417da74aeb2eea5610f2d805361c92ceb9bb29345bca5f856b2727dd884e0",
+   7356
+  ],
+  "hdpack/UI/plus_down.png": [
+   "60e7cc0dc61203bd393a94718d792e9f5b83f78c6e94a42ce76ec92d93a13b97",
+   2511
+  ],
+  "hdpack/UI/plus_up.png": [
+   "60e7cc0dc61203bd393a94718d792e9f5b83f78c6e94a42ce76ec92d93a13b97",
+   2511
+  ],
+  "hdpack/UI/red_up.png": [
+   "a63f03c7ee445a787055950f5012cee16e149388beb87868a2b24ea0f14e5277",
+   6093
+  ],
+  "hdpack/UI/redo.png": [
+   "edadacbe0cd9945d39662a4b3e24842710019fd4ad2bf9745840b981928da689",
+   5339
+  ],
+  "hdpack/UI/reset_button.png": [
+   "7a64a18f177d78370e08ba4721137857d38c5d86760c9b3ec27049c7bfd96a35",
+   8534
+  ],
+  "hdpack/UI/retry.png": [
+   "da03271c39714ab7a8f786d97941be7593c9e7c4f69f0c0ff4c439e1a4d6132f",
+   11255
+  ],
+  "hdpack/UI/rreset_button.png": [
+   "a44f93bceabab216fb1f07f30eb5bccc21c424ed0462ca6540f933d91d510fc9",
+   8729
+  ],
+  "hdpack/UI/run.png": [
+   "ea2fa7f2c3d5a4e3561f04ba042dc110442a51f17c95c19a451e8cf40aa119e9",
+   6997
+  ],
+  "hdpack/UI/scroll_down.png": [
+   "d1285dd200ec63503aeb2ba4eccd3ded7aef3d4ba467fd93c219d00a53747c01",
+   5105
+  ],
+  "hdpack/UI/scroll_up.png": [
+   "301e2761a4a8301332230ee71ca80989578e5db68d460cd742b321ff3905b383",
+   5061
+  ],
+  "hdpack/UI/select_cursor.png": [
+   "fa3be79bd999708f6dfe2beed93eefd76e2844027e521570043b47114178e14b",
+   40965
+  ],
+  "hdpack/UI/select_icon.png": [
+   "d7f858a5f69c74a4fca2db1b8a8b5809bf620e3f1efbcb8b62725ee38849da96",
+   528
+  ],
+  "hdpack/UI/selection_box.png": [
+   "9959916d6bbab17d2dae8695572e0c407d2fa9a78faf7bdc7e11abf0067b692c",
+   492
+  ],
+  "hdpack/UI/slider.png": [
+   "95706589a252bac96cc9a6539b6249c0bfdee3e35194476ccdab33408afd3ba1",
+   1170
+  ],
+  "hdpack/UI/sliderbar.png": [
+   "166fd9f79e5f087a511f040a552bdc4db56530ad3c52f4c86167d0c5a697626e",
+   9393
+  ],
+  "hdpack/UI/stop.png": [
+   "b95028b6dff99a25c0099282eb12ed86ad17bb0c12c98b75185a97ddea8a0f4c",
+   5552
+  ],
+  "hdpack/UI/t0.png": [
+   "40f5ee92bf7c172a4af5ad9d3a7118714f980db64e5c244d56acb7f3e03c4cdc",
+   5925
+  ],
+  "hdpack/UI/t1.png": [
+   "a74125f431c49c8f7667c6a94a77257c12752fd23733b74397efc005589c6f7c",
+   8248
+  ],
+  "hdpack/UI/t2.png": [
+   "80498f8db92962e20dcf9d417c5246dcfdc8652b1613649c5c52366d7486ee33",
+   8320
+  ],
+  "hdpack/UI/t3.png": [
+   "c23cb73a3d07277a5799eecee4d5399090f09375341841cfcab2d8c3607d2a0b",
+   7683
+  ],
+  "hdpack/UI/t4.png": [
+   "06814533acd603e13b1a44372be3fd4d9a2fe78127edd1b27dda15f0f4081469",
+   8177
+  ],
+  "hdpack/UI/t5.png": [
+   "a7f977197430560e69edef88b22ebc4300bbe850d8160fd65128c6de97d2c0b1",
+   7645
+  ],
+  "hdpack/UI/tab1.png": [
+   "b3ba8f783912c57c08c0876baa6bd1454068a494766041fdcb191ee49ee08ec1",
+   12788
+  ],
+  "hdpack/UI/tab2.png": [
+   "4ab203488cf61b05e2fc63ed9ade732c0fe5989782b174e322c9cec9b83184aa",
+   11477
+  ],
+  "hdpack/UI/tab3.png": [
+   "fff0d822ae936a0ac348bea5e9b90265115f62f656c092d0f4209174aff78e03",
+   10539
+  ],
+  "hdpack/UI/tab4.png": [
+   "5feb3df0933c355785056ecd66c0131774519c7f6b0698904cd2344ee58e2c09",
+   11274
+  ],
+  "hdpack/UI/undo.png": [
+   "21afc94aea1896673fe0de1a9ba59966a235ec8e5796dbdea9368de8af73dba8",
+   5361
+  ],
+  "hdpack/UI/window_default.png": [
+   "0c1f29b16f46e2912e6ef106ba5e7c6c36ddb6456c69fbbc760221edf5a0c401",
+   17447
+  ],
+  "hdpack/UI/x.png": [
+   "ffe77c5cf4610da1b229b76bb748f2781463ce5586fe5062eed534a5af1060e4",
+   64994
+  ],
+  "hdpack/UI/yellow_up.png": [
+   "2d18ff7efb9fe6a9969fc5a6bfb77c8c0c33d4f4d6c19d31008a13115c7eece3",
+   6302
+  ],
+  "hdpack/manifest.json": [
+   "537cf01a86150a99b93f6863e046824f760cd1f92aa86902611324283ec64197",
+   5273
+  ]
+ }
+}

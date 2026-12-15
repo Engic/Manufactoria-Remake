@@ -12,6 +12,9 @@ import argparse
 import os
 import sys
 
+# 契约层的 stdout 是纯 JSONL 协议，pygame 导入时那句欢迎语会污染管道
+os.environ.setdefault("PYGAME_HIDE_SUPPORT_PROMPT", "1")
+
 
 def _missing_pygame():
     print("没有找到 pygame（当前解释器：%s）" % sys.executable)
@@ -35,7 +38,13 @@ def main(argv=None):
     ap.add_argument("--scale", type=int, default=3, help="像素放大倍数，默认 3（960x720）")
     ap.add_argument("--code", default=None, help="载入原版存档码，如 c9:3f3;")
     ap.add_argument("--shot", default=None, help="渲染一帧到指定 png 后退出")
-    args = ap.parse_args(argv)
+    ap.add_argument("--conformance-runner", action="store_true",
+                    help="契约层运行器：读 stdin 的 JSONL 向量，写 stdout 的 JSONL 结果")
+    args, unknown = ap.parse_known_args(argv)
+
+    if args.conformance_runner:
+        from manufactoria.conformance import main as runner_main
+        return runner_main(unknown)
 
     if args.shot:
         os.environ.setdefault("SDL_VIDEODRIVER", "dummy")

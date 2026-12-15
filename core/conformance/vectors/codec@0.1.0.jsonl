@@ -1,0 +1,22 @@
+{"code": "c13:5f3;i11:7f1;r12:7f0;i13:7f3;y13:8f3;q11:9f0;b13:9f0;g14:9f1;", "dim": 5, "expect": {"dump": "c13:5f3;i11:7f1;r12:7f0;i13:7f3;y13:8f3;q11:9f0;b13:9f0;g14:9f1;"}, "group": "codec", "id": "CODEC-0001"}
+{"code": "y10:6f3;i14:6f3;c15:6f0;i12:7f0;b14:7f2;i11:9f3;y15:9f0;p11:10f1;", "dim": 7, "expect": {"dump": "y10:6f3;i14:6f3;c15:6f0;i12:7f0;b14:7f2;i11:9f3;y15:9f0;p11:10f1;"}, "group": "codec", "id": "CODEC-0002"}
+{"code": "b9:3f2;g11:3f1;b13:6f0;q14:8f3;r16:9f0;c10:10f2;r13:10f1;p16:11f3;", "dim": 9, "expect": {"dump": "b9:3f2;g11:3f1;b13:6f0;q14:8f3;r16:9f0;c10:10f2;r13:10f1;p16:11f3;"}, "group": "codec", "id": "CODEC-0003"}
+{"code": "i17:2f2;i11:4f1;p17:5f1;p14:6f1;b8:10f2;i14:11f0;p17:11f3;i16:12f2;", "dim": 11, "expect": {"dump": "i17:2f2;i11:4f1;p17:5f1;p14:6f1;b8:10f2;i14:11f0;p17:11f3;i16:12f2;"}, "group": "codec", "id": "CODEC-0004"}
+{"code": "i16:1f2;y13:2f2;i7:4f2;y6:5f1;q6:10f3;y17:10f0;b12:11f0;i11:13f0;", "dim": 13, "expect": {"dump": "i16:1f2;y13:2f2;i7:4f2;y6:5f1;q6:10f3;y17:10f0;b12:11f0;i11:13f0;"}, "group": "codec", "id": "CODEC-0005"}
+{"code": "c0:0f0;", "dim": 5, "expect": {"dump": ""}, "group": "codec", "id": "CODEC-0006"}
+{"code": "c1:2f3;", "dim": 5, "expect": {"dump": ""}, "group": "codec", "id": "CODEC-0007"}
+{"code": "c99:99f1;", "dim": 9, "expect": {"dump": ""}, "group": "codec", "id": "CODEC-0008"}
+{"code": "c12:6f3;c12:6f0;", "dim": 9, "expect": {"dump": "c12:6f0;"}, "group": "codec", "id": "CODEC-0009"}
+{"code": "zz:1f1;", "dim": 7, "expect": {"dump": ""}, "group": "codec", "id": "CODEC-0010"}
+{"code": "c1:2;", "dim": 7, "expect": {"dump": ""}, "group": "codec", "id": "CODEC-0011"}
+{"expect": {"code": "c12:6f3;", "level": 7}, "group": "codec", "id": "CODEC-0012", "share": "?lvl=8&code=c12:6f3;"}
+{"expect": {"code": "c1:2f3;", "level": null}, "group": "codec", "id": "CODEC-0013", "share": "code=c1:2f3;"}
+{"expect": {"code": ";", "level": 0}, "group": "codec", "id": "CODEC-0014", "share": "?lvl=1&code="}
+{"expect": {"code": "c3:4f0;", "level": 30}, "group": "codec", "id": "CODEC-0015", "share": "  ?lvl=31&code=c3:4f0;  "}
+{"expect": {"code": "c1:1f1;", "level": 1}, "group": "codec", "id": "CODEC-0016", "share": "?lvl=2&code=c1:1f1;&ctm=name;desc;"}
+{"expect": {"code": "c9:3f3;", "level": null}, "group": "codec", "id": "CODEC-0017", "share": "c9:3f3"}
+{"expect": {"code": "", "level": null}, "group": "codec", "id": "CODEC-0018", "share": ""}
+{"expect": {"share": "?lvl=1&code=c1:1f2;"}, "group": "codec", "id": "CODEC-0019", "make": {"code": "c1:1f2;", "level": 0}}
+{"expect": {"share": "?lvl=8&code=c9:3f3;"}, "group": "codec", "id": "CODEC-0020", "make": {"code": "c9:3f3;", "level": 7}}
+{"expect": {"share": "?lvl=31&code="}, "group": "codec", "id": "CODEC-0021", "make": {"code": "", "level": 30}}
+{"expect": {"share": "?lvl=4&code=c2:2f1;&ctm=My;Level;"}, "group": "codec", "id": "CODEC-0022", "make": {"code": "c2:2f1;", "ctm": "My;Level;", "level": 3}}
