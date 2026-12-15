@@ -1,0 +1,315 @@
+"""常驻寻优 agent：一轮挑几关找破纪录的解，落记录 + 出截图 + 提交，然后睡一小时。
+
+用法：
+
+    python -m opt.agent --pass              # 只跑一轮
+    python -m opt.agent --loop              # 常驻：一轮跑完睡 3600 秒再来
+    python -m opt.agent --level 2           # 只搜某一关（0 起）
+    python -m opt.agent --levels 6 --budget 250 --loop
+
+破纪录的判定（每条都用真仿真复核，跑不过直接丢）：
+
+    元件数  < 当前最少元件纪录   ⇒ 新纪录（tags 加 min_component，前提是压到了下界）
+    MALEVOLENCE 总 tick < 当前最快纪录 ⇒ 新纪录（tags 加 fastest，同上）
+
+两个指标各自独立：一条新解法可以只破一个，也可以同时破两个，同时破就写两条 surpassed。
+"""
+
+import argparse
+import datetime
+import json
+import os
+import random
+import subprocess
+import time
+
+from . import baseline, core, notify, prover, records, search
+
+STATE_PATH = os.path.join(core.OPT_DIR, "state.json")
+REPORT_PATH = os.path.join(core.OPT_DIR, "REPORT.md")
+SHOT_DIR = os.path.join(core.ROOT, "shots", "optimized")
+
+
+# ---------------------------------------------------------------- 状态 / git
+
+def _state():
+    try:
+        with open(STATE_PATH, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {"cursor": 0, "passes": 0}
+
+
+def _save_state(st):
+    with open(STATE_PATH, "w", encoding="utf-8") as f:
+        json.dump(st, f, ensure_ascii=False, indent=1)
+
+
+def git_commit(paths, message):
+    """只提交列出来的文件（路径限定），不碰仓库里别的未提交改动。"""
+    rel = [os.path.relpath(p, core.ROOT).replace("\\", "/") for p in paths
+           if os.path.exists(p)]
+    if not rel:
+        return False, "no files"
+    subprocess.run(["git", "add", "--"] + rel, cwd=core.ROOT, check=False)
+    r = subprocess.run(["git", "commit", "-m", message, "--"] + rel,
+                       cwd=core.ROOT, capture_output=True, text=True)
+    return r.returncode == 0, (r.stdout + r.stderr).strip()
+
+
+def _slug(name):
+    return "".join(c.lower() if c.isalnum() else "_" for c in name).strip("_")
+
+
+def _now():
+    return datetime.datetime.now().strftime("%Y-%m-%dT%H:%M:%S")
+
+
+# ---------------------------------------------------------------- 记录回调
+
+def make_recorder(doc, index, level_name, lv, render=True, commit=True, log=print):
+    """造一个 on_record：落记录、出截图、写通知、提交，返回新的 (最少元件, 最快 tick)。"""
+
+    def on_record(code, res, kinds, prev_parts, prev_time):
+        bp, bt = records.incumbents(doc, index)
+        tags, proof = prover.check_proven_optimal(lv, res["parts"], res["time"])
+
+        surpassed = []
+        if "parts" in kinds and bp:
+            surpassed.append(bp["record_id"])
+        if "time" in kinds and bt and bt["record_id"] not in surpassed:
+            surpassed.append(bt["record_id"])
+
+        primary = bp if "parts" in kinds else bt
+        old_code = primary["code"] if primary else ""
+        old_res = {"parts": bp["parts"] if bp else None,
+                   "time": bt["time"] if bt else None, "trials": res.get("trials")}
+        comment = search.explain(old_code, code, old_res, res, lv)
+        if res["parts"] == 0:
+            comment += "空盘面：这一关所有被测串都该拒绝，0 元件就是能做到的极致。"
+
+        shot = ""
+        if render:
+            fname = "lvl%02d_%s_%s.png" % (index + 1, _slug(level_name),
+                                           "_".join(kinds))
+            path = os.path.join(SHOT_DIR, fname)
+            try:
+                core.render_solution(index, code, path)
+                shot = os.path.relpath(path, core.ROOT).replace("\\", "/")
+            except Exception as exc:                # noqa: BLE001  出图失败不影响记录
+                log("  截图失败：%s" % exc)
+
+        rec = records.add(doc, index, level_name, code, res["parts"], res["time"], True,
+                          "agent_search", tags=tags, proof=proof, surpassed=surpassed,
+                          comment=comment, shot=shot,
+                          extra={"delta": {"prev_parts": prev_parts,
+                                           "prev_time": prev_time,
+                                           "kinds": list(kinds)}})
+        records.save(doc)
+
+        notify.log({
+            "ts": rec["created"], "record_id": rec["record_id"],
+            "level_index": index, "level_name": level_name,
+            "kinds": list(kinds), "parts": rec["parts"], "time": rec["time"],
+            "prev_parts": prev_parts, "prev_time": prev_time,
+            "tags": rec["tags"], "proof": rec["proof"],
+            "comment": rec["comment"], "shot": rec["shot"],
+            "surpassed": surpassed,
+        })
+
+        if commit:
+            if set(kinds) == {"parts", "time"}:
+                head = "更少元件 %s→%s 且更快 %s→%s" % (prev_parts, rec["parts"],
+                                                        prev_time, rec["time"])
+            elif "parts" in kinds:
+                head = "更少元件 %s→%s" % (prev_parts, rec["parts"])
+            else:
+                head = "更快 %s→%s" % (prev_time, rec["time"])
+            ok, msg = git_commit(
+                [records.RECORDS_JSON, records.RECORD_PY, os.path.join(core.ROOT, shot)
+                 if shot else ""],
+                "opt(lvl %d %s): %s（%s 元件 / %s tick）"
+                % (index + 1, level_name, head, rec["parts"], rec["time"]))
+            if not ok:
+                log("  提交失败：%s" % msg.splitlines()[-1:])
+
+        return rec["parts"], rec["time"]
+
+    return on_record
+
+
+def search_kinds_text(kinds):
+    if set(kinds) == {"parts", "time"}:
+        return "更少元件+更快"
+    return "更少元件" if "parts" in kinds else "更快"
+
+
+# ---------------------------------------------------------------- 一轮
+
+def run_pass(levels_per_pass=6, budget=250, level=None, render=True, commit=True,
+             seed=None, log=print):
+    doc = records.load()
+    if not doc["levels"]:
+        log("[init] 记录库是空的，先从存档导入基线")
+        doc, _ = baseline.import_baseline(render=render, verbose=True)
+
+    have = sorted((lv["level_index"], name) for name, lv in doc["levels"].items())
+    if level is not None:
+        picked = [(i, n) for i, n in have if i == level]
+    else:
+        st = _state()
+        cursor = st.get("cursor", 0) % max(1, len(have))
+        picked = [have[(cursor + k) % len(have)] for k in range(min(levels_per_pass, len(have)))]
+        st["cursor"] = (cursor + len(picked)) % max(1, len(have))
+        st["passes"] = st.get("passes", 0) + 1
+        st["last"] = _now()
+        _save_state(st)
+
+    rng = random.Random(seed if seed is not None else int(time.time()))
+    started = _now()
+    log("[pass] %s 开始，目标 %d 关，每关预算 %d 次评估"
+        % (started, len(picked), budget))
+
+    pass_rows = []
+    for index, name in picked:
+        lv = core.level_of(index)
+        lv_doc = records.level_doc(doc, index, name)
+        bp, bt = records.best_parts(lv_doc), records.best_time(lv_doc)
+        seeds = [r["code"] for r in (bp, bt) if r and r["code"]]
+        seeds += [r["code"] for r in lv_doc["records"] if r["ok"] and r["code"]][-3:]
+        if not seeds:
+            log("  lvl %d %s：只有成绩、没有机器码，跳过" % (index + 1, name))
+            continue
+
+        log("  lvl %d %s（%d×%d，起点 %s / %s）"
+            % (index + 1, name, lv.dim, lv.dim,
+               bp["parts"] if bp else "-", bt["time"] if bt else "-"))
+        rec = make_recorder(doc, index, name, lv, render=render, commit=commit, log=log)
+        try:
+            stats = search.search_level(
+                index, seeds, rec, budget=budget, rng=rng, log=log,
+                floor_parts=bp["parts"] if bp else None,
+                floor_time=bt["time"] if bt else None)
+        except Exception as exc:                     # noqa: BLE001  一关崩了不拖累整轮
+            log("  !! 搜索异常：%s" % exc)
+            continue
+        pass_rows.append(stats)
+
+    write_report(doc, pass_rows, started)
+    if commit:
+        git_commit([REPORT_PATH], "opt: 本轮寻优报告（%d 关，%d 条新纪录）"
+                   % (len(pass_rows), sum(r["records"] for r in pass_rows)))
+    log("[pass] 结束，新纪录 %d 条。详情见 opt/REPORT.md"
+        % sum(r["records"] for r in pass_rows))
+    return pass_rows
+
+
+# ---------------------------------------------------------------- 报告
+
+def write_report(doc, pass_rows=(), started=""):
+    lines = ["# 寻优进度（自动生成，别手改）", "",
+             "口径：元件 = `Board.parts_used()`（和成功页 Total Parts、存档 parts 表一致）；"
+             "时间 = MALEVOLENCE 总 tick（和成功页 TIME UNITS、存档 times 表一致）。",
+             "✅ = 该指标已证明最优（压到了 `opt/prover.py` 推出的下界），其余只是超过前一条纪录。",
+             ""]
+    if started:
+        lines += ["本轮开始：%s，跑了 %d 关，新纪录 %d 条。"
+                  % (started, len(pass_rows), sum(r["records"] for r in pass_rows)), ""]
+
+    lines += ["| 关 | 关卡 | 盘面 | 最少元件 | 最快 tick | 记录数 | 最新一条 |",
+              "| --- | --- | --- | --- | --- | --- | --- |"]
+    for name, lv in sorted(doc["levels"].items(), key=lambda kv: kv[1]["level_index"]):
+        bp, bt = records.best_parts(lv), records.best_time(lv)
+        last = lv["records"][-1] if lv["records"] else None
+        lines.append("| %d | %s | %d×%d | %s%s | %s%s | %d | %s |" % (
+            lv["level_index"] + 1, name, lv["dim"], lv["dim"],
+            bp["parts"] if bp else "-", " ✅" if bp and bp["is_proven_optimal"] else "",
+            bt["time"] if bt else "-", " ✅" if bt and bt["is_proven_optimal"] else "",
+            len(lv["records"]),
+            (last["record_id"] + ("（" + search_kinds_text(last["delta"]["kinds"]) + "）"
+                                  if last.get("delta") else "")) if last else "-"))
+
+    proven = records.proven(doc)
+    lines += ["", "## 已证明最优的记录（%d 条）" % len(proven), ""]
+    if proven:
+        for rec in proven:
+            lines.append("- **%s（lvl %d）** %d 元件 / %d tick —— %s"
+                         % (rec["level_name"], rec["level_index"] + 1, rec["parts"] or 0,
+                            rec["time"] or 0, rec["proof"]))
+    else:
+        lines.append("- 还没有（下界还没被压到）。")
+
+    lines += ["", "## 每一关的最优记录是怎么来的", ""]
+    for name, lv in sorted(doc["levels"].items(), key=lambda kv: kv[1]["level_index"]):
+        recs = [r for r in lv["records"] if r["source"] == "agent_search"]
+        if not recs:
+            continue
+        lines.append("### %s（lvl %d）" % (name, lv["level_index"] + 1))
+        for rec in recs:
+            delta = rec.get("delta") or {}
+            lines.append("- `%s` %s：%d 元件 / %d tick —— %s%s" % (
+                rec["record_id"], search_kinds_text(delta.get("kinds") or []),
+                rec["parts"] or 0, rec["time"] or 0, rec["comment"],
+                ("（截图 %s）" % rec["shot"]) if rec["shot"] else ""))
+        lines.append("")
+
+    os.makedirs(core.OPT_DIR, exist_ok=True)
+    with open(REPORT_PATH, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
+    return REPORT_PATH
+
+
+# ---------------------------------------------------------------- 入口
+
+LOG_PATH = os.path.join(core.OPT_DIR, "agent.log")
+
+
+def _make_log():
+    """打印同时追加到 opt/agent.log（后台跑的时候没有控制台可看）。"""
+    def log(*args):
+        text = " ".join(str(a) for a in args)
+        print(text, flush=True)
+        try:
+            with open(LOG_PATH, "a", encoding="utf-8") as f:
+                f.write(text + "\n")
+        except OSError:
+            pass
+    return log
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="Manufactoria 解法寻优 agent")
+    ap.add_argument("--pass", dest="one", action="store_true", help="只跑一轮")
+    ap.add_argument("--loop", action="store_true", help="常驻，一轮跑完睡 --sleep 秒")
+    ap.add_argument("--sleep", type=int, default=3600, help="每轮之间睡多久（秒）")
+    ap.add_argument("--levels", type=int, default=6, help="一轮搜几关")
+    ap.add_argument("--level", type=int, default=None, help="只搜这一关（0 起）")
+    ap.add_argument("--budget", type=int, default=250, help="每关评估预算")
+    ap.add_argument("--seed", type=int, default=None, help="随机种子")
+    ap.add_argument("--no-render", action="store_true", help="不出截图")
+    ap.add_argument("--no-commit", action="store_true", help="不自动 git 提交")
+    a = ap.parse_args(argv)
+    log = _make_log()
+
+    def run():
+        return run_pass(levels_per_pass=a.levels, budget=a.budget, level=a.level,
+                        render=not a.no_render, commit=not a.no_commit, seed=a.seed,
+                        log=log)
+
+    if not a.loop:
+        run()
+        return 0
+
+    log("[loop] 启动：每轮 %d 关 × %d 次评估，跑完睡 %d 秒"
+        % (a.levels, a.budget, a.sleep))
+    while True:
+        try:
+            run()
+        except Exception as exc:                     # noqa: BLE001  常驻别被一次异常打死
+            log("[loop] 本轮异常：%s" % exc)
+        log("[loop] 睡 %d 秒（%s）" % (a.sleep, datetime.datetime.now().strftime("%H:%M:%S")))
+        time.sleep(a.sleep)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

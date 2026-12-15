@@ -1,0 +1,353 @@
+"""启发式搜索：删元件、转朝向、搬格子、换同类元件，按「更少元件 / 更快」两条线爬。
+
+两个算子各有分工：
+- `trim()`   逐格试着删元件，删了还全串通关就留下 —— 这是找「更少元件」的主力；
+- `polish()` 逐个元件试所有朝向（和相邻空格），能缩短 MALEVOLENCE 总 tick 就换 ——
+             这是找「更快」的主力（绕远路和多余回头路是时间的主要来源）；
+- 剩下的随机变异用来跳出局部最优。
+
+一次评估 = 一次真仿真（8181 条串全跑），所以每个关卡每轮有评估预算，超了就停手。
+"""
+
+import random
+
+from . import core
+
+# 元件名，写说明时用
+TILE_NAME = {"c": "Conveyor", "i": "Bridge", "b": "Blue Writer", "r": "Red Writer",
+             "g": "Green Writer", "y": "Yellow Writer", "p": "B/R Branch",
+             "q": "G/Y Branch"}
+
+FACINGS = {"c": 4, "i": 8, "b": 4, "r": 4, "g": 4, "y": 4, "p": 8, "q": 8}
+SAME_KIND = {"c": "i", "i": "c", "b": "r", "r": "g", "g": "y", "y": "b", "p": "q", "q": "p"}
+
+
+class OutOfBudget(Exception):
+    """这一关的评估预算用完了。"""
+
+
+class Evaluator:
+    """带缓存的评估器：同一台机器只真跑一次。"""
+
+    def __init__(self, index, budget):
+        self.index = index
+        self.level = core.level_of(index)
+        self.budget = budget
+        self.used = 0
+        self.cache = {}
+        x0, y0, x1, y1 = core.bom(index)
+        self.x0, self.y0, self.x1, self.y1 = x0, y0, x1, y1
+        self.blocked = {(12, y0), (12, y1)}       # 出入口两格不能摆元件
+
+    def left(self):
+        return self.budget - self.used
+
+    def evaluate(self, code):
+        if not isinstance(code, str):
+            code = core.dump_code(code)
+        if code in self.cache:
+            return code, self.cache[code]
+        if self.used >= self.budget:
+            raise OutOfBudget
+        self.used += 1
+        res = core.simulate(self.index, code)
+        self.cache[code] = res
+        return code, res
+
+    def free(self, cells, x, y):
+        if not (self.x0 <= x <= self.x1 and self.y0 <= y <= self.y1):
+            return False
+        if (x, y) in self.blocked:
+            return False
+        return (x, y) not in cells
+
+    def empty_neighbors(self, cells, pos):
+        x, y = pos
+        return [(x + dx, y + dy) for dx, dy in ((0, -1), (1, 0), (0, 1), (-1, 0))
+                if self.free(cells, x + dx, y + dy)]
+
+
+# ---------------------------------------------------------------- 算子
+
+def trim(ev, code, res):
+    """逐格删：删完还能全串通关就留着，直到删不动或用完预算。
+
+    删成功不重启扫描，就在同一趟里接着试后面的格子（删一格不会让别的格子变得不能删）。
+    """
+    if not res or not res["ok"]:
+        return code, res
+    cells = core.decode_code(code)
+    improved = True
+    while improved:
+        improved = False
+        for pos in sorted(cells, key=lambda p: (p[1], p[0])):
+            if pos not in cells:
+                continue
+            trial = dict(cells)
+            del trial[pos]
+            if not trial:
+                return code, res
+            try:
+                cand, rr = ev.evaluate(trial)
+            except OutOfBudget:
+                return code, res
+            if rr["ok"]:
+                cells, code, res = trial, cand, rr
+                improved = True
+    return code, res
+
+
+def polish(ev, code, res, objective="time", passes=1, max_parts=30):
+    """逐元件试朝向 / 相邻空格，按 objective（time 或 parts）严格改善才留。
+
+    max_parts 限一次最多检查多少个元件：大机器（60+ 元件）全扫一遍太贵，
+    随机挑一批试试就够，反正每轮都会再来一趟。
+    """
+    if not res or not res["ok"]:
+        return code, res
+
+    def score(r):
+        if objective == "time":
+            return (r["time"] if r["time"] is not None else 10 ** 9, r["parts"])
+        return (r["parts"], r["time"] if r["time"] is not None else 10 ** 9)
+
+    best_code, best_res, best = code, res, score(res)
+    for _ in range(passes):
+        cells = core.decode_code(best_code)
+        order = sorted(cells, key=lambda p: (p[1], p[0]))
+        if len(order) > max_parts:
+            order = random.sample(order, max_parts)
+        moved = False
+        for pos in order:
+            if pos not in cells:
+                continue
+            ident, facing = cells[pos]
+            # 1) 换朝向
+            for f in range(FACINGS.get(ident, 4)):
+                if f == facing:
+                    continue
+                trial = dict(cells)
+                trial[pos] = (ident, f)
+                try:
+                    cand, rr = ev.evaluate(trial)
+                except OutOfBudget:
+                    return best_code, best_res
+                if rr["ok"] and score(rr) < best:
+                    best_code, best_res, best = cand, rr, score(rr)
+                    cells = trial
+                    moved = True
+                    break
+            else:
+                # 2) 朝向没救，试着搬到相邻空格（朝向不变）
+                for nb in ev.empty_neighbors(cells, pos):
+                    trial = dict(cells)
+                    del trial[pos]
+                    trial[nb] = (ident, facing)
+                    try:
+                        cand, rr = ev.evaluate(trial)
+                    except OutOfBudget:
+                        return best_code, best_res
+                    if rr["ok"] and score(rr) < best:
+                        best_code, best_res, best = cand, rr, score(rr)
+                        cells = trial
+                        moved = True
+                        break
+        if not moved:
+            break
+    return best_code, best_res
+
+
+def mutate(ev, code, rng):
+    """随机变一步：删 / 转 / 搬 / 换同类元件。"""
+    cells = core.decode_code(code)
+    if not cells:
+        return None
+    positions = list(cells)
+    op = rng.choices(("delete", "rotate", "move", "retype"),
+                     weights=(5, 3, 3, 2))[0]
+    pos = rng.choice(positions)
+    ident, facing = cells[pos]
+
+    if op == "delete":
+        del cells[pos]
+        # 一次删两个：单独删一格常常把路径弄断，成对删反而能正好去掉一段冗余
+        if len(positions) > 3 and rng.random() < 0.4:
+            rest = [p for p in positions if p in cells]
+            if rest:
+                del cells[rng.choice(rest)]
+    elif op == "rotate":
+        cells[pos] = (ident, rng.randrange(FACINGS.get(ident, 4)))
+    elif op == "move":
+        nbs = ev.empty_neighbors(cells, pos)
+        if not nbs:
+            return None
+        del cells[pos]
+        cells[rng.choice(nbs)] = (ident, facing)
+    else:
+        alt = SAME_KIND.get(ident)
+        if alt is None:
+            return None
+        cells[pos] = (alt, rng.randrange(FACINGS.get(alt, 4)))
+
+    return core.dump_code(cells) if cells else None
+
+
+# ---------------------------------------------------------------- 说明文字
+
+def explain(old_code, new_code, old_res, new_res, level):
+    """为什么这条比上一条好，写成人话（元件增减 + 时间账）。"""
+    a = core.decode_code(old_code or "")
+    b = core.decode_code(new_code or "")
+    gone = sorted(set(a) - set(b), key=lambda p: (p[1], p[0]))
+    added = sorted(set(b) - set(a), key=lambda p: (p[1], p[0]))
+    turned = [p for p in set(a) & set(b) if a[p] != b[p]]
+
+    trials = (new_res or {}).get("trials") or (old_res or {}).get("trials") or 0
+    bits = []
+    if gone:
+        names = "、".join("%s@%d,%d" % (TILE_NAME.get(a[p][0], a[p][0]), p[0], p[1])
+                          for p in gone)
+        bits.append("删掉 %d 个元件（%s）：删后 %d 条被测串仍然全通，它们不在必经路径上"
+                    % (len(gone), names, trials))
+    if added:
+        names = "、".join("%s@%d,%d" % (TILE_NAME.get(b[p][0], b[p][0]), p[0], p[1])
+                          for p in added)
+        bits.append("补了 %d 个元件（%s）：为了把被删断的路径接上" % (len(added), names))
+    if turned:
+        names = "、".join("%d,%d" % p for p in turned)
+        bits.append("改了 %d 处朝向（%s）：主路径少绕格子，单串少走 tick"
+                    % (len(turned), names))
+
+    if old_res and new_res and old_res.get("time") and new_res.get("time"):
+        dt = old_res["time"] - new_res["time"]
+        trials = new_res.get("trials") or 1
+        if dt > 0:
+            bits.append("总 tick %d → %d（省 %d，平均每串省 %.2f）"
+                        % (old_res["time"], new_res["time"], dt, dt / trials))
+        elif dt < 0:
+            bits.append("总 tick %d → %d（涨 %d，纯粹为了省元件）"
+                        % (old_res["time"], new_res["time"], -dt))
+    if old_res and new_res and old_res.get("parts") is not None:
+        bits.append("元件 %d → %d" % (old_res["parts"], new_res["parts"]))
+    if not bits:
+        bits.append("布局有改动，成绩按本引擎实测")
+    return "；".join(bits) + "。"
+
+
+# ---------------------------------------------------------------- 主搜索
+
+def search_level(index, seeds, on_record, budget=300, rng=None, log=None,
+                 floor_parts=None, floor_time=None):
+    """在一关里找破纪录的解法。
+
+    seeds       已知能通关的机器码（当前纪录保持者的代码）
+    floor_parts / floor_time
+                记录库里已有的守擂成绩（可能是「只有成绩、机器已不在」的那种），
+                新解法必须严格优于它才算破纪录；不给就等于没有这条线。
+    on_record   回调 (code, res, kinds, prev_parts, prev_time) -> (new_parts, new_time)
+                每次严格破一条纪录就调一次；它负责落记录、截图、提交
+
+    循环：削元件 → 压时间 → 随机变异；每一趟都用上一趟的成果当起点，
+    直到预算见底。返回统计 dict。
+    """
+    rng = rng or random.Random()
+    ev = Evaluator(index, budget)
+    lv = core.level_of(index)
+    stats = {"level": lv.name, "index": index, "evals": 0, "records": 0,
+             "best_parts": None, "best_time": None, "kinds": []}
+    say = log or (lambda *a: None)
+
+    # 起点：能跑通的种子
+    pool = []
+    for code in seeds:
+        if not code:
+            continue
+        try:
+            code, res = ev.evaluate(code)
+        except OutOfBudget:
+            break
+        if res["ok"]:
+            pool.append((code, res))
+    if not pool:
+        stats["evals"] = ev.used
+        say("  跳过（没有可用的起点机器）")
+        return stats
+
+    inf = 10 ** 9
+    best_parts = min([floor_parts if floor_parts is not None else inf] +
+                     [r[1]["parts"] for r in pool])
+    best_time = min([floor_time if floor_time is not None else inf] +
+                    [r[1]["time"] for r in pool])
+    stats["best_parts"], stats["best_time"] = best_parts, best_time
+
+    parts_code, parts_res = min(pool, key=lambda cr: (cr[1]["parts"], cr[1]["time"]))
+    time_code, time_res = min(pool, key=lambda cr: (cr[1]["time"], cr[1]["parts"]))
+
+    def note(kinds, code, res, prev_parts, prev_time):
+        nonlocal best_parts, best_time
+        new_parts, new_time = on_record(code, res, list(kinds), prev_parts, prev_time)
+        best_parts, best_time = new_parts, new_time
+        stats["records"] += 1
+        stats["kinds"].append(list(kinds))
+        stats["best_parts"], stats["best_time"] = best_parts, best_time
+        say("  %s：元件 %d / tick %d" % ("+".join(kinds), res["parts"], res["time"]))
+
+    rounds = 0
+    while ev.left() > 0 and rounds < 4:
+        rounds += 1
+
+        # ① 削元件
+        try:
+            cand, rr = trim(ev, parts_code, parts_res)
+        except OutOfBudget:
+            break
+        if rr["ok"] and rr["parts"] < best_parts:
+            prev_parts, prev_time = best_parts, best_time
+            note(["parts"], cand, rr, prev_parts, prev_time)
+        if rr["ok"]:
+            parts_code, parts_res = cand, rr
+
+        # ② 压时间（两条候选都试：最少元件那条往往也有绕路可砍）
+        for src_code, src_res in ((time_code, time_res), (parts_code, parts_res)):
+            if ev.left() <= 0 or not src_res["ok"]:
+                continue
+            try:
+                cand, rr = polish(ev, src_code, src_res, objective="time", passes=1)
+            except OutOfBudget:
+                break
+            if rr["ok"] and rr["time"] < best_time:
+                prev_parts, prev_time = best_parts, best_time
+                note(["time"], cand, rr, prev_parts, prev_time)
+            if rr["ok"] and (rr["time"], rr["parts"]) < (time_res["time"], time_res["parts"]):
+                time_code, time_res = cand, rr
+
+        # ③ 随机变异爬山：在两条线上撞运气
+        cur = [(parts_code, parts_res), (time_code, time_res)]
+        for _ in range(min(40, ev.left())):
+            seed_code, seed_res = rng.choice(cur)
+            cand = mutate(ev, seed_code, rng)
+            if not cand:
+                continue
+            try:
+                cand, rr = ev.evaluate(cand)
+            except OutOfBudget:
+                break
+            if not rr["ok"]:
+                continue
+            kinds = []
+            if rr["parts"] < best_parts:
+                kinds.append("parts")
+            if rr["time"] < best_time:
+                kinds.append("time")
+            if kinds:
+                prev_parts, prev_time = best_parts, best_time
+                note(kinds, cand, rr, prev_parts, prev_time)
+                cur.append((cand, rr))
+                cur = cur[-4:]
+            if rr["parts"] < parts_res["parts"]:
+                parts_code, parts_res = cand, rr
+            if rr["time"] < time_res["time"]:
+                time_code, time_res = cand, rr
+
+    stats["evals"] = ev.used
+    return stats

@@ -1,0 +1,90 @@
+# opt/ —— 关卡解法寻优 agent
+
+把 `Manufactoria-Save.json` 里的成功解法合进版本库，然后在每条关卡上持续找
+「更少元件」或「更快」的解法，破了纪录就落记录、出截图、自动提交。
+
+## 指标口径（和游戏内一致，可直接对比）
+
+| 指标 | 取法 | 游戏里对应 |
+| --- | --- | --- |
+| 元件数 `parts` | `Board.parts_used()` | 成功页 Total Parts；存档 `parts` 表 |
+| 时间 `time` | `engine.scan_all()["time"]` | 成功页 TIME UNITS；存档 `times` 表 |
+
+一条解法算「通关」要求：关卡自带 `tests` 全对 **且** MALEVOLENCE 扫完全部串无反例、不超时。
+
+## 目录与产物
+
+```
+opt/core.py        接入层：机器码 ↔ 盘面 ↔ 引擎/无头截图（复用一个无头 Game 出 4 倍图）
+opt/prover.py      最优判定：只出能证明的结论（见下）
+opt/search.py      搜索算子：trim（删元件）、polish（转朝向/搬格）、mutate（随机变异）
+opt/records.py     记录库读写 + 纪录保持者判定（元件线与时间线各自独立）
+opt/baseline.py    从存档导入基线
+opt/notify.py      站内通知事件流（不发飞书）
+opt/agent.py       一轮/常驻循环，破纪录就提交
+
+solutions/records.json          唯一事实来源（记录库）
+solutions/baseline_solutions.py 存档基线快照（生成物）
+solutions/record_solutions.py   记录库的 Python 镜像（生成物）
+shots/baseline/                 存档基线的封面截图（每关两位纪录保持者）
+shots/optimized/                agent 找到的新纪录截图
+opt/REPORT.md                   进度报告（每轮重写）
+opt/notifications.jsonl         破纪录事件流（一条一行）
+opt/agent.log                   常驻运行日志
+```
+
+存档 `Manufactoria-Save.json` **只读、不进 git**（`.gitignore` 里已忽略）；
+`baseline_solutions.py` 就是它的版本化替身。
+
+## 记录字段
+
+```
+record_id             base_<关号>_<序号> / opt_<关号>_<序号>
+code                  机器码（空 = 只有成绩，机器已不在存档历史里）
+parts / time          元件数 / MALEVOLENCE 总 tick
+ok                    本引擎复跑是否通关
+source                save_history | save_metadata | agent_search
+tags / is_proven_optimal / proof
+                      只在下界被证明时打：min_component / fastest（可并列）
+surpassed_record_id   这条超越了哪些旧纪录（元件线、时间线各一条，可两条都有）
+shot / comment        截图路径 / 为什么更快或更少元件
+```
+
+## 命令
+
+```powershell
+cd D:\!Engic!\Manufactoria
+$env:SDL_VIDEODRIVER='dummy'; $env:SDL_AUDIODRIVER='dummy'
+
+.\.venv\Scripts\python.exe -m opt.baseline            # ① 导入存档基线（只做一次/存档更新后再跑）
+.\.venv\Scripts\python.exe -m opt.agent --pass        # ② 跑一轮（默认 6 关）
+.\.venv\Scripts\python.exe -m opt.agent --pass --levels 31 --budget 200   # 全线跑一轮
+.\.venv\Scripts\python.exe -m opt.agent --loop        # ③ 常驻：一轮跑完睡 3600 秒
+.\.venv\Scripts\python.exe -m opt.notify              # 看还没汇报过的破纪录事件
+.\.venv\Scripts\python.exe -m opt.notify --ack        # 汇报后把游标推到现在
+```
+
+常驻进程用 `opt\start_agent.cmd` 拉起（隐藏窗口，输出进 `opt\agent.log`），
+supervisord 配置见 `opt\agent.ini`。
+
+## 最优判定（prover.py）能证明什么
+
+1. **元件下界 `dim-2`**：入口 (12,y0) 到出口 (12,y0+dim-1) 曼哈顿距离 dim-1，
+   机器人每 tick 走一格，路上 dim-2 个中间格必须摆元件 ⇒ 元件数 ≥ dim-2。
+   当某关有「必须被接受」的串时成立。
+2. **元件下界 `0`**：所有被测串都必须被拒绝的关卡，空盘面就合规，下界是 0。
+3. **时间下界** = 必接受串数 ×(2·dim-3) + 必拒绝串数 ×1
+   （引擎 tick 账：走一格记 1，落在元件上元件再 `walked()` 记 1；被拒的串撞空即死记 1）。
+
+候选成绩正好压到下界 ⇒ 打 `min_component` / `fastest` 标签，并列最优全保留；
+压不到 ⇒ 不下结论，只写「超越了哪条纪录」。**prover 证不出「没有更快的解」，
+只能证「已经到理论下界」**——所以没打标不代表还有更优解，只代表没被证明。
+
+## 已发现的存档自相矛盾（基线导入时报出来的）
+
+- `Robotoast!`、`Robobears!`：存档 `times` 记的是 3 tick，低于理论下界（57337 / 65549），
+  不可能成立 → 当无效成绩，不当守擂目标。
+- `Robo-children!`、`Politicians!`、`Robomecha!`：存档 `times` = 1,000,000（MALEVOLENCE 耐心上限），
+  且这三关历史里的机器在本引擎跑不过（扫描超时）→ 这三关目前没有可用起点，agent 跳过。
+- 另有 7 条历史条目存档标 `ok` 但本引擎判错（空串反例 / 固定测试判错）。
+  这批条目按「跑不过就不算基线」处理，不进记录库。

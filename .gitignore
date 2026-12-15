@@ -26,3 +26,11 @@ Manufactoria-Save.json.bak-*
 *.tmp
 Thumbs.db
 .DS_Store
+
+# 寻优 agent 的运行时状态（可重跑，不进版本库；记录库和截图照常提交）
+opt/_shotsave.json
+opt/state.json
+opt/notify_state.json
+opt/agent.log
+opt/agent.out
+opt/_explore.py
