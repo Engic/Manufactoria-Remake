@@ -1637,6 +1637,50 @@ all_records = [
   "created": "2026-12-15T17:32:21"
  },
  {
+  "record_id": "base_22_2",
+  "level_index": 22,
+  "level_name": "Academics!",
+  "code": "?lvl=23&code=b9:2f3;g12:2f3;r15:2f3;p9:3f6;q10:3f1;c11:3f2;c12:3f3;c13:3f0;q14:3f5;p15:3f4;r9:4f1;r11:4f3;y12:4f3;b13:4f3;b15:4f1;g9:5f1;q10:5f7;p11:5f4;p12:5f7;p13:5f6;q14:5f3;g15:5f1;b11:6f1;q12:6f0;r13:6f1;r11:7f2;p12:7f7;b13:7f0;q12:8f2;c12:9f3;c12:10f3;c12:11f3;c12:12f3;",
+  "parts": 33,
+  "time": 457721,
+  "ok": true,
+  "source": "save_history",
+  "tags": [],
+  "is_proven_optimal": false,
+  "proof": "",
+  "surpassed_record_id": [
+   "base_22_1"
+  ],
+  "comment": "你在游戏里新存进存档的解法（本引擎复跑通过）；本身没有冗余元件；元件 37→33，破了 base_22_1；tick 490497→457721，破了 base_22_1。",
+  "shot": "shots/optimized/lvl23_academics_base_22_2_33p_457721t.png",
+  "created": "2026-12-16T01:41:09",
+  "delta": {
+   "prev_parts": 37,
+   "prev_time": 490497,
+   "kinds": [
+    "parts",
+    "time"
+   ]
+  }
+ },
+ {
+  "record_id": "base_22_3",
+  "level_index": 22,
+  "level_name": "Academics!",
+  "code": "?lvl=23&code=g12:2f3;c12:3f3;c12:4f3;b9:5f3;c12:5f3;r15:5f3;p9:6f6;q10:6f1;c11:6f2;c12:6f3;c13:6f0;q14:6f5;p15:6f4;r9:7f1;r11:7f3;y12:7f3;b13:7f3;b15:7f1;g9:8f1;q10:8f7;p11:8f4;p12:8f7;p13:8f6;q14:8f3;g15:8f1;b11:9f1;c12:9f3;r13:9f1;q12:10f0;r11:11f2;p12:11f7;b13:11f0;q12:12f2;",
+  "parts": 33,
+  "time": 457721,
+  "ok": true,
+  "source": "save_history",
+  "tags": [],
+  "is_proven_optimal": false,
+  "proof": "",
+  "surpassed_record_id": [],
+  "comment": "你在游戏里新存进存档的解法（本引擎复跑通过）；本身没有冗余元件；成绩没超过现有纪录（最少元件 33 / 最快 457721），作为另一台正确解法保留。",
+  "shot": "shots/optimized/lvl23_academics_base_22_3_33p_457721t.png",
+  "created": "2026-12-16T01:41:10"
+ },
+ {
   "record_id": "base_23_1",
   "level_index": 23,
   "level_name": "Engineers!",

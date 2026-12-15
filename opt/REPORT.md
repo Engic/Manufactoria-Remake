@@ -3,8 +3,6 @@
 口径：元件 = `Board.parts_used()`（和成功页 Total Parts、存档 parts 表一致）；时间 = MALEVOLENCE 总 tick（和成功页 TIME UNITS、存档 times 表一致）。
 ✅ = 该指标已证明最优（压到了 `opt/prover.py` 推出的下界），其余只是超过前一条纪录。
 
-本轮开始：2026-12-15T22:45:25，跑了 2 关，新纪录 0 条。
-
 | 关 | 关卡 | 盘面 | 最少元件 | 最快 tick | 记录数 | 最新一条 |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Robotoast! | 5×5 | 3 ✅ | 57337 ✅ | 1 | base_0_1 |
@@ -29,7 +27,7 @@
 | 20 | Judiciary! | 13×13 | 68 | 820695 | 1 | base_19_1 |
 | 21 | Teachers! | 13×13 | 33 | 571927 | 9 | base_20_9 |
 | 22 | Politicians! | 13×13 | 30 | None | 1 | base_21_1 |
-| 23 | Academics! | 13×13 | 37 | 490497 | 1 | base_22_1 |
+| 23 | Academics! | 13×13 | 33 | 457721 | 3 | base_22_3 |
 | 24 | Engineers! | 13×13 | 39 | 100445 | 1 | base_23_1 |
 | 25 | Roborockets! | 7×7 | 7 | 450557 | 1 | base_24_1 |
 | 26 | Roboplanes! | 7×7 | 7 | 44029 | 1 | base_25_1 |
@@ -39,18 +37,11 @@
 | 30 | Ophanim | 13×13 | 68 | 127116 | 1 | base_29_1 |
 | 31 | Metatron | 13×13 | 82 | 151068 | 2 | opt_30_2（更快） |
 
-## 本轮算力分配（分数 = 差距 × 盘面 × 关序）
-
-| 关 | 关卡 | 预算 | 元件/下界 | tick/下界 |
-| --- | --- | --- | --- | --- |
-| 1 | Robotoast! | 5 | -/None | -/None |
-
 ## 下界的形式化证明（`opt/floorproof.py`，`python -m opt.floorproof --verify` 可复算）
 
 | 关 | 关卡 | 元件下界 | 时间下界 | 依据 |
 | --- | --- | --- | --- | --- |
 | 4 | Robofish! | 4 | - | exhaustive |
-| 1 | Robotoast! | 4 | - | exhaustive |
 
 ## 已证明最优的记录（4 条）
 
