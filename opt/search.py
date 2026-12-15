@@ -195,7 +195,10 @@ def mutate(ev, code, rng):
 # ---------------------------------------------------------------- 说明文字
 
 def explain(old_code, new_code, old_res, new_res, level):
-    """为什么这条比上一条好，写成人话（元件增减 + 时间账）。"""
+    """为什么这条比上一条好，写成人话（元件增减 + 时间账）。
+
+    old_code 是这条解法的「上一代」机器（它是从哪台机器改出来的），old_res 是那台的实测成绩。
+    """
     a = core.decode_code(old_code or "")
     b = core.decode_code(new_code or "")
     gone = sorted(set(a) - set(b), key=lambda p: (p[1], p[0]))
@@ -207,7 +210,8 @@ def explain(old_code, new_code, old_res, new_res, level):
     if gone:
         names = "、".join("%s@%d,%d" % (TILE_NAME.get(a[p][0], a[p][0]), p[0], p[1])
                           for p in gone)
-        bits.append("删掉 %d 个元件（%s）：删后 %d 条被测串仍然全通，它们不在必经路径上"
+        bits.append("删掉 %d 个元件（%s）：删后 %d 条被测串判定仍然全对"
+                    "（该接受的接受、该拒绝的拒绝），它们在必经路径上是多余的" 
                     % (len(gone), names, trials))
     if added:
         names = "、".join("%s@%d,%d" % (TILE_NAME.get(b[p][0], b[p][0]), p[0], p[1])
@@ -283,9 +287,10 @@ def search_level(index, seeds, on_record, budget=300, rng=None, log=None,
     parts_code, parts_res = min(pool, key=lambda cr: (cr[1]["parts"], cr[1]["time"]))
     time_code, time_res = min(pool, key=lambda cr: (cr[1]["time"], cr[1]["parts"]))
 
-    def note(kinds, code, res, prev_parts, prev_time):
+    def note(kinds, code, res, prev_parts, prev_time, origin_code, origin_res):
         nonlocal best_parts, best_time
-        new_parts, new_time = on_record(code, res, list(kinds), prev_parts, prev_time)
+        new_parts, new_time = on_record(code, res, list(kinds), prev_parts, prev_time,
+                                        origin_code, origin_res)
         best_parts, best_time = new_parts, new_time
         stats["records"] += 1
         stats["kinds"].append(list(kinds))
@@ -303,7 +308,7 @@ def search_level(index, seeds, on_record, budget=300, rng=None, log=None,
             break
         if rr["ok"] and rr["parts"] < best_parts:
             prev_parts, prev_time = best_parts, best_time
-            note(["parts"], cand, rr, prev_parts, prev_time)
+            note(["parts"], cand, rr, prev_parts, prev_time, parts_code, parts_res)
         if rr["ok"]:
             parts_code, parts_res = cand, rr
 
@@ -317,7 +322,7 @@ def search_level(index, seeds, on_record, budget=300, rng=None, log=None,
                 break
             if rr["ok"] and rr["time"] < best_time:
                 prev_parts, prev_time = best_parts, best_time
-                note(["time"], cand, rr, prev_parts, prev_time)
+                note(["time"], cand, rr, prev_parts, prev_time, src_code, src_res)
             if rr["ok"] and (rr["time"], rr["parts"]) < (time_res["time"], time_res["parts"]):
                 time_code, time_res = cand, rr
 
@@ -341,7 +346,7 @@ def search_level(index, seeds, on_record, budget=300, rng=None, log=None,
                 kinds.append("time")
             if kinds:
                 prev_parts, prev_time = best_parts, best_time
-                note(kinds, cand, rr, prev_parts, prev_time)
+                note(kinds, cand, rr, prev_parts, prev_time, seed_code, seed_res)
                 cur.append((cand, rr))
                 cur = cur[-4:]
             if rr["parts"] < parts_res["parts"]:

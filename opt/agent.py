@@ -70,7 +70,7 @@ def _now():
 def make_recorder(doc, index, level_name, lv, render=True, commit=True, log=print):
     """造一个 on_record：落记录、出截图、写通知、提交，返回新的 (最少元件, 最快 tick)。"""
 
-    def on_record(code, res, kinds, prev_parts, prev_time):
+    def on_record(code, res, kinds, prev_parts, prev_time, origin_code="", origin_res=None):
         bp, bt = records.incumbents(doc, index)
         tags, proof = prover.check_proven_optimal(lv, res["parts"], res["time"])
 
@@ -80,11 +80,7 @@ def make_recorder(doc, index, level_name, lv, render=True, commit=True, log=prin
         if "time" in kinds and bt and bt["record_id"] not in surpassed:
             surpassed.append(bt["record_id"])
 
-        primary = bp if "parts" in kinds else bt
-        old_code = primary["code"] if primary else ""
-        old_res = {"parts": bp["parts"] if bp else None,
-                   "time": bt["time"] if bt else None, "trials": res.get("trials")}
-        comment = search.explain(old_code, code, old_res, res, lv)
+        comment = search.explain(origin_code, code, origin_res or {}, res, lv)
         if res["parts"] == 0:
             comment += "空盘面：这一关所有被测串都该拒绝，0 元件就是能做到的极致。"
 

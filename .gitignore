@@ -31,6 +31,7 @@ Thumbs.db
 opt/_shotsave.json
 opt/state.json
 opt/notify_state.json
+opt/notifications.jsonl
 opt/agent.log
 opt/agent.out
 opt/_explore.py
