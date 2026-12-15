@@ -910,6 +910,102 @@ all_records = [
   }
  },
  {
+  "record_id": "base_14_2",
+  "level_index": 14,
+  "level_name": "Robotanks!",
+  "code": "?lvl=15&code=c9:2f3;c10:2f0;c11:2f0;c9:3f3;p11:3f0;p12:3f3;c13:3f0;c9:4f3;c10:4f0;c11:4f0;c8:5f3;p9:5f3;c10:5f3;c8:6f3;c10:6f3;c11:6f2;c12:6f2;c13:6f3;c8:7f2;c9:7f2;c10:7f2;p11:7f2;c13:7f3;c11:8f2;c12:8f2;c13:8f3;c12:9f3;p13:9f3;c14:9f3;c12:10f3;c14:10f3;c12:11f3;c13:11f0;c14:11f0;",
+  "parts": 34,
+  "time": 45960,
+  "ok": true,
+  "source": "save_history",
+  "tags": [],
+  "is_proven_optimal": false,
+  "proof": "",
+  "surpassed_record_id": [
+   "opt_14_2"
+  ],
+  "comment": "你在游戏里新存进存档的解法（本引擎复跑通过）；本身没有冗余元件；元件 63→34，破了 opt_14_2；tick 69258→45960，破了 opt_14_2。",
+  "shot": "shots/optimized/lvl15_robotanks_base_14_2_34p_45960t.png",
+  "created": "2026-12-16T04:08:06",
+  "delta": {
+   "prev_parts": 63,
+   "prev_time": 69258,
+   "kinds": [
+    "parts",
+    "time"
+   ]
+  }
+ },
+ {
+  "record_id": "base_14_3",
+  "level_index": 14,
+  "level_name": "Robotanks!",
+  "code": "?lvl=15&code=c11:3f3;p12:3f3;c13:3f0;c10:4f3;p11:4f3;c12:4f3;c10:5f3;c12:5f3;c13:5f2;c14:5f2;c15:5f3;c10:6f2;c11:6f2;c12:6f2;p13:6f2;c15:6f3;c13:7f2;c14:7f2;c15:7f3;c14:8f3;p15:8f3;c16:8f3;c11:9f3;c12:9f0;c13:9f0;c14:9f3;c16:9f3;c11:10f3;p13:10f0;c14:10f0;c15:10f0;c16:10f0;c11:11f2;c12:11f3;c13:11f0;",
+  "parts": 35,
+  "time": 48058,
+  "ok": true,
+  "source": "save_history",
+  "tags": [],
+  "is_proven_optimal": false,
+  "proof": "",
+  "surpassed_record_id": [],
+  "comment": "你在游戏里新存进存档的解法（本引擎复跑通过）；本身没有冗余元件；成绩没超过现有纪录（最少元件 34 / 最快 45960），作为另一台正确解法保留。",
+  "shot": "shots/optimized/lvl15_robotanks_base_14_3_35p_48058t.png",
+  "created": "2026-12-16T04:08:08"
+ },
+ {
+  "record_id": "base_14_4",
+  "level_index": 14,
+  "level_name": "Robotanks!",
+  "code": "?lvl=15&code=c11:3f3;p12:3f3;c13:3f0;c8:4f3;c9:4f0;c10:4f0;c11:4f3;c12:4f2;c13:4f2;c14:4f3;c8:5f3;p10:5f0;p11:5f3;p12:5f2;c14:5f3;c8:6f2;c9:6f2;c10:6f3;c12:6f3;c13:6f0;c14:6f0;c9:7f3;p10:7f3;c11:7f3;p12:7f3;c13:7f3;c9:8f3;c11:8f3;c13:8f3;c9:9f2;c10:9f2;c11:9f3;c12:9f0;c13:9f0;c10:10f3;p11:10f3;c12:10f3;c10:11f3;c12:11f3;c10:12f2;c11:12f2;",
+  "parts": 41,
+  "time": 40300,
+  "ok": true,
+  "source": "save_history",
+  "tags": [],
+  "is_proven_optimal": false,
+  "proof": "",
+  "surpassed_record_id": [
+   "base_14_2"
+  ],
+  "comment": "你在游戏里新存进存档的解法（本引擎复跑通过）；本身没有冗余元件；tick 45960→40300，破了 base_14_2。",
+  "shot": "shots/optimized/lvl15_robotanks_base_14_4_41p_40300t.png",
+  "created": "2026-12-16T04:08:08",
+  "delta": {
+   "prev_parts": 34,
+   "prev_time": 45960,
+   "kinds": [
+    "time"
+   ]
+  }
+ },
+ {
+  "record_id": "base_14_5",
+  "level_index": 14,
+  "level_name": "Robotanks!",
+  "code": "?lvl=15&code=c11:3f3;p12:3f3;c13:3f0;c10:4f3;p11:4f3;c12:4f3;c10:5f3;c12:5f3;c9:6f3;p10:6f3;c11:6f3;p12:6f3;c13:6f3;c9:7f3;c11:7f3;c13:7f3;c8:8f3;p9:8f3;c10:8f3;p11:8f3;c12:8f3;p13:8f3;c14:8f3;c8:9f3;c10:9f3;c12:9f3;c14:9f3;c7:10f3;p8:10f3;c9:10f3;p10:10f3;c11:10f3;p12:10f3;c13:10f3;p14:10f3;c15:10f3;c7:11f3;c9:11f3;c11:11f3;c13:11f3;c15:11f3;c7:12f2;c8:12f2;c9:12f2;c10:12f2;c11:12f2;c13:12f0;c14:12f0;c15:12f0;",
+  "parts": 49,
+  "time": 36004,
+  "ok": true,
+  "source": "save_history",
+  "tags": [],
+  "is_proven_optimal": false,
+  "proof": "",
+  "surpassed_record_id": [
+   "base_14_4"
+  ],
+  "comment": "你在游戏里新存进存档的解法（本引擎复跑通过）；本身没有冗余元件；tick 40300→36004，破了 base_14_4。",
+  "shot": "shots/optimized/lvl15_robotanks_base_14_5_49p_36004t.png",
+  "created": "2026-12-16T04:08:08",
+  "delta": {
+   "prev_parts": 34,
+   "prev_time": 40300,
+   "kinds": [
+    "time"
+   ]
+  }
+ },
+ {
   "record_id": "base_15_1",
   "level_index": 15,
   "level_name": "Robospies!",
