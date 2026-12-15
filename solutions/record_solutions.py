@@ -18,7 +18,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "shots/baseline/lvl01_robotoast_parts.png",
-  "created": "2026-12-15T17:29:37"
+  "created": "2026-12-15T17:32:07"
  },
  {
   "record_id": "base_1_1",
@@ -37,7 +37,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "shots/baseline/lvl02_robocoffee_parts.png",
-  "created": "2026-12-15T17:29:38"
+  "created": "2026-12-15T17:32:08"
  },
  {
   "record_id": "base_1_2",
@@ -54,7 +54,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "",
-  "created": "2026-12-15T17:29:38"
+  "created": "2026-12-15T17:32:08"
  },
  {
   "record_id": "base_2_1",
@@ -71,7 +71,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "",
-  "created": "2026-12-15T17:29:39"
+  "created": "2026-12-15T17:32:09"
  },
  {
   "record_id": "base_2_2",
@@ -88,7 +88,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "",
-  "created": "2026-12-15T17:29:39"
+  "created": "2026-12-15T17:32:09"
  },
  {
   "record_id": "base_2_3",
@@ -105,7 +105,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "shots/baseline/lvl03_robolamp_parts.png",
-  "created": "2026-12-15T17:29:39"
+  "created": "2026-12-15T17:32:09"
  },
  {
   "record_id": "base_2_4",
@@ -122,7 +122,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "shots/baseline/lvl03_robolamp_time.png",
-  "created": "2026-12-15T17:29:39"
+  "created": "2026-12-15T17:32:09"
  },
  {
   "record_id": "base_2_5",
@@ -139,7 +139,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "",
-  "created": "2026-12-15T17:29:39"
+  "created": "2026-12-15T17:32:09"
  },
  {
   "record_id": "base_2_6",
@@ -156,7 +156,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "",
-  "created": "2026-12-15T17:29:39"
+  "created": "2026-12-15T17:32:09"
  },
  {
   "record_id": "base_2_7",
@@ -173,7 +173,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "",
-  "created": "2026-12-15T17:29:39"
+  "created": "2026-12-15T17:32:09"
  },
  {
   "record_id": "base_3_1",
@@ -190,7 +190,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "shots/baseline/lvl04_robofish_parts.png",
-  "created": "2026-12-15T17:29:39"
+  "created": "2026-12-15T17:32:09"
  },
  {
   "record_id": "base_4_1",
@@ -207,7 +207,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "shots/baseline/lvl05_robobugs_parts.png",
-  "created": "2026-12-15T17:29:39"
+  "created": "2026-12-15T17:32:09"
  },
  {
   "record_id": "base_4_2",
@@ -224,7 +224,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "",
-  "created": "2026-12-15T17:29:39"
+  "created": "2026-12-15T17:32:09"
  },
  {
   "record_id": "base_4_3",
@@ -241,7 +241,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "",
-  "created": "2026-12-15T17:29:39"
+  "created": "2026-12-15T17:32:09"
  },
  {
   "record_id": "base_4_4",
@@ -258,7 +258,33 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "",
-  "created": "2026-12-15T17:29:39"
+  "created": "2026-12-15T17:32:09"
+ },
+ {
+  "record_id": "opt_4_5",
+  "level_index": 4,
+  "level_name": "Robobugs!",
+  "code": "c10:4f3;p11:4f6;p12:4f3;p13:4f4;c14:4f3;c10:5f3;p11:5f6;c12:5f3;p13:5f4;c14:5f3;c10:6f3;c12:6f3;c14:6f3;c10:7f2;c11:7f2;c12:7f3;c13:7f0;c14:7f0;c12:8f3;c12:9f3;c12:10f3;",
+  "parts": 21,
+  "time": 57609,
+  "ok": true,
+  "source": "agent_search",
+  "tags": [],
+  "is_proven_optimal": false,
+  "proof": "",
+  "surpassed_record_id": [
+   "base_4_1"
+  ],
+  "comment": "改了 4 处朝向（11,5、13,5、11,4、13,4）：主路径少绕格子，单串少走 tick；总 tick 57705 → 57609（省 96，平均每串省 0.01）；元件 21 → 21。",
+  "shot": "shots/optimized/lvl05_robobugs_time.png",
+  "created": "2026-12-15T17:32:32",
+  "delta": {
+   "prev_parts": 21,
+   "prev_time": 57705,
+   "kinds": [
+    "time"
+   ]
+  }
  },
  {
   "record_id": "base_5_1",
@@ -275,7 +301,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "shots/baseline/lvl06_robocats_parts.png",
-  "created": "2026-12-15T17:29:40"
+  "created": "2026-12-15T17:32:10"
  },
  {
   "record_id": "base_5_2",
@@ -292,7 +318,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "",
-  "created": "2026-12-15T17:29:40"
+  "created": "2026-12-15T17:32:10"
  },
  {
   "record_id": "base_5_3",
@@ -309,7 +335,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "",
-  "created": "2026-12-15T17:29:40"
+  "created": "2026-12-15T17:32:10"
  },
  {
   "record_id": "base_5_4",
@@ -326,7 +352,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "",
-  "created": "2026-12-15T17:29:40"
+  "created": "2026-12-15T17:32:10"
  },
  {
   "record_id": "base_5_5",
@@ -343,7 +369,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "",
-  "created": "2026-12-15T17:29:40"
+  "created": "2026-12-15T17:32:10"
  },
  {
   "record_id": "base_6_1",
@@ -360,7 +386,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "shots/baseline/lvl07_robobears_parts.png",
-  "created": "2026-12-15T17:29:41"
+  "created": "2026-12-15T17:32:11"
  },
  {
   "record_id": "base_6_2",
@@ -377,7 +403,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "",
-  "created": "2026-12-15T17:29:41"
+  "created": "2026-12-15T17:32:11"
  },
  {
   "record_id": "base_6_3",
@@ -394,7 +420,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "",
-  "created": "2026-12-15T17:29:41"
+  "created": "2026-12-15T17:32:11"
  },
  {
   "record_id": "base_6_4",
@@ -411,7 +437,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "",
-  "created": "2026-12-15T17:29:41"
+  "created": "2026-12-15T17:32:11"
  },
  {
   "record_id": "base_6_5",
@@ -428,7 +454,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "",
-  "created": "2026-12-15T17:29:41"
+  "created": "2026-12-15T17:32:11"
  },
  {
   "record_id": "base_6_6",
@@ -445,7 +471,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档里的最少元件成绩，对应机器已不在历史里，作为守擂目标",
   "shot": "",
-  "created": "2026-12-15T17:29:41"
+  "created": "2026-12-15T17:32:11"
  },
  {
   "record_id": "base_7_1",
@@ -462,7 +488,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "shots/baseline/lvl08_rc_cars_parts.png",
-  "created": "2026-12-15T17:29:41"
+  "created": "2026-12-15T17:32:11"
  },
  {
   "record_id": "base_8_1",
@@ -479,7 +505,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "shots/baseline/lvl09_robocars_parts.png",
-  "created": "2026-12-15T17:29:41"
+  "created": "2026-12-15T17:32:12"
  },
  {
   "record_id": "base_9_1",
@@ -496,7 +522,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "shots/baseline/lvl10_robostilts_parts.png",
-  "created": "2026-12-15T17:29:42"
+  "created": "2026-12-15T17:32:12"
  },
  {
   "record_id": "base_10_1",
@@ -513,7 +539,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "",
-  "created": "2026-12-15T17:29:42"
+  "created": "2026-12-15T17:32:13"
  },
  {
   "record_id": "base_10_2",
@@ -530,7 +556,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "shots/baseline/lvl11_milidogs_parts.png",
-  "created": "2026-12-15T17:29:42"
+  "created": "2026-12-15T17:32:13"
  },
  {
   "record_id": "base_10_3",
@@ -547,7 +573,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "shots/baseline/lvl11_milidogs_time.png",
-  "created": "2026-12-15T17:29:42"
+  "created": "2026-12-15T17:32:13"
  },
  {
   "record_id": "base_10_4",
@@ -564,7 +590,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "",
-  "created": "2026-12-15T17:29:42"
+  "created": "2026-12-15T17:32:13"
  },
  {
   "record_id": "base_10_5",
@@ -581,7 +607,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "",
-  "created": "2026-12-15T17:29:42"
+  "created": "2026-12-15T17:32:13"
  },
  {
   "record_id": "base_11_1",
@@ -601,7 +627,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "shots/baseline/lvl12_soldiers_parts.png",
-  "created": "2026-12-15T17:29:43"
+  "created": "2026-12-15T17:32:13"
  },
  {
   "record_id": "base_12_1",
@@ -618,7 +644,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "shots/baseline/lvl13_officers_parts.png",
-  "created": "2026-12-15T17:29:43"
+  "created": "2026-12-15T17:32:13"
  },
  {
   "record_id": "base_12_2",
@@ -635,7 +661,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "",
-  "created": "2026-12-15T17:29:43"
+  "created": "2026-12-15T17:32:13"
  },
  {
   "record_id": "base_12_3",
@@ -652,7 +678,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "",
-  "created": "2026-12-15T17:29:43"
+  "created": "2026-12-15T17:32:13"
  },
  {
   "record_id": "base_13_1",
@@ -669,7 +695,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "shots/baseline/lvl14_generals_parts.png",
-  "created": "2026-12-15T17:29:43"
+  "created": "2026-12-15T17:32:13"
  },
  {
   "record_id": "base_14_1",
@@ -686,7 +712,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "shots/baseline/lvl15_robotanks_parts.png",
-  "created": "2026-12-15T17:29:43"
+  "created": "2026-12-15T17:32:13"
  },
  {
   "record_id": "base_15_1",
@@ -703,7 +729,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "shots/baseline/lvl16_robospies_parts.png",
-  "created": "2026-12-15T17:29:43"
+  "created": "2026-12-15T17:32:13"
  },
  {
   "record_id": "base_16_1",
@@ -720,7 +746,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "shots/baseline/lvl17_androids_parts.png",
-  "created": "2026-12-15T17:29:44"
+  "created": "2026-12-15T17:32:14"
  },
  {
   "record_id": "base_17_1",
@@ -737,7 +763,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档里的最少元件成绩，对应机器已不在历史里，作为守擂目标",
   "shot": "",
-  "created": "2026-12-15T17:29:44"
+  "created": "2026-12-15T17:32:14"
  },
  {
   "record_id": "base_18_1",
@@ -754,7 +780,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "shots/baseline/lvl19_police_parts.png",
-  "created": "2026-12-15T17:29:50"
+  "created": "2026-12-15T17:32:20"
  },
  {
   "record_id": "base_18_2",
@@ -771,7 +797,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "",
-  "created": "2026-12-15T17:29:50"
+  "created": "2026-12-15T17:32:20"
  },
  {
   "record_id": "base_18_3",
@@ -788,7 +814,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "",
-  "created": "2026-12-15T17:29:50"
+  "created": "2026-12-15T17:32:20"
  },
  {
   "record_id": "base_18_4",
@@ -805,7 +831,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "",
-  "created": "2026-12-15T17:29:50"
+  "created": "2026-12-15T17:32:20"
  },
  {
   "record_id": "base_18_5",
@@ -822,7 +848,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "",
-  "created": "2026-12-15T17:29:50"
+  "created": "2026-12-15T17:32:20"
  },
  {
   "record_id": "base_18_6",
@@ -839,7 +865,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "",
-  "created": "2026-12-15T17:29:50"
+  "created": "2026-12-15T17:32:20"
  },
  {
   "record_id": "base_18_7",
@@ -856,7 +882,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "",
-  "created": "2026-12-15T17:29:50"
+  "created": "2026-12-15T17:32:20"
  },
  {
   "record_id": "base_18_8",
@@ -873,7 +899,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "",
-  "created": "2026-12-15T17:29:50"
+  "created": "2026-12-15T17:32:20"
  },
  {
   "record_id": "base_18_9",
@@ -890,7 +916,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "",
-  "created": "2026-12-15T17:29:50"
+  "created": "2026-12-15T17:32:20"
  },
  {
   "record_id": "base_18_10",
@@ -907,7 +933,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "",
-  "created": "2026-12-15T17:29:50"
+  "created": "2026-12-15T17:32:20"
  },
  {
   "record_id": "base_18_11",
@@ -924,7 +950,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "",
-  "created": "2026-12-15T17:29:50"
+  "created": "2026-12-15T17:32:20"
  },
  {
   "record_id": "base_18_12",
@@ -941,7 +967,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "",
-  "created": "2026-12-15T17:29:50"
+  "created": "2026-12-15T17:32:20"
  },
  {
   "record_id": "base_18_13",
@@ -958,7 +984,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "",
-  "created": "2026-12-15T17:29:50"
+  "created": "2026-12-15T17:32:20"
  },
  {
   "record_id": "base_18_14",
@@ -975,7 +1001,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "",
-  "created": "2026-12-15T17:29:50"
+  "created": "2026-12-15T17:32:20"
  },
  {
   "record_id": "base_18_15",
@@ -992,7 +1018,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "",
-  "created": "2026-12-15T17:29:50"
+  "created": "2026-12-15T17:32:20"
  },
  {
   "record_id": "base_18_16",
@@ -1009,7 +1035,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "",
-  "created": "2026-12-15T17:29:50"
+  "created": "2026-12-15T17:32:20"
  },
  {
   "record_id": "base_18_17",
@@ -1026,7 +1052,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "",
-  "created": "2026-12-15T17:29:50"
+  "created": "2026-12-15T17:32:20"
  },
  {
   "record_id": "base_18_18",
@@ -1043,7 +1069,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "",
-  "created": "2026-12-15T17:29:50"
+  "created": "2026-12-15T17:32:20"
  },
  {
   "record_id": "base_18_19",
@@ -1060,7 +1086,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "",
-  "created": "2026-12-15T17:29:50"
+  "created": "2026-12-15T17:32:20"
  },
  {
   "record_id": "base_18_20",
@@ -1077,7 +1103,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "",
-  "created": "2026-12-15T17:29:50"
+  "created": "2026-12-15T17:32:20"
  },
  {
   "record_id": "base_18_21",
@@ -1094,7 +1120,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "",
-  "created": "2026-12-15T17:29:50"
+  "created": "2026-12-15T17:32:20"
  },
  {
   "record_id": "base_18_22",
@@ -1111,7 +1137,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "",
-  "created": "2026-12-15T17:29:50"
+  "created": "2026-12-15T17:32:20"
  },
  {
   "record_id": "base_19_1",
@@ -1128,7 +1154,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "shots/baseline/lvl20_judiciary_parts.png",
-  "created": "2026-12-15T17:29:50"
+  "created": "2026-12-15T17:32:20"
  },
  {
   "record_id": "base_20_1",
@@ -1145,7 +1171,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "shots/baseline/lvl21_teachers_parts.png",
-  "created": "2026-12-15T17:29:50"
+  "created": "2026-12-15T17:32:21"
  },
  {
   "record_id": "base_21_1",
@@ -1162,7 +1188,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档里的最少元件成绩，对应机器已不在历史里，作为守擂目标",
   "shot": "",
-  "created": "2026-12-15T17:29:51"
+  "created": "2026-12-15T17:32:21"
  },
  {
   "record_id": "base_22_1",
@@ -1179,7 +1205,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "shots/baseline/lvl23_academics_parts.png",
-  "created": "2026-12-15T17:29:51"
+  "created": "2026-12-15T17:32:21"
  },
  {
   "record_id": "base_23_1",
@@ -1196,7 +1222,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "shots/baseline/lvl24_engineers_parts.png",
-  "created": "2026-12-15T17:29:51"
+  "created": "2026-12-15T17:32:21"
  },
  {
   "record_id": "base_24_1",
@@ -1213,7 +1239,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "shots/baseline/lvl25_roborockets_parts.png",
-  "created": "2026-12-15T17:29:51"
+  "created": "2026-12-15T17:32:22"
  },
  {
   "record_id": "base_25_1",
@@ -1230,7 +1256,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "shots/baseline/lvl26_roboplanes_parts.png",
-  "created": "2026-12-15T17:29:52"
+  "created": "2026-12-15T17:32:22"
  },
  {
   "record_id": "base_26_1",
@@ -1247,7 +1273,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "shots/baseline/lvl27_rocket_planes_parts.png",
-  "created": "2026-12-15T17:29:52"
+  "created": "2026-12-15T17:32:22"
  },
  {
   "record_id": "base_27_1",
@@ -1264,7 +1290,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档里的最少元件成绩，对应机器已不在历史里，作为守擂目标",
   "shot": "",
-  "created": "2026-12-15T17:29:52"
+  "created": "2026-12-15T17:32:22"
  },
  {
   "record_id": "base_28_1",
@@ -1281,7 +1307,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "shots/baseline/lvl29_seraphim_parts.png",
-  "created": "2026-12-15T17:29:54"
+  "created": "2026-12-15T17:32:24"
  },
  {
   "record_id": "base_28_2",
@@ -1298,7 +1324,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "",
-  "created": "2026-12-15T17:29:54"
+  "created": "2026-12-15T17:32:24"
  },
  {
   "record_id": "base_28_3",
@@ -1315,7 +1341,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "",
-  "created": "2026-12-15T17:29:54"
+  "created": "2026-12-15T17:32:24"
  },
  {
   "record_id": "base_28_4",
@@ -1332,7 +1358,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "",
-  "created": "2026-12-15T17:29:54"
+  "created": "2026-12-15T17:32:24"
  },
  {
   "record_id": "base_28_5",
@@ -1349,7 +1375,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "",
-  "created": "2026-12-15T17:29:54"
+  "created": "2026-12-15T17:32:24"
  },
  {
   "record_id": "base_28_6",
@@ -1366,7 +1392,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "",
-  "created": "2026-12-15T17:29:54"
+  "created": "2026-12-15T17:32:24"
  },
  {
   "record_id": "base_28_7",
@@ -1383,7 +1409,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "shots/baseline/lvl29_seraphim_time.png",
-  "created": "2026-12-15T17:29:54"
+  "created": "2026-12-15T17:32:24"
  },
  {
   "record_id": "base_29_1",
@@ -1400,7 +1426,7 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "shots/baseline/lvl30_ophanim_parts.png",
-  "created": "2026-12-15T17:29:54"
+  "created": "2026-12-15T17:32:24"
  },
  {
   "record_id": "base_30_1",
@@ -1417,6 +1443,6 @@ all_records = [
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
   "shot": "shots/baseline/lvl31_metatron_parts.png",
-  "created": "2026-12-15T17:29:54"
+  "created": "2026-12-15T17:32:24"
  }
 ]
