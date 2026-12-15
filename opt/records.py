@@ -84,12 +84,25 @@ def level_doc(doc, index, name=None):
     return doc["levels"][key]
 
 
+def _next_id(lv, prefix, index):
+    """下一个 id 序号 = 现有最大序号 + 1。
+
+    不能用 len(records)+1：清理/合并会删掉中间几条记录，按长度推进会撞 id。
+    """
+    top = 0
+    for rec in lv["records"]:
+        rid = rec.get("record_id") or ""
+        parts = rid.rsplit("_", 1)
+        if len(parts) == 2 and parts[0] == "%s_%d" % (prefix, index) and parts[1].isdigit():
+            top = max(top, int(parts[1]))
+    return "%s_%d_%d" % (prefix, index, top + 1)
+
+
 def add(doc, index, name, code, parts, time_units, ok, source, tags=(),
         proof="", surpassed=(), comment="", shot="", extra=None):
     lv = level_doc(doc, index, name)
     rec = {
-        "record_id": "%s_%d_%d" % ("base" if source.startswith("save") else "opt",
-                                   index, len(lv["records"]) + 1),
+        "record_id": _next_id(lv, "base" if source.startswith("save") else "opt", index),
         "level_index": index,
         "level_name": name,
         "code": code or "",

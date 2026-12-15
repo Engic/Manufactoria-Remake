@@ -17,7 +17,7 @@ all_records = [
   "proof": "元件已到下界 3：入口到出口曼哈顿距离 4，每 tick 走一格，路上 3 个中间格必须摆元件；时间已到下界 57337：8191 个必接受串 × 7 tick + 0 个必拒绝串 × 1 tick",
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
-  "shot": "shots/baseline/lvl01_robotoast_parts.png",
+  "shot": "shots/optimized/lvl01_robotoast_3p_57337t.png",
   "created": "2026-12-15T17:32:07"
  },
  {
@@ -36,7 +36,7 @@ all_records = [
   "proof": "元件已到下界 3：入口到出口曼哈顿距离 4，每 tick 走一格，路上 3 个中间格必须摆元件",
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
-  "shot": "shots/baseline/lvl02_robocoffee_parts.png",
+  "shot": "shots/optimized/lvl02_robocoffee_3p_40953t.png",
   "created": "2026-12-15T17:32:08"
  },
  {
@@ -104,7 +104,7 @@ all_records = [
   "proof": "",
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
-  "shot": "shots/baseline/lvl03_robolamp_parts.png",
+  "shot": "shots/optimized/lvl03_robolamp_8p_218635t.png",
   "created": "2026-12-15T17:32:09"
  },
  {
@@ -121,7 +121,7 @@ all_records = [
   "proof": "",
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
-  "shot": "shots/baseline/lvl03_robolamp_time.png",
+  "shot": "shots/optimized/lvl03_robolamp_9p_216763t.png",
   "created": "2026-12-15T17:32:09"
  },
  {
@@ -189,7 +189,7 @@ all_records = [
   "proof": "",
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
-  "shot": "shots/baseline/lvl04_robofish_parts.png",
+  "shot": "shots/optimized/lvl04_robofish_4p_57337t.png",
   "created": "2026-12-15T17:32:09"
  },
  {
@@ -206,7 +206,7 @@ all_records = [
   "proof": "",
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
-  "shot": "shots/baseline/lvl05_robobugs_parts.png",
+  "shot": "",
   "created": "2026-12-15T17:32:09"
  },
  {
@@ -261,58 +261,6 @@ all_records = [
   "created": "2026-12-15T17:32:09"
  },
  {
-  "record_id": "opt_4_5",
-  "level_index": 4,
-  "level_name": "Robobugs!",
-  "code": "c10:4f3;p11:4f6;p12:4f3;p13:4f4;c14:4f3;c10:5f3;p11:5f6;c12:5f3;p13:5f4;c14:5f3;c10:6f3;c12:6f3;c14:6f3;c10:7f2;c11:7f2;c12:7f3;c13:7f0;c14:7f0;c12:8f3;c12:9f3;c12:10f3;",
-  "parts": 21,
-  "time": 57609,
-  "ok": true,
-  "source": "agent_search",
-  "tags": [],
-  "is_proven_optimal": false,
-  "proof": "",
-  "surpassed_record_id": [
-   "base_4_1"
-  ],
-  "comment": "改了 4 处朝向（11,5、13,5、11,4、13,4）：主路径少绕格子，单串少走 tick；总 tick 57705 → 57609（省 96，平均每串省 0.01）；元件 21 → 21。",
-  "shot": "shots/optimized/lvl05_robobugs_time.png",
-  "created": "2026-12-15T17:32:32",
-  "delta": {
-   "prev_parts": 21,
-   "prev_time": 57705,
-   "kinds": [
-    "time"
-   ]
-  }
- },
- {
-  "record_id": "opt_4_6",
-  "level_index": 4,
-  "level_name": "Robobugs!",
-  "code": "c10:4f3;p11:4f6;p12:4f3;p13:4f4;c14:4f3;c10:5f3;p11:5f6;c12:5f3;p13:5f4;c14:5f3;c12:6f3;c14:6f3;c10:7f2;c11:7f2;c12:7f3;c13:7f0;c14:7f0;c12:8f3;c12:9f3;c12:10f3;",
-  "parts": 20,
-  "time": 57609,
-  "ok": true,
-  "source": "agent_search",
-  "tags": [],
-  "is_proven_optimal": false,
-  "proof": "",
-  "surpassed_record_id": [
-   "opt_4_5"
-  ],
-  "comment": "删掉 1 个元件（Conveyor@10,6）：删后 8191 条被测串判定仍然全对（该接受的接受、该拒绝的拒绝），它们在必经路径上是多余的；元件 21 → 20。",
-  "shot": "shots/optimized/lvl05_robobugs_parts.png",
-  "created": "2026-12-15T17:32:33",
-  "delta": {
-   "prev_parts": 21,
-   "prev_time": 57609,
-   "kinds": [
-    "parts"
-   ]
-  }
- },
- {
   "record_id": "opt_4_7",
   "level_index": 4,
   "level_name": "Robobugs!",
@@ -327,8 +275,8 @@ all_records = [
   "surpassed_record_id": [
    "opt_4_6"
   ],
-  "comment": "删掉 9 个元件（Conveyor@10,4、Conveyor@14,4、Conveyor@10,5、Conveyor@14,5、Conveyor@14,6、Conveyor@10,7、Conveyor@11,7、Conveyor@13,7、Conveyor@14,7）：删后 8191 条被测串判定仍然全对（该接受的接受、该拒绝的拒绝），它们在必经路径上是多余的；元件 20 → 11。",
-  "shot": "shots/optimized/lvl05_robobugs_parts.png",
+  "comment": "清理后与 opt_4_7 是同一台机器，原先并存的多条版本 opt_4_5（记 21 元件）、opt_4_6（记 20 元件） 已合并到本条，不再保存含冗余元件的写法；相对上一条正确解法 `base_4_4`（23 元件 / 106797 tick）少 12 个元件；总 tick 106797 → 57609（省 49188），主要靠缩短主路径、少绕格子。",
+  "shot": "shots/optimized/lvl05_robobugs_11p_57609t.png",
   "created": "2026-12-15T17:32:35",
   "delta": {
    "prev_parts": 20,
@@ -336,7 +284,23 @@ all_records = [
    "kinds": [
     "parts"
    ]
-  }
+  },
+  "merged_duplicates": [
+   {
+    "record_id": "opt_4_5",
+    "parts": 11,
+    "time": 57609,
+    "recorded_parts": 21,
+    "note": "清理后与 opt_4_7 是同一台机器，不再单独保存"
+   },
+   {
+    "record_id": "opt_4_6",
+    "parts": 11,
+    "time": 57609,
+    "recorded_parts": 20,
+    "note": "清理后与 opt_4_7 是同一台机器，不再单独保存"
+   }
+  ]
  },
  {
   "record_id": "base_5_1",
@@ -352,7 +316,7 @@ all_records = [
   "proof": "",
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
-  "shot": "shots/baseline/lvl06_robocats_parts.png",
+  "shot": "shots/optimized/lvl06_robocats_11p_356353t.png",
   "created": "2026-12-15T17:32:10"
  },
  {
@@ -437,7 +401,7 @@ all_records = [
   "proof": "",
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
-  "shot": "shots/baseline/lvl07_robobears_parts.png",
+  "shot": "",
   "created": "2026-12-15T17:32:11"
  },
  {
@@ -526,63 +490,11 @@ all_records = [
   "created": "2026-12-15T17:32:11"
  },
  {
-  "record_id": "opt_6_7",
-  "level_index": 6,
-  "level_name": "Robobears!",
-  "code": "c11:3f3;c13:3f3;c9:4f3;c10:4f0;p11:4f6;p12:4f3;p13:4f4;c14:4f2;c15:4f3;c9:5f3;p11:5f0;c12:5f3;p13:5f2;c15:5f3;c9:6f3;c11:6f1;c12:6f3;c13:6f1;c15:6f3;c9:7f2;c10:7f2;c11:7f2;c12:7f3;c13:7f0;c14:7f0;c15:7f0;c12:8f3;c12:9f3;c12:10f3;",
-  "parts": 29,
-  "time": 344081,
-  "ok": true,
-  "source": "agent_search",
-  "tags": [],
-  "is_proven_optimal": false,
-  "proof": "",
-  "surpassed_record_id": [
-   "base_6_1"
-  ],
-  "comment": "改了 2 处朝向（11,4、13,4）：主路径少绕格子，单串少走 tick；总 tick 376849 → 344081（省 32768，平均每串省 4.00）；元件 29 → 29。",
-  "shot": "shots/optimized/lvl07_robobears_time.png",
-  "created": "2026-12-15T17:32:54",
-  "delta": {
-   "prev_parts": 22,
-   "prev_time": 376849,
-   "kinds": [
-    "time"
-   ]
-  }
- },
- {
-  "record_id": "opt_6_8",
-  "level_index": 6,
-  "level_name": "Robobears!",
-  "code": "c11:3f3;c13:3f3;c9:4f3;c10:4f0;p11:4f6;p12:4f3;p13:4f4;c14:4f2;c15:4f3;p11:5f0;c12:5f3;p13:5f2;c15:5f3;c9:6f3;c11:6f1;c12:6f3;c13:6f1;c15:6f3;c9:7f2;c11:7f2;c12:7f3;c13:7f0;c14:7f0;c15:7f0;c12:8f3;c12:9f3;c12:10f3;",
-  "parts": 27,
-  "time": 344081,
-  "ok": true,
-  "source": "agent_search",
-  "tags": [],
-  "is_proven_optimal": false,
-  "proof": "",
-  "surpassed_record_id": [
-   "base_6_6"
-  ],
-  "comment": "删掉 2 个元件（Conveyor@9,5、Conveyor@10,7）：删后 8191 条被测串判定仍然全对（该接受的接受、该拒绝的拒绝），它们在必经路径上是多余的；元件 29 → 27。",
-  "shot": "shots/optimized/lvl07_robobears_parts.png",
-  "created": "2026-12-15T17:32:55",
-  "delta": {
-   "prev_parts": 29,
-   "prev_time": 344081,
-   "kinds": [
-    "parts"
-   ]
-  }
- },
- {
   "record_id": "opt_6_9",
   "level_index": 6,
   "level_name": "Robobears!",
-  "code": "c11:3f3;c13:3f3;p11:4f6;p12:4f3;p13:4f4;p11:5f0;c12:5f3;p13:5f2;c11:6f1;c12:6f3;c13:6f1;c12:7f3;c14:7f0;c15:7f0;c12:8f3;c12:9f3;c12:10f3;",
-  "parts": 17,
+  "code": "c11:3f3;c13:3f3;p11:4f6;p12:4f3;p13:4f4;p11:5f0;c12:5f3;p13:5f2;c11:6f1;c12:6f3;c13:6f1;c12:7f3;c12:8f3;c12:9f3;c12:10f3;",
+  "parts": 15,
   "time": 344081,
   "ok": true,
   "source": "agent_search",
@@ -592,8 +504,8 @@ all_records = [
   "surpassed_record_id": [
    "base_6_6"
   ],
-  "comment": "删掉 10 个元件（Conveyor@9,4、Conveyor@10,4、Conveyor@14,4、Conveyor@15,4、Conveyor@15,5、Conveyor@9,6、Conveyor@15,6、Conveyor@9,7、Conveyor@11,7、Conveyor@13,7）：删后 8191 条被测串判定仍然全对（该接受的接受、该拒绝的拒绝），它们在必经路径上是多余的；元件 27 → 17。",
-  "shot": "shots/optimized/lvl07_robobears_parts.png",
+  "comment": "原记录是 17 元件 / 344081 tick，机器里混着 2 个任何被测串都走不到的冗余元件，删净后成绩不变（15 元件 / 344081 tick），所以库里的机器按删净后的记；清理后与 opt_6_9 是同一台机器，原先并存的多条版本 opt_6_7（记 29 元件）、opt_6_8（记 27 元件） 已合并到本条，不再保存含冗余元件的写法；相对上一条正确解法 `base_6_6`（22 元件 / - tick）少 7 个元件。",
+  "shot": "shots/optimized/lvl07_robobears_15p_344081t.png",
   "created": "2026-12-15T17:33:00",
   "delta": {
    "prev_parts": 27,
@@ -601,7 +513,28 @@ all_records = [
    "kinds": [
     "parts"
    ]
-  }
+  },
+  "cleaned": {
+   "before_parts": 17,
+   "before_time": 344081,
+   "removed": 2
+  },
+  "merged_duplicates": [
+   {
+    "record_id": "opt_6_7",
+    "parts": 15,
+    "time": 344081,
+    "recorded_parts": 29,
+    "note": "清理后与 opt_6_9 是同一台机器，不再单独保存"
+   },
+   {
+    "record_id": "opt_6_8",
+    "parts": 15,
+    "time": 344081,
+    "recorded_parts": 27,
+    "note": "清理后与 opt_6_9 是同一台机器，不再单独保存"
+   }
+  ]
  },
  {
   "record_id": "base_7_1",
@@ -617,7 +550,7 @@ all_records = [
   "proof": "",
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
-  "shot": "shots/baseline/lvl08_rc_cars_parts.png",
+  "shot": "shots/optimized/lvl08_rc_cars_7p_90097t.png",
   "created": "2026-12-15T17:32:11"
  },
  {
@@ -634,7 +567,7 @@ all_records = [
   "proof": "",
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
-  "shot": "shots/baseline/lvl09_robocars_parts.png",
+  "shot": "shots/optimized/lvl09_robocars_7p_450557t.png",
   "created": "2026-12-15T17:32:12"
  },
  {
@@ -651,7 +584,7 @@ all_records = [
   "proof": "",
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
-  "shot": "shots/baseline/lvl10_robostilts_parts.png",
+  "shot": "shots/optimized/lvl10_robostilts_9p_104441t.png",
   "created": "2026-12-15T17:32:12"
  },
  {
@@ -685,7 +618,7 @@ all_records = [
   "proof": "",
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
-  "shot": "shots/baseline/lvl11_milidogs_parts.png",
+  "shot": "shots/optimized/lvl11_milidogs_8p_344052t.png",
   "created": "2026-12-15T17:32:13"
  },
  {
@@ -702,7 +635,7 @@ all_records = [
   "proof": "",
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
-  "shot": "shots/baseline/lvl11_milidogs_time.png",
+  "shot": "shots/optimized/lvl11_milidogs_9p_335862t.png",
   "created": "2026-12-15T17:32:13"
  },
  {
@@ -756,49 +689,15 @@ all_records = [
   "proof": "元件已到下界 7：入口到出口曼哈顿距离 8，每 tick 走一格，路上 7 个中间格必须摆元件；时间已到下界 122850：8190 个必接受串 × 15 tick + 0 个必拒绝串 × 1 tick",
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
-  "shot": "shots/baseline/lvl12_soldiers_parts.png",
-  "created": "2026-12-15T17:32:13"
- },
- {
-  "record_id": "base_12_1",
-  "level_index": 12,
-  "level_name": "Officers!",
-  "code": "g12:2f3;y12:3f3;b9:4f3;r12:4f3;p9:5f6;q10:5f1;y11:5f2;c12:5f3;r9:6f1;g10:6f0;q11:6f7;p12:6f3;q13:6f3;c14:6f3;b11:7f2;c12:7f1;r13:7f0;c14:7f3;r12:8f2;p13:8f7;b14:8f0;c12:9f3;q13:9f3;c12:10f3;c12:11f3;c12:12f3;",
-  "parts": 26,
-  "time": 162534,
-  "ok": true,
-  "source": "save_history",
-  "tags": [],
-  "is_proven_optimal": false,
-  "proof": "",
-  "surpassed_record_id": [],
-  "comment": "存档历史里的成功解法（本引擎复跑通过）",
-  "shot": "shots/baseline/lvl13_officers_parts.png",
-  "created": "2026-12-15T17:32:13"
- },
- {
-  "record_id": "base_12_2",
-  "level_index": 12,
-  "level_name": "Officers!",
-  "code": "g12:2f3;y12:3f3;b9:4f3;r12:4f3;p9:5f6;q10:5f1;y11:5f2;c12:5f3;g13:5f0;r9:6f1;g10:6f0;q11:6f7;p12:6f3;q13:6f3;c14:6f3;b11:7f2;c12:7f1;r13:7f0;c14:7f3;r12:8f2;p13:8f7;b14:8f0;c12:9f3;q13:9f3;c12:10f3;c12:11f3;c12:12f3;",
-  "parts": 27,
-  "time": 162534,
-  "ok": true,
-  "source": "save_history",
-  "tags": [],
-  "is_proven_optimal": false,
-  "proof": "",
-  "surpassed_record_id": [],
-  "comment": "存档历史里的成功解法（本引擎复跑通过）",
-  "shot": "",
+  "shot": "shots/optimized/lvl12_soldiers_7p_122850t.png",
   "created": "2026-12-15T17:32:13"
  },
  {
   "record_id": "base_12_3",
   "level_index": 12,
   "level_name": "Officers!",
-  "code": "y11:2f3;g12:2f0;b8:3f3;r11:3f3;p8:4f6;q9:4f1;y10:4f2;c11:4f3;g12:4f0;r8:5f1;g9:5f0;q10:5f7;p11:5f3;q12:5f3;c13:5f3;b10:6f2;c11:6f1;r12:6f0;c13:6f3;r11:7f2;p12:7f7;b13:7f0;q12:8f2;c12:9f3;c12:10f3;c12:11f3;c12:12f3;",
-  "parts": 27,
+  "code": "y11:2f3;g12:2f0;r11:3f3;p8:4f6;q9:4f1;y10:4f2;c11:4f3;r8:5f1;g9:5f0;q10:5f7;p11:5f3;q12:5f3;c13:5f3;b10:6f2;c11:6f1;r12:6f0;c13:6f3;r11:7f2;p12:7f7;b13:7f0;q12:8f2;c12:9f3;c12:10f3;c12:11f3;c12:12f3;",
+  "parts": 25,
   "time": 162534,
   "ok": true,
   "source": "save_history",
@@ -806,9 +705,14 @@ all_records = [
   "is_proven_optimal": false,
   "proof": "",
   "surpassed_record_id": [],
-  "comment": "存档历史里的成功解法（本引擎复跑通过）",
-  "shot": "",
-  "created": "2026-12-15T17:32:13"
+  "comment": "原记录是 27 元件 / 162534 tick，机器里混着 2 个任何被测串都走不到的冗余元件，删净后成绩不变（25 元件 / 162534 tick），所以库里的机器按删净后的记。",
+  "shot": "shots/optimized/lvl13_officers_25p_162534t.png",
+  "created": "2026-12-15T17:32:13",
+  "cleaned": {
+   "before_parts": 27,
+   "before_time": 162534,
+   "removed": 2
+  }
  },
  {
   "record_id": "opt_12_4",
@@ -825,8 +729,8 @@ all_records = [
   "surpassed_record_id": [
    "base_12_1"
   ],
-  "comment": "删掉 1 个元件（Blue Writer@9,4）：删后 1022 条被测串判定仍然全对（该接受的接受、该拒绝的拒绝），它们在必经路径上是多余的；元件 26 → 25。",
-  "shot": "shots/optimized/lvl13_officers_parts.png",
+  "comment": "清理后与 opt_12_4 是同一台机器，原先并存的多条版本 base_12_1（记 26 元件）、base_12_2（记 27 元件） 已合并到本条，不再保存含冗余元件的写法。",
+  "shot": "shots/optimized/lvl13_officers_25p_162534t.png",
   "created": "2026-12-15T17:33:11",
   "delta": {
    "prev_parts": 26,
@@ -834,24 +738,23 @@ all_records = [
    "kinds": [
     "parts"
    ]
-  }
- },
- {
-  "record_id": "base_13_1",
-  "level_index": 13,
-  "level_name": "Generals!",
-  "code": "r8:1f3;p8:2f2;q9:2f1;c10:2f2;y11:2f3;g12:2f0;b8:3f1;g9:3f0;q10:3f7;p11:3f7;q12:3f3;c13:3f3;r10:4f2;c11:4f1;b12:4f0;c13:4f3;b11:5f2;p12:5f3;r13:5f0;q12:6f2;c12:7f3;c12:8f3;c12:9f3;c12:10f3;c12:11f3;c12:12f3;",
-  "parts": 26,
-  "time": 151883,
-  "ok": true,
-  "source": "save_history",
-  "tags": [],
-  "is_proven_optimal": false,
-  "proof": "",
-  "surpassed_record_id": [],
-  "comment": "存档历史里的成功解法（本引擎复跑通过）",
-  "shot": "shots/baseline/lvl14_generals_parts.png",
-  "created": "2026-12-15T17:32:13"
+  },
+  "merged_duplicates": [
+   {
+    "record_id": "base_12_1",
+    "parts": 25,
+    "time": 162534,
+    "recorded_parts": 26,
+    "note": "清理后与 opt_12_4 是同一台机器，不再单独保存"
+   },
+   {
+    "record_id": "base_12_2",
+    "parts": 25,
+    "time": 162534,
+    "recorded_parts": 27,
+    "note": "清理后与 opt_12_4 是同一台机器，不再单独保存"
+   }
+  ]
  },
  {
   "record_id": "opt_13_2",
@@ -868,8 +771,8 @@ all_records = [
   "surpassed_record_id": [
    "base_13_1"
   ],
-  "comment": "删掉 1 个元件（Red Writer@8,1）：删后 1013 条被测串判定仍然全对（该接受的接受、该拒绝的拒绝），它们在必经路径上是多余的；元件 26 → 25。",
-  "shot": "shots/optimized/lvl14_generals_parts.png",
+  "comment": "清理后与 opt_13_2 是同一台机器，原先并存的多条版本 base_13_1（记 26 元件） 已合并到本条，不再保存含冗余元件的写法。",
+  "shot": "shots/optimized/lvl14_generals_25p_151883t.png",
   "created": "2026-12-15T17:33:15",
   "delta": {
    "prev_parts": 26,
@@ -877,7 +780,16 @@ all_records = [
    "kinds": [
     "parts"
    ]
-  }
+  },
+  "merged_duplicates": [
+   {
+    "record_id": "base_13_1",
+    "parts": 25,
+    "time": 151883,
+    "recorded_parts": 26,
+    "note": "清理后与 opt_13_2 是同一台机器，不再单独保存"
+   }
+  ]
  },
  {
   "record_id": "base_14_1",
@@ -893,15 +805,15 @@ all_records = [
   "proof": "",
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
-  "shot": "shots/baseline/lvl15_robotanks_parts.png",
+  "shot": "",
   "created": "2026-12-15T17:32:13"
  },
  {
   "record_id": "opt_14_2",
   "level_index": 14,
   "level_name": "Robotanks!",
-  "code": "c8:3f3;c9:3f0;c10:3f0;c11:3f0;p12:3f3;c13:3f0;c8:4f3;c8:5f3;c10:5f2;c11:5f2;c12:5f3;c14:5f2;c15:5f2;c16:5f3;c8:6f3;c9:6f2;p10:6f2;c12:6f3;c13:6f2;p14:6f2;c16:6f3;c8:7f3;c9:7f1;c10:7f2;c11:7f2;c12:7f3;c13:7f1;c14:7f2;c15:7f2;c16:7f3;c8:8f2;p9:8f2;c12:8f2;p13:8f2;p16:8f2;c17:8f3;c9:9f3;c10:9f2;c11:9f2;c12:9f1;c13:9f3;c14:9f2;c15:9f2;c16:9f3;c17:9f3;c9:10f2;p10:10f2;c12:10f1;c13:10f2;p14:10f2;c16:10f3;c17:10f3;c10:11f2;c11:11f2;c12:11f1;c14:11f3;c15:11f2;c16:11f3;c17:11f3;c13:12f0;c14:12f0;c15:12f0;c16:12f0;c17:12f0;",
-  "parts": 64,
+  "code": "c8:3f3;c9:3f0;c10:3f0;c11:3f0;p12:3f3;c13:3f0;c8:4f3;c8:5f3;c10:5f2;c11:5f2;c12:5f3;c14:5f2;c15:5f2;c16:5f3;c8:6f3;c9:6f2;p10:6f2;c12:6f3;c13:6f2;p14:6f2;c16:6f3;c8:7f3;c9:7f1;c10:7f2;c11:7f2;c12:7f3;c13:7f1;c14:7f2;c15:7f2;c16:7f3;c8:8f2;p9:8f2;c12:8f2;p13:8f2;p16:8f2;c17:8f3;c9:9f3;c10:9f2;c11:9f2;c12:9f1;c13:9f3;c14:9f2;c15:9f2;c16:9f3;c17:9f3;c9:10f2;p10:10f2;c12:10f1;c13:10f2;p14:10f2;c16:10f3;c17:10f3;c10:11f2;c11:11f2;c12:11f1;c14:11f3;c16:11f3;c17:11f3;c13:12f0;c14:12f0;c15:12f0;c16:12f0;c17:12f0;",
+  "parts": 63,
   "time": 69258,
   "ok": true,
   "source": "agent_search",
@@ -911,8 +823,8 @@ all_records = [
   "surpassed_record_id": [
    "base_14_1"
   ],
-  "comment": "改了 1 处朝向（14,11）：主路径少绕格子，单串少走 tick；总 tick 71082 → 69258（省 1824，平均每串省 1.78）；元件 64 → 64。",
-  "shot": "shots/optimized/lvl15_robotanks_time.png",
+  "comment": "原记录是 64 元件 / 69258 tick，机器里混着 1 个任何被测串都走不到的冗余元件，删净后成绩不变（63 元件 / 69258 tick），所以库里的机器按删净后的记；相对上一条正确解法 `base_14_1`（64 元件 / 71082 tick）少 1 个元件；总 tick 71082 → 69258（省 1824），主要靠缩短主路径、少绕格子。",
+  "shot": "shots/optimized/lvl15_robotanks_63p_69258t.png",
   "created": "2026-12-15T17:33:21",
   "delta": {
    "prev_parts": 64,
@@ -920,6 +832,11 @@ all_records = [
    "kinds": [
     "time"
    ]
+  },
+  "cleaned": {
+   "before_parts": 64,
+   "before_time": 69258,
+   "removed": 1
   }
  },
  {
@@ -936,7 +853,7 @@ all_records = [
   "proof": "",
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
-  "shot": "shots/baseline/lvl16_robospies_parts.png",
+  "shot": "shots/optimized/lvl16_robospies_8p_106554t.png",
   "created": "2026-12-15T17:32:13"
  },
  {
@@ -953,7 +870,7 @@ all_records = [
   "proof": "",
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
-  "shot": "shots/baseline/lvl17_androids_parts.png",
+  "shot": "shots/optimized/lvl17_androids_14p_118619t.png",
   "created": "2026-12-15T17:32:14"
  },
  {
@@ -987,7 +904,7 @@ all_records = [
   "proof": "",
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
-  "shot": "shots/baseline/lvl19_police_parts.png",
+  "shot": "shots/optimized/lvl19_police_54p_839691t.png",
   "created": "2026-12-15T17:32:20"
  },
  {
@@ -1079,8 +996,8 @@ all_records = [
   "record_id": "base_18_7",
   "level_index": 18,
   "level_name": "Police!",
-  "code": "r13:1f3;y12:2f2;p13:2f2;y14:2f3;b13:3f1;g14:3f3;c7:4f2;c8:4f2;c9:4f2;c10:4f2;c11:4f2;c12:4f2;c13:4f2;c14:4f3;c15:4f0;c16:4f0;c7:5f1;c9:5f3;y10:5f0;c14:5f3;r15:5f3;c16:5f1;g7:6f1;r8:6f3;r9:6f3;q10:6f6;r11:6f3;c12:6f3;b13:6f0;q14:6f2;p15:6f2;c16:6f1;q7:7f4;c8:7f0;p9:7f4;p10:7f4;c11:7f0;y12:7f0;p13:7f0;q14:7f4;b15:7f1;b8:8f1;b9:8f1;q10:8f2;b11:8f1;c12:8f1;r13:8f0;y14:8f3;c9:9f1;y10:9f0;b13:9f2;p14:9f3;r15:9f0;c12:10f3;c13:10f0;q14:10f7;c12:11f3;c12:12f3;",
-  "parts": 58,
+  "code": "r13:1f3;y12:2f2;p13:2f2;y14:2f3;b13:3f1;g14:3f3;c7:4f2;c8:4f2;c9:4f2;c10:4f2;c11:4f2;c12:4f2;c13:4f2;c14:4f3;c15:4f0;c16:4f0;c7:5f1;c9:5f3;y10:5f0;c14:5f3;r15:5f3;c16:5f1;g7:6f1;r9:6f3;q10:6f6;r11:6f3;c12:6f3;b13:6f0;q14:6f2;p15:6f2;c16:6f1;q7:7f4;c8:7f0;p9:7f4;p10:7f4;c11:7f0;y12:7f0;p13:7f0;q14:7f4;b15:7f1;b9:8f1;q10:8f2;b11:8f1;c12:8f1;r13:8f0;y14:8f3;c9:9f1;y10:9f0;b13:9f2;p14:9f3;r15:9f0;c12:10f3;c13:10f0;q14:10f7;c12:11f3;c12:12f3;",
+  "parts": 56,
   "time": 865179,
   "ok": true,
   "source": "save_history",
@@ -1088,9 +1005,14 @@ all_records = [
   "is_proven_optimal": false,
   "proof": "",
   "surpassed_record_id": [],
-  "comment": "存档历史里的成功解法（本引擎复跑通过）",
+  "comment": "原记录是 58 元件 / 865179 tick，机器里混着 2 个任何被测串都走不到的冗余元件，删净后成绩不变（56 元件 / 865179 tick），所以库里的机器按删净后的记。",
   "shot": "",
-  "created": "2026-12-15T17:32:20"
+  "created": "2026-12-15T17:32:20",
+  "cleaned": {
+   "before_parts": 58,
+   "before_time": 865179,
+   "removed": 2
+  }
  },
  {
   "record_id": "base_18_8",
@@ -1130,23 +1052,6 @@ all_records = [
   "record_id": "base_18_10",
   "level_index": 18,
   "level_name": "Police!",
-  "code": "r13:1f3;y12:2f2;p13:2f2;y14:2f3;b13:3f1;g14:3f3;c6:4f2;c7:4f2;c8:4f2;c9:4f2;c10:4f2;c11:4f2;c12:4f2;c13:4f2;c14:4f3;c15:4f0;c16:4f0;c6:5f1;c8:5f3;c9:5f0;y10:5f0;c14:5f3;r15:5f3;c16:5f1;g6:6f1;r7:6f3;r8:6f3;q10:6f6;r11:6f3;c12:6f3;b13:6f0;q14:6f2;p15:6f2;c16:6f1;q6:7f4;p7:7f4;c8:7f0;c9:7f0;p10:7f4;c11:7f0;y12:7f0;p13:7f0;q14:7f4;b15:7f1;b7:8f1;b8:8f1;q10:8f2;b11:8f1;c12:8f1;r13:8f0;y14:8f3;c8:9f1;c9:9f0;y10:9f0;b13:9f2;p14:9f3;r15:9f0;c12:10f3;c13:10f0;q14:10f7;c12:11f3;c12:12f3;",
-  "parts": 62,
-  "time": 890667,
-  "ok": true,
-  "source": "save_history",
-  "tags": [],
-  "is_proven_optimal": false,
-  "proof": "",
-  "surpassed_record_id": [],
-  "comment": "存档历史里的成功解法（本引擎复跑通过）",
-  "shot": "",
-  "created": "2026-12-15T17:32:20"
- },
- {
-  "record_id": "base_18_11",
-  "level_index": 18,
-  "level_name": "Police!",
   "code": "r13:1f3;y12:2f2;p13:2f2;y14:2f3;b13:3f1;g14:3f3;c6:4f2;c7:4f2;c8:4f2;c9:4f2;c10:4f2;c11:4f2;c12:4f2;c13:4f2;c14:4f3;c15:4f0;c16:4f0;c6:5f1;c8:5f3;c9:5f0;y10:5f0;c14:5f3;r15:5f3;c16:5f1;g6:6f1;r7:6f3;r8:6f3;q10:6f6;r11:6f3;c12:6f3;b13:6f0;q14:6f2;p15:6f2;c16:6f1;q6:7f4;p7:7f4;c8:7f0;p10:7f4;c11:7f0;y12:7f0;p13:7f0;q14:7f4;b15:7f1;b7:8f1;b8:8f1;q10:8f2;b11:8f1;c12:8f1;r13:8f0;y14:8f3;c8:9f1;c9:9f0;y10:9f0;b13:9f2;p14:9f3;r15:9f0;c12:10f3;c13:10f0;q14:10f7;c12:11f3;c12:12f3;",
   "parts": 61,
   "time": 890667,
@@ -1156,9 +1061,23 @@ all_records = [
   "is_proven_optimal": false,
   "proof": "",
   "surpassed_record_id": [],
-  "comment": "存档历史里的成功解法（本引擎复跑通过）",
+  "comment": "原记录是 62 元件 / 890667 tick，机器里混着 1 个任何被测串都走不到的冗余元件，删净后成绩不变（61 元件 / 890667 tick），所以库里的机器按删净后的记；清理后与 base_18_10 是同一台机器，原先并存的多条版本 base_18_11（记 61 元件） 已合并到本条，不再保存含冗余元件的写法；总 tick 961051 → 890667（省 70384），主要靠缩短主路径、少绕格子。",
   "shot": "",
-  "created": "2026-12-15T17:32:20"
+  "created": "2026-12-15T17:32:20",
+  "cleaned": {
+   "before_parts": 62,
+   "before_time": 890667,
+   "removed": 1
+  },
+  "merged_duplicates": [
+   {
+    "record_id": "base_18_11",
+    "parts": 61,
+    "time": 890667,
+    "recorded_parts": 61,
+    "note": "清理后与 base_18_10 是同一台机器，不再单独保存"
+   }
+  ]
  },
  {
   "record_id": "base_18_12",
@@ -1361,7 +1280,7 @@ all_records = [
   "proof": "",
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
-  "shot": "shots/baseline/lvl20_judiciary_parts.png",
+  "shot": "shots/optimized/lvl20_judiciary_68p_820695t.png",
   "created": "2026-12-15T17:32:20"
  },
  {
@@ -1378,7 +1297,7 @@ all_records = [
   "proof": "",
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
-  "shot": "shots/baseline/lvl21_teachers_parts.png",
+  "shot": "shots/optimized/lvl21_teachers_58p_697815t.png",
   "created": "2026-12-15T17:32:21"
  },
  {
@@ -1412,7 +1331,7 @@ all_records = [
   "proof": "",
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
-  "shot": "shots/baseline/lvl23_academics_parts.png",
+  "shot": "shots/optimized/lvl23_academics_37p_490497t.png",
   "created": "2026-12-15T17:32:21"
  },
  {
@@ -1429,7 +1348,7 @@ all_records = [
   "proof": "",
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
-  "shot": "shots/baseline/lvl24_engineers_parts.png",
+  "shot": "shots/optimized/lvl24_engineers_39p_100445t.png",
   "created": "2026-12-15T17:32:21"
  },
  {
@@ -1446,7 +1365,7 @@ all_records = [
   "proof": "",
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
-  "shot": "shots/baseline/lvl25_roborockets_parts.png",
+  "shot": "shots/optimized/lvl25_roborockets_7p_450557t.png",
   "created": "2026-12-15T17:32:22"
  },
  {
@@ -1463,7 +1382,7 @@ all_records = [
   "proof": "",
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
-  "shot": "shots/baseline/lvl26_roboplanes_parts.png",
+  "shot": "shots/optimized/lvl26_roboplanes_7p_44029t.png",
   "created": "2026-12-15T17:32:22"
  },
  {
@@ -1480,7 +1399,7 @@ all_records = [
   "proof": "",
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
-  "shot": "shots/baseline/lvl27_rocket_planes_parts.png",
+  "shot": "shots/optimized/lvl27_rocket_planes_24p_427989t.png",
   "created": "2026-12-15T17:32:22"
  },
  {
@@ -1514,7 +1433,7 @@ all_records = [
   "proof": "",
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
-  "shot": "shots/baseline/lvl29_seraphim_parts.png",
+  "shot": "shots/optimized/lvl29_seraphim_33p_476844t.png",
   "created": "2026-12-15T17:32:24"
  },
  {
@@ -1530,32 +1449,68 @@ all_records = [
   "is_proven_optimal": false,
   "proof": "",
   "surpassed_record_id": [],
-  "comment": "存档历史里的成功解法（本引擎复跑通过）",
+  "comment": "清理后与 base_28_2 是同一台机器，原先并存的多条版本 base_28_3（记 34 元件） 已合并到本条，不再保存含冗余元件的写法。",
   "shot": "",
-  "created": "2026-12-15T17:32:24"
+  "created": "2026-12-15T17:32:24",
+  "merged_duplicates": [
+   {
+    "record_id": "base_28_3",
+    "parts": 33,
+    "time": 480444,
+    "recorded_parts": 34,
+    "note": "清理后与 base_28_2 是同一台机器，不再单独保存"
+   }
+  ]
  },
  {
-  "record_id": "base_28_3",
+  "record_id": "base_28_4",
   "level_index": 28,
   "level_name": "Seraphim",
-  "code": "q10:3f1;c11:3f2;y12:3f3;c13:3f0;q14:3f5;b9:4f2;p10:4f5;r11:4f0;c12:4f3;b13:4f2;p14:4f5;r15:4f0;g9:5f2;p10:5f6;b11:5f3;c12:5f3;r13:5f3;p14:5f4;g15:5f0;q9:6f4;c10:6f0;p11:6f0;p12:6f3;p13:6f2;c14:6f2;q15:6f2;r11:7f1;c12:7f3;b13:7f1;c12:8f3;q12:9f6;q12:10f4;c12:11f3;c17:12f3;",
-  "parts": 34,
-  "time": 480444,
+  "code": "c8:3f2;c9:3f2;c10:3f2;c11:3f2;y12:3f3;c13:3f0;q14:3f5;c8:4f1;c12:4f3;b13:4f2;p14:4f5;r15:4f0;c8:5f1;b11:5f3;c12:5f3;r13:5f3;p14:5f4;g15:5f0;c8:6f1;q10:6f0;p11:6f0;p12:6f3;p13:6f2;c14:6f2;q15:6f2;c8:7f1;b9:7f3;g10:7f3;r11:7f1;c12:7f3;b13:7f1;q8:8f0;p9:8f0;p10:8f3;c12:8f3;r9:9f1;q12:9f6;q12:10f4;c12:11f3;",
+  "parts": 39,
+  "time": 491970,
   "ok": true,
   "source": "save_history",
   "tags": [],
   "is_proven_optimal": false,
   "proof": "",
   "surpassed_record_id": [],
-  "comment": "存档历史里的成功解法（本引擎复跑通过）",
+  "comment": "原记录是 41 元件 / 491970 tick，机器里混着 2 个任何被测串都走不到的冗余元件，删净后成绩不变（39 元件 / 491970 tick），所以库里的机器按删净后的记。",
   "shot": "",
-  "created": "2026-12-15T17:32:24"
+  "created": "2026-12-15T17:32:24",
+  "cleaned": {
+   "before_parts": 41,
+   "before_time": 491970,
+   "removed": 2
+  }
  },
  {
-  "record_id": "base_28_4",
+  "record_id": "base_28_5",
   "level_index": 28,
   "level_name": "Seraphim",
-  "code": "c8:3f2;c9:3f2;c10:3f2;c11:3f2;y12:3f3;c13:3f0;q14:3f5;c8:4f1;c12:4f3;b13:4f2;p14:4f5;r15:4f0;c8:5f1;b11:5f3;c12:5f3;r13:5f3;p14:5f4;g15:5f0;c8:6f1;q10:6f0;p11:6f0;p12:6f3;p13:6f2;c14:6f2;q15:6f2;c8:7f1;b9:7f3;g10:7f3;r11:7f1;c12:7f3;b13:7f1;q8:8f0;p9:8f0;p10:8f3;c12:8f3;r9:9f1;q12:9f6;q12:10f4;c12:11f3;c17:11f3;c17:12f3;",
+  "code": "c8:3f2;c9:3f2;c10:3f2;c11:3f2;y12:3f3;c13:3f0;c14:3f0;q15:3f5;c8:4f1;c12:4f3;b14:4f2;p15:4f5;r16:4f0;c8:5f1;b11:5f3;c12:5f3;r13:5f3;p15:5f4;g16:5f0;c8:6f1;q10:6f0;p11:6f0;p12:6f3;p13:6f2;c14:6f2;c15:6f2;q16:6f2;c8:7f1;b9:7f3;g10:7f3;r11:7f1;c12:7f3;b13:7f1;q8:8f0;p9:8f0;p10:8f3;c12:8f3;r9:9f1;q12:9f6;q12:10f4;c12:11f3;",
+  "parts": 41,
+  "time": 505296,
+  "ok": true,
+  "source": "save_history",
+  "tags": [],
+  "is_proven_optimal": false,
+  "proof": "",
+  "surpassed_record_id": [],
+  "comment": "原记录是 43 元件 / 505296 tick，机器里混着 2 个任何被测串都走不到的冗余元件，删净后成绩不变（41 元件 / 505296 tick），所以库里的机器按删净后的记。",
+  "shot": "",
+  "created": "2026-12-15T17:32:24",
+  "cleaned": {
+   "before_parts": 43,
+   "before_time": 505296,
+   "removed": 2
+  }
+ },
+ {
+  "record_id": "base_28_6",
+  "level_index": 28,
+  "level_name": "Seraphim",
+  "code": "c8:3f2;c9:3f2;c10:3f2;c11:3f2;y12:3f3;c13:3f0;c14:3f0;q15:3f5;c8:4f1;b11:4f3;c12:4f3;r13:4f3;b14:4f2;p15:4f5;r16:4f0;c8:5f1;q10:5f0;p11:5f0;p12:5f3;p13:5f2;c14:5f3;p15:5f4;g16:5f0;c8:6f1;b9:6f3;g10:6f3;r11:6f1;c12:6f3;b13:6f1;c14:6f2;c15:6f2;q16:6f2;q8:7f0;p9:7f0;p10:7f3;c12:7f3;r9:8f1;c12:8f3;q12:9f6;q12:10f4;c12:11f3;",
   "parts": 41,
   "time": 491970,
   "ok": true,
@@ -1564,43 +1519,14 @@ all_records = [
   "is_proven_optimal": false,
   "proof": "",
   "surpassed_record_id": [],
-  "comment": "存档历史里的成功解法（本引擎复跑通过）",
+  "comment": "原记录是 43 元件 / 491970 tick，机器里混着 2 个任何被测串都走不到的冗余元件，删净后成绩不变（41 元件 / 491970 tick），所以库里的机器按删净后的记；总 tick 505296 → 491970（省 13326），主要靠缩短主路径、少绕格子。",
   "shot": "",
-  "created": "2026-12-15T17:32:24"
- },
- {
-  "record_id": "base_28_5",
-  "level_index": 28,
-  "level_name": "Seraphim",
-  "code": "c8:3f2;c9:3f2;c10:3f2;c11:3f2;y12:3f3;c13:3f0;c14:3f0;q15:3f5;c8:4f1;c12:4f3;b14:4f2;p15:4f5;r16:4f0;c8:5f1;b11:5f3;c12:5f3;r13:5f3;p15:5f4;g16:5f0;c8:6f1;q10:6f0;p11:6f0;p12:6f3;p13:6f2;c14:6f2;c15:6f2;q16:6f2;c8:7f1;b9:7f3;g10:7f3;r11:7f1;c12:7f3;b13:7f1;q8:8f0;p9:8f0;p10:8f3;c12:8f3;r9:9f1;q12:9f6;q12:10f4;c12:11f3;c17:11f3;c17:12f3;",
-  "parts": 43,
-  "time": 505296,
-  "ok": true,
-  "source": "save_history",
-  "tags": [],
-  "is_proven_optimal": false,
-  "proof": "",
-  "surpassed_record_id": [],
-  "comment": "存档历史里的成功解法（本引擎复跑通过）",
-  "shot": "",
-  "created": "2026-12-15T17:32:24"
- },
- {
-  "record_id": "base_28_6",
-  "level_index": 28,
-  "level_name": "Seraphim",
-  "code": "c8:3f2;c9:3f2;c10:3f2;c11:3f2;y12:3f3;c13:3f0;c14:3f0;q15:3f5;c8:4f1;b11:4f3;c12:4f3;r13:4f3;b14:4f2;p15:4f5;r16:4f0;c8:5f1;q10:5f0;p11:5f0;p12:5f3;p13:5f2;c14:5f3;p15:5f4;g16:5f0;c8:6f1;b9:6f3;g10:6f3;r11:6f1;c12:6f3;b13:6f1;c14:6f2;c15:6f2;q16:6f2;q8:7f0;p9:7f0;p10:7f3;c12:7f3;r9:8f1;c12:8f3;q12:9f6;q12:10f4;c12:11f3;c17:11f3;c17:12f3;",
-  "parts": 43,
-  "time": 491970,
-  "ok": true,
-  "source": "save_history",
-  "tags": [],
-  "is_proven_optimal": false,
-  "proof": "",
-  "surpassed_record_id": [],
-  "comment": "存档历史里的成功解法（本引擎复跑通过）",
-  "shot": "",
-  "created": "2026-12-15T17:32:24"
+  "created": "2026-12-15T17:32:24",
+  "cleaned": {
+   "before_parts": 43,
+   "before_time": 491970,
+   "removed": 2
+  }
  },
  {
   "record_id": "base_28_7",
@@ -1616,7 +1542,7 @@ all_records = [
   "proof": "",
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
-  "shot": "shots/baseline/lvl29_seraphim_time.png",
+  "shot": "shots/optimized/lvl29_seraphim_43p_469644t.png",
   "created": "2026-12-15T17:32:24"
  },
  {
@@ -1633,7 +1559,7 @@ all_records = [
   "proof": "",
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
-  "shot": "shots/baseline/lvl30_ophanim_parts.png",
+  "shot": "shots/optimized/lvl30_ophanim_68p_127116t.png",
   "created": "2026-12-15T17:32:24"
  },
  {
@@ -1650,7 +1576,7 @@ all_records = [
   "proof": "",
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
-  "shot": "shots/baseline/lvl31_metatron_parts.png",
+  "shot": "",
   "created": "2026-12-15T17:32:24"
  },
  {
@@ -1669,7 +1595,7 @@ all_records = [
    "base_30_1"
   ],
   "comment": "改了 2 处朝向（8,6、8,5）：主路径少绕格子，单串少走 tick；总 tick 151220 → 151068（省 152，平均每串省 0.29）；元件 82 → 82。",
-  "shot": "shots/optimized/lvl31_metatron_time.png",
+  "shot": "shots/optimized/lvl31_metatron_82p_151068t.png",
   "created": "2026-12-15T17:33:59",
   "delta": {
    "prev_parts": 82,

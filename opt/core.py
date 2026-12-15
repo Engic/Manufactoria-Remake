@@ -166,6 +166,17 @@ def render_solution(index, code, png_path, scale=4):
     return png_path
 
 
+def slug(name):
+    return "".join(c.lower() if c.isalnum() else "_" for c in str(name)).strip("_")
+
+
+def shot_path(index, level_name, parts, time_units):
+    """一条纪录的截图路径：文件名带成绩，天然唯一（两条纪录不会抢同一个文件）。"""
+    rel = "shots/optimized/lvl%02d_%s_%dp_%dt.png" % (
+        index + 1, slug(level_name), parts or 0, time_units or 0)
+    return os.path.join(ROOT, rel.replace("/", os.sep)), rel.replace(os.sep, "/")
+
+
 def check_render():
     """自检：截图用的 Game 能起来。"""
     _shotter(1)

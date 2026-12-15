@@ -23,7 +23,7 @@ import random
 import subprocess
 import time
 
-from . import baseline, core, notify, prover, records, search
+from . import baseline, cleanup, core, notify, prover, records, search
 
 STATE_PATH = os.path.join(core.OPT_DIR, "state.json")
 REPORT_PATH = os.path.join(core.OPT_DIR, "REPORT.md")
@@ -57,10 +57,6 @@ def git_commit(paths, message):
     return r.returncode == 0, (r.stdout + r.stderr).strip()
 
 
-def _slug(name):
-    return "".join(c.lower() if c.isalnum() else "_" for c in name).strip("_")
-
-
 def _now():
     return datetime.datetime.now().strftime("%Y-%m-%dT%H:%M:%S")
 
@@ -71,8 +67,11 @@ def make_recorder(doc, index, level_name, lv, render=True, commit=True, log=prin
     """造一个 on_record：落记录、出截图、写通知、提交，返回新的 (最少元件, 最快 tick)。"""
 
     def on_record(code, res, kinds, prev_parts, prev_time, origin_code="", origin_res=None):
+        # 进库前先删到删不动：库里不允许出现「带冗余元件」的机器
+        code, res = cleanup.sweep(index, code)
         bp, bt = records.incumbents(doc, index)
         tags, proof = prover.check_proven_optimal(lv, res["parts"], res["time"])
+        rec_parts, rec_time = res["parts"], res["time"]
 
         surpassed = []
         if "parts" in kinds and bp:
@@ -86,16 +85,14 @@ def make_recorder(doc, index, level_name, lv, render=True, commit=True, log=prin
 
         shot = ""
         if render:
-            fname = "lvl%02d_%s_%s.png" % (index + 1, _slug(level_name),
-                                           "_".join(kinds))
-            path = os.path.join(SHOT_DIR, fname)
+            path, rel = core.shot_path(index, level_name, rec_parts, rec_time)
             try:
                 core.render_solution(index, code, path)
-                shot = os.path.relpath(path, core.ROOT).replace("\\", "/")
+                shot = rel
             except Exception as exc:                # noqa: BLE001  出图失败不影响记录
                 log("  截图失败：%s" % exc)
 
-        rec = records.add(doc, index, level_name, code, res["parts"], res["time"], True,
+        rec = records.add(doc, index, level_name, code, rec_parts, rec_time, True,
                           "agent_search", tags=tags, proof=proof, surpassed=surpassed,
                           comment=comment, shot=shot,
                           extra={"delta": {"prev_parts": prev_parts,

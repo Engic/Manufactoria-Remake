@@ -18,6 +18,8 @@
 opt/core.py        接入层：机器码 ↔ 盘面 ↔ 引擎/无头截图（复用一个无头 Game 出 4 倍图）
 opt/prover.py      最优判定：只出能证明的结论（见下）
 opt/search.py      搜索算子：trim（删元件）、polish（转朝向/搬格）、mutate（随机变异）
+opt/cleanup.py     冗余清理：把机器删到删不动、合并「同一台机器的多个版本」
+opt/selfcheck.py   自检：库里每条机器都零冗余、成绩与记录一致
 opt/records.py     记录库读写 + 纪录保持者判定（元件线与时间线各自独立）
 opt/baseline.py    从存档导入基线
 opt/notify.py      站内通知事件流（不发飞书）
@@ -27,11 +29,28 @@ solutions/records.json          唯一事实来源（记录库）
 solutions/baseline_solutions.py 存档基线快照（生成物）
 solutions/record_solutions.py   记录库的 Python 镜像（生成物）
 shots/baseline/                 存档基线的封面截图（每关两位纪录保持者）
-shots/optimized/                agent 找到的新纪录截图
+shots/optimized/                agent 找到的新纪录截图，命名 lvlNN_<关>_<元件>p_<tick>t.png
 opt/REPORT.md                   进度报告（每轮重写）
 opt/notifications.jsonl         破纪录事件流（一条一行）
 opt/agent.log                   常驻运行日志
 ```
+
+## 零冗余规则（硬约束）
+
+**记录库里保存的每一台机器都必须一个冗余元件都没有**——所谓冗余，是指
+「删掉它以后全部被测串判定仍然全对」。`search.trim()` 在评估预算见底时会当场收工，
+被截断的中间结果可能带着几个永远走不到的元件，所以：
+
+1. 每条记录进库前，`agent.make_recorder()` 先跑一遍 `cleanup.sweep()`（预算 6000，
+   整趟重扫到删不动为止），按删净后的机器算成绩；
+2. 清理后机器码完全相同的记录 = 同一台机器，只留成绩最好/最新那一条，
+   其余写进它的 `merged_duplicates` 里留痕，**不再单独保存含冗余的写法**；
+3. 拓扑不同的旧解法（比如存档 29 元件与后来 15 元件那台是两台不同的机器）
+   **不因新纪录而删除**，都留在库里；
+4. 任何时刻跑 `python -m opt.selfcheck` 都能复验这两条，异常退出码 1。
+
+`sweep()` 是目前唯一的「冗余」判定口径：只认「删了还全对」这种可验证的冗余，
+不猜、不靠人工判断。
 
 存档 `Manufactoria-Save.json` **只读、不进 git**（`.gitignore` 里已忽略）；
 `baseline_solutions.py` 就是它的版本化替身。
@@ -62,6 +81,9 @@ $env:SDL_VIDEODRIVER='dummy'; $env:SDL_AUDIODRIVER='dummy'
 .\.venv\Scripts\python.exe -m opt.agent --loop        # ③ 常驻：一轮跑完睡 3600 秒
 .\.venv\Scripts\python.exe -m opt.notify              # 看还没汇报过的破纪录事件
 .\.venv\Scripts\python.exe -m opt.notify --ack        # 汇报后把游标推到现在
+.\.venv\Scripts\python.exe -m opt.cleanup --dry       # 体检：库里哪些机器还带冗余元件（不写盘）
+.\.venv\Scripts\python.exe -m opt.cleanup --reshot    # 清理 + 合并同机版本 + 重出截图
+.\.venv\Scripts\python.exe -m opt.selfcheck           # 自检：零冗余 + 成绩一致（异常退出码 1）
 ```
 
 常驻进程用 `opt\start_agent.cmd` 拉起（隐藏窗口，输出进 `opt\agent.log`），
