@@ -811,6 +811,32 @@ all_records = [
   "created": "2026-12-15T17:32:13"
  },
  {
+  "record_id": "opt_12_4",
+  "level_index": 12,
+  "level_name": "Officers!",
+  "code": "g12:2f3;y12:3f3;r12:4f3;p9:5f6;q10:5f1;y11:5f2;c12:5f3;r9:6f1;g10:6f0;q11:6f7;p12:6f3;q13:6f3;c14:6f3;b11:7f2;c12:7f1;r13:7f0;c14:7f3;r12:8f2;p13:8f7;b14:8f0;c12:9f3;q13:9f3;c12:10f3;c12:11f3;c12:12f3;",
+  "parts": 25,
+  "time": 162534,
+  "ok": true,
+  "source": "agent_search",
+  "tags": [],
+  "is_proven_optimal": false,
+  "proof": "",
+  "surpassed_record_id": [
+   "base_12_1"
+  ],
+  "comment": "删掉 1 个元件（Blue Writer@9,4）：删后 1022 条被测串判定仍然全对（该接受的接受、该拒绝的拒绝），它们在必经路径上是多余的；元件 26 → 25。",
+  "shot": "shots/optimized/lvl13_officers_parts.png",
+  "created": "2026-12-15T17:33:11",
+  "delta": {
+   "prev_parts": 26,
+   "prev_time": 162534,
+   "kinds": [
+    "parts"
+   ]
+  }
+ },
+ {
   "record_id": "base_13_1",
   "level_index": 13,
   "level_name": "Generals!",
