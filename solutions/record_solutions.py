@@ -854,6 +854,32 @@ all_records = [
   "created": "2026-12-15T17:32:13"
  },
  {
+  "record_id": "opt_13_2",
+  "level_index": 13,
+  "level_name": "Generals!",
+  "code": "p8:2f2;q9:2f1;c10:2f2;y11:2f3;g12:2f0;b8:3f1;g9:3f0;q10:3f7;p11:3f7;q12:3f3;c13:3f3;r10:4f2;c11:4f1;b12:4f0;c13:4f3;b11:5f2;p12:5f3;r13:5f0;q12:6f2;c12:7f3;c12:8f3;c12:9f3;c12:10f3;c12:11f3;c12:12f3;",
+  "parts": 25,
+  "time": 151883,
+  "ok": true,
+  "source": "agent_search",
+  "tags": [],
+  "is_proven_optimal": false,
+  "proof": "",
+  "surpassed_record_id": [
+   "base_13_1"
+  ],
+  "comment": "删掉 1 个元件（Red Writer@8,1）：删后 1013 条被测串判定仍然全对（该接受的接受、该拒绝的拒绝），它们在必经路径上是多余的；元件 26 → 25。",
+  "shot": "shots/optimized/lvl14_generals_parts.png",
+  "created": "2026-12-15T17:33:15",
+  "delta": {
+   "prev_parts": 26,
+   "prev_time": 151883,
+   "kinds": [
+    "parts"
+   ]
+  }
+ },
+ {
   "record_id": "base_14_1",
   "level_index": 14,
   "level_name": "Robotanks!",
