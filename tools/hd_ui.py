@@ -627,6 +627,18 @@ def i_tab_text(word):
     return c
 
 
+def i_load_button():
+    """主菜单「Load a level!」专用：跟左右两个（cog / reset_button）同一块圆角金属底板 + in。
+
+    原来这里复用的是编辑器 In/Out 标签的米色纸片（input_tab.png），方角、没底板，
+    混在五个圆角按钮里格格不入。编辑器还得用那张纸片，所以另起一张只给主菜单用。
+    """
+    c = C(20, 20)
+    plate(c)
+    c.text((10.0, 10.4), "in", 11.0, fill=WHITE, stroke=1.1, stroke_fill=INK)
+    return c
+
+
 ICONS = {
     "run": i_run,
     "play": i_play,
@@ -669,6 +681,7 @@ ICONS = {
     "levelbutton_cover": lambda: i_levelbutton("cover"),
     "input_tab": lambda: i_tab_text("in"),
     "output_tab": lambda: i_tab_text("out"),
+    "load_button": i_load_button,
     "intro_button": lambda: i_letter_button("I"),
     "reset_button": lambda: i_letter_button("R"),
     "rreset_button": lambda: i_letter_button("R", red=True),

@@ -5,7 +5,7 @@ import pygame
 
 from .. import assets, audio, keys, ui
 
-from ..levels import FINAL_LEVEL, get as get_level
+from ..levels import FINAL_LEVEL, get as get_level, label
 
 from .base import State
 from .render import draw_board_paper, draw_tiles
@@ -155,6 +155,8 @@ class RunState(State):
         # 原版 RunState 底部：只有速度滑块和暂停按钮，没有别的字
         self.slider.draw(surf)
         surf.blit(assets.ui("pause.png" if self.slider.scale > 0 else "play.png"), (73, 215))
+        # 跑的时候棋盘页顶上的关卡名+编号跟着挪过来，同一位置（INT-6.1）
+        ui.centered(surf, label(self.index), 200, 2)
         self.back.draw(surf, self.app.mouse)
         self.tooltip.draw(surf, self.app.mouse)
 

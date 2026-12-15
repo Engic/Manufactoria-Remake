@@ -43,7 +43,7 @@ class MenuState(State):
                          (80, "camera_button.png", "Education!",
                           "Re-watch educational presentations! Don't go blind!"),
                          (123, "cog.png", "Level Editor!", "Make new levels! Edit old ones!"),
-                         (166, "input_tab.png", "Load a level!", "Paste a level code from a friend "
+                         (166, "load_button.png", "Load a level!", "Paste a level code from a friend "
                                                                 "and rebuild that machine!"),
                          (209, "reset_button.png", "Reset!", "Reset your game! Erase all game progress! Permanent!"),
                          (252, "credits_button.png", "Credits!", "WHO IS RESPONSIBLE FOR THIS? Find out!"),

@@ -55,6 +55,8 @@ class MalevolenceState(State):
 
     def draw(self, surf):
         surf.fill(ui.BG)
+        # 关卡名 + 编号：跑完一关无论成败都要知道自己在哪一关（INT-6.1）
+        ui.centered(surf, label(self.index), 160, 8, 9, (0x40, 0, 0))
         if self.result is None:
             ui.centered(surf, "THE MALEVOLENCE ENGINE BROODS.", 160, 100, 14, (0x40, 0, 0))
         else:
@@ -97,6 +99,8 @@ class SuccessState(State):
         from .menu import _Desc
         surf.blit(assets.bg("success.png"), (0, 0))
         ui.centered(surf, "Success!", 160, 4, 16, ui.DARK_GREEN)
+        # 关卡名 + 编号（INT-6.1）：左上角空着，放在这儿不挤正文
+        ui.text(surf, label(self.level.index), 8, 6, 9, ui.DARK_GREEN)
         res = self.res
         total = res.get("time") or 0
         trials = res.get("trials") or 1
@@ -227,6 +231,8 @@ class FailureState(State):
         surf.blit(assets.bg("failure.png"), (0, 0))
         mini_tape(surf, 17, 13, self.test)
         light = (0xF0, 0xEC, 0xEC)
+        # 关卡名 + 编号（INT-6.1）：三张卡片从 y=8 起，只有最上面那条 8px 的深红边空着
+        ui.centered(surf, label(self.level.index), 160, 0, 8, light)
         pink = (0xFF, 0xCE, 0xCE)      # 原版 "ACCEPTED" 用的就是这个偏粉的颜色
         mint = (0xCE, 0xFF, 0xCE)      # 原版 "REJECT!" 用的淡绿
         cap = (0xE4, 0xE4, 0xE4)

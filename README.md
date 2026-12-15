@@ -404,7 +404,7 @@ API，而且原版是 Flash Player 时代的 AS3，这条路比读源码更不�
 
 ## 版本管理
 
-当前版本：**`v2.0.3` Esc 先取消选区再退关卡**
+当前版本：**`v2.0.4` “Load a level!” 图标 + 运行/判定页带关卡名**
 
 - **一关可以有很多台机器**，最新的排在最前：`Manufactoria-Save.json` 的 `solutions[关名]` 从「一条串」
   变成 `[{"code": 机器码, "ok": 是否通关}, ...]`。老的一条条都必须是通了关的，只有最前
@@ -621,6 +621,7 @@ API，而且原版是 Flash Player 时代的 AS3，这条路比读源码更不�
 | `v1.5.7-qcartoon` | **撤销/重做 + 剪贴板历史 + 滚动裁剪**（BUG-46/BUG-47/BUG-48）：`EditBox` 加快照式 undo/redo（连打/连删合一步，Ctrl+Z/Y、Ctrl+Shift+Z，换内容即清空）；`clipboard.py` 自记 12 条历史并用 `GetClipboardSequenceNumber` 每帧抓系统剪贴板变化，框里 Ctrl+Shift+V 开列表挑一条（上下/Enter/点击/Esc）；`draw.text` 排队时带上 `Canvas.clip`，`flush` 逐条还原裁剪，历史列表铺底前先落地已排队文字 |
 | `v1.5.8-qcartoon` | **存档界面排版**：IMPORTANT 156→172（压到按钮上方 10px），OVERWRITE 开关 262,200 → 252,176，与 IMPORTANT 同横带、紧贴其右；`bug_45` 补三条「开关在文字右侧 / 同一横带 / 文字到按钮不留大片空」 |
 | `v1.5.10-qcartoon` | **每关存一串机器历史**（BUG-50）：`solutions` 从一条串变成「最新在前、带 ok 标记」的列表；跑通即存并去重、改盘即存成未通过、串化次序统一成 `Board.dump()` 标准次序、比对与提升老串留到退出这一关时做；OVERWRITE 开关与 IMPORTANT 声明拆除，老存档自动迁移成一条通过的历史 |
+| `v2.0.4` | **主菜单图标统一 + 运行/判定页带关卡名**：① 主菜单 `Load a level!` 不再复用编辑器的米色纸片 `input_tab.png`，改用新素材 `UI/load_button.png`（`tools/hd_ui.py` 的 `i_load_button()`：与 `cog.png` / `reset_button.png` 同款圆角金属底板 + 白 “in”，像素兜底 20×20 与 HD 160×160 各一份）；`layout.json` 的 `menu.text_grid[1][4]` 随之重测；③ 关卡跑完以后无论成功还是失败都显示关卡名 + 编号（`levels.label()`）：MALEVOLENCE 扫描页顶部居中（深红，同页文字色）、运行页顶部居中（与棋盘页标题同位同款白字）、成功页左上角（深绿，不压 `Success!`）、失败页顶条居中（size 8，三张卡片上方 8px 那条深红边） |
 | `v2.0.3` | **Esc 分两层**（BUG-75）：盘面上有选区时 Esc 只取消选区、留在棋盘，不再直接退回关卡图；转过的整组还提在手上时一律放回**原位并还原朝向**（不落盘、不记历史，等于没动过）；空手再按 Esc 才是退关卡。手里从工具格取出的件不算选区，那种状态 Esc 照旧退关卡 |
 | `v2.0.2` | **整组绕中心转 + 两轴翻转**（BUG-73/BUG-74）：①`rotate_selection` 的轴从包围盒左上角换成**包围盒中心**（`rotate_pivot()`）：中心落在格子中心/交叉点直接转，落在格子边线中点时挪半格（水平线上 → 左移、竖直线上 → 右移），于是结果永远是整格、连转两次 = 绕中心 1/2 圈、转四次回到原样；②翻转拆成 **H 水平 / V 竖直**两把键（空格不再翻转）：竖直翻转 = 水平镜像 + 转 180°（`vmirror_parts()`，带子朝上朝下互换、分支器镜像位照切），多选整组按包围盒中横线对折（`flip_selection(vertical=True)`）；③右侧按钮列变成四格 56/80/104/128（上两格转向、下两格镜像），undo/redo 仍在 160/184；竖直翻转的图标把水平那张精确转 90° 得到（不新增素材文件）；④空手提示、分支器键帽提示跟着改成 H/V |
 | `v2.0.1` | **棋盘选区三件事**（BUG-69/BUG-70/BUG-71/BUG-72）：①`BuildState.draw()` 把「原位画件 + 落点画影子」两条分支合成一条——影子格 = `cell + off`，`off` 只在 `move` 拖动时有效，整组刚转过、件已离盘（`sel_carry`）时同样吃 `off`，于是拖动影子不再时有时无、转过的那组也跟手；②Ctrl 手势收敛成一套：`_begin_gesture(cell, add)` 按下时就把选区算好（单选=一格大的框），拖动只把框撑大，松手不再翻账；`drag.mode` 由 `move/band/ctrlband` 收成 `move/pick`，`_pick_preview()`/`_land()` 接管加减与落地，删掉死代码 `select_box()`——所以单选时按 Ctrl+单击/框选也能加选；③新增 **Delete/Backspace** 删整组（`delete_selection()`，整组一步 undo；提着的那组直接丢弃）；④光标不再被文字压住（BUG-69：`cursor` 最后画） |

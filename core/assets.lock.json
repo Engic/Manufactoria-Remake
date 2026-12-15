@@ -7,12 +7,12 @@
  ],
  "summary": {
   "core/assets": {
-   "files": 206,
-   "bytes": 1982974
+   "files": 207,
+   "bytes": 1983236
   },
   "core/pack": {
-   "files": 118,
-   "bytes": 10783549
+   "files": 119,
+   "bytes": 10791963
   }
  },
  "files": {
@@ -604,6 +604,10 @@
    "acc17f66769e79870494dc160c032043038f327428646463bd87c19ef8fff5eb",
    289
   ],
+  "core/assets/UI/load_button.png": [
+   "be6d8229287a6c766c839a270c6d3d65a6bd84207c17bccaa9020c469a11fdee",
+   262
+  ],
   "core/assets/UI/minus_down.png": [
    "0da390855159d654246cf93bf2c4c3cdcbaa7d793bcbd975f5c03ace14fbf6d2",
    381
@@ -1152,6 +1156,10 @@
    "90b7e020559926d7a9730ff07668f656618a9a8c09841a5b672161744ec6e401",
    2857
   ],
+  "core/pack/UI/load_button.png": [
+   "4926305f042816429c44c12c752474583fd81cbd09f6cf6d989faa33d1087e00",
+   8370
+  ],
   "core/pack/UI/minus_down.png": [
    "26af931f85b294b84039bdbe27d64723b35f13370ae9f4e8db578217a0678b08",
    2072
@@ -1309,8 +1317,8 @@
    6302
   ],
   "core/pack/manifest.json": [
-   "537cf01a86150a99b93f6863e046824f760cd1f92aa86902611324283ec64197",
-   5273
+   "2b4c4b703ca67feffcadcb13c2e641342ffea313f23912f5c0f9a33319e30599",
+   5317
   ]
  }
 }
