@@ -149,23 +149,33 @@ tools/shots.py          生成流程截图（输出到 shots/，按需重建，�
 
 ## 关卡数据
 
-`manufactoria/levels/` 是个包，一关就是一条 `spec(...)`；加关卡只写数据，不碰引擎和界面。
+**数据是事实来源**：`core/data/levels/mainline.json`（主线 28 关）与 `bonus.json`（隐藏 3 关）。
+代码只负责读它，加一关 = 在 JSON 里加一条记录，Python 一行都不用改。
 
-| 模块 | 管什么 |
+| 文件 / 模块 | 管什么 |
 | --- | --- |
-| `model.py` | `Level` 数据类、工具档位 `PROTO..FULL`、`TOOL_TIPS`、判定构造器 `accept()` / `produce()`、`trim` / `to_bin` / `from_bin`、`spec()` / `make_levels()` |
-| `malevolence.py` | `FILTERS`（`default` / `binary` / `even` / `gt0` / `multi`）、`malevo_strings()`、`register_filter()` |
-| `mainline.py` | 主线 28 关：`MAIN = [spec(...), ...]` |
-| `bonus.py` | 隐藏 3 关：`BONUS = [spec(...), ...]` |
-| `__init__.py` | 拼起来编号、`LEVELS` / `BY_NAME` / `CUSTOM` 槽位、`get` / `label` / `tag` / `is_custom` |
+| `core/data/levels/*.json` | 一关一条：`name` / `desc` / `fluff` / `parents` / `dim` / `tools` / `mal_len` / `tests` / `robot` / `binary` / `malevo` / `judge` |
+| `core/data/levels/schema.json` | 上面那份数据的结构约束（字段、枚举、`judge.ast.op` 的取值范围） |
+| `manufactoria/levels/model.py` | `Level` 数据类、工具档位 `PROTO..FULL`、`TOOL_TIPS`、`trim` / `to_bin` / `from_bin` |
+| `manufactoria/levels/astjudge.py` | 判定器 AST 解释器：`judge.ast` 里每个 `op` 的实现（语言无关词汇表） |
+| `manufactoria/levels/malevolence.py` | `FILTERS`（`default` / `binary` / `even` / `gt0` / `multi`）、`malevo_strings()`、`register_filter()` |
+| `manufactoria/levels/__init__.py` | 读 JSON、编号、`LEVELS` / `BY_NAME` / `CUSTOM` 槽位、`get` / `label` / `tag` / `is_custom` |
 
-加一关：在 `MAIN` 或 `BONUS` 里插一条 `spec(...)`——**列表位置就是关卡号**，
-记得把其后关卡的 `parents` 改过去（解锁图按父关名字算）。参数依次是
-`name, desc, fluff, parents, dim, tools, mal_len, tests, judge, robot`，
-末尾两个可选 `binary=` / `malevo=`。
+判定器写成表达式树，例如第 3 关 `{"op": "count_cmp", "sym": "b", "cmp": ">=", "value": 3}`、
+第 13 关 `{"op": "bin_add", "delta": 1}`。op 全表与逐条语义见 `core/spec/judges.md`
+（`JUDGE-2.4`）与 `PORTING.md` §10。
 
-要新的判定方式就在 `model.py` 加构造器；要新的 MALEVOLENCE 策略就
-`register_filter("名字", 谓词)`，然后数据里写 `malevo="名字"`。
+改完数据跑三件事：
+
+```
+python tools/check_levels.py            # 结构、编号连续、父关存在、AST 能算
+python tools/gen_vectors.py --check     # 行为有没有意外变化（该零 diff）
+python tools/run_tests.py               # 五套测试
+```
+
+要新的判定方式：在 `astjudge.py` 加一个 `op`、在 `schema.json` 的枚举里加名字、
+在 `judges.md` 补一条条款，然后补向量。要新的 MALEVOLENCE 策略就
+`register_filter("名字", 谓词)`，数据里写 `malevo: "名字"`。
 MALEVOLENCE 的策略是怎么被数据描述的，见 `LEVELS.md`。
 
 ## 界面绘制层

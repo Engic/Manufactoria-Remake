@@ -1,15 +1,15 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "manufactoria/levels@1",
-  "title": "关卡数据（语言无关）",
+  "title": "关卡数据（语言无关，事实来源）",
   "type": "object",
   "required": ["format", "spec_version", "count", "levels"],
   "additionalProperties": false,
   "properties": {
     "format": {"type": "integer", "const": 1},
     "spec_version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
-    "source": {"type": "string"},
-    "generated_by": {"type": "string"},
+    "source": {"type": "string",
+               "description": "这份数据从哪来；第二步之后自己就是源头"},
     "count": {"type": "integer", "minimum": 0},
     "levels": {"type": "array", "items": {"$ref": "#/definitions/level"}}
   },
@@ -21,9 +21,11 @@
       "additionalProperties": false,
       "properties": {
         "index": {"type": "integer", "minimum": 0,
-                  "description": "0 基关卡下标；游戏内显示与分享串用 index+1"},
-        "name": {"type": "string", "minLength": 1},
-        "parents": {"type": "array", "items": {"type": "string"}},
+                  "description": "0 基关卡下标；游戏内显示与分享串用 index+1。必须从 0 连续"},
+        "name": {"type": "string", "minLength": 1,
+                 "description": "关卡名，也是存档里的键，不能重复"},
+        "parents": {"type": "array", "items": {"type": "string"},
+                    "description": "父关名字；全部通关才解锁。允许指向后面的关"},
         "dim": {"type": "integer", "enum": [5, 7, 9, 11, 13],
                 "description": "盘面边长（正方形），原版只有这五档"},
         "tools": {"type": "string", "enum": ["PROTO", "BASIC", "WRITING", "COLOR", "FULL"]},
@@ -45,15 +47,33 @@
       "required": ["kind", "spec_ref", "ast"],
       "additionalProperties": false,
       "properties": {
-        "kind": {"type": "string", "enum": ["accept", "produce"]},
+        "kind": {"type": "string", "enum": ["accept", "output"],
+                 "description": "accept：ast 算布尔；output：ast 算期望输出串"},
         "spec_ref": {"type": "string",
-                     "description": "core/spec/judges.md 里的条款号；REF 表示还是占位实现"},
-        "ast": {
-          "type": "object",
-          "required": ["op"],
-          "description": "第一步是 {\"op\":\"ref\"} 占位；第二步换成真 AST（见 PORTING.md §4.3）"
+                     "description": "core/spec/judges.md 里的条款号，当前统一 JUDGE-2.4"},
+        "ast": {"$ref": "#/definitions/ast"}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"kind": {"const": "accept"}}, "required": ["kind"]},
+          "then": {"properties": {"ast": {"properties": {"op": {"enum": [
+            "const", "prefix", "suffix", "count_cmp", "count_ratio", "not_contains",
+            "adjacent_distinct", "first_eq_last", "palindrome", "halves_eq", "bin_cmp",
+            "bin_pattern", "split_eq", "split_bin_cmp"]}}}}}
+        },
+        {
+          "if": {"properties": {"kind": {"const": "output"}}, "required": ["kind"]},
+          "then": {"properties": {"ast": {"properties": {"op": {"enum": [
+            "rotate", "map_sym", "wrap", "append", "reverse", "only_sym",
+            "sorted_by_sym", "insert_mid", "bin_add", "split_bin_add"]}}}}}
         }
-      }
+      ]
+    },
+    "ast": {
+      "type": "object",
+      "required": ["op"],
+      "description": "判定条件表达式树：只有 op 名与字面量参数，见 core/spec/judges.md JUDGE-6",
+      "properties": {"op": {"type": "string"}}
     }
   }
 }

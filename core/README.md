@@ -12,9 +12,9 @@ core/
 ├─ assets.lock.json           # 生成 · 素材哈希锁（路径 + 字节数 + sha256）
 ├─ assets.policy.md           # 手写 · 素材只读规则、派生包边界、出处许可
 ├─ data/                      # 共享数据（全部生成，勿手改）
-│  ├─ levels/mainline.json    # 28 关主线
-│  ├─ levels/bonus.json       # 3 关隐藏关
-│  ├─ levels/schema.json      # 关卡数据 schema（手写，唯一的例外）
+│  ├─ levels/mainline.json    # 28 关主线（手写 · 事实来源）
+│  ├─ levels/bonus.json       # 3 关隐藏关（手写 · 事实来源）
+│  ├─ levels/schema.json      # 关卡数据 schema（手写）
 │  ├─ strings/en.json         # 界面与关卡文案（按出处编号）
 │  └─ layout.json             # 六屏骨架：ink/bright/palette/text_grid
 ├─ spec/                      # 手写 · 条款化规范（九份）
@@ -31,8 +31,8 @@ core/
 |---|---|---|
 | `spec/*.md` | 手写 | 直接改，改完升条款号，review |
 | `conformance/{README,protocol,gameplay}.md` | 手写 | 直接改 |
-| `data/levels/schema.json` | 手写 | 加字段才改，改完必须重跑导出脚本 |
-| `data/levels/*.json` | **生成** | `tools/export_levels.py`，源头是 `manufactoria/levels/` |
+| `data/levels/schema.json` | 手写 | 加字段 / 加 op 才改 |
+| `data/levels/*.json` | **手写 · 事实来源** | 直接改；改完跑 `tools/check_levels.py` + `gen_vectors.py --check` |
 | `data/strings/en.json` | **生成** | `tools/export_strings.py`，源头是代码里的字面量 |
 | `data/layout.json` | **生成** | `tools/export_layout.py`，源头是实际渲染的一帧 |
 | `assets.lock.json` | **生成** | `tools/hash_assets.py` |
@@ -51,7 +51,7 @@ core/
 
 ```bash
 python tools/hash_assets.py --check
-python tools/export_levels.py --check
+python tools/check_levels.py
 python tools/export_strings.py --check
 python tools/export_layout.py --check
 python tools/gen_vectors.py --check

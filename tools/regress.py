@@ -2925,8 +2925,48 @@ def contract_runner():
     check("", "CR-4 退出码 0（没有 fail）", proc.returncode == 0, proc.returncode)
 
 
+def contract_levels():
+    """第二步：关卡数据是事实来源，判定器是 AST 表达式树（没有 ref 占位了）。"""
+    import json
+
+    from manufactoria import levels
+
+    check("", "LV-1 关卡数据读得出来：31 关 / 主线 28",
+          len(levels.LEVELS) == 31 and levels.MAIN_COUNT == 28,
+          "%d 关 / 主线 %d" % (len(levels.LEVELS), levels.MAIN_COUNT))
+
+    ops = set()
+    for name in ("mainline.json", "bonus.json"):
+        path = os.path.join(levels.data_dir(), name)
+        for rec in json.load(open(path, encoding="utf-8"))["levels"]:
+            ops.add(rec["judge"]["ast"].get("op"))
+    check("", "LV-2 判定器里没有 ref 占位（全换成真 AST）",
+          "ref" not in ops and None not in ops, sorted(ops))
+    check("", "LV-3 所有 op 都在解释器里登记过",
+          all(o in levels.astjudge.COND_OPS or o in levels.astjudge.GEN_OPS for o in ops),
+          [o for o in ops if o not in levels.astjudge.COND_OPS
+           and o not in levels.astjudge.GEN_OPS])
+
+    # 边角：这三条是 18423 条对拍里真的分过叉的地方，别让它们悄悄回去
+    rock = levels.get(24)
+    check("", "LV-4 Roborockets! 非 b 全变 b（g 也算）",
+          rock.expected("g") == "b" and rock.expected("bg") == "rb", rock.expected("bg"))
+    meta = levels.get(30)
+    check("", "LV-5 Metatron 没 g 时按原版 -1 切片（怪但一致）",
+          meta.expected("bb") == "brr", meta.expected("bb"))
+    coffee = levels.get(1)
+    check("", "LV-6 Robocoffee! 空串拒绝、b 开头接受",
+          coffee.verdict("", True, "") is False and coffee.verdict("b", True, "") is True,
+          "")
+    bear = levels.get(6)
+    check("", "LV-7 Robobears! 单字符与空串都算首尾相同", bear.verdict("b", True, "") is True, "")
+    off = levels.get(12)
+    check("", "LV-8 Officers! b + 1 == br（二进制加一）", off.expected("b") == "br",
+          off.expected("b"))
+
+
 def main():
-    groups = [contract_runner, bug_01_malevo_reset, bug_02_empty_toast, bug_03_timeout, bug_04_garbage_tool,
+    groups = [contract_runner, contract_levels, bug_01_malevo_reset, bug_02_empty_toast, bug_03_timeout, bug_04_garbage_tool,
               bug_05_drag_delete, bug_06_autosave, bug_07_success_dead_zone,
               bug_08_space_flip, bug_09_wasd_abs, bug_10_hmirror, bug_11_select_highlight,
               bug_12_held_buttons, bug_13_wasd_hint, bug_14_uppercase,

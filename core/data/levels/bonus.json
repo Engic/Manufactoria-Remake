@@ -1,8 +1,7 @@
 {
  "format": 1,
  "spec_version": "0.1.0",
- "source": "manufactoria/levels/{mainline,bonus}.py",
- "generated_by": "tools/export_levels.py",
+ "source": "core/data/levels（本文件即事实来源；第二步起不再从代码导出）",
  "count": 3,
  "levels": [
   {
@@ -25,11 +24,10 @@
    "fluff": " - ",
    "judge": {
     "kind": "accept",
-    "spec_ref": "JUDGE-REF",
+    "spec_ref": "JUDGE-2.4",
     "ast": {
-     "op": "ref",
-     "impl": "python",
-     "id": "lvl.29"
+     "op": "split_eq",
+     "sep": "g"
     }
    }
   },
@@ -53,11 +51,11 @@
    "fluff": " -- ",
    "judge": {
     "kind": "accept",
-    "spec_ref": "JUDGE-REF",
+    "spec_ref": "JUDGE-2.4",
     "ast": {
-     "op": "ref",
-     "impl": "python",
-     "id": "lvl.30"
+     "op": "split_bin_cmp",
+     "sep": "g",
+     "cmp": ">"
     }
    }
   },
@@ -79,12 +77,11 @@
    "desc": "OUTPUT: Read the tape as two numbers, A and B, split by a green: output A + B!",
    "fluff": " ---- ",
    "judge": {
-    "kind": "produce",
-    "spec_ref": "JUDGE-REF",
+    "kind": "output",
+    "spec_ref": "JUDGE-2.4",
     "ast": {
-     "op": "ref",
-     "impl": "python",
-     "id": "lvl.31"
+     "op": "split_bin_add",
+     "sep": "g"
     }
    }
   }

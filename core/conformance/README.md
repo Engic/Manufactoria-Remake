@@ -39,8 +39,8 @@ tools/verify_vectors.py --via-runner   # 走 stdin/stdout 协议跑（模拟别�
    必要时升 `spec_version` → 各端口重跑 → 更新 `COMPATIBILITY.md`。
 2. **行为不该变**：改代码 → `tools/verify_vectors.py` 必须仍是「全部一致」；
    这里飘了就是回归，别用 `--update` 盖过去。
-3. **加关卡**：改 `core/data/levels/*.json` → 重跑 `tools/export_levels.py` →
-   `tools/gen_vectors.py` 会为新关卡补 `judges` 向量 → 看 diff（应该只有新增）。
+3. **加关卡**：改 `core/data/levels/*.json`（数据就是事实来源）→ `tools/check_levels.py`
+   验结构与 AST → `tools/gen_vectors.py` 会为新关卡补 `judges` 向量 → 看 diff（应该只有新增）。
 
 ## 加一组新向量（比如以后要测 MALEVOLENCE）
 

@@ -1,5 +1,11 @@
 # 关卡数据：怎么描述一关，以及 MALEVOLENCE 的策略到底是什么
 
+> **状态（2026-12-15）**：本文是设计记录，落地形态已经和当时不同——
+> 关卡数据现在外置在 `core/data/levels/*.json`，判定器是 `judge.ast` 表达式树
+> （解释器 `manufactoria/levels/astjudge.py`），`mainline.py` / `bonus.py` 已删除。
+> 读到 `spec(...)`、`MAIN`、`BONUS` 之类的东西，都按历史记录看；现行说明见 `README.md`
+> 的「关卡数据」一节与 `core/spec/judges.md`。
+>
 > 这份笔记是为「关卡数据外置成可增删模块」那步做的设计记录。
 > 事实来源：`ref/src/Manufactoria-master/Malevolence/MalevolenceState.as`、
 > `Level.as`、`Manufactoria.as`（原版 AS3）＋ 现有 `manufactoria/levels.py`、`engine.py`。

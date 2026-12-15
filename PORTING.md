@@ -131,7 +131,7 @@ Manufactoria/
 │  ├─ data/
 │  │  ├─ levels/
 │  │  │  ├─ schema.json               # JSON Schema（导出时校验）
-│  │  │  ├─ mainline.json             # 28 关（由 levels/mainline.py 导出）
+│  │  │  ├─ mainline.json             # 28 关（手写，事实来源）
 │  │  │  ├─ bonus.json                # 3 关隐藏
 │  │  │  └─ judges.json               # 判定器 AST（第二步才拆出来）
 │  │  └─ strings/
@@ -166,7 +166,7 @@ Manufactoria/
 │  └─ <plat>/                         # L3 前端：desktop / android / ios / wasm
 │     └─ conformance.toml
 ├─ tools/                             # 跨实现工具（导出、生成向量、哈希、差分模糊）
-│  ├─ export_levels.py
+│  ├─ check_levels.py
 │  ├─ export_strings.py
 │  ├─ hash_assets.py
 │  ├─ gen_vectors.py
@@ -190,13 +190,13 @@ Manufactoria/
 | 能力标识 | 点分小写 | `core.engine`、`core.judge`、`codec.board`、`save.v1`、`ui.layout` |
 | 各实现 | `impl/<lang>/`，语言名用官方小写 | `impl/python/`、`impl/rust-core/` |
 | 生成物 | 必须在 `core/README.md` 列明“生成，勿手改” | `core/assets/MANIFEST.sha256` |
-| 一次性脚本 | `tools/` 里带用途前缀，不放进 `impl/` | `tools/export_levels.py` |
+| 一次性脚本 | `tools/` 里带用途前缀，不放进 `impl/` | `tools/check_levels.py` |
 
 ### 3.3 手写物 vs 生成物（这条纪律最重要）
 
 | 文件 | 性质 | 谁能改 | 漂移防护 |
 |---|---|---|---|
-| `core/data/levels/*.json` | 生成（从源码导出） | 只改导出源 | `tools/export_levels.py --check` |
+| `core/data/levels/*.json` | 手写（事实来源） | 直接改 | `tools/check_levels.py` |
 | `core/data/strings/en.json` | 半生成：先导出、之后手改 | 手改 | `export_strings.py --check` 只报“源码有、JSON 没有”的新串 |
 | `core/assets/MANIFEST.sha256` | 生成 | 脚本 | `tools/hash_assets.py --check` |
 | `core/conformance/vectors/*` | 生成 + 人工 review | 脚本生成，review 后入库 | `tools/gen_vectors.py --check` |
@@ -257,7 +257,7 @@ Manufactoria/
 
 ### 4.3 关卡数据（关键：判定器怎么描述）
 
-现状：31 关写在 `levels/mainline.py` / `bonus.py` 里，判定器是 **Python lambda**：
+当时（第二步之前）的现状：31 关写在 `levels/mainline.py` / `bonus.py` 里，判定器是 **Python lambda**：
 
 ```python
 spec("Robolamp!", "…", "…", ["Robocoffee!"], 7, BASIC, 12, ["rrrrrrrbbb", "rrrrrrrrbb"],
@@ -448,7 +448,7 @@ ui.layout   = "skip"          # 无 GUI 的核心库，本来就没有界面
 |---|---|---|---|---|
 | 1 | `core/README.md` | 契约层说明：什么手改、什么是生成物、素材许可（MIT / PleasingFungus） | 手写 | 能照它判断文件性质 |
 | 2 | `core/data/levels/schema.json` | 关卡 JSON Schema（字段、取值、枚举） | 手写 | 导出时校验 |
-| 3 | `core/data/levels/mainline.json` | 28 关导出 | `tools/export_levels.py` | `--check` 与源码一致 |
+| 3 | `core/data/levels/mainline.json` | 28 关导出（第二步起改为手写事实来源） | `tools/export_levels.py`（已退役） | `--check` 与源码一致 |
 | 4 | `core/data/levels/bonus.json` | 3 关导出 | 同上 | 同上 |
 | 5 | `core/data/strings/en.json` | 关卡名/desc/fluff + 常用 UI 文案 | `tools/export_strings.py` | `--check` 无未入表新串 |
 | 6 | `core/assets.lock.json` | 206 + 118 文件的 sha256、字节数、汇总 | `tools/hash_assets.py` | `--check` 幂等 |
@@ -457,7 +457,7 @@ ui.layout   = "skip"          # 无 GUI 的核心库，本来就没有界面
 | 9 | `core/conformance/README.md` + `protocol.md` + `gameplay.md` | 向量格式、runner 协议、功能一致性场景清单（约 40 条） | 手写 | 照它能写出第二个 runner |
 | 10 | `core/conformance/vectors/{engine,judges,codec,save}@0.1.0.jsonl` | 首版向量（建议各 300–2000 条） | `tools/gen_vectors.py` | `verify_vectors.py` 全过 |
 | 11 | `core/data/layout.json` | 六屏锚点矩形 + 调色板（视觉契约的可测部分） | `tools/export_layout.py` | `--check` 与参考实现一致 |
-| 12 | `tools/{export_levels,export_strings,hash_assets,export_layout,gen_vectors,verify_vectors}.py` | 六个纯标准库脚本 | 手写 | 支持 `--check`（gen 用 `--update`） |
+| 12 | `tools/{export_levels,export_strings,hash_assets,export_layout,gen_vectors,verify_vectors}.py` | 六个纯标准库脚本（`export_levels` 第二步已退役，换 `check_levels`） | 手写 | 支持 `--check`（gen 用 `--update`） |
 | 13 | `PORTING.md`（本文）+ `COMPATIBILITY.md` + `.gitattributes` | 总纲、能力矩阵、行尾归一 | 手写 | — |
 
 外加一件小事但很关键：给 `main.py` 加一个隐藏模式
@@ -552,7 +552,7 @@ core/conformance/vectors/*.jsonl text eol=lf
 #   与 $env:TEMP\shot_old 逐屏比对：本步不该有任何差异
 
 # 3. 关卡/文案/布局导出物与源码一致（防人手漂移）
-.\.venv\Scripts\python.exe tools\export_levels.py --check
+.\.venv\Scripts\python.exe tools\check_levels.py
 .\.venv\Scripts\python.exe tools\export_strings.py --check
 .\.venv\Scripts\python.exe tools\export_layout.py --check
 
@@ -649,7 +649,7 @@ core/conformance/vectors/*.jsonl text eol=lf
 | 项 | 结果 |
 |---|---|
 | `tools/hash_assets.py --check` | 324 文件 / 12766523 字节（assets 206 + hdpack 118）一致 |
-| `tools/export_levels.py --check` | mainline 28 关 16752 B、bonus 3 关 1668 B 一致 |
+| `tools/export_levels.py --check` | mainline 28 关 16752 B、bonus 3 关 1668 B 一致（该脚本第二步已退役） |
 | `tools/export_strings.py --check` | 118 条（关卡 93 + 界面 25），动态串 0 条 |
 | `tools/export_layout.py --check` | 六屏 ink/bright/palette/text_grid 在 ±4px / 60‰ 内一致 |
 | `tools/gen_vectors.py --check` | 四组一致 |
@@ -675,3 +675,74 @@ core/conformance/vectors/*.jsonl text eol=lf
   不同骨架，那份 `layout.json` 也就没意义了。
 - `main.py` 顶部设 `PYGAME_HIDE_SUPPORT_PROMPT=1`：pygame 的启动欢迎语会写 stdout，
   正好污染 runner 的 JSONL 管道（写 `verify_vectors.py` 时踩到过）。
+
+
+---
+
+## 10. 第二步完成情况（2026-12-15）
+
+判定器从「Python lambda」变成「数据里的表达式树」，关卡数据成为**唯一事实来源**。
+
+### 10.1 结构变化
+
+| 之前 | 之后 |
+|---|---|
+| `levels/mainline.py`、`levels/bonus.py` 各一条 `spec(...)` | 删除；28+3 关只在 `core/data/levels/*.json` |
+| `judge = accept(lambda s: ...)` / `produce(lambda ...)` | `judge = {"kind": "...", "ast": {"op": ...}}`，由 `levels/astjudge.py` 解释 |
+| `model.accept() / produce() / spec() / make_levels()` | 删除（不再有第二套真话） |
+| `tools/export_levels.py`（代码 → JSON） | `tools/check_levels.py`（校验 JSON：结构、编号连续、父关存在、AST 可算） |
+
+`levels/__init__.py` 现在读 JSON 建 `Level`：编号必须从 0 连续，父关名必须存在
+（**允许往后指**——原版 Soldiers! 就依赖后面的 Androids!，那不是死锁）。
+
+### 10.2 op 词汇表（24 个，见 `core/spec/judges.md` JUDGE-6）
+
+布尔类：`const prefix suffix count_cmp count_ratio not_contains adjacent_distinct
+first_eq_last palindrome halves_eq bin_cmp bin_pattern split_eq split_bin_cmp`
+
+生成类：`rotate map_sym wrap append reverse only_sym sorted_by_sym insert_mid
+bin_add split_bin_add`
+
+§8 的规划名与实际落地的对应（写文档时别混用）：
+
+| §8 规划名 | 实际 op |
+|---|---|
+| `always` | `const` |
+| `prefix` / `suffix` / `not_contains` | 同名 |
+| `count_cmp` / `count_ratio` | 同名（`bin_cmp` 另立） |
+| `adjacent_distinct` / `first_eq_last` / `palindrome` / `halves_eq` | 同名 |
+| `bin_cmp` | 同名 |
+| `bin_pattern`（三种形态） | `bin_pattern` + `kind = pow4 / b_x_r_x / b_r_b` |
+| `split_eq` | 同名 |
+| `bin_split_cmp` | `split_bin_cmp` |
+| `rotate` / `reverse` / `append` / `wrap` / `insert_at_half` | `rotate` / `reverse` / `append` / `wrap` / `insert_mid` |
+| `map_sym` / `swap` | 都归 `map_sym`（`swap` 是 `{"b":"r"}` + `default:"b"`） |
+| `only_sym` / `sorted_by_sym` | 同名 |
+| `bin_add` | 同名（±1 用 `delta`） |
+| `bin_split_add` | `split_bin_add` |
+| `count_ratio`（Robo-children 的相等） | `count_ratio` + `factor: 1` |
+
+### 10.3 验收证据（实测，可复现）
+
+| 项 | 结果 |
+|---|---|
+| 逐关比对旧 Python lambda 与新 AST | 18423 条串（穷举 `br` 长 0–6、每个 `br` 串各处插 `g`/`y`、每关 300 条随机 `brgy`、关卡自带 `tests`）**0 条不符** |
+| `tools/check_levels.py` | 31 关（28+3），accept 18 / output 13，通过 |
+| `tools/gen_vectors.py --check` | 四组**零 diff**（engine 44 / judges 1923 / codec 22 / save 4） |
+| `tools/verify_vectors.py`（含 `--via-runner`） | 1993 条全过 |
+| 五套测试 | 全绿 |
+| `tools/export_strings.py --check` | 118 条一致（关卡名/desc/fluff 从 JSON 读出来仍一致） |
+| `tools/export_layout.py --check` | 六屏骨架在 ±4px / 60‰ 内一致 |
+| `pyflakes manufactoria` | 0 条 |
+
+### 10.4 踩到的两个坑（有教训的两条）
+
+1. **Roborockets!** 原版是 `"r" if c == "b" else "b"`——**任何非 `b`（含 `g`/`y`）都变 `b`**。
+   第一版写成 `{"b":"r","r":"b"}` 的双向表，18423 条里立刻暴露 464 条不符。
+   现在数据是 `{"table": {"b": "r"}, "default": "b"}`。教训：`map_sym` 的 `default`
+   不是装饰，遇到 `g`/`y` 才看得出来。
+2. **Metatron** 的 `split_bin_add` 没有「找不到 `g`」的保护，原版直接拿 `find()` 的 `-1`
+   去切片。照抄了这个怪癖（JUDGE-6.4），没有「顺手修好」。
+
+两处都是**先写 AST、再拿旧实现逐条对拍**发现的。对拍这一步不能省：向量只覆盖到
+`tests` 与生成时的抽样，18423 条穷举才把 `g`/`y` 这类边角挖出来。

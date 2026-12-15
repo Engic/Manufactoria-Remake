@@ -1,8 +1,7 @@
 {
  "format": 1,
  "spec_version": "0.1.0",
- "source": "manufactoria/levels/{mainline,bonus}.py",
- "generated_by": "tools/export_levels.py",
+ "source": "core/data/levels（本文件即事实来源；第二步起不再从代码导出）",
  "count": 28,
  "levels": [
   {
@@ -22,11 +21,10 @@
    "fluff": "You put bread in. With a click, heat begins to build. Then - a sound - motion - fresh toast! ROBO-TOAST. 49.99.",
    "judge": {
     "kind": "accept",
-    "spec_ref": "JUDGE-REF",
+    "spec_ref": "JUDGE-2.4",
     "ast": {
-     "op": "ref",
-     "impl": "python",
-     "id": "lvl.1"
+     "op": "const",
+     "value": true
     }
    }
   },
@@ -50,11 +48,10 @@
    "fluff": "Coffee - ambrosia - the 'water of life.' But - so hard to make! WORRY NO MORE. Robo Coffee: Never Sleep Again.",
    "judge": {
     "kind": "accept",
-    "spec_ref": "JUDGE-REF",
+    "spec_ref": "JUDGE-2.4",
     "ast": {
-     "op": "ref",
-     "impl": "python",
-     "id": "lvl.2"
+     "op": "prefix",
+     "sym": "b"
     }
    }
   },
@@ -78,11 +75,12 @@
    "fluff": "Our hi-tech 'lavalamps' will sense your mood, glowing and moving as you think! 'Creepy'? Try 'incredible!'",
    "judge": {
     "kind": "accept",
-    "spec_ref": "JUDGE-REF",
+    "spec_ref": "JUDGE-2.4",
     "ast": {
-     "op": "ref",
-     "impl": "python",
-     "id": "lvl.3"
+     "op": "count_cmp",
+     "sym": "b",
+     "cmp": ">=",
+     "value": 3
     }
    }
   },
@@ -106,11 +104,10 @@
    "fluff": "Robot fish! Sold with ten amazing pre-programmed swim patterns, and almost always waterproofed!",
    "judge": {
     "kind": "accept",
-    "spec_ref": "JUDGE-REF",
+    "spec_ref": "JUDGE-2.4",
     "ast": {
-     "op": "ref",
-     "impl": "python",
-     "id": "lvl.4"
+     "op": "not_contains",
+     "sym": "r"
     }
    }
   },
@@ -134,11 +131,9 @@
    "fluff": "Robot flies! Ever thought, 'if I could be a fly on that wall?' Well, YOU can't - but these are the next best thing!",
    "judge": {
     "kind": "accept",
-    "spec_ref": "JUDGE-REF",
+    "spec_ref": "JUDGE-2.4",
     "ast": {
-     "op": "ref",
-     "impl": "python",
-     "id": "lvl.5"
+     "op": "adjacent_distinct"
     }
    }
   },
@@ -162,11 +157,10 @@
    "fluff": "Robot kitties! Their lustrous fur is 100% authentic - each strand taken from the back of a real kitten, just for you!",
    "judge": {
     "kind": "accept",
-    "spec_ref": "JUDGE-REF",
+    "spec_ref": "JUDGE-2.4",
     "ast": {
-     "op": "ref",
-     "impl": "python",
-     "id": "lvl.6"
+     "op": "suffix",
+     "text": "bb"
     }
    }
   },
@@ -190,11 +184,9 @@
    "fluff": "Enormous metal polar bears! They like to catch fish, even though they can't eat any. It's disarming! Then they eat you.",
    "judge": {
     "kind": "accept",
-    "spec_ref": "JUDGE-REF",
+    "spec_ref": "JUDGE-2.4",
     "ast": {
-     "op": "ref",
-     "impl": "python",
-     "id": "lvl.7"
+     "op": "first_eq_last"
     }
    }
   },
@@ -216,12 +208,11 @@
    "desc": "OUTPUT: The input, but with the first symbol at the end!",
    "fluff": "They go 'vroom'! They're remote controlled! The best and last robo-toy your child will ever want!",
    "judge": {
-    "kind": "produce",
-    "spec_ref": "JUDGE-REF",
+    "kind": "output",
+    "spec_ref": "JUDGE-2.4",
     "ast": {
-     "op": "ref",
-     "impl": "python",
-     "id": "lvl.8"
+     "op": "rotate",
+     "by": 1
     }
    }
   },
@@ -243,12 +234,14 @@
    "desc": "OUTPUT: Replace blue with green, and red with yellow!",
    "fluff": "Robot-driven cars! Now, when you enjoy a glass or two of port on the way to work, you needn't feel guilty about it!",
    "judge": {
-    "kind": "produce",
-    "spec_ref": "JUDGE-REF",
+    "kind": "output",
+    "spec_ref": "JUDGE-2.4",
     "ast": {
-     "op": "ref",
-     "impl": "python",
-     "id": "lvl.9"
+     "op": "map_sym",
+     "table": {
+      "b": "g"
+     },
+     "default": "y"
     }
    }
   },
@@ -270,12 +263,12 @@
    "desc": "OUTPUT: Put a green at the beginning, and a yellow at the end!",
    "fluff": "Want to tower above your fellow man? Of course you do! But you're probably afraid of falling. Well - FEAR NO LONGER!",
    "judge": {
-    "kind": "produce",
-    "spec_ref": "JUDGE-REF",
+    "kind": "output",
+    "spec_ref": "JUDGE-2.4",
     "ast": {
-     "op": "ref",
-     "impl": "python",
-     "id": "lvl.10"
+     "op": "wrap",
+     "prefix": "g",
+     "suffix": "y"
     }
    }
   },
@@ -299,11 +292,10 @@
    "fluff": "Our first defense contract: robot dogs! They sniff out the enemy with their mechani-noses, and then - well!",
    "judge": {
     "kind": "accept",
-    "spec_ref": "JUDGE-REF",
+    "spec_ref": "JUDGE-2.4",
     "ast": {
-     "op": "ref",
-     "impl": "python",
-     "id": "lvl.11"
+     "op": "suffix",
+     "text": "b"
     }
    }
   },
@@ -326,12 +318,11 @@
    "desc": "OUTPUT: With blue as 1 and red as 0, multiply by 8!",
    "fluff": "Robot soldiers! Plated with armor, bristling with weapons, and ready to send the Reds all the way back to Moscow!",
    "judge": {
-    "kind": "produce",
-    "spec_ref": "JUDGE-REF",
+    "kind": "output",
+    "spec_ref": "JUDGE-2.4",
     "ast": {
-     "op": "ref",
-     "impl": "python",
-     "id": "lvl.12"
+     "op": "append",
+     "text": "rrr"
     }
    }
   },
@@ -353,12 +344,11 @@
    "desc": "OUTPUT: With blue as 1 and red as 0, add 1 to the binary string!",
    "fluff": "Robotic officers serve in the newly formed Metal Regiments, commanding by radio-wave with uncanny speed!",
    "judge": {
-    "kind": "produce",
-    "spec_ref": "JUDGE-REF",
+    "kind": "output",
+    "spec_ref": "JUDGE-2.4",
     "ast": {
-     "op": "ref",
-     "impl": "python",
-     "id": "lvl.13"
+     "op": "bin_add",
+     "delta": 1
     }
    }
   },
@@ -380,12 +370,11 @@
    "desc": "OUTPUT: Subtract 1 from the binary string! (Input >= 1)",
    "fluff": "Robot generals analyze their goals and optimize, without human limits. They are literally unbeatable.",
    "judge": {
-    "kind": "produce",
-    "spec_ref": "JUDGE-REF",
+    "kind": "output",
+    "spec_ref": "JUDGE-2.4",
     "ast": {
-     "op": "ref",
-     "impl": "python",
-     "id": "lvl.14"
+     "op": "bin_add",
+     "delta": -1
     }
    }
   },
@@ -409,11 +398,11 @@
    "fluff": "Robotic armor! Rated 30% cheaper than human-crewed equivalents, and nearly 60% better at crushing foes!",
    "judge": {
     "kind": "accept",
-    "spec_ref": "JUDGE-REF",
+    "spec_ref": "JUDGE-2.4",
     "ast": {
-     "op": "ref",
-     "impl": "python",
-     "id": "lvl.15"
+     "op": "bin_cmp",
+     "cmp": ">",
+     "value": 15
     }
    }
   },
@@ -438,11 +427,10 @@
    "fluff": "Designation: HUM/ELINT primary infiltration/investigation asset. Further details: classified.",
    "judge": {
     "kind": "accept",
-    "spec_ref": "JUDGE-REF",
+    "spec_ref": "JUDGE-2.4",
     "ast": {
-     "op": "ref",
-     "impl": "python",
-     "id": "lvl.16"
+     "op": "bin_pattern",
+     "kind": "pow4"
     }
    }
   },
@@ -467,11 +455,10 @@
    "fluff": "Robots in the shape of men - and with minds to match! A breakthrough like none before!",
    "judge": {
     "kind": "accept",
-    "spec_ref": "JUDGE-REF",
+    "spec_ref": "JUDGE-2.4",
     "ast": {
-     "op": "ref",
-     "impl": "python",
-     "id": "lvl.17"
+     "op": "bin_pattern",
+     "kind": "b_x_r_x"
     }
    }
   },
@@ -495,11 +482,12 @@
    "fluff": "These robo-scamps are guaranteed to brighten your life, even without use of their vast, glowing eyes!",
    "judge": {
     "kind": "accept",
-    "spec_ref": "JUDGE-REF",
+    "spec_ref": "JUDGE-2.4",
     "ast": {
-     "op": "ref",
-     "impl": "python",
-     "id": "lvl.18"
+     "op": "count_ratio",
+     "sym": "b",
+     "vs": "r",
+     "factor": 1
     }
    }
   },
@@ -521,12 +509,11 @@
    "desc": "OUTPUT: Put a yellow in the middle of the (even-length) string!",
    "fluff": "Overwhelmed by rampant crime? Upgrade your police force! Robo Cops: They Only Shoot People Who Really Deserve It.",
    "judge": {
-    "kind": "produce",
-    "spec_ref": "JUDGE-REF",
+    "kind": "output",
+    "spec_ref": "JUDGE-2.4",
     "ast": {
-     "op": "ref",
-     "impl": "python",
-     "id": "lvl.19"
+     "op": "insert_mid",
+     "text": "y"
     }
    }
   },
@@ -550,11 +537,9 @@
    "fluff": "Robotic judges! Completely incorruptible, and utterly infallible! You'll never need HUMAN justices again!",
    "judge": {
     "kind": "accept",
-    "spec_ref": "JUDGE-REF",
+    "spec_ref": "JUDGE-2.4",
     "ast": {
-     "op": "ref",
-     "impl": "python",
-     "id": "lvl.20"
+     "op": "halves_eq"
     }
    }
   },
@@ -578,11 +563,10 @@
    "fluff": "Classes taught by robot teachers have, on average, 68% higher standardized test scores. They're simply superior!",
    "judge": {
     "kind": "accept",
-    "spec_ref": "JUDGE-REF",
+    "spec_ref": "JUDGE-2.4",
     "ast": {
-     "op": "ref",
-     "impl": "python",
-     "id": "lvl.21"
+     "op": "bin_pattern",
+     "kind": "b_r_b"
     }
    }
   },
@@ -606,11 +590,12 @@
    "fluff": "Robo-politicians: built so carefully, test models have replaced their targets with a detection rate below 1%!",
    "judge": {
     "kind": "accept",
-    "spec_ref": "JUDGE-REF",
+    "spec_ref": "JUDGE-2.4",
     "ast": {
-     "op": "ref",
-     "impl": "python",
-     "id": "lvl.22"
+     "op": "count_ratio",
+     "sym": "b",
+     "vs": "r",
+     "factor": 2
     }
    }
   },
@@ -632,12 +617,10 @@
    "desc": "OUTPUT: Reverse the input string!",
    "fluff": "Robot professors! The robot race can now debate Derrida, satire Socrates, and control the academic world!",
    "judge": {
-    "kind": "produce",
-    "spec_ref": "JUDGE-REF",
+    "kind": "output",
+    "spec_ref": "JUDGE-2.4",
     "ast": {
-     "op": "ref",
-     "impl": "python",
-     "id": "lvl.23"
+     "op": "reverse"
     }
    }
   },
@@ -661,11 +644,9 @@
    "fluff": "Robot engineers. Designed to build testing machines.\n\nHarmless.",
    "judge": {
     "kind": "accept",
-    "spec_ref": "JUDGE-REF",
+    "spec_ref": "JUDGE-2.4",
     "ast": {
-     "op": "ref",
-     "impl": "python",
-     "id": "lvl.24"
+     "op": "palindrome"
     }
    }
   },
@@ -687,12 +668,14 @@
    "desc": "OUTPUT: Swap blue for red, and red for blue!",
    "fluff": "Guided by a clever robotic navigation capsule, these rockets can carry nearly thirty tons of cargo into low Earth orbit!",
    "judge": {
-    "kind": "produce",
-    "spec_ref": "JUDGE-REF",
+    "kind": "output",
+    "spec_ref": "JUDGE-2.4",
     "ast": {
-     "op": "ref",
-     "impl": "python",
-     "id": "lvl.25"
+     "op": "map_sym",
+     "table": {
+      "b": "r"
+     },
+     "default": "b"
     }
    }
   },
@@ -714,12 +697,11 @@
    "desc": "OUTPUT: All of the blue, but none of the red!",
    "fluff": "Using new, advanced 'jet engines', our automated planes will take you from here to there in half the time!",
    "judge": {
-    "kind": "produce",
-    "spec_ref": "JUDGE-REF",
+    "kind": "output",
+    "spec_ref": "JUDGE-2.4",
     "ast": {
-     "op": "ref",
-     "impl": "python",
-     "id": "lvl.26"
+     "op": "only_sym",
+     "sym": "b"
     }
    }
   },
@@ -742,12 +724,14 @@
    "desc": "OUTPUT: The input, but with all blues moved to the front!",
    "fluff": "'The earth is the cradle of the mind - but one cannot live forever in a cradle.' Man's devices sojourn out to the stars.",
    "judge": {
-    "kind": "produce",
-    "spec_ref": "JUDGE-REF",
+    "kind": "output",
+    "spec_ref": "JUDGE-2.4",
     "ast": {
-     "op": "ref",
-     "impl": "python",
-     "id": "lvl.27"
+     "op": "sorted_by_sym",
+     "order": [
+      "b",
+      "r"
+     ]
     }
    }
   },
@@ -769,12 +753,11 @@
    "desc": "OUTPUT: The input, but with the last symbol moved to the front!",
    "fluff": "Stilts are fine. But what's better - robot STILTS, or a GIANT WALKING ROBOT SUIT? We think you already know!",
    "judge": {
-    "kind": "produce",
-    "spec_ref": "JUDGE-REF",
+    "kind": "output",
+    "spec_ref": "JUDGE-2.4",
     "ast": {
-     "op": "ref",
-     "impl": "python",
-     "id": "lvl.28"
+     "op": "rotate",
+     "by": -1
     }
    }
   }
