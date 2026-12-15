@@ -153,6 +153,10 @@ Windows 下 `Bash` 工具不可用，多行 Python 用 `-c @'...'@` here-string�
 | BUG-66 | 选区状态下按 undo/redo（按钮或 Ctrl+Z/Y）要先手动退出选择，弹「Finish selecting first!」；两个按钮在选区里还是灰的 | `regress::bug_66_undo_leaves_selection`（选区里 `can_undo()` 为真；`do_undo()` 不再提示、顺手清掉选区、盘面回到选区之前；redo 把整组转过的局面还回来；整组转完放不下时 undo 照样能退）。`playtest::play_undo_redo` 同步改写 |
 | BUG-67 | 多选时按空格是每个元件各自原地翻转（`flip_selected` 逐个 hmirror），摆好的造型被拆散：朝左的还朝左、朝右的翻成朝左，相对走向全乱 | `regress::bug_67_flip_rigid`（带子+分支器三件整组镜像：位置按包围盒对折、y 不动；带子左↔右；分支器 `flip` 取反且朝左翻成朝右；镜像后 A 仍指向 B；放得下就落盘；镜像压到别的件时整组退回、`flip` 一起还原） |
 | BUG-68 | 多选整组刚性转过之后，被选中的履带看着像没被选中：身上没有灰罩、只有 1px 边沿发灰（`draw_tiles` 的罩子画在它自己那批件之后，而离盘的整组是返回后才补画的，本体压住了罩子） | `regress::bug_68_carry_highlight_on_top`（同一格：没选中 vs 选中，画面必须不同；选中后转一整圈（朝向位置都回到原样、件仍在 `sel_carry` 里），那一格的像素必须和「选中但没转过」时逐字节相同） |
+| BUG-69 | 卡通鼠标光标被界面文字压住：光标是每帧最后 `blit` 的，但部分文字在 `draw_tiles` 之后才排队落地，压在上面 | `regress::bug_69_cursor_over_text`（把光标停在文字矩形上，光标区域的像素必须等于「同位置无文字时的光标」） |
+| BUG-70 | 多选拖动时整组影子时而跟手、时而完全不画（放手落点却是对的）：`draw()` 里「普通拖动」与「刚转过提在手上（`sel_carry`）」是两条分支，后者根本没看位移 `off`，两条的 `skip` 也不一致 | `regress::bug_70_drag_ghost`（① 普通多选拖到 (12,6)：落点画出整组、原位让位给影子；② Q/E 转过提在手上再拖：每个落点都画、原处不再画一份。像素参照取**同一格**的裸盘面，底板有色差不能跨格比） |
+| BUG-71 | Ctrl 加减选只有「已经多选」之后才管用，单选 1 个时 Ctrl+单击/框选加不进去；`_down_select` 与 `_ctrl_select` 两套并行逻辑各算各的账 | `regress::bug_71_ctrl_gesture`（单选起手 Ctrl 单击加选 → 两选；Ctrl 单击已选反选掉；Ctrl 起手拖动/拉框只加减、从不搬件；Ctrl 点空格不改选区。`pygame.key.get_mods` 用 monkeypatch，finally 还原） |
+| BUG-72 | 只能一个个右键删，选中整组没有统一的删除键 | `regress::bug_72_delete_selection`（Delete 一次删整组、undo 一步全回、空选区 Delete 不动盘面、整组转过提在手上且落地压件时 Delete = 直接丢弃不退回、undo 把那组还回来。用例开空盘必须 `open_level(g, 9, code="")`，否则会读上一步 `save_solution` 存下的解） |
 | E-ICON | `minus.png` 连竖线一起画、图标"好不好看" | 归入 E3（纯视觉审美，靠 `tools/design_*.py` 的参数与 `shots/design/` 对照图守） |
 
 ### 5.4 已知的薄弱点（下一步补）

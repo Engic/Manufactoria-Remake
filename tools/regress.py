@@ -2888,6 +2888,150 @@ def bug_69_cursor_over_text():
           "光标像素 %d 个，其中浮出文字颜色 %d 个" % (len(foot), len(red)))
 
 
+def bug_70_drag_ghost():
+    """BUG-70：多选拖动时整组影子时而跟手、时而干脆不画。
+
+    根因是画的时候分了两条分支：普通多选走「原件 skip + 画到落点」，而刚体转过、
+    还提在手上的那一组（sel_carry）走另一条，那条完全没看位移 —— 转过之后再拖，
+    影子就停在原来的位置；两条分支的 skip 也不一致，于是有时整组一格都不画。
+    现在统一成「本体画在 格子 + 位移 上」，这里两条路径都咬住。
+    """
+    g = new_game(scale=3)
+    b = open_level(g, 9, code="")
+    b.board.put(10, 4, Belt(RIGHT))
+    b.board.put(11, 4, Belt(RIGHT))
+    b.set_selection([])
+    b.maybe_commit()
+    g.frame = 0
+    keep = dict(b.board.cells)
+    b.board.cells.clear()                                 # 同一格的裸盘面（底板有色差，跨格比不了）
+    b.draw(g.canvas)
+    empty = region_bytes(g, (10 * 16, 4 * 16, 16, 16))
+    b.board.cells.update(keep)
+
+    # ① 普通多选：按住已选中的件往右下拖两格
+    b.set_selection([(10, 4), (11, 4)])
+    click(g, *center((10, 4)))
+    move(g, *center((12, 6)))
+    b.draw(g.canvas)
+    ghost = region_bytes(g, (12 * 16, 6 * 16, 16, 16))
+    origin = region_bytes(g, (10 * 16, 4 * 16, 16, 16))
+    check("70", "拖动时落点画出了整组（不是一片空地）", ghost != empty,
+          "" if ghost != empty else "落点是空的")
+    check("70", "拖动时原位让位给影子（不再重复画原件）", origin == empty,
+          "" if origin == empty else "原位还画着原件")
+    release(g, *center((12, 6)))
+
+    # ② 刚体转过（件离盘、提在手上）：拖动时影子必须跟着位移走
+    b = open_level(g, 9, code="")
+    b.board.put(10, 4, Belt(RIGHT))
+    b.board.put(11, 4, Belt(RIGHT))
+    b.board.put(10, 5, Belt(DOWN))
+    b.set_selection([(10, 4), (11, 4), (10, 5)])
+    b.rotate(1)
+    held = sorted(c for c, _t in b.sel_carry)
+    check("70", "转过之后件确实提在手上", b.sel_carry is not None, held)
+    click(g, *center(held[0]))
+    move(g, *center((13, 6)))
+    b.draw(g.canvas)
+    off = b.drag["off"]
+    want = [(x + off[0], y + off[1]) for c, _t in b.sel_carry for x, y in [c]]
+    still = region_bytes(g, (held[0][0] * 16, held[0][1] * 16, 16, 16))
+    at_target = [region_bytes(g, (x * 16, y * 16, 16, 16)) for x, y in want]
+    check("70", "转过的那一组拖动时跟着鼠标走（影子在落点上）",
+          all(r != empty for r in at_target),
+          "" if all(r != empty for r in at_target) else "落点没画东西")
+    check("70", "转过的那一组拖动时不再留在原地",
+          still == empty, "" if still == empty else "原处还画着一份")
+    release(g, *center((13, 6)))
+
+
+def bug_71_ctrl_gesture():
+    """BUG-71：Ctrl 加减选的逻辑只有「已经多选时」才顺手。
+
+    现在按下时分两种手势：move（搬）和 pick（改选区），Ctrl 只是把 pick 从
+    「替换」换成「加减」，并且 Ctrl 手势从不搬件 —— 单选、空选起手都一样。
+    """
+    g = new_game()
+    b = open_level(g, 9, code="")
+    for c in ((10, 4), (11, 4), (12, 4)):
+        b.board.put(c[0], c[1], Belt(RIGHT))
+    b.set_selection([])
+    b.maybe_commit()
+
+    old_mods = pygame.key.get_mods
+    pygame.key.get_mods = lambda: pygame.KMOD_CTRL
+    try:
+        b.set_selection([(10, 4)])                       # 只选了一个
+        click(g, *center((11, 4)))
+        release(g, *center((11, 4)))
+        check("71", "单选状态下 Ctrl+单击就能加成多选",
+              sorted(b.sel) == [(10, 4), (11, 4)], b.sel)
+
+        click(g, *center((11, 4)))
+        release(g, *center((11, 4)))
+        check("71", "Ctrl+单击已选中的反选掉", b.sel == [(10, 4)], b.sel)
+
+        before = b.board.dump()
+        click(g, *center((10, 4)))                       # 从已选中的件起手拖出去
+        move(g, *center((11, 4)))
+        release(g, *center((11, 4)))
+        check("71", "Ctrl 起手拖动 = 加减一个框，不会搬件",
+              b.board.dump() == before, b.board.dump())
+        check("71", "Ctrl 拉框按「反选已选 / 选中未选」算",
+              sorted(b.sel) == [(11, 4)], b.sel)
+
+        keep = list(b.sel)
+        click(g, *center((14, 8)))                       # Ctrl 点空格
+        release(g, *center((14, 8)))
+        check("71", "Ctrl 点空格不改变选区", b.sel == keep, b.sel)
+    finally:
+        pygame.key.get_mods = old_mods
+
+
+def bug_72_delete_selection():
+    """BUG-72：选区上按 Delete 应该把整组删掉（一步 undo 能收回）。
+
+    提在手上（刚体转过、还悬着）的那一组也归 Delete 管：它本来就不在盘上，
+    删掉 = 不再放回去，所以不能退回原位。
+    """
+    g = new_game()
+    b = open_level(g, 9, code="")
+    for c in ((10, 4), (11, 4), (10, 5)):
+        b.board.put(c[0], c[1], Belt(RIGHT))
+    b.set_selection([])
+    b.maybe_commit()
+    base = b.board.dump()
+
+    b.set_selection([(10, 4), (11, 4), (10, 5)])
+    key(g, pygame.K_DELETE)
+    check("72", "Delete 把整组一次删掉",
+          b.board.parts_used() == 0 and not b.sel, (b.board.parts_used(), b.sel))
+    b.do_undo()
+    check("72", "Delete 只算一步：undo 一次整组回来",
+          b.board.dump() == base, b.board.parts_used())
+
+    key(g, pygame.K_DELETE)                              # 空选区：不该误删
+    check("72", "没有选区时 Delete 什么都不做",
+          b.board.dump() == base, b.board.parts_used())
+
+    b = open_level(g, 9, code="")
+    for c in ((10, 6), (11, 6), (10, 7)):
+        b.board.put(c[0], c[1], Belt(RIGHT))
+    b.set_selection([])
+    b.maybe_commit()                                     # 三个件算「进关时的局面」
+    b.set_selection([(10, 6), (11, 6)])
+    b.rotate(1)                                          # 转成竖的，压到 (10, 7)
+    check("72", "转过之后压在别的件上（前提成立）", not b.carry_ok(), b.sel_carry)
+    key(g, pygame.K_DELETE)
+    check("72", "提着的那一组 Delete = 直接丢弃，不退回原位",
+          b.sel_carry is None and b.board.parts_used() == 1,
+          (b.sel_carry, b.board.parts_used(), sorted(b.board.cells)))
+    b.do_undo()
+    check("72", "undo 把丢弃的那一组也还回来",
+          b.board.parts_used() == 3, b.board.parts_used())
+
+
 def contract_runner():
     """契约层：`main.py --conformance-runner` 的 stdout 必须是纯 JSONL。
 
@@ -2991,7 +3135,8 @@ def main():
               bug_63_save_level_order, bug_64_level_numbers,
               bug_65_rotate_handedness, bug_66_undo_leaves_selection,
               bug_67_flip_rigid, bug_68_carry_highlight_on_top,
-              bug_69_cursor_over_text]
+              bug_69_cursor_over_text, bug_70_drag_ghost,
+              bug_71_ctrl_gesture, bug_72_delete_selection]
     for fn in groups:
         print("\n== %s ==" % fn.__name__)
         try:

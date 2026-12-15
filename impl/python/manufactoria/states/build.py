@@ -44,7 +44,7 @@ class BuildState(State):
         self.sel = []               # 多选：选中的格子列表，顺序 = 拖放时的对应顺序
         self.sel_carry = None       # 整组刚体转 90° 后：[(格子, 元件)]，件已从盘上拿起
         self.sel_home = None        # 拿起前的原位，放不下时整组退回这里
-        self.drag = None            # 选择工具的拖动/框选状态，见 _on_down_select
+        self.drag = None            # 选择手势：move（搬整组）/ pick（点选与框选）
         self.dragging = False
         self.last_cell = None
         self.tooltip = ui.Tooltip()
@@ -182,9 +182,9 @@ class BuildState(State):
             return "No tool in hand — click a tool on the left!"
         if self.tool == "select":
             if self.sel_carry is not None or len(self.sel) > 1:
-                return "Q/E = turn the whole group; space flips; drag to move!"
+                return "Q/E = turn the group; space flips; drag moves; Del deletes!"
             if self.sel:
-                return "Drag to move; W/A/S/D = face, space flips!"
+                return "Drag to move; W/A/S/D = face, space flips, Del deletes!"
             return "Click a component, or drag a box over several! Ctrl = add/remove"
         if self.tool is Belt:
             return "Click or drag to place; shift-click to bridge!"
@@ -247,17 +247,21 @@ class BuildState(State):
                          for c, t in items]
         self.set_selection([c for c, _t in items])
 
-    def carry_ok(self):
-        """拿起来的这一组现在放得回盘里吗：都在盘内、不互相压、也不压别的件。"""
+    def carry_ok_at(self, off=(0, 0)):
+        """手上那一组整体再挪 off 格，放得回盘里吗：都在盘内、不互相压、也不压别的件。"""
         if self.sel_carry is None:
             return True
-        cells = [c for c, _t in self.sel_carry]
+        cells = [(x + off[0], y + off[1]) for (x, y), _t in self.sel_carry]
         if len(set(cells)) != len(cells):        # 自己跟自己重叠
             return False
         for c in cells:
             if not self.board.in_bounds(*c) or self.board.get(*c) is not None:
                 return False
         return True
+
+    def carry_ok(self):
+        """拿起来的这一组现在放得回盘里吗（原地判定）。"""
+        return self.carry_ok_at((0, 0))
 
     def settle_selection(self):
         """放下拿起来的整组：放得下就落盘，放不下就整组退回转之前的位置。"""
@@ -326,10 +330,6 @@ class BuildState(State):
         y0, y1 = sorted((a[1], b[1]))
         return [(x, y) for y in range(y0, y1 + 1) for x in range(x0, x1 + 1)
                 if self.selectable(x, y)]
-
-    def select_box(self, a, b):
-        """框选：把一个矩形范围内的元件全选上（出入口不算）。"""
-        self.set_selection(self.box_cells(a, b))
 
     def toggle_selection_cells(self, cells):
         """Ctrl 多选：碰到已经选中的就反选，否则加进来。"""
@@ -534,6 +534,8 @@ class BuildState(State):
                         self.flip_selected()    # 原版 SelectTool：空格翻转选中件
                 else:
                     self.flip_tool()
+            elif e.key in (pygame.K_DELETE, pygame.K_BACKSPACE):
+                self.delete_selection()           # 整组删掉（一步 undo 能收回）
             elif e.key == pygame.K_ESCAPE:
                 self.settle_selection()           # 转过还没落盘的先收好/退回再走
                 self.app.set_state(entry_state(self.app))
@@ -592,10 +594,7 @@ class BuildState(State):
                 self.drag = None
                 return
             if self.tool == "select" or self.sel_carry is not None:
-                if pygame.key.get_mods() & pygame.KMOD_CTRL:
-                    self._ctrl_select(cell)
-                else:
-                    self._down_select(cell)
+                self._begin_gesture(cell, bool(pygame.key.get_mods() & pygame.KMOD_CTRL))
                 return
             self.place(cell)
             self.dragging = True
@@ -619,44 +618,66 @@ class BuildState(State):
                     self.last_cell = cell
 
     # ---- 选择工具：点选 / 拖动 / 框选 ----
-    def _down_select(self, cell):
-        """按下左键：
+    def _begin_gesture(self, cell, add):
+        """左键按在盘面上：起手只有两种手势 —— 「搬」和「改选区」。
 
-        - 按在已选中的元件上 → 开始拖动整组；
-        - 按在别的元件上 → 改成只选它，并开始拖它；
-        - 按在空格上 → 清空选择并开始拉框。
+        规则固定成一张表，Ctrl 只改一件事（加减而不是替换），其余全都一样：
 
-        整组刚体转过的件在 sel_carry 里（盘上是空的），按在它们身上照样能拖。
+        | 按下的位置 | 没按 Ctrl | 按着 Ctrl |
+        |---|---|---|
+        | 已选中的件 | 拖整组（选区不动） | 反选掉这一格；拖出去 = 反选一个框 |
+        | 别的件 | 改成只选它，并拖它 | 加进选区；拖出去 = 加一个框 |
+        | 空格 / 出入口 | 清空选区，开始拉框 | 选区不变；拖出去 = 加减一个框 |
+
+        两条要点：
+
+        1. **Ctrl 的手势从不搬东西**（Ctrl 是"改选区"，不是"搬东西"）。以前 Ctrl 起手
+           也进了同一条拖动分支，单选时按着 Ctrl 想加点东西，稍微一抖就变成了搬件或者
+           框掉一片，所以以前"只有已经多选时 Ctrl 加选才像样"。
+        2. 选区在**按下时就地算好**（单选 = 一格大的框），拖动过程中只是把框撑大，
+           松手不再翻账 —— 这样单击、拖框、Ctrl 加减走的是同一段代码，不会两处对不上。
         """
+        on_selected = cell in self.sel
         if self.sel_carry is not None:
-            if cell in self.sel:
+            if on_selected and not add:
                 self.drag = {"mode": "move", "from": cell, "off": (0, 0)}
                 return
-            self.settle_selection()           # 按别处 = 收下/退回这一组
+            if add and not self.carry_ok():
+                return                 # 手上那一组还压着别的件：Ctrl 一律不生效
+            base = self._land()        # 落地（放不下就整组退回选择前的位置）
+        else:
+            base = list(self.sel)
+        if add:
+            self.drag = {"mode": "pick", "add": True, "a": cell, "b": cell,
+                         "base": base}
+            self._pick_preview()
+            return
         if self.selectable(*cell):
-            if cell not in self.sel:
+            if not on_selected:
                 self.set_selection([cell])
             self.drag = {"mode": "move", "from": cell, "off": (0, 0)}
-        else:
-            self.set_selection([])
-            self.drag = {"mode": "band", "a": cell, "b": cell}
-
-    def _ctrl_select(self, cell):
-        """Ctrl+左键：在已有选区上加减单个元件（拖出去就是加减一个框）。
-
-        整组刚体转过、还悬在手里的那一组先落地；落地会失败（有重叠冲突）时
-        整个操作直接不做——先把冲突解决掉再说。
-        """
-        if self.sel_carry is not None:
-            if not self.carry_ok():
-                return
-            self.settle_selection()
-        if not self.selectable(*cell):
-            # 从空格起手也能 Ctrl 拉框（框里的件照样加减），单击空处不改变选区
-            self.drag = {"mode": "ctrlband", "a": cell, "b": cell, "base": list(self.sel)}
             return
-        self.drag = {"mode": "ctrlband", "a": cell, "b": cell, "base": list(self.sel)}
-        self.toggle_selection_cells([cell])
+        self.drag = {"mode": "pick", "add": False, "a": cell, "b": cell, "base": []}
+        self._pick_preview()
+
+    def _land(self):
+        """把手上那一组落地，返回它最终占的格子（放不下 = 已退回原位）。"""
+        if self.sel_carry is None:
+            return list(self.sel)
+        cells = ([c for c, _t in self.sel_carry] if self.carry_ok()
+                 else [c for c, _t, _snap in self.sel_home])
+        self.settle_selection()
+        return cells
+
+    def _pick_preview(self):
+        """按当前手势算选区：没 Ctrl = 框里的件；Ctrl = 在 base 上把框里的件反选一遍。"""
+        d = self.drag
+        cells = self.box_cells(d["a"], d["b"])
+        if not d["add"]:
+            self.set_selection(cells)
+            return
+        self.set_selection(list(d["base"]))
+        self.toggle_selection_cells(cells)
 
     def _drag_offset(self, cell):
         """把位移夹在盘内：整组往外拖到越界之前就停住（松手也就落在那儿）。"""
@@ -671,22 +692,21 @@ class BuildState(State):
         cell = self.cell_at(pos)
         if cell is None:
             return
-        if self.drag["mode"] in ("band", "ctrlband"):
+        if self.drag["mode"] == "pick":
             self.drag["b"] = cell
+            self._pick_preview()
         else:
             self.drag["off"] = self._drag_offset(cell)
 
     def _up_select(self):
-        d, self.drag = self.drag, None
-        if d["mode"] == "ctrlband":
-            if d["a"] != d["b"]:              # 拉出框了：框内整体加减（按下那格已加过，回滚重算）
-                self.set_selection(list(d["base"]))
-                self.toggle_selection_cells(self.box_cells(d["a"], d["b"]))
+        d = self.drag
+        if d is None:
             return
-        if d["mode"] == "band":
-            if d["a"] != d["b"]:
-                self.select_box(d["a"], d["b"])
+        if d["mode"] == "pick":
+            # 选区在按下与拖动时就地算好了，松手不再翻账（单击/拖框/加减同一段代码）
+            self.drag = None
             return
+        self.drag = None
         off = d["off"]
         if off != (0, 0) and not self.move_selection(off):
             self.app.say("No room there!", 1.2)
@@ -716,6 +736,23 @@ class BuildState(State):
             del self.board.cells[c]
         self.board.load(code)
         self.selected = None
+
+    def delete_selection(self):
+        """Delete / Backspace：把整个选区删掉。
+
+        刚体转过、还提在手上的那一组（`sel_carry`）直接丢弃——它本来就不在盘上，
+        "删掉"就是不再放回去，所以不会退回原位。
+        """
+        if self.sel_carry is not None:
+            self.sel_carry = None
+            self.sel_home = None
+            self.set_selection([])
+            return
+        if not self.sel:
+            return
+        for c in list(self.sel):
+            self.board.remove(*c)
+        self.set_selection([])
 
     def can_undo(self):
         return self.selecting() or len(self.undo_stack) > 1
@@ -853,35 +890,29 @@ class BuildState(State):
         surf.fill(ui.BG)
         draw_board_paper(surf, self.board)
         mouse = self.app.mouse
-        # 拖动中：原件不画（skip），改画到鼠标落点上；落点放不下就整体标红
-        moving = bool(self.drag) and self.drag.get("mode") == "move" and self.drag["off"] != (0, 0)
+        # 选区一律画在「格子 + 位移」上，只有一条规则：
+        #   · 整组刚体转过 → 件已离盘，本体必须在这里补画一遍（画完再盖罩，见 BUG-68）；
+        #   · 正在拖整组 → 原位不画（skip），本体画到落点上。
+        # 以前这两件事分成两个分支各写一遍，其中"提着的那一组"那条完全没看位移，
+        # 于是转过之后再拖，整组影子停在原地不动；两条分支的 skip 也不一致，
+        # 于是有时候整组干脆什么都不画。
+        moving = bool(self.drag) and self.drag.get("mode") == "move" \
+            and self.drag["off"] != (0, 0)
         off = self.drag["off"] if moving else (0, 0)
-        ok = True
-        if moving:
-            ok = self.can_move_to(off)
+        held = self.sel_carry is not None
+        ghosts = [((c[0] + off[0], c[1] + off[1]), t) for c, t in self.sel_items()]
+        ok = self.can_move_to(off) if (moving or held) else True
         bad_color = (0xC0, 0x30, 0x30, 0x70)
-        if self.sel_carry is not None:
-            # 整组刚体转过的件已经离盘：先画盘面，再按当前位置画这一组本体，
-            # 最后把选区罩盖在本体上（顺序反了会把罩子压在底下，履带看着像没选中）
-            ok = self.carry_ok()
-            cells = [c for c, _t in self.sel_carry]
-            draw_tiles(surf, self.board, self.app.frame)
-            for (cx, cy), tile in self.sel_carry:
-                tile.draw(surf, cx * GRID, cy * GRID, self.app.frame)
-            draw_selection_mask(surf, cells, None if ok else bad_color)
-        else:
-            target = [(x + off[0], y + off[1]) for x, y in self.sel]
-            draw_tiles(surf, self.board, self.app.frame,
-                       skip=self.sel if moving else ())
-            if moving:
-                for (x, y), (tx, ty) in zip(self.sel, target):
-                    tile = self.board.get(x, y)
-                    if tile is not None:
-                        tile.draw(surf, tx * GRID, ty * GRID, self.app.frame)
-            if self.sel:
-                draw_selection_mask(surf, target, None if ok else bad_color)
+        draw_tiles(surf, self.board, self.app.frame,
+                   skip=self.sel if (moving and not held) else ())
+        if held or moving:
+            for (gx, gy), tile in ghosts:
+                tile.draw(surf, gx * GRID, gy * GRID, self.app.frame)
+        if ghosts:
+            draw_selection_mask(surf, [c for c, _t in ghosts],
+                                None if ok else bad_color)
         # 框选：半透明灰罩 + 边框（和选中框同一个色号）
-        if self.drag and self.drag.get("mode") in ("band", "ctrlband"):
+        if self.drag and self.drag.get("mode") == "pick" and self.drag["a"] != self.drag["b"]:
             (ax, ay), (bx, by) = self.drag["a"], self.drag["b"]
             r = pygame.Rect(min(ax, bx) * GRID, min(ay, by) * GRID,
                             (abs(ax - bx) + 1) * GRID, (abs(ay - by) + 1) * GRID)
