@@ -1,0 +1,13 @@
+{
+ "req_id": "20261215T200341_lvl04_robofish",
+ "level_index": 3,
+ "idea": "三个 B/R 分支串成竖直直列：读 b 直行吃掉、读 r 转向 90° 撞空死、读空直行到出口",
+ "why_better": "只要 3 元件，正好压到数学下界 dim-2；绕行全部删掉",
+ "programs": [
+  "cv = Canvas()\nfor y in (6, 7, 8):\n    cv.place(12, y, 'p', 'D')\nemit(cv)\n"
+ ],
+ "submitted": "2026-12-15T20:03:59",
+ "backend": "bridge",
+ "consumed": "2026-12-15T20:04:00",
+ "result": "ok=0 rec=0"
+}

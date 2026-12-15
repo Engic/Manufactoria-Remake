@@ -23,6 +23,8 @@ opt/selfcheck.py   自检：库里每条机器都零冗余、成绩与记录一�
 opt/records.py     记录库读写 + 纪录保持者判定（元件线与时间线各自独立）
 opt/baseline.py    从存档导入基线
 opt/savesync.py    存档增量同步：每轮把玩家新存进存档的解法合进来
+opt/aibrain.py     AI 提案层：把题面整理给模型，收它写的新机器
+opt/sandbox.py     AI 写盘面程序的沙箱（Canvas + AST 白名单 + 子进程超时）
 opt/notify.py      站内通知事件流（不发飞书）
 opt/agent.py       一轮/常驻循环，破纪录就提交
 
@@ -124,6 +126,36 @@ supervisord 配置见 `opt\agent.ini`。
 所以「谁在优化」和「谁在汇报」是两套东西：`opt.agent --loop` 只负责找解法和提交，
 定时任务只负责把 `opt/notifications.jsonl` 里未汇报的事件搬到对话里。
 想临时手看：`python -m opt.notify`。
+
+## AI 提案层（aibrain.py + sandbox.py）
+
+`trim/polish/mutate` 只能在现有机器的骨架上做增量，**看不懂这一关在干什么**。
+所以每关开跑前先问 AI 要一台结构不同的新机器：
+
+1. `aibrain.context()` 把题面整理成可读的一坨：关卡规则原文、固定测试、样本串与
+   期望判定、工具档位允许的元件、理论下界算式、当前最优机器的字符图、
+   上一轮失败的 `last_attempt`，以及元件语义与编程接口说明；
+2. AI 交的不是坐标而是**一段程序**：`Canvas` 提供 `place/line/push/branch/bridge/paint`，
+   `opt/sandbox.py` 用 AST 白名单 + 子进程 + 超时执行（禁 import、禁双下划线、禁文件）；
+3. `search.ai_round()` 拿候选逐个 `core.simulate` 真判定；通过的再 `trim/polish`
+   打磨，只有严格破纪录才落库，`source="ai_proposal"`，提交信息带「AI 提案」；
+4. 成绩与失败原因回写 `opt/brain/state.json`，下一轮请求里带着它，避免重复踩同一个坑。
+
+通道（`opt/brain.json`，没有就退化到信箱）：
+
+```json
+{"backend": "http", "base": "https://api.example.com/v1", "model": "...", "key_env": "OPT_LLM_KEY"}
+{"backend": "bridge"}
+```
+
+`bridge` 是文件信箱：每轮把请求写进 `opt/brain/inbox/`，把方案（JSON，含 `programs`）
+放进 `opt/brain/outbox/<req_id>.json`，下一轮自动被消费，用过归档到 `opt/brain/archive/`。
+不管哪条通道，**AI 只负责提议，真伪全由引擎裁决**——它说更好不算数。
+
+第一次真实互动（2026-12-15）：Robofish! 提「3 元件直列」（读 b 直行吃掉、读 r 转向撞空死），
+引擎判定固定测试 `bbbbbbbbbb` 判错 —— 出口要求纸带为空，而直列只吃得掉 3 个 b。
+再算回环与主路占位，这一关的**结构性下界是 4 元件**（数学下界 `dim-2=3` 不可达），
+当前 4 元件 / 57337 tick 就卡在这儿，时间上每串 7 tick 也正好压到主路长度。
 
 ## 最优判定（prover.py）能证明什么
 
