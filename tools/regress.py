@@ -212,13 +212,17 @@ def bug_07_success_dead_zone():
 
 
 def bug_08_space_flip():
-    """BUG-08：选中元件后按空格翻不动（空格只管手里拿着的件）。"""
+    """BUG-08：选中元件后按翻转键翻不动（以前翻转键只管手里拿着的件）。
+
+    翻转键从空格改成了 H（水平）/ V（竖直），这条用例跟着换键；BUG 编号保留，
+    因为它守的还是"选中件能被翻转"这件事。
+    """
     g = new_game()
     b = open_level(g, 0)
     b.board.put(12, 6, Belt(LEFT))
     b.set_selection([(12, 6)])
-    key(g, pygame.K_SPACE)
-    check("08", "空格翻转选中件", b.board.get(12, 6).facing == RIGHT,
+    key(g, pygame.K_h)
+    check("08", "H 水平翻转选中件", b.board.get(12, 6).facing == RIGHT,
           b.board.get(12, 6).facing)
     b.settle_selection()
 
@@ -238,24 +242,36 @@ def bug_09_wasd_abs():
 
 
 def bug_10_hmirror():
-    """BUG-10：空格把朝上/朝下的件也翻了个头（原版 hmirror 只翻左右）。"""
+    """BUG-10：翻转把朝上/朝下的件也翻了个头（原版 hmirror 只翻左右）。
+
+    现在 H = 水平、V = 竖直两把键，这里两把都钉一遍：H 只动左右、V 只动上下。
+    竖直翻转是原版没有的新操作，等价于"水平镜像再转 180°"。
+    """
     g = new_game()
     b = open_level(g, 0)
     b.board.put(12, 6, Belt(UP))
     b.set_selection([(12, 6)])
-    key(g, pygame.K_SPACE)
-    check("10", "朝上的带子翻转不变", b.board.get(12, 6).facing == UP,
+    key(g, pygame.K_h)
+    check("10", "H：朝上的带子不变", b.board.get(12, 6).facing == UP,
+          b.board.get(12, 6).facing)
+    key(g, pygame.K_v)
+    check("10", "V：朝上的带子翻成朝下", b.board.get(12, 6).facing == DOWN,
+          b.board.get(12, 6).facing)
+    key(g, pygame.K_v)
+    check("10", "V 两次回到原样", b.board.get(12, 6).facing == UP,
           b.board.get(12, 6).facing)
 
     b.board.put(12, 7, BlueRedPuller(UP, False))
     b.set_selection([(12, 7)])
-    key(g, pygame.K_SPACE)
+    key(g, pygame.K_h)
     p = b.board.get(12, 7)
-    check("10", "分支器翻转走 flip 开关、朝向不转", p.flip is True and p.facing == UP,
+    check("10", "H：分支器换 flip 开关、朝向不转", p.flip is True and p.facing == UP,
           (p.flip, p.facing))
+    key(g, pygame.K_v)                     # flip=True、UP → V 后 flip=False、DOWN
+    p = b.board.get(12, 7)
+    check("10", "V：分支器换 flip 开关、朝向转 180°",
+          p.flip is False and p.facing == DOWN, (p.flip, p.facing))
     b.settle_selection()
-
-
 def bug_11_select_highlight():
     """BUG-11：选中框误用了工具格的白色底板，元件被一块实心白盖住。"""
     g = new_game()
@@ -2746,11 +2762,12 @@ def bug_66_undo_leaves_selection():
     """BUG-66：选区状态下按 undo/redo 要先手动退出选择；改成自动退出。"""
     g = new_game()
     b = open_level(g, 1)
-    b.board.put(11, 6, Belt(RIGHT))
-    b.board.put(12, 6, Belt(DOWN))
+    for x, y, f in ((10, 6, RIGHT), (11, 6, DOWN), (10, 7, RIGHT)):
+        b.board.put(x, y, Belt(f))
     b.maybe_commit()
     base = b.board.dump()
-    b.set_selection([(11, 6), (12, 6)])
+    # 3 件 L：包围盒 2x2，转 90° 绕的是交叉点 → 格子不动、只有朝向变（正好只测 undo）
+    b.set_selection([(10, 6), (11, 6), (10, 7)])
     b.rotate_selection(1)
     check("66", "选区中 undo 按钮是亮的", b.can_undo(), b.can_undo())
     g.toast = ""
@@ -2763,7 +2780,7 @@ def bug_66_undo_leaves_selection():
     check("66", "redo 把转过的局面还回来", b.board.dump() != base, b.board.dump())
 
     # 放不下时：自动退出选择会整组退回选择之前，再 undo 就等于撤销上一步
-    b.set_selection([(11, 6), (12, 6)])
+    b.set_selection([(10, 6), (11, 6), (10, 7)])
     b.rotate_selection(1)
     for y in range(b.board.y0, b.board.y0 + b.board.dim):
         for x in range(b.board.x0, b.board.x0 + b.board.dim):
@@ -3016,12 +3033,12 @@ def bug_72_delete_selection():
           b.board.dump() == base, b.board.parts_used())
 
     b = open_level(g, 9, code="")
-    for c in ((10, 6), (11, 6), (10, 7)):
+    for c in ((10, 6), (11, 6), (11, 5)):
         b.board.put(c[0], c[1], Belt(RIGHT))
     b.set_selection([])
     b.maybe_commit()                                     # 三个件算「进关时的局面」
     b.set_selection([(10, 6), (11, 6)])
-    b.rotate(1)                                          # 转成竖的，压到 (10, 7)
+    b.rotate(1)                                          # 转成竖的，压到 (11, 5)
     check("72", "转过之后压在别的件上（前提成立）", not b.carry_ok(), b.sel_carry)
     key(g, pygame.K_DELETE)
     check("72", "提着的那一组 Delete = 直接丢弃，不退回原位",
@@ -3030,6 +3047,153 @@ def bug_72_delete_selection():
     b.do_undo()
     check("72", "undo 把丢弃的那一组也还回来",
           b.board.parts_used() == 3, b.board.parts_used())
+
+
+def bug_73_rotate_pivot():
+    """BUG-73：整组 Q/E 转 90° 的轴改成「选区边框中心」。
+
+    以前绕包围盒左上角转再整体平移回去，看着像绕角转；现在绕中心转，中心落在
+    格子边线中点上时挪半格（水平线 → 左移，竖直线 → 右移），保证结果永远是整格、
+    连续两次 = 绕中心转 1/2 圈、四次回到原样。
+    """
+    g = new_game()
+
+    def placed(b):
+        # 出入口不参与选区，比盘面时也剔掉（第 2 关主线盘里就有源/汇）
+        return sorted(c for c, t in b.board.cells.items()
+                      if type(t).__name__ not in ("Source", "Destination"))
+
+    # ① 2x2：中心落在格子线交叉点 → 转一圈还是那四格
+    b = open_level(g, 1, code="")
+    quad = [(10, 5), (11, 5), (10, 6), (11, 6)]
+    for x, y in quad:
+        b.board.put(x, y, Belt(RIGHT))
+    b.set_selection(quad)
+    b.rotate_selection(1)
+    b.settle_selection()
+    check("73", "2x2 绕交叉点转：还是那四格", placed(b) == sorted(quad), placed(b))
+
+    # ② 3x3：中心落在中间那格的中心 → 转一圈还是那九格
+    b = open_level(g, 1, code="")
+    nine = [(x, y) for y in (5, 6, 7) for x in (10, 11, 12)]
+    for x, y in nine:
+        b.board.put(x, y, Belt(RIGHT))
+    b.set_selection(nine)
+    b.rotate_selection(1)
+    b.settle_selection()
+    check("73", "3x3 绕中间格中心转：还是那九格", placed(b) == sorted(nine), placed(b))
+
+    # ③ 2x1：中心落在竖直线上 → 右挪半格（绕相邻那格的中心），落点是确定的
+    b = open_level(g, 1, code="")
+    b.board.put(10, 6, Belt(RIGHT))
+    b.board.put(11, 6, Belt(UP))
+    b.set_selection([(10, 6), (11, 6)])
+    b.rotate_selection(1)
+    got = sorted(c for c, _t in b.sel_carry)
+    check("73", "2x1 半格规则：绕相邻那格的中心转", got == [(11, 5), (11, 6)], got)
+
+    # ④ 连转两次 = 绕选区中心转 1/2 圈；再转两次回到原样（位置 + 朝向）
+    b = open_level(g, 1, code="")
+    b.board.put(10, 6, Belt(RIGHT))
+    b.board.put(11, 6, Belt(UP))
+    b.set_selection([(10, 6), (11, 6)])
+    b.rotate_selection(1)
+    b.rotate_selection(1)
+    two = sorted(c for c, _t in b.sel_carry)
+    facings = sorted(t.facing for _c, t in b.sel_carry)
+    check("73", "连转两次：2x1 回到原来那两格", two == [(10, 6), (11, 6)], two)
+    check("73", "连转两次：朝向各 +2（= 转 1/2 圈）", facings == [LEFT, DOWN], facings)
+    b.rotate_selection(1)
+    b.rotate_selection(1)
+    four = sorted((c, t.facing) for c, t in b.sel_carry)
+    check("73", "转四次：位置与朝向都回到原样",
+          four == [((10, 6), RIGHT), ((11, 6), UP)], four)
+    b.settle_selection()
+
+    # ⑤ 歪形状（3 件 L）转一圈：还是那三格（轴落在交叉点，形状不该被拉扯）
+    b = open_level(g, 1, code="")
+    ell = [(10, 6), (11, 6), (10, 7)]
+    for x, y in ell:
+        b.board.put(x, y, Belt(RIGHT))
+    b.set_selection(ell)
+    b.rotate_selection(1)
+    b.settle_selection()
+    # L 形不是矩形，转 90° 后会换成另一个方向的 L（刚体转，形状不变形）
+    check("73", "3 件 L 形绕交点转：刚体换向、仍是三格 L",
+          placed(b) == [(10, 6), (11, 6), (11, 7)], placed(b))
+
+
+def bug_74_vertical_flip():
+    """BUG-74：翻转拆成 H（水平）/ V（竖直），右侧多出一个竖直翻转按钮。
+
+    - 空格不再翻转；H 只动左右朝向、V 只动上下朝向（分支器两种翻都切镜像位）；
+    - 多选整组竖直镜像：位置按包围盒中横线对折，朝向按 vmirror 一起翻；
+    - 右侧四格一列：转向两格在上、镜像两格在下，undo/redo 不被挤动；
+    - 竖直翻转的图标是水平那张精确转 90°。
+    """
+    g = new_game()
+    b = open_level(g, 1, code="")
+    b.board.put(10, 6, Belt(UP))
+    b.set_selection([(10, 6)])
+    key(g, pygame.K_SPACE)
+    check("74", "空格不再翻转", b.board.get(10, 6).facing == UP,
+          b.board.get(10, 6).facing)
+    key(g, pygame.K_h)
+    check("74", "H 不动上下朝向的件", b.board.get(10, 6).facing == UP,
+          b.board.get(10, 6).facing)
+    key(g, pygame.K_v)
+    check("74", "V 把朝上的带子翻成朝下", b.board.get(10, 6).facing == DOWN,
+          b.board.get(10, 6).facing)
+    key(g, pygame.K_v)
+    check("74", "两次 V 回到原样", b.board.get(10, 6).facing == UP,
+          b.board.get(10, 6).facing)
+
+    # 手持件：H 只翻左右，V 只翻上下（带子上下翻才换朝向）
+    b = open_level(g, 1, code="")
+    key(g, pygame.K_1)
+    key(g, pygame.K_a)                                  # 朝左
+    key(g, pygame.K_v)                                  # 竖直翻：左右朝向不动
+    check("74", "手里的件按 V 不动左右朝向", b.facing == LEFT, b.facing)
+    key(g, pygame.K_h)                                  # 水平翻：左 → 右
+    check("74", "手里的件按 H 反向", b.facing == RIGHT, b.facing)
+
+    # 整组竖直镜像：位置按中横线对折
+    b = open_level(g, 1, code="")
+    for (x, y), t in {(10, 6): Belt(UP), (11, 6): Belt(UP), (11, 5): Belt(RIGHT)}.items():
+        b.board.put(x, y, t)
+    b.set_selection([(10, 6), (11, 6), (11, 5)])
+    b.flip_selection(vertical=True)
+    got = sorted(c for c, _t in b.sel_carry)
+    check("74", "整组 V：位置按中横线对折", got == [(10, 5), (11, 5), (11, 6)], got)
+    check("74", "整组 V：朝上的翻成朝下、朝右的不变",
+          sorted((c, t.facing) for c, t in b.sel_carry) ==
+          sorted([((10, 5), DOWN), ((11, 5), DOWN), ((11, 6), RIGHT)]),
+          sorted((c, t.facing) for c, t in b.sel_carry))
+    b.settle_selection()
+
+    # 按钮布局：四格一列，节距 24；undo/redo 原地不动
+    b = open_level(g, 1, code="")
+    rects = [(btn.rect.x, btn.rect.y) for btn in b.side_buttons]
+    check("74", "右侧四格 56/80/104/128 一列",
+          rects == [(79, 56), (79, 80), (79, 104), (79, 128)], rects)
+    check("74", "undo/redo 没被挤动",
+          (b.undo_btn.rect.y, b.redo_btn.rect.y) == (160, 184),
+          (b.undo_btn.rect.y, b.redo_btn.rect.y))
+    hv = assets.ui("flip_button.png")
+    check("74", "竖直翻转图标 = 水平翻转图标精确转 90°",
+          pygame.image.tostring(b.flipv_btn.img.surf, "RGBA") ==
+          pygame.image.tostring(pygame.transform.rotate(hv.surf, 90), "RGBA"),
+          b.flipv_btn.img.surf.get_size())
+
+    # 点竖直翻转按钮：整组一起翻（不是每件各自翻）
+    b.board.put(10, 6, Belt(UP))
+    b.board.put(11, 6, Belt(UP))
+    b.board.put(11, 5, Belt(RIGHT))
+    b.set_selection([(10, 6), (11, 6), (11, 5)])
+    click(g, 87, 136)                                   # V 按钮 (79,128)
+    got = sorted(c for c, _t in b.sel_carry)
+    check("74", "点 V 按钮 = 整组竖直镜像", got == [(10, 5), (11, 5), (11, 6)], got)
+    b.settle_selection()
 
 
 def contract_runner():
@@ -3136,7 +3300,8 @@ def main():
               bug_65_rotate_handedness, bug_66_undo_leaves_selection,
               bug_67_flip_rigid, bug_68_carry_highlight_on_top,
               bug_69_cursor_over_text, bug_70_drag_ghost,
-              bug_71_ctrl_gesture, bug_72_delete_selection]
+              bug_71_ctrl_gesture, bug_72_delete_selection,
+              bug_73_rotate_pivot, bug_74_vertical_flip]
     for fn in groups:
         print("\n== %s ==" % fn.__name__)
         try:

@@ -359,7 +359,7 @@ def play_hover(game):
     targets = []
     for rect, cls, need, hot in st.palette_hits:
         targets.append((rect.center, "palette %r" % cls))
-    for b in st.buttons + [st.cw_btn, st.flip_btn, st.ccw_btn]:
+    for b in st.buttons + list(st.side_buttons):
         targets.append((b.rect.center, "button " + (b.short or "?")))
     targets.append((cell(10, 4), "tile belt"))
     targets.append((cell(11, 4), "tile puller"))
@@ -437,23 +437,29 @@ def play_held_controls(game):
     else:
         ok("按 W 手里带子朝上")
 
-    # 手持件点右侧三个按钮（原版 UIClick → selectedButton.rotateCW/flip）
+    # 手持件点右侧四个按钮（原版 UIClick → selectedButton.rotateCW/flip）。
+    # 列位置：CW 56 / CCW 80 / H 104 / V 128（4x4 一格 24 的节距，undo 仍在 160）
     key(game, pygame.K_a)
-    click(game, 87, 88)                     # CW (79,80)：左 → 上
+    click(game, 87, 64)                     # CW (79,56)：左 → 上
     if game.state.facing != 1:
         bug("手持件点 CW 按钮没转", game.state.facing)
     else:
         ok("手持件点 CW 按钮能转")
-    click(game, 87, 136)                    # CCW：上 → 左
+    click(game, 87, 88)                     # CCW (79,80)：上 → 左
     if game.state.facing != 0:
         bug("手持件点 CCW 按钮没转", game.state.facing)
     else:
         ok("手持件点 CCW 按钮能转")
-    click(game, 87, 112)                    # Flip：左 → 右
+    click(game, 87, 112)                    # H (79,104)：左 → 右
     if game.state.facing != 2:
-        bug("手持件点 Flip 按钮没反向", game.state.facing)
+        bug("手持件点 H 按钮没反向", game.state.facing)
     else:
-        ok("手持件点 Flip 按钮能反向")
+        ok("手持件点 H 按钮能反向")
+    click(game, 87, 136)                    # V (79,128)：朝右的带子竖直翻不动（上下对称）
+    if game.state.facing != 2:
+        bug("手持件点 V 按钮不该把带子转 180°", game.state.facing)
+    else:
+        ok("手持件点 V 按钮不动带子的朝向")
 
     # 鼠标下要有半透明的件预览（原版 mouse.cursor = component）
     key(game, pygame.K_s)
@@ -578,12 +584,24 @@ def play_select_transform(game):
         return bug("选择工具点元件没选中", game.state.selected)
     ok("选择工具能选中元件")
 
-    # 空格：原版 SelectTool.flip → hmirror，朝左的带子应该翻成朝右
+    # H：水平镜像（原版 SelectTool.flip → hmirror），朝左的带子应该翻成朝右
+    key(game, pygame.K_h)
+    if game.board.get(10, 4).facing != 2:
+        bug("选中后按 H 没翻转（朝左应翻成朝右）", game.board.get(10, 4).facing)
+    else:
+        ok("H 翻转选中件")
+    # V：竖直镜像，朝右的带子上下对称、朝向不变
+    key(game, pygame.K_v)
+    if game.board.get(10, 4).facing != 2:
+        bug("朝右的带子按 V 不该变朝向", game.board.get(10, 4).facing)
+    else:
+        ok("V 不会把左右朝向的带子转过头")
+    # 空格不再翻转（翻转已经搬到 H/V）
     key(game, pygame.K_SPACE)
     if game.board.get(10, 4).facing != 2:
-        bug("选中后按空格没翻转（朝左应翻成朝右）", game.board.get(10, 4).facing)
+        bug("空格不该再翻转选中件", game.board.get(10, 4).facing)
     else:
-        ok("空格翻转选中件")
+        ok("空格不再翻转")
 
     # A/W/S/D：和手里拿着件时一样是**绝对朝向**（W 朝上、A 朝左、S 朝下、D 朝右）
     key(game, pygame.K_w)
@@ -620,55 +638,79 @@ def play_select_transform(game):
     else:
         ok("E 顺时针转选中件")
 
-    # 右侧三个按钮：旋转 CW / 翻转 / 旋转 CCW
+    # 右侧四个按钮：CW / CCW / H / V（两行转向在上、两行镜像在下）
     key(game, pygame.K_q)                   # 先回到 2
-    click(game, 87, 88)                     # CW (79,80)
+    click(game, 87, 64)                     # CW (79,56)
     if game.board.get(10, 4).facing != 3:
         bug("CW 按钮没转选中件", game.board.get(10, 4).facing)
     else:
         ok("CW 按钮转选中件")
-    click(game, 87, 136)                    # CCW (79,128)
+    click(game, 87, 88)                     # CCW (79,80)
     if game.board.get(10, 4).facing != 2:
         bug("CCW 按钮没转选中件", game.board.get(10, 4).facing)
     else:
         ok("CCW 按钮转选中件")
-    click(game, 87, 112)                    # Flip (79,104)
+    click(game, 87, 112)                    # H (79,104)
     if game.board.get(10, 4).facing != 0:
-        bug("Flip 按钮没翻选中件（朝右应翻成朝左）", game.board.get(10, 4).facing)
+        bug("H 按钮没翻选中件（朝右应翻成朝左）", game.board.get(10, 4).facing)
     else:
-        ok("Flip 按钮翻选中件")
+        ok("H 按钮翻选中件")
+    click(game, 87, 136)                    # V (79,128)
+    if game.board.get(10, 4).facing != 0:
+        bug("V 按钮不该把朝左的带子转成别的朝向", game.board.get(10, 4).facing)
+    else:
+        ok("V 按钮不动左右朝向的带子")
 
-    # 朝上的带子 hmirror 不变（原版 hmirror 只动左右朝向）
+    # 朝上的带子 H 不变（原版 hmirror 只动左右朝向），V 才翻成朝下
     game.open_level(9, code="c10:4f1;")
     game.state.tool = "select"          # 进盘面默认就是选择工具（再点一次是切换掉）
     click(game, *cell(10, 4))
-    key(game, pygame.K_SPACE)
+    key(game, pygame.K_h)
     if game.board.get(10, 4).facing != 1:
-        bug("朝上的带子按空格不该变朝向", game.board.get(10, 4).facing)
+        bug("朝上的带子按 H 不该变朝向", game.board.get(10, 4).facing)
     else:
-        ok("上下朝向的件按空格不镜像（与原版 hmirror 一致）")
+        ok("上下朝向的件按 H 不镜像（与原版 hmirror 一致）")
+    key(game, pygame.K_v)
+    if game.board.get(10, 4).facing != 3:
+        bug("朝上的带子按 V 没翻成朝下", game.board.get(10, 4).facing)
+    else:
+        ok("V 把朝上的带子翻成朝下")
 
-    # 分支器：空格切镜像
+    # 分支器：H 切镜像，V 切镜像 + 转 180°
     game.open_level(9, code="p10:4f2;")
     game.state.tool = "select" 
     click(game, *cell(10, 4))
     before = (game.board.get(10, 4).flip, game.board.get(10, 4).facing)
-    key(game, pygame.K_SPACE)
+    key(game, pygame.K_h)
     after = (game.board.get(10, 4).flip, game.board.get(10, 4).facing)
-    if not after[0]:
-        bug("分支器按空格没切镜像", after)
+    # 原版 hmirror：镜像位取反，偶数朝向再 +2（朝右 f2 镜像后要写成朝左 f0）
+    want = (not before[0], (before[1] + 2) % 4 if before[1] % 2 == 0 else before[1])
+    if after != want:
+        bug("分支器按 H 没切镜像", after)
     else:
-        ok("分支器空格切镜像", "%s → %s" % (before, after))
+        ok("分支器 H 切镜像", "%s → %s" % (before, after))
+    # V∘H 等于 180° 旋转（竖直镜像 = 水平镜像再转 180°）：朝向 +2、镜像位不变
+    key(game, pygame.K_v)
+    after2 = (game.board.get(10, 4).flip, game.board.get(10, 4).facing)
+    if after2 != (before[0], (before[1] + 2) % 4):
+        bug("V∘H 不等于 180° 旋转", (before, after, after2))
+    else:
+        ok("V∘H = 转 180°", "%s → %s → %s" % (before, after, after2))
+    key(game, pygame.K_v)                   # 再按一次 V 回到 H 之后的样子
+    if (game.board.get(10, 4).flip, game.board.get(10, 4).facing) != after:
+        bug("按两次 V 没回到原样", game.board.get(10, 4).facing)
+    else:
+        ok("两次 V 回到原样")
 
-    # 手里拿着件时：空格反向（原版 BuildButton.flip）
+    # 手里拿着件时：H 反向（原版 BuildButton.flip），V 只对分支器额外转 180°
     game.open_level(9, code="")
     key(game, pygame.K_1)
     key(game, pygame.K_a)
-    key(game, pygame.K_SPACE)
+    key(game, pygame.K_h)
     if game.state.facing != 2:
-        bug("手里的带子按空格没反向", game.state.facing)
+        bug("手里的带子按 H 没反向", game.state.facing)
     else:
-        ok("手里的件按空格反向")
+        ok("手里的件按 H 反向")
 
     # 选中高亮不能把元件盖住（原版是 0x80808080 的半透明灰罩）
     game.open_level(9, code="c10:4f0;")
@@ -915,11 +957,11 @@ def play_select_rotate(game):
         ok("取消选择时整组落盘")
 
     # 转完压到别的件：允许暂时重叠，取消选择时整组退回原位
-    game.open_level(9, code="c10:6f2;c11:6f2;c10:7f0;")
+    game.open_level(9, code="c10:6f2;c11:6f2;c11:5f0;")
     st = game.state
     st.tool = "select"
     st.set_selection([(10, 6), (11, 6)])
-    key(game, pygame.K_e)                      # 转成竖的，正好压到 (10,7) 那件
+    key(game, pygame.K_e)                      # 绕相邻格中心转成竖的，正好压到 (11,5) 那件
     if not st.sel_carry or st.carry_ok():
         bug("转过之后压到别的件却没标成放不下", st.sel_carry)
     else:
@@ -973,14 +1015,14 @@ def play_ctrl_select(game):
             ok("Ctrl 拉框：框内已选的反掉、没选的加上")
 
         # 整组刚体转过、压着别的件（carry_ok 为假）时，Ctrl 操作一律不生效
-        game.open_level(9, code="c10:6f2;c11:6f2;c10:7f0;")
+        game.open_level(9, code="c10:6f2;c11:6f2;c11:5f0;")
         st = game.state
         st.tool = "select"
         st.set_selection([(10, 6), (11, 6)])
-        key(game, pygame.K_e)                  # 转成竖的，压到 (10,7)
+        key(game, pygame.K_e)                  # 绕相邻格中心转成竖的，压到 (11,5)
         before = list(st.sel)
-        click(game, *cx((10, 7)))
-        up(game, *cx((10, 7)))
+        click(game, *cx((11, 5)))
+        up(game, *cx((11, 5)))
         if st.sel != before or st.sel_carry is None:
             bug("有重叠冲突时 Ctrl 选还生效了", (before, st.sel, st.sel_carry is None))
         else:

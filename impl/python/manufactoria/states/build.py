@@ -125,14 +125,22 @@ class BuildState(State):
                              for x, y, cls, hot, need in PALETTE]
         self.palette_hits.append((pygame.Rect(29, 76, 19, 19), "select", PROTO, 2))
         self.palette_hits.append((pygame.Rect(55, 76, 19, 19), "garbage", PROTO, 3))
-        # 旋转/翻转（只在选中或拿着分支器时可用）。这一组和下面的 undo/redo 用
-        # 同一套节距 24（16 的图标 + 8 的缝），两组之间留 16 分出一组。
-        self.cw_btn = ui.Button((79, 80, 16, 16), assets.ui("cw_button.png"), "Rotate CW!",
-                                  "Rotate the current selection clockwise by 90 degrees!")
-        self.flip_btn = ui.Button((79, 104, 16, 16), assets.ui("flip_button.png"), "Flip!",
-                                    "Flip the current selection horizontally!")
-        self.ccw_btn = ui.Button((79, 128, 16, 16), assets.ui("ccw_button.png"), "Rotate CCW!",
-                                   "Rotate the current selection counterclockwise by 90 degrees!")
+        # 旋转/翻转（只在选中或拿着分支器时可用）。四格：上面两个转向、下面两个
+        # 镜像；和下面的 undo/redo 用同一套节距 24（16 的图标 + 8 的缝），两组之间
+        # 留 16 分出一组。多出来的那一格只能往上长（第一格从 80 提到 56），
+        # 不然就把 undo/redo 挤下去了。
+        self.cw_btn = ui.Button((79, 56, 16, 16), assets.ui("cw_button.png"), "Rotate CW!",
+                                  "Rotate the current selection clockwise by 90 degrees! (E)")
+        self.ccw_btn = ui.Button((79, 80, 16, 16), assets.ui("ccw_button.png"), "Rotate CCW!",
+                                   "Rotate the current selection counterclockwise by 90 degrees! (Q)")
+        self.flip_btn = ui.Button((79, 104, 16, 16), assets.ui("flip_button.png"), "Flip H!",
+                                    "Flip the current selection horizontally! (H)")
+        # 竖直翻转的图标没有现成的：把水平那张精确转 90°（Art.rotate 对 90 的整数倍
+        # 是像素级精确旋转），比新画一张更不容易走样。
+        self.flipv_btn = ui.Button((79, 128, 16, 16),
+                                     assets.ui("flip_button.png").rotate(90), "Flip V!",
+                                     "Flip the current selection vertically! (V)")
+        self.side_buttons = (self.cw_btn, self.ccw_btn, self.flip_btn, self.flipv_btn)
 
     # ---- 输入 ----
     def idle_tool(self):
@@ -182,14 +190,14 @@ class BuildState(State):
             return "No tool in hand — click a tool on the left!"
         if self.tool == "select":
             if self.sel_carry is not None or len(self.sel) > 1:
-                return "Q/E = turn the group; space flips; drag moves; Del deletes!"
+                return "Q/E = turn the group; H/V = flip; drag moves; Del deletes!"
             if self.sel:
-                return "Drag to move; W/A/S/D = face, space flips, Del deletes!"
+                return "Drag to move; W/A/S/D = face, H/V = flip, Del deletes!"
             return "Click a component, or drag a box over several! Ctrl = add/remove"
         if self.tool is Belt:
             return "Click or drag to place; shift-click to bridge!"
         if self.tool in (BlueRedPuller, GreenYellowPuller):
-            return "Click to place; space to flip!"
+            return "Click to place; H/V to flip!"
         return "Click to place!"
 
     def select_tool(self, cls):
@@ -285,8 +293,32 @@ class BuildState(State):
         self.sel_home = None
         self.set_selection([])
 
+    def rotate_pivot(self):
+        """整组转 90° 的旋转中心（逻辑像素坐标，一格 = GRID 见方）。
+
+        原则上就是选区包围盒的正中心。中心落在**格子中心**或**格子线交叉点**上时，
+        90° 转完每一格还是整格；只有正好落在某条格子边线的**中点**上（一边在格子
+        中心、另一边在格线上）才会转出半格坐标，这时挪半个格子让它落到整格上：
+
+        - 中心在水平线上 → 往左挪半格，落到格子线交叉点；
+        - 中心在竖直线上 → 往右挪半格，落到格子中心。
+
+        这么挪完，连续转两次就等于绕真正的中心转 1/2 圈（转四次回到原样），
+        不需要记任何"上一次的轴"。
+        """
+        xs = [c[0] for c, _t in self.sel_items()]
+        ys = [c[1] for c, _t in self.sel_items()]
+        half = GRID // 2
+        cx = (min(xs) + max(xs) + 1) * half          # 包围盒中心
+        cy = (min(ys) + max(ys) + 1) * half
+        if cy % GRID == 0 and cx % GRID == half:     # 在水平线上（边线中点）
+            cx -= half
+        elif cx % GRID == 0 and cy % GRID == half:   # 在竖直线上（边线中点）
+            cx += half
+        return cx, cy
+
     def rotate_selection(self, delta):
-        """Q/E：把整个选区当刚体绕中心转 90°——位置和朝向一起转。
+        """Q/E：把整个选区当刚体绕选区中心转 90°——位置和朝向一起转。
 
         转完可能自己重叠或压到别的件／出界：先允许，取消选择时再判定，
         还放不下就整组退回转之前的位置（见 settle_selection）。
@@ -294,29 +326,24 @@ class BuildState(State):
         if not self.sel:
             return
         self.begin_carry()
-        xs = [c[0] for c, _t in self.sel_carry]
-        ys = [c[1] for c, _t in self.sel_carry]
-        # 绕"包围盒左上角那一格"（整数格）转 90°，转完再把结果的包围盒左上角
-        # 平移回原位。整数格上转 90° 只有"绕格子中心转 + 整格平移"才不会出现
-        # 半格坐标；以前绕包围盒中心转，宽高奇偶不一致时中心落在半格上，取整
-        # 之后各件的相对位置被拉扯，Ctrl 追加选出来的怪形状就会挤成一团。
-        ox, oy = min(xs), min(ys)
+        cx, cy = self.rotate_pivot()
+        half = GRID // 2
         out = []
         for (x, y), tile in self.sel_carry:
-            # 朝向那边 +1 是顺时针（见 tiles.py 的 _rotate），所以位置也必须按顺时针转：
-            # 屏幕坐标 y 朝下时，顺时针 90° 是 (u, v) -> (-v, u)。以前写反了，位置逆时针、
-            # 朝向顺时针，整组转出来像被扭过。
+            # 按格子中心算偏移再转：屏幕坐标 y 朝下时，顺时针 90° 是 (u, v) -> (-v, u)。
+            # 旋转中心是整格或交叉点时，结果必然还是整格（见 rotate_pivot）。
+            u = (x * GRID + half) - cx
+            v = (y * GRID + half) - cy
             if delta > 0:                                    # 顺时针（屏幕坐标 y 朝下）
-                nx, ny = ox - (y - oy), oy + (x - ox)
+                nu, nv = -v, u
             else:
-                nx, ny = ox + (y - oy), oy - (x - ox)
+                nu, nv = v, -u
+            nx = (cx + nu - half) // GRID
+            ny = (cy + nv - half) // GRID
             for p in self._each_part(tile):
                 if hasattr(p, "facing"):
                     p.facing = (p.facing + (1 if delta > 0 else -1)) % 4
             out.append(((nx, ny), tile))
-        dx = ox - min(c[0] for c, _t in out)                 # 整体挪回去，留在原地转
-        dy = oy - min(c[1] for c, _t in out)
-        out = [((x + dx, y + dy), tile) for (x, y), tile in out]
         self.sel_carry = out
         self.set_selection([c for c, _t in out])
 
@@ -402,11 +429,19 @@ class BuildState(State):
             tile = self.tool(self.facing)
         self.board.put(x, y, tile)
 
-    def flip_tool(self):
-        """手上的件翻转（原版 BuildButton.flip）：分支器切镜像，其他件反向。"""
+    def flip_tool(self, vertical=False):
+        """手上的件翻转（原版 BuildButton.flip 的水平版 + 竖直版）。
+
+        一条规则同时管两种镜像：水平翻只动**左右**朝向（偶数朝向 +2）、竖直翻只动
+        **上下**朝向（奇数朝向 +2）；分支器另有一个镜像位，两种翻都要切它。
+        竖直翻转因此在代数上就是「水平镜像再转 180°」，和 vmirror_parts 一致。
+        """
+        turn = (self.facing % 2 == 1) if vertical else (self.facing % 2 == 0)
         if self.tool in (BlueRedPuller, GreenYellowPuller):
             self.flip = not self.flip
-        elif self.tool is not None and self.tool not in ("select", NO_TOOL):
+        elif self.tool is None or self.tool in ("select", NO_TOOL):
+            return
+        if turn:
             self.facing = (self.facing + 2) % 4
 
     # ---- 选中元件的旋转/翻转（对整个选区生效）----
@@ -426,26 +461,46 @@ class BuildState(State):
             elif hasattr(p, "facing") and p.facing % 2 == 0:
                 p.facing = (p.facing + 2) % 4
 
-    def flip_selected(self):
+    def vmirror_parts(self, tile):
+        """一件上下镜像：左右镜像再转 180°（原版没有竖直翻转，这是它的等价分解）。
+
+        分支器镜像位照切、朝向再 +2；带子朝上朝下互换、朝左朝右不变。
+        """
+        self.hmirror_parts(tile)
+        for p in self._each_part(tile):
+            if hasattr(p, "facing"):
+                p.facing = (p.facing + 2) % 4
+
+    def flip_selected(self, vertical=False):
         """选中已放的件翻转（原版 SelectTool.flip → 每个成员 hmirror）。"""
         for _cell, tile in self.sel_items():
-            self.hmirror_parts(tile)
+            if vertical:
+                self.vmirror_parts(tile)
+            else:
+                self.hmirror_parts(tile)
 
-    def flip_selection(self):
-        """空格：把整个选区当刚体左右镜像——位置按包围盒左右对折，朝向按 hmirror 一起翻。
+    def flip_selection(self, vertical=False):
+        """H/V：把整个选区当刚体镜像——位置按包围盒对折，朝向跟着一起翻。
 
         多选时不能各件原地翻：那会把摆好的造型拆散（朝左的还朝左、朝右的翻成朝左，
         相对走向全乱）。整体镜像后每一件的左右关系和朝向同时反，跑起来才是镜像机。
+        竖直翻转同理，只是对折线换成包围盒的中横线、朝向按 vmirror 走。
         """
         if not self.sel:
             return
         self.begin_carry()
         xs = [c[0] for c, _t in self.sel_carry]
+        ys = [c[1] for c, _t in self.sel_carry]
         left, right = min(xs), max(xs)
+        top, bottom = min(ys), max(ys)
         out = []
         for (x, y), tile in self.sel_carry:
-            self.hmirror_parts(tile)
-            out.append(((left + (right - x), y), tile))
+            if vertical:
+                self.vmirror_parts(tile)
+                out.append(((x, top + (bottom - y)), tile))
+            else:
+                self.hmirror_parts(tile)
+                out.append(((left + (right - x), y), tile))
         self.sel_carry = out
         self.set_selection([c for c, _t in out])
 
@@ -466,6 +521,16 @@ class BuildState(State):
             for p in parts:
                 if hasattr(p, "facing"):
                     p.facing = (p.facing + delta) % 4
+
+    def flip_current(self, vertical=False):
+        """H/V 和右侧两个镜像按钮共用的入口：选区在翻整组，没选区就翻手里的件。"""
+        if self.sel:
+            if self.sel_carry is not None or len(self.sel) > 1:
+                self.flip_selection(vertical=vertical)   # 多选：整组刚性镜像
+            else:
+                self.flip_selected(vertical=vertical)    # 原版 SelectTool：单件镜像
+        else:
+            self.flip_tool(vertical=vertical)
 
     def rotate(self, delta):
         if self.tool is not None and self.tool not in ("select", NO_TOOL):
@@ -526,14 +591,10 @@ class BuildState(State):
                     self.set_facing(face)
                 else:
                     self.facing = face
-            elif e.key == pygame.K_SPACE:
-                if self.sel:
-                    if self.sel_carry is not None or len(self.sel) > 1:
-                        self.flip_selection()   # 多选：整组刚性左右镜像
-                    else:
-                        self.flip_selected()    # 原版 SelectTool：空格翻转选中件
-                else:
-                    self.flip_tool()
+            elif ch == "h":
+                self.flip_current(False)          # 水平翻转（左右镜像）
+            elif ch == "v":
+                self.flip_current(True)           # 竖直翻转（上下镜像）
             elif e.key in (pygame.K_DELETE, pygame.K_BACKSPACE):
                 self.delete_selection()           # 整组删掉（一步 undo 能收回）
             elif e.key == pygame.K_ESCAPE:
@@ -568,7 +629,7 @@ class BuildState(State):
                 if b.rect.collidepoint(pos):
                     self.on_button(b)
                     return
-            for b in (self.cw_btn, self.flip_btn, self.ccw_btn):
+            for b in self.side_buttons:
                 if b.rect.collidepoint(pos) and (self.tool or self.sel):
                     self.on_rotate(b)
                     return
@@ -791,14 +852,10 @@ class BuildState(State):
             self.rotate(1)
         elif b is self.ccw_btn:
             self.rotate(-1)
+        elif b is self.flipv_btn:
+            self.flip_current(True)
         else:
-            if self.tool == "select" and self.sel:
-                if self.sel_carry is not None or len(self.sel) > 1:
-                    self.flip_selection()       # 多选：整组刚性左右镜像
-                else:
-                    self.flip_selected()
-            else:
-                self.flip_tool()
+            self.flip_current(False)
 
     def on_button(self, b):
         from .entry import entry_state
@@ -881,9 +938,13 @@ class BuildState(State):
             cx, cy = mouse[0] + dx, mouse[1] + dy
             surf.blit(hot if self._key_down(ch) else idle, (cx - 9, cy - 9))
             ui.centered(surf, letter_, cx, cy - ui.line_h(7) / 2, 7, (0x20, 0x20, 0x20))
+        # 原版这里浮的是一根空格键（空格 = Flip）。空格改成 H/V 以后换成两个键帽，
+        # 只有需要翻镜像的件（两个 puller）才提示——带子按 90° 转就够，翻不出新东西。
         if self.tool in (BlueRedPuller, GreenYellowPuller):
-            bar = ui.tint(assets.image("spacebar.png"), (0xB8, 0xB8, 0xB8))
-            surf.blit(bar, (mouse[0] - 36, mouse[1] + 40))
+            for ch, letter_, dx in (("h", "H", -14), ("v", "V", 14)):
+                cx, cy = mouse[0] + dx, mouse[1] + 42
+                surf.blit(hot if self._key_down(ch) else idle, (cx - 9, cy - 9))
+                ui.centered(surf, letter_, cx, cy - ui.line_h(7) / 2, 7, (0x20, 0x20, 0x20))
 
     def draw(self, surf):
         from .menu import _Desc
@@ -945,7 +1006,7 @@ class BuildState(State):
         surf.blit(assets.ui("garbage.png"), (57, 78))
         self.keycap(surf, 55, 76, 3, True)
 
-        for b in self.buttons + [self.cw_btn, self.flip_btn, self.ccw_btn]:
+        for b in self.buttons + list(self.side_buttons):
             b.draw(surf, mouse)
 
         # 关卡名 + 零件数（原版 nameAndParts）
@@ -999,7 +1060,7 @@ class BuildState(State):
                 elif isinstance(tile, (Source, Destination)):
                     target = _Desc(tile.name, tile.desc)
         if target is None:
-            target = next((b for b in self.buttons + [self.cw_btn, self.flip_btn, self.ccw_btn]
+            target = next((b for b in self.buttons + list(self.side_buttons)
                            if b.hit(mouse)), None)
         self.tooltip.set(target)
         self.tooltip.update(self.app.dt)
