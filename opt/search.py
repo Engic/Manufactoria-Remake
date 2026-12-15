@@ -11,7 +11,7 @@
 
 import random
 
-from . import core
+from . import aibrain, core, sandbox
 
 # 元件名，写说明时用
 TILE_NAME = {"c": "Conveyor", "i": "Bridge", "b": "Blue Writer", "r": "Red Writer",
@@ -236,6 +236,88 @@ def explain(old_code, new_code, old_res, new_res, level):
     if not bits:
         bits.append("布局有改动，成绩按本引擎实测")
     return "；".join(bits) + "。"
+
+
+# ---------------------------------------------------------------- AI 提案
+
+def ai_round(index, lv_doc, on_record, log=print, budget=150, max_programs=6):
+    """让 AI 提一台**结构不同**的新机器，再交给引擎判定。
+
+    这一步是「想」：AI 读关卡规则、样本、下界算式和现最优盘面的字符图，写一段
+    Canvas 程序（`opt/sandbox.py` 里跑）生成候选；这里是「判」：真仿真过了才算数，
+    过了再让 trim/polish 打磨掉最后一点冗余和绕路。
+
+    AI 的方案与成绩（包括跑不通的原因）会回写到 `opt/brain/state.json`，
+    下一轮请求里带着 `last_attempt`，避免它重复同一个错误。
+    """
+    lv = core.level_of(index)
+    stats = {"level": lv.name, "index": index, "evals": 0, "records": 0,
+             "best_parts": None, "best_time": None, "kinds": [], "source": "ai"}
+    plan = aibrain.ask(index, lv_doc, log=log)
+    if not plan:
+        stats["waiting"] = True
+        return stats
+    if plan.get("give_up"):
+        log("  [ai] 这一关放弃：%s" % (plan.get("why") or plan.get("idea") or ""))
+        aibrain.consume(plan, note="give_up")
+        stats["give_up"] = True
+        return stats
+
+    recs = [r for r in lv_doc.get("records", []) if r.get("ok")]
+    best_parts = min([r["parts"] for r in recs if r["parts"] is not None], default=None)
+    best_time = min([r["time"] for r in recs if r["time"] is not None], default=None)
+    ev = Evaluator(index, budget)
+    tried = []
+    log("  [ai] 收到方案（%s）：%s" % (plan.get("backend", "?"),
+                                     (plan.get("idea") or "")[:60]))
+
+    for prog in (plan.get("programs") or [])[:max_programs]:
+        codes, notes, err = sandbox.run_program(prog, index)
+        if err:
+            tried.append({"kind": "bad_program", "why": err})
+            log("  [ai] 程序跑不起来：%s" % err[:120])
+            continue
+        for code in codes[:8]:
+            try:
+                code, res = ev.evaluate(code)
+            except OutOfBudget:
+                break
+            if not res["ok"]:
+                tried.append({"kind": "reject", "why": res.get("why", ""),
+                              "parts": res["parts"]})
+                log("  [ai] 候选不过：%s" % (res.get("why", "")[:100]))
+                continue
+            raw_code, raw_res = code, res
+            # 过了就更进一步：删冗余、再压时间（打磨不改变「想法来自 AI」这件事）
+            code, res = trim(ev, code, res)
+            code, res = polish(ev, code, res, objective="time", passes=1)
+            kinds = []
+            if res["parts"] < (best_parts if best_parts is not None else 10 ** 9):
+                kinds.append("parts")
+            if res["time"] < (best_time if best_time is not None else 10 ** 9):
+                kinds.append("time")
+            tried.append({"kind": "ok", "parts": res["parts"], "time": res["time"],
+                          "kinds": kinds})
+            log("  [ai] 候选通关：%d 元件 / %d tick（%s）"
+                % (res["parts"], res["time"], "+".join(kinds) or "没破纪录"))
+            if kinds:
+                prev_parts, prev_time = best_parts, best_time
+                new_parts, new_time = on_record(code, res, kinds, prev_parts, prev_time,
+                                                raw_code, raw_res)
+                best_parts, best_time = new_parts, new_time
+                stats["records"] += 1
+                stats["kinds"].append(kinds)
+            stats["best_parts"], stats["best_time"] = best_parts, best_time
+
+    st = aibrain.load_state()
+    st[lv.name] = {"last_attempt": {"when": aibrain._now(),
+                                    "idea": plan.get("idea", ""),
+                                    "tries": tried[-6:]}}
+    aibrain.save_state(st)
+    aibrain.consume(plan, note="ok=%d rec=%d" % (len([t for t in tried if t["kind"] == "ok"]),
+                                                 stats["records"]))
+    stats["evals"] = ev.used
+    return stats
 
 
 # ---------------------------------------------------------------- 主搜索

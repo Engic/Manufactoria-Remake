@@ -63,8 +63,13 @@ def _now():
 
 # ---------------------------------------------------------------- 记录回调
 
-def make_recorder(doc, index, level_name, lv, render=True, commit=True, log=print):
-    """造一个 on_record：落记录、出截图、写通知、提交，返回新的 (最少元件, 最快 tick)。"""
+def make_recorder(doc, index, level_name, lv, render=True, commit=True, log=print,
+                  source="agent_search"):
+    """造一个 on_record：落记录、出截图、写通知、提交，返回新的 (最少元件, 最快 tick)。
+
+    source 只影响记录里的来源标记和提交信息（`ai_proposal` 表示这台机器的想法来自
+    AI，不是写死的搜索算子碰出来的）。
+    """
 
     def on_record(code, res, kinds, prev_parts, prev_time, origin_code="", origin_res=None):
         # 进库前先删到删不动：库里不允许出现「带冗余元件」的机器
@@ -80,11 +85,14 @@ def make_recorder(doc, index, level_name, lv, render=True, commit=True, log=prin
             surpassed.append(bt["record_id"])
 
         comment = search.explain(origin_code, code, origin_res or {}, res, lv)
+        if source == "ai_proposal":
+            idea = (origin_res or {}).get("_idea") or ""
+            comment = ("AI 提案：" + (idea + "。" if idea else "") + comment)
         if res["parts"] == 0:
             comment += "空盘面：这一关所有被测串都该拒绝，0 元件就是能做到的极致。"
 
         rec = records.add(doc, index, level_name, code, rec_parts, rec_time, True,
-                          "agent_search", tags=tags, proof=proof, surpassed=surpassed,
+                          source, tags=tags, proof=proof, surpassed=surpassed,
                           comment=comment, shot="",
                           extra={"delta": {"prev_parts": prev_parts,
                                            "prev_time": prev_time,
@@ -121,8 +129,9 @@ def make_recorder(doc, index, level_name, lv, render=True, commit=True, log=prin
             ok, msg = git_commit(
                 [records.RECORDS_JSON, records.RECORD_PY,
                  os.path.join(core.ROOT, rec["shot"]) if rec.get("shot") else ""],
-                "opt(lvl %d %s): %s（%s 元件 / %s tick）"
-                % (index + 1, level_name, head, rec["parts"], rec["time"]))
+                "opt(lvl %d %s): %s%s（%s 元件 / %s tick）"
+                % (index + 1, level_name, "AI 提案 " if source == "ai_proposal" else "",
+                   head, rec["parts"], rec["time"]))
             if not ok:
                 log("  提交失败：%s" % msg.splitlines()[-1:])
 
@@ -140,7 +149,7 @@ def search_kinds_text(kinds):
 # ---------------------------------------------------------------- 一轮
 
 def run_pass(levels_per_pass=6, budget=250, level=None, render=True, commit=True,
-             seed=None, log=print, save_sync=True):
+             seed=None, log=print, save_sync=True, ai=True):
     doc = records.load()
     if not doc["levels"]:
         log("[init] 记录库是空的，先从存档导入基线")
@@ -189,6 +198,21 @@ def run_pass(levels_per_pass=6, budget=250, level=None, render=True, commit=True
         log("  lvl %d %s（%d×%d，起点 %s / %s）"
             % (index + 1, name, lv.dim, lv.dim,
                bp["parts"] if bp else "-", bt["time"] if bt else "-"))
+
+        # ①先让 AI 想：读规则+盘面，提结构不同的新机器（没回信就留请求，本轮跳过）
+        if ai:
+            ai_rec = make_recorder(doc, index, name, lv, render=render, commit=commit,
+                                   log=log, source="ai_proposal")
+            try:
+                ai_stats = search.ai_round(index, lv_doc, ai_rec, log=log)
+                if ai_stats.get("waiting"):
+                    log("    等 AI 回信（请求已写进 opt/brain/inbox/）")
+                else:
+                    pass_rows.append(ai_stats)
+            except Exception as exc:                 # noqa: BLE001
+                log("  !! AI 提案这一步出错：%s" % exc)
+
+        # ②再让搜索算子打磨：从当前最佳出发找增量改进
         rec = make_recorder(doc, index, name, lv, render=render, commit=commit, log=log)
         try:
             stats = search.search_level(
@@ -295,13 +319,14 @@ def main(argv=None):
     ap.add_argument("--no-commit", action="store_true", help="不自动 git 提交")
     ap.add_argument("--no-savesync", action="store_true",
                     help="本轮不检查存档里的新解法")
+    ap.add_argument("--no-ai", action="store_true", help="本轮不问 AI 要方案")
     a = ap.parse_args(argv)
     log = _make_log()
 
     def run():
         return run_pass(levels_per_pass=a.levels, budget=a.budget, level=a.level,
                         render=not a.no_render, commit=not a.no_commit, seed=a.seed,
-                        log=log, save_sync=not a.no_savesync)
+                        log=log, save_sync=not a.no_savesync, ai=not a.no_ai)
 
     if not a.loop:
         run()

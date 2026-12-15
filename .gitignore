@@ -36,3 +36,9 @@ opt/savesync_seen.json
 opt/agent.log
 opt/agent.out
 opt/_explore.py
+opt/_sandbox_req.json
+
+# AI 提案信箱：请求是每轮临时写的，应答（outbox/archive）留档进版本库
+opt/brain/inbox/
+opt/brain/state.json
+opt/brain.json
