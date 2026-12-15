@@ -83,21 +83,21 @@ def make_recorder(doc, index, level_name, lv, render=True, commit=True, log=prin
         if res["parts"] == 0:
             comment += "空盘面：这一关所有被测串都该拒绝，0 元件就是能做到的极致。"
 
-        shot = ""
-        if render:
-            path, rel = core.shot_path(index, level_name, rec_parts, rec_time)
-            try:
-                core.render_solution(index, code, path)
-                shot = rel
-            except Exception as exc:                # noqa: BLE001  出图失败不影响记录
-                log("  截图失败：%s" % exc)
-
         rec = records.add(doc, index, level_name, code, rec_parts, rec_time, True,
                           "agent_search", tags=tags, proof=proof, surpassed=surpassed,
-                          comment=comment, shot=shot,
+                          comment=comment, shot="",
                           extra={"delta": {"prev_parts": prev_parts,
                                            "prev_time": prev_time,
                                            "kinds": list(kinds)}})
+
+        if render:
+            path, rel = core.shot_path(index, level_name, rec["parts"], rec["time"],
+                                       rec["record_id"])
+            try:
+                core.render_solution(index, code, path)
+                rec["shot"] = rel
+            except Exception as exc:                # noqa: BLE001  出图失败不影响记录
+                log("  截图失败：%s" % exc)
         records.save(doc)
 
         notify.log({

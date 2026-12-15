@@ -29,7 +29,7 @@ solutions/records.json          唯一事实来源（记录库）
 solutions/baseline_solutions.py 存档基线快照（生成物）
 solutions/record_solutions.py   记录库的 Python 镜像（生成物）
 shots/baseline/                 存档基线的封面截图（每关两位纪录保持者）
-shots/optimized/                agent 找到的新纪录截图，命名 lvlNN_<关>_<元件>p_<tick>t.png
+shots/optimized/                agent 找到的新纪录截图，命名 lvlNN_<关>_<record_id>_<元件>p_<tick>t.png
 opt/REPORT.md                   进度报告（每轮重写）
 opt/notifications.jsonl         破纪录事件流（一条一行）
 opt/agent.log                   常驻运行日志

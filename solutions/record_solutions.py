@@ -17,7 +17,7 @@ all_records = [
   "proof": "元件已到下界 3：入口到出口曼哈顿距离 4，每 tick 走一格，路上 3 个中间格必须摆元件；时间已到下界 57337：8191 个必接受串 × 7 tick + 0 个必拒绝串 × 1 tick",
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
-  "shot": "shots/optimized/lvl01_robotoast_3p_57337t.png",
+  "shot": "shots/optimized/lvl01_robotoast_base_0_1_3p_57337t.png",
   "created": "2026-12-15T17:32:07"
  },
  {
@@ -36,7 +36,7 @@ all_records = [
   "proof": "元件已到下界 3：入口到出口曼哈顿距离 4，每 tick 走一格，路上 3 个中间格必须摆元件",
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
-  "shot": "shots/optimized/lvl02_robocoffee_3p_40953t.png",
+  "shot": "shots/optimized/lvl02_robocoffee_base_1_1_3p_40953t.png",
   "created": "2026-12-15T17:32:08"
  },
  {
@@ -104,7 +104,7 @@ all_records = [
   "proof": "",
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
-  "shot": "shots/optimized/lvl03_robolamp_8p_218635t.png",
+  "shot": "shots/optimized/lvl03_robolamp_base_2_3_8p_218635t.png",
   "created": "2026-12-15T17:32:09"
  },
  {
@@ -121,7 +121,7 @@ all_records = [
   "proof": "",
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
-  "shot": "shots/optimized/lvl03_robolamp_9p_216763t.png",
+  "shot": "shots/optimized/lvl03_robolamp_base_2_4_9p_216763t.png",
   "created": "2026-12-15T17:32:09"
  },
  {
@@ -189,7 +189,7 @@ all_records = [
   "proof": "",
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
-  "shot": "shots/optimized/lvl04_robofish_4p_57337t.png",
+  "shot": "shots/optimized/lvl04_robofish_base_3_1_4p_57337t.png",
   "created": "2026-12-15T17:32:09"
  },
  {
@@ -275,8 +275,8 @@ all_records = [
   "surpassed_record_id": [
    "opt_4_6"
   ],
-  "comment": "清理后与 opt_4_7 是同一台机器，原先并存的多条版本 opt_4_5（记 21 元件）、opt_4_6（记 20 元件） 已合并到本条，不再保存含冗余元件的写法；相对上一条正确解法 `base_4_4`（23 元件 / 106797 tick）少 12 个元件；总 tick 106797 → 57609（省 49188），主要靠缩短主路径、少绕格子。",
-  "shot": "shots/optimized/lvl05_robobugs_11p_57609t.png",
+  "comment": "清理后与 opt_4_7 是同一台机器，原先并存的多条版本 opt_4_5（记 21 元件）、opt_4_6（记 20 元件） 已合并到本条，不再保存含冗余元件的写法；相对此前最少元件的 `base_4_1`（21 元件）少 10 个元件；相对此前最快的 `base_4_1`（57705 tick）省 96 tick，主要靠缩短主路径、少绕格子。",
+  "shot": "shots/optimized/lvl05_robobugs_opt_4_7_11p_57609t.png",
   "created": "2026-12-15T17:32:35",
   "delta": {
    "prev_parts": 20,
@@ -316,7 +316,7 @@ all_records = [
   "proof": "",
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
-  "shot": "shots/optimized/lvl06_robocats_11p_356353t.png",
+  "shot": "shots/optimized/lvl06_robocats_base_5_1_11p_356353t.png",
   "created": "2026-12-15T17:32:10"
  },
  {
@@ -504,8 +504,8 @@ all_records = [
   "surpassed_record_id": [
    "base_6_6"
   ],
-  "comment": "原记录是 17 元件 / 344081 tick，机器里混着 2 个任何被测串都走不到的冗余元件，删净后成绩不变（15 元件 / 344081 tick），所以库里的机器按删净后的记；清理后与 opt_6_9 是同一台机器，原先并存的多条版本 opt_6_7（记 29 元件）、opt_6_8（记 27 元件） 已合并到本条，不再保存含冗余元件的写法；相对上一条正确解法 `base_6_6`（22 元件 / - tick）少 7 个元件。",
-  "shot": "shots/optimized/lvl07_robobears_15p_344081t.png",
+  "comment": "原记录是 17 元件 / 344081 tick，机器里混着 2 个任何被测串都走不到的冗余元件，删净后成绩不变（15 元件 / 344081 tick），所以库里的机器按删净后的记；清理后与 opt_6_9 是同一台机器，原先并存的多条版本 opt_6_7（记 29 元件）、opt_6_8（记 27 元件） 已合并到本条，不再保存含冗余元件的写法；相对此前最少元件的 `base_6_6`（22 元件，存档只留成绩、机器已不在）少 7 个元件；相对此前最快的 `base_6_1`（376849 tick）省 32768 tick，主要靠缩短主路径、少绕格子。",
+  "shot": "shots/optimized/lvl07_robobears_opt_6_9_15p_344081t.png",
   "created": "2026-12-15T17:33:00",
   "delta": {
    "prev_parts": 27,
@@ -550,7 +550,7 @@ all_records = [
   "proof": "",
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
-  "shot": "shots/optimized/lvl08_rc_cars_7p_90097t.png",
+  "shot": "shots/optimized/lvl08_rc_cars_base_7_1_7p_90097t.png",
   "created": "2026-12-15T17:32:11"
  },
  {
@@ -567,7 +567,7 @@ all_records = [
   "proof": "",
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
-  "shot": "shots/optimized/lvl09_robocars_7p_450557t.png",
+  "shot": "shots/optimized/lvl09_robocars_base_8_1_7p_450557t.png",
   "created": "2026-12-15T17:32:12"
  },
  {
@@ -584,7 +584,7 @@ all_records = [
   "proof": "",
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
-  "shot": "shots/optimized/lvl10_robostilts_9p_104441t.png",
+  "shot": "shots/optimized/lvl10_robostilts_base_9_1_9p_104441t.png",
   "created": "2026-12-15T17:32:12"
  },
  {
@@ -618,7 +618,7 @@ all_records = [
   "proof": "",
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
-  "shot": "shots/optimized/lvl11_milidogs_8p_344052t.png",
+  "shot": "shots/optimized/lvl11_milidogs_base_10_2_8p_344052t.png",
   "created": "2026-12-15T17:32:13"
  },
  {
@@ -635,7 +635,7 @@ all_records = [
   "proof": "",
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
-  "shot": "shots/optimized/lvl11_milidogs_9p_335862t.png",
+  "shot": "shots/optimized/lvl11_milidogs_base_10_3_9p_335862t.png",
   "created": "2026-12-15T17:32:13"
  },
  {
@@ -689,7 +689,7 @@ all_records = [
   "proof": "元件已到下界 7：入口到出口曼哈顿距离 8，每 tick 走一格，路上 7 个中间格必须摆元件；时间已到下界 122850：8190 个必接受串 × 15 tick + 0 个必拒绝串 × 1 tick",
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
-  "shot": "shots/optimized/lvl12_soldiers_7p_122850t.png",
+  "shot": "shots/optimized/lvl12_soldiers_base_11_1_7p_122850t.png",
   "created": "2026-12-15T17:32:13"
  },
  {
@@ -706,7 +706,7 @@ all_records = [
   "proof": "",
   "surpassed_record_id": [],
   "comment": "原记录是 27 元件 / 162534 tick，机器里混着 2 个任何被测串都走不到的冗余元件，删净后成绩不变（25 元件 / 162534 tick），所以库里的机器按删净后的记。",
-  "shot": "shots/optimized/lvl13_officers_25p_162534t.png",
+  "shot": "shots/optimized/lvl13_officers_base_12_3_25p_162534t.png",
   "created": "2026-12-15T17:32:13",
   "cleaned": {
    "before_parts": 27,
@@ -729,8 +729,8 @@ all_records = [
   "surpassed_record_id": [
    "base_12_1"
   ],
-  "comment": "清理后与 opt_12_4 是同一台机器，原先并存的多条版本 base_12_1（记 26 元件）、base_12_2（记 27 元件） 已合并到本条，不再保存含冗余元件的写法。",
-  "shot": "shots/optimized/lvl13_officers_25p_162534t.png",
+  "comment": "清理后与 opt_12_4 是同一台机器，原先并存的多条版本 base_12_1（记 26 元件）、base_12_2（记 27 元件） 已合并到本条，不再保存含冗余元件的写法；元件数与 `base_12_3` 并列（25 元件），但这是一台不同的机器。",
+  "shot": "shots/optimized/lvl13_officers_opt_12_4_25p_162534t.png",
   "created": "2026-12-15T17:33:11",
   "delta": {
    "prev_parts": 26,
@@ -772,7 +772,7 @@ all_records = [
    "base_13_1"
   ],
   "comment": "清理后与 opt_13_2 是同一台机器，原先并存的多条版本 base_13_1（记 26 元件） 已合并到本条，不再保存含冗余元件的写法。",
-  "shot": "shots/optimized/lvl14_generals_25p_151883t.png",
+  "shot": "shots/optimized/lvl14_generals_opt_13_2_25p_151883t.png",
   "created": "2026-12-15T17:33:15",
   "delta": {
    "prev_parts": 26,
@@ -823,8 +823,8 @@ all_records = [
   "surpassed_record_id": [
    "base_14_1"
   ],
-  "comment": "原记录是 64 元件 / 69258 tick，机器里混着 1 个任何被测串都走不到的冗余元件，删净后成绩不变（63 元件 / 69258 tick），所以库里的机器按删净后的记；相对上一条正确解法 `base_14_1`（64 元件 / 71082 tick）少 1 个元件；总 tick 71082 → 69258（省 1824），主要靠缩短主路径、少绕格子。",
-  "shot": "shots/optimized/lvl15_robotanks_63p_69258t.png",
+  "comment": "原记录是 64 元件 / 69258 tick，机器里混着 1 个任何被测串都走不到的冗余元件，删净后成绩不变（63 元件 / 69258 tick），所以库里的机器按删净后的记；相对此前最少元件的 `base_14_1`（64 元件）少 1 个元件；相对此前最快的 `base_14_1`（71082 tick）省 1824 tick，主要靠缩短主路径、少绕格子。",
+  "shot": "shots/optimized/lvl15_robotanks_opt_14_2_63p_69258t.png",
   "created": "2026-12-15T17:33:21",
   "delta": {
    "prev_parts": 64,
@@ -853,7 +853,7 @@ all_records = [
   "proof": "",
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
-  "shot": "shots/optimized/lvl16_robospies_8p_106554t.png",
+  "shot": "shots/optimized/lvl16_robospies_base_15_1_8p_106554t.png",
   "created": "2026-12-15T17:32:13"
  },
  {
@@ -870,7 +870,7 @@ all_records = [
   "proof": "",
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
-  "shot": "shots/optimized/lvl17_androids_14p_118619t.png",
+  "shot": "shots/optimized/lvl17_androids_base_16_1_14p_118619t.png",
   "created": "2026-12-15T17:32:14"
  },
  {
@@ -904,7 +904,7 @@ all_records = [
   "proof": "",
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
-  "shot": "shots/optimized/lvl19_police_54p_839691t.png",
+  "shot": "shots/optimized/lvl19_police_base_18_1_54p_839691t.png",
   "created": "2026-12-15T17:32:20"
  },
  {
@@ -1061,7 +1061,7 @@ all_records = [
   "is_proven_optimal": false,
   "proof": "",
   "surpassed_record_id": [],
-  "comment": "原记录是 62 元件 / 890667 tick，机器里混着 1 个任何被测串都走不到的冗余元件，删净后成绩不变（61 元件 / 890667 tick），所以库里的机器按删净后的记；清理后与 base_18_10 是同一台机器，原先并存的多条版本 base_18_11（记 61 元件） 已合并到本条，不再保存含冗余元件的写法；总 tick 961051 → 890667（省 70384），主要靠缩短主路径、少绕格子。",
+  "comment": "原记录是 62 元件 / 890667 tick，机器里混着 1 个任何被测串都走不到的冗余元件，删净后成绩不变（61 元件 / 890667 tick），所以库里的机器按删净后的记；清理后与 base_18_10 是同一台机器，原先并存的多条版本 base_18_11（记 61 元件） 已合并到本条，不再保存含冗余元件的写法。",
   "shot": "",
   "created": "2026-12-15T17:32:20",
   "cleaned": {
@@ -1280,7 +1280,7 @@ all_records = [
   "proof": "",
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
-  "shot": "shots/optimized/lvl20_judiciary_68p_820695t.png",
+  "shot": "shots/optimized/lvl20_judiciary_base_19_1_68p_820695t.png",
   "created": "2026-12-15T17:32:20"
  },
  {
@@ -1297,7 +1297,7 @@ all_records = [
   "proof": "",
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
-  "shot": "shots/optimized/lvl21_teachers_58p_697815t.png",
+  "shot": "shots/optimized/lvl21_teachers_base_20_1_58p_697815t.png",
   "created": "2026-12-15T17:32:21"
  },
  {
@@ -1331,7 +1331,7 @@ all_records = [
   "proof": "",
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
-  "shot": "shots/optimized/lvl23_academics_37p_490497t.png",
+  "shot": "shots/optimized/lvl23_academics_base_22_1_37p_490497t.png",
   "created": "2026-12-15T17:32:21"
  },
  {
@@ -1348,7 +1348,7 @@ all_records = [
   "proof": "",
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
-  "shot": "shots/optimized/lvl24_engineers_39p_100445t.png",
+  "shot": "shots/optimized/lvl24_engineers_base_23_1_39p_100445t.png",
   "created": "2026-12-15T17:32:21"
  },
  {
@@ -1365,7 +1365,7 @@ all_records = [
   "proof": "",
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
-  "shot": "shots/optimized/lvl25_roborockets_7p_450557t.png",
+  "shot": "shots/optimized/lvl25_roborockets_base_24_1_7p_450557t.png",
   "created": "2026-12-15T17:32:22"
  },
  {
@@ -1382,7 +1382,7 @@ all_records = [
   "proof": "",
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
-  "shot": "shots/optimized/lvl26_roboplanes_7p_44029t.png",
+  "shot": "shots/optimized/lvl26_roboplanes_base_25_1_7p_44029t.png",
   "created": "2026-12-15T17:32:22"
  },
  {
@@ -1399,7 +1399,7 @@ all_records = [
   "proof": "",
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
-  "shot": "shots/optimized/lvl27_rocket_planes_24p_427989t.png",
+  "shot": "shots/optimized/lvl27_rocket_planes_base_26_1_24p_427989t.png",
   "created": "2026-12-15T17:32:22"
  },
  {
@@ -1433,7 +1433,7 @@ all_records = [
   "proof": "",
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
-  "shot": "shots/optimized/lvl29_seraphim_33p_476844t.png",
+  "shot": "shots/optimized/lvl29_seraphim_base_28_1_33p_476844t.png",
   "created": "2026-12-15T17:32:24"
  },
  {
@@ -1449,7 +1449,7 @@ all_records = [
   "is_proven_optimal": false,
   "proof": "",
   "surpassed_record_id": [],
-  "comment": "清理后与 base_28_2 是同一台机器，原先并存的多条版本 base_28_3（记 34 元件） 已合并到本条，不再保存含冗余元件的写法。",
+  "comment": "清理后与 base_28_2 是同一台机器，原先并存的多条版本 base_28_3（记 34 元件） 已合并到本条，不再保存含冗余元件的写法；元件数与 `base_28_1` 并列（33 元件），但这是一台不同的机器。",
   "shot": "",
   "created": "2026-12-15T17:32:24",
   "merged_duplicates": [
@@ -1519,7 +1519,7 @@ all_records = [
   "is_proven_optimal": false,
   "proof": "",
   "surpassed_record_id": [],
-  "comment": "原记录是 43 元件 / 491970 tick，机器里混着 2 个任何被测串都走不到的冗余元件，删净后成绩不变（41 元件 / 491970 tick），所以库里的机器按删净后的记；总 tick 505296 → 491970（省 13326），主要靠缩短主路径、少绕格子。",
+  "comment": "原记录是 43 元件 / 491970 tick，机器里混着 2 个任何被测串都走不到的冗余元件，删净后成绩不变（41 元件 / 491970 tick），所以库里的机器按删净后的记。",
   "shot": "",
   "created": "2026-12-15T17:32:24",
   "cleaned": {
@@ -1542,7 +1542,7 @@ all_records = [
   "proof": "",
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
-  "shot": "shots/optimized/lvl29_seraphim_43p_469644t.png",
+  "shot": "shots/optimized/lvl29_seraphim_base_28_7_43p_469644t.png",
   "created": "2026-12-15T17:32:24"
  },
  {
@@ -1559,7 +1559,7 @@ all_records = [
   "proof": "",
   "surpassed_record_id": [],
   "comment": "存档历史里的成功解法（本引擎复跑通过）",
-  "shot": "shots/optimized/lvl30_ophanim_68p_127116t.png",
+  "shot": "shots/optimized/lvl30_ophanim_base_29_1_68p_127116t.png",
   "created": "2026-12-15T17:32:24"
  },
  {
@@ -1595,7 +1595,7 @@ all_records = [
    "base_30_1"
   ],
   "comment": "改了 2 处朝向（8,6、8,5）：主路径少绕格子，单串少走 tick；总 tick 151220 → 151068（省 152，平均每串省 0.29）；元件 82 → 82。",
-  "shot": "shots/optimized/lvl31_metatron_82p_151068t.png",
+  "shot": "shots/optimized/lvl31_metatron_opt_30_2_82p_151068t.png",
   "created": "2026-12-15T17:33:59",
   "delta": {
    "prev_parts": 82,

@@ -79,7 +79,9 @@ def clean(doc, levels=None, render=True, budget=6000, log=print):
         if levels and idx not in levels:
             continue
         recs = lv.get("records") or []
-        touched = set()
+        # 以前清过的记录也要重写说明（口径变了、或者上一版说明已经过时）
+        touched = {r["record_id"] for r in recs
+                   if r.get("cleaned") or r.get("merged_duplicates")}
 
         # ① 每条记录都删到删不动
         for rec in recs:
@@ -132,21 +134,30 @@ def clean(doc, levels=None, render=True, budget=6000, log=print):
         kept.sort(key=lambda r: order[r["record_id"]])
         lv["records"] = kept
 
-        # ③ 动过的记录重写说明文字（相对上一条保留下来的解法）
-        prev = None
+        # ③ 动过的记录重写说明文字（比较基准：这之前的最好成绩，不是紧邻的那条）
+        earlier = []
         for rec in kept:
             if rec["record_id"] in touched:
-                rec["comment"] = _recomment(rec, prev)
+                rec["comment"] = _recomment(rec, earlier)
                 changes.append({"level": name, "kind": "recommented",
                                 "record": rec["record_id"]})
             if rec.get("ok") and rec.get("parts") is not None:
-                prev = rec
+                earlier.append(rec)
 
     return changes
 
 
-def _recomment(rec, prev):
-    """重写说明：相对上一条保留下来的解法，到底省了什么。"""
+def _best_before(earlier, key):
+    cands = [r for r in earlier if r.get(key) is not None]
+    return min(cands, key=lambda r: r[key]) if cands else None
+
+
+def _recomment(rec, earlier):
+    """重写说明：相对「此前的最好成绩」，到底省了什么。
+
+    earlier 是这一关排在它前面的记录；比较基准取其中 parts 最小 / time 最小的那条
+    （存档历史里往往还躺着几个更差的旧版本，拿紧邻那条比会把人绕晕）。
+    """
     bits = []
     cl = rec.get("cleaned") or {}
     merged = rec.get("merged_duplicates") or []
@@ -162,17 +173,21 @@ def _recomment(rec, prev):
         bits.append("清理后与 %s 是同一台机器，原先并存的多条版本 %s 已合并到本条，"
                     "不再保存含冗余元件的写法" % (rec["record_id"], old))
 
-    if prev and prev.get("parts") is not None:
-        dp = (prev.get("parts") or 0) - (rec.get("parts") or 0)
-        dt = (prev.get("time") or 0) - (rec.get("time") or 0) if (prev.get("time") and rec.get("time")) else 0
-        if dp > 0:
-            bits.append("相对上一条正确解法 `%s`（%s）少 %d 个元件"
-                        % (prev["record_id"], _fmt(prev), dp))
-        if dt > 0:
-            bits.append("总 tick %s → %s（省 %d），主要靠缩短主路径、少绕格子"
-                        % (prev.get("time"), rec.get("time"), dt))
-        if dp > 0 and prev.get("time") and rec.get("time") == prev.get("time"):
-            bits.append("时间没变（删掉的元件本来就不在任何串的路径上）")
+    bp = _best_before(earlier, "parts")
+    bt = _best_before(earlier, "time")
+    if bp is not None and (rec.get("parts") or 0) < bp["parts"]:
+        bits.append("相对此前最少元件的 `%s`（%d 元件%s）少 %d 个元件"
+                    % (bp["record_id"], bp["parts"],
+                       "，存档只留成绩、机器已不在" if not bp.get("code") else "",
+                       bp["parts"] - rec["parts"]))
+    if bt is not None and rec.get("time") and rec["time"] < bt["time"]:
+        bits.append("相对此前最快的 `%s`（%d tick%s）省 %d tick，主要靠缩短主路径、少绕格子"
+                    % (bt["record_id"], bt["time"],
+                       "，存档只留成绩、机器已不在" if not bt.get("code") else "",
+                       bt["time"] - rec["time"]))
+    if bp is not None and rec.get("parts") == bp["parts"]:
+        bits.append("元件数与 `%s` 并列（%d 元件），但这是一台不同的机器"
+                    % (bp["record_id"], bp["parts"]))
 
     if not bits:
         bits.append("机器与之前等同，只是清掉了冗余写法")
@@ -189,7 +204,7 @@ def apply(doc, changes, render=True, log=print):
         if not render or not rec.get("code"):
             continue
         path, rel = core.shot_path(rec["level_index"], rec["level_name"],
-                                   rec["parts"], rec["time"])
+                                   rec["parts"], rec["time"], rec["record_id"])
         try:
             core.render_solution(rec["level_index"], rec["code"], path)
             rec["shot"] = rel
@@ -226,7 +241,7 @@ def reshot_all(doc, log=print):
                 rec["shot"] = ""
                 continue
             path, rel = core.shot_path(rec["level_index"], rec["level_name"],
-                                       rec["parts"], rec["time"])
+                                       rec["parts"], rec["time"], rec["record_id"])
             try:
                 core.render_solution(rec["level_index"], rec["code"], path)
                 rec["shot"] = rel

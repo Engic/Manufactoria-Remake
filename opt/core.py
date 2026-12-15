@@ -170,10 +170,14 @@ def slug(name):
     return "".join(c.lower() if c.isalnum() else "_" for c in str(name)).strip("_")
 
 
-def shot_path(index, level_name, parts, time_units):
-    """一条纪录的截图路径：文件名带成绩，天然唯一（两条纪录不会抢同一个文件）。"""
-    rel = "shots/optimized/lvl%02d_%s_%dp_%dt.png" % (
-        index + 1, slug(level_name), parts or 0, time_units or 0)
+def shot_path(index, level_name, parts, time_units, record_id=""):
+    """一条纪录的截图路径：文件名带成绩和 record_id，天然唯一。
+
+    只带成绩不够——两台的机器级解法可能成绩完全相同（并列），文件名就会撞在一起。
+    """
+    rel = "shots/optimized/lvl%02d_%s_%s_%dp_%dt.png" % (
+        index + 1, slug(level_name), slug(record_id or "x"),
+        parts or 0, time_units or 0)
     return os.path.join(ROOT, rel.replace("/", os.sep)), rel.replace(os.sep, "/")
 
 
