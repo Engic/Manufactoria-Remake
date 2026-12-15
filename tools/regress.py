@@ -3196,6 +3196,50 @@ def bug_74_vertical_flip():
     b.settle_selection()
 
 
+def esc_cancels_selection():
+    """Esc 分两层：有选区就先取消选区（留在棋盘），空手才退关卡。
+
+    提在手上的整组（转过还没落盘）按 Esc 要放回**原位并还原朝向**，不落盘、
+    不留历史，等于没动过。
+    """
+    g = new_game()
+
+    def parts(b):
+        return sorted((c, type(t).__name__, getattr(t, "facing", None))
+                      for c, t in b.board.cells.items()
+                      if type(t).__name__ not in ("Source", "Destination"))
+
+    # ① 单选：Esc 清掉选区，人还在棋盘上
+    b = open_level(g, 1, code="")
+    b.board.put(10, 5, Belt(RIGHT))
+    b.set_selection([(10, 5)])
+    key(g, pygame.K_ESCAPE)
+    check("75", "单选按 Esc 还在棋盘", isinstance(g.state, BuildState), type(g.state).__name__)
+    check("75", "单选按 Esc 清空了选区", not g.state.selecting(), (g.state.sel, g.state.sel_carry))
+
+    # ② 多选 + 还没落盘（转过）：Esc 退回原位、朝向也还原、不留历史
+    b = open_level(g, 1, code="")
+    for c, t in (((10, 6), Belt(RIGHT)), ((11, 6), Belt(UP)), ((11, 5), Belt(LEFT))):
+        b.board.put(c[0], c[1], t)
+    b.maybe_commit()                              # 直接 put 的三件先记成一步（等于玩家摆完）
+    before = parts(b)
+    depth = len(b.undo_stack)
+    b.set_selection([(10, 6), (11, 6), (11, 5)])
+    b.rotate_selection(1)
+    check("75", "转过之后件不在盘上（提在手上）", b.sel_carry is not None, b.sel_carry)
+    key(g, pygame.K_ESCAPE)
+    check("75", "提着手按 Esc 还在棋盘", isinstance(g.state, BuildState), type(g.state).__name__)
+    check("75", "提着手按 Esc 退回原位且朝向还原", parts(g.state) == before, parts(g.state))
+    check("75", "Esc 取消选区不记历史", len(g.state.undo_stack) == depth, len(g.state.undo_stack))
+
+    # ③ 空手（没有选区）：Esc 照旧退关卡
+    b = open_level(g, 1, code="")
+    b.board.put(10, 5, Belt(RIGHT))
+    b.set_selection([])
+    key(g, pygame.K_ESCAPE)
+    check("75", "没有选区时 Esc 退关卡", isinstance(g.state, MenuState), type(g.state).__name__)
+
+
 def contract_runner():
     """契约层：`main.py --conformance-runner` 的 stdout 必须是纯 JSONL。
 
@@ -3301,7 +3345,7 @@ def main():
               bug_67_flip_rigid, bug_68_carry_highlight_on_top,
               bug_69_cursor_over_text, bug_70_drag_ghost,
               bug_71_ctrl_gesture, bug_72_delete_selection,
-              bug_73_rotate_pivot, bug_74_vertical_flip]
+              bug_73_rotate_pivot, bug_74_vertical_flip, esc_cancels_selection]
     for fn in groups:
         print("\n== %s ==" % fn.__name__)
         try:

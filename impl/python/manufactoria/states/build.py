@@ -293,6 +293,39 @@ class BuildState(State):
         self.sel_home = None
         self.set_selection([])
 
+    def cancel_selection(self):
+        """Esc 的第一层：取消选区，但留在棋盘上。
+
+        整组还提在手上 → 一律放回**原位并还原朝向**（不落盘、不留历史，等于没动过）；
+        选区还在盘上 → 清空选区。
+        返回 True 表示确实取消掉了一个选区；False 表示盘面上没有选区（这时候 Esc 才退关卡）。
+        手里从工具格取出的件不算选区：那种状态下 Esc 照旧退关卡。
+        """
+        if self.sel_carry is None and not self.sel:
+            return False
+        self.drag = None                           # 正在拖也一起收掉
+        self.dragging = False
+        if self.sel_carry is not None:
+            if self.sel_home:
+                for c, t, snap in self.sel_home:
+                    for p, (f, fl) in zip(self._each_part(t), snap):
+                        if f is not None and hasattr(p, "facing"):
+                            p.facing = f
+                        if fl is not None and hasattr(p, "flip"):
+                            p.flip = fl
+                    self.board.cells[c] = t
+            else:                                  # 没有 home 快照（不该出现）：按现位置放回
+                for c, t in self.sel_carry:
+                    self.board.cells[c] = t
+            self.sel_carry = None
+            self.sel_home = None
+            self.set_selection([])
+            return True
+        if self.sel:
+            self.set_selection([])
+            return True
+        return False
+
     def rotate_pivot(self):
         """整组转 90° 的旋转中心（逻辑像素坐标，一格 = GRID 见方）。
 
@@ -598,8 +631,10 @@ class BuildState(State):
             elif e.key in (pygame.K_DELETE, pygame.K_BACKSPACE):
                 self.delete_selection()           # 整组删掉（一步 undo 能收回）
             elif e.key == pygame.K_ESCAPE:
-                self.settle_selection()           # 转过还没落盘的先收好/退回再走
-                self.app.set_state(entry_state(self.app))
+                # 有东西可选就先只退一层（取消选区/放下手里的件），空手才退关卡
+                if not self.cancel_selection():
+                    self.settle_selection()
+                    self.app.set_state(entry_state(self.app))
             elif pygame.K_1 <= e.key <= pygame.K_9:
                 n = e.key - pygame.K_0
                 for x, y, cls, hot, need in PALETTE:
