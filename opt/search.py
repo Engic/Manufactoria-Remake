@@ -240,7 +240,7 @@ def explain(old_code, new_code, old_res, new_res, level):
 
 # ---------------------------------------------------------------- AI 提案
 
-def ai_round(index, lv_doc, on_record, log=print, budget=150, max_programs=6):
+def ai_round(index, lv_doc, on_record, log=print, budget=150, max_programs=6, doc=None):
     """让 AI 提一台**结构不同**的新机器，再交给引擎判定。
 
     这一步是「想」：AI 读关卡规则、样本、下界算式和现最优盘面的字符图，写一段
@@ -253,7 +253,7 @@ def ai_round(index, lv_doc, on_record, log=print, budget=150, max_programs=6):
     lv = core.level_of(index)
     stats = {"level": lv.name, "index": index, "evals": 0, "records": 0,
              "best_parts": None, "best_time": None, "kinds": [], "source": "ai"}
-    plan = aibrain.ask(index, lv_doc, log=log)
+    plan = aibrain.ask(index, doc if doc is not None else {"levels": {}}, log=log)
     if not plan:
         stats["waiting"] = True
         return stats

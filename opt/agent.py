@@ -204,7 +204,7 @@ def run_pass(levels_per_pass=6, budget=250, level=None, render=True, commit=True
             ai_rec = make_recorder(doc, index, name, lv, render=render, commit=commit,
                                    log=log, source="ai_proposal")
             try:
-                ai_stats = search.ai_round(index, lv_doc, ai_rec, log=log)
+                ai_stats = search.ai_round(index, lv_doc, ai_rec, log=log, doc=doc)
                 if ai_stats.get("waiting"):
                     log("    等 AI 回信（请求已写进 opt/brain/inbox/）")
                 else:
