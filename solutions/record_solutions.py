@@ -578,6 +578,32 @@ all_records = [
   }
  },
  {
+  "record_id": "opt_6_9",
+  "level_index": 6,
+  "level_name": "Robobears!",
+  "code": "c11:3f3;c13:3f3;p11:4f6;p12:4f3;p13:4f4;p11:5f0;c12:5f3;p13:5f2;c11:6f1;c12:6f3;c13:6f1;c12:7f3;c14:7f0;c15:7f0;c12:8f3;c12:9f3;c12:10f3;",
+  "parts": 17,
+  "time": 344081,
+  "ok": true,
+  "source": "agent_search",
+  "tags": [],
+  "is_proven_optimal": false,
+  "proof": "",
+  "surpassed_record_id": [
+   "base_6_6"
+  ],
+  "comment": "删掉 10 个元件（Conveyor@9,4、Conveyor@10,4、Conveyor@14,4、Conveyor@15,4、Conveyor@15,5、Conveyor@9,6、Conveyor@15,6、Conveyor@9,7、Conveyor@11,7、Conveyor@13,7）：删后 8191 条被测串判定仍然全对（该接受的接受、该拒绝的拒绝），它们在必经路径上是多余的；元件 27 → 17。",
+  "shot": "shots/optimized/lvl07_robobears_parts.png",
+  "created": "2026-12-15T17:33:00",
+  "delta": {
+   "prev_parts": 27,
+   "prev_time": 344081,
+   "kinds": [
+    "parts"
+   ]
+  }
+ },
+ {
   "record_id": "base_7_1",
   "level_index": 7,
   "level_name": "RC Cars!",
