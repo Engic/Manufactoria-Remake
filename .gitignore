@@ -43,3 +43,4 @@ opt/brain/inbox/
 opt/brain/state.json
 opt/brain.json
 opt/proof_robofish.log
+opt/proof_progress.json

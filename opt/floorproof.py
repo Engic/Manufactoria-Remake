@@ -32,6 +32,7 @@ import time
 from . import core, records
 
 STORE_PATH = os.path.join(core.ROOT, "solutions", "bounds.json")
+PROGRESS_PATH = os.path.join(core.OPT_DIR, "proof_progress.json")
 KERNEL_VERSION = "1"
 MAX_BOARDS = 40_000_000          # 穷举上限，超过就拒绝（不猜）
 DEFAULT_BUDGET = 300             # 单次穷举的墙钟预算（秒）
@@ -129,18 +130,19 @@ def _requirements(level, tests):
     return reqs
 
 
-def exhaustive_parts_floor(level, k, budget=DEFAULT_BUDGET, log=None):
+def exhaustive_parts_floor(level, k, budget=DEFAULT_BUDGET, log=None, resume=None):
     """证明“元件数 ≥ k”：把 0..k-1 个元件的所有盘面全部跑一遍，一个都不能过。
 
     -> dict(state='proven'|'refuted'|'unknown', checked={n: 盘面数}, witness=..., secs=...)
-    refuted 表示找到了反例（下界是假的）；unknown 表示预算不够，什么都没证明。
+    refuted 表示找到了反例（下界是假的）；unknown 表示预算不够，什么都没证明
+    （unknown 会带 progress，下一轮接着算，见 PROGRESS_PATH）。
 
     为了跑得动：元件实例复用（元件本身无状态，状态都在 Bot 上），grid 原地改，
     非输出关预先把“该接受/该拒绝”算成表；另外有一条**可靠**剪枝：
     只要这一关有必接受串，入口下方第一格 (dim//2, 1) 就必须摆元件
     （空的当场 REJECT，任何必接受串都过不了）。
     """
-    from manufactoria.tiles import FACTORY
+    from manufactoria.tiles import FACTORY, Source, Destination
     from manufactoria.engine import run_grid, ACCEPT
     from manufactoria.levels.malevolence import malevo_strings
 
@@ -159,6 +161,9 @@ def exhaustive_parts_floor(level, k, budget=DEFAULT_BUDGET, log=None):
     must_accept = bool(meta.get("n_accept"))
     gate = 1 * dim + dim // 2                     # (dim//2, 1) 的线性下标
     grid = [None] * (dim * dim)
+    # 出入口必须一起放进去：漏了出口就永远 ACCEPT 不了，会把“谁都过不了”误当成证明。
+    grid[0 * dim + dim // 2] = Source()
+    grid[(dim - 1) * dim + dim // 2] = Destination()
 
     def passes():
         if reqs is not None:
@@ -182,16 +187,24 @@ def exhaustive_parts_floor(level, k, budget=DEFAULT_BUDGET, log=None):
 
     t0 = time.time()
     checked = {}
+    # 断点续算：resume = {"n": 已啃完的元件数, "done": 当前 n 已看过的盘面数}
+    start_n = int((resume or {}).get("n") or 0)
+    done = int((resume or {}).get("done") or 0)
     for n in range(k):
+        if n < start_n:
+            continue
         cnt = 0
+        skip = done if n == start_n else 0
         for combo in itertools.combinations(cells, n):
             idxs = [y * dim + x for (x, y) in combo]
             if must_accept and n and gate not in idxs:
                 continue                              # 可靠剪枝：入口下第一格必须占
             for vs in itertools.product(range(len(cats)), repeat=n):
+                cnt += 1
+                if cnt <= skip:
+                    continue                          # 上一轮已经查过
                 for pos, vi in zip(idxs, vs):
                     grid[pos] = tile_objs[vi]
-                cnt += 1
                 if passes():
                     w = witness(combo, vs)
                     for pos in idxs:
@@ -202,8 +215,10 @@ def exhaustive_parts_floor(level, k, budget=DEFAULT_BUDGET, log=None):
                     grid[pos] = None
             if time.time() - t0 > budget:
                 if log:
-                    log("    [proof] 穷举 %d 个元件时超预算（已看 %d 个盘面）" % (n, cnt))
+                    log("    [proof] 穷举 %d 个元件时超预算（本轮看了 %d 个盘面，累计到 %d）"
+                        % (n, max(0, cnt - skip), cnt))
                 return {"state": "unknown", "why": "超预算", "checked": checked,
+                        "progress": {"n": n, "done": cnt},
                         "secs": round(time.time() - t0, 1)}
         checked[str(n)] = cnt
         if log:
@@ -259,7 +274,20 @@ def counts(level):
 
 
 def record_claim(level, parts_floor=None, time_floor=None, proof=None, store=None):
-    """把一条已经过了 kernel 的下界写进 bounds.json（不写未验证的数）。"""
+    """把一条已经过了 kernel 的下界写进 bounds.json（不写未验证的数）。
+
+    写之前先自检：库里已有跑通的解法如果低于这条下界，说明证明或枚举有洞，拒写。
+    """
+    doc = records.load()
+    lv = None
+    for name, item in doc["levels"].items():
+        if item["level_index"] == level.index:
+            lv = item
+            break
+    if parts_floor is not None and lv:
+        bp = records.best_parts(lv)
+        if bp and bp["parts"] is not None and bp["parts"] < parts_floor:
+            return False
     store = store if store is not None else load_store()
     ent = store.setdefault("levels", {}).setdefault(level.name, {})
     changed = False
@@ -281,24 +309,48 @@ def record_claim(level, parts_floor=None, time_floor=None, proof=None, store=Non
 
 # ------------------------------------------------------------------ 每轮尝试
 
+def _load_progress():
+    try:
+        with open(PROGRESS_PATH, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def _save_progress(d):
+    os.makedirs(os.path.dirname(PROGRESS_PATH), exist_ok=True)
+    with open(PROGRESS_PATH, "w", encoding="utf-8") as f:
+        json.dump(d, f, ensure_ascii=False, indent=1)
+
+
 def try_tighten(index, budget=DEFAULT_BUDGET, log=None):
-    """给这一关试着把元件下界再抬 1；抬不动（盘面太多/超预算）就返回 None。"""
+    """给这一关试着把元件下界再抬 1；抬不动（盘面太多/超预算）就返回 None。
+
+    算不完的把进度存进 opt/proof_progress.json，下一轮接着往下啃——穷举顺序是确定的，
+    所以“续算”不破坏完备性。
+    """
     level = core.level_of(index)
     store = load_store()
     cur_parts, cur_time, _ = bounds(level, store)
     target = cur_parts + 1
-    if board_count(level.dim, len(catalog(level)), target) > MAX_BOARDS:
+    need = board_count(level.dim, len(catalog(level)), target)
+    if need > MAX_BOARDS:
         if log:
             log("    [proof] lvl %d %s：要证元件 ≥ %d 需要 %d 个盘面，超上限，本轮不试"
-                % (index + 1, level.name, target,
-                   board_count(level.dim, len(catalog(level)), target)))
+                % (index + 1, level.name, target, need))
         return None
+    prog = _load_progress()
+    key = "%s|%d" % (level.name, target)
+    resume = prog.get(key)
     if log:
-        log("    [proof] lvl %d %s：尝试证明元件 ≥ %d（%d 个盘面）"
-            % (index + 1, level.name, target,
-               board_count(level.dim, len(catalog(level)), target)))
-    res = exhaustive_parts_floor(level, target, budget=budget, log=log)
+        log("    [proof] lvl %d %s：证明元件 ≥ %d（%d 个盘面%s）"
+            % (index + 1, level.name, target, need,
+               "，从 n=%s 的第 %s 个接着算" % (resume.get("n"), resume.get("done"))
+               if resume else ""))
+    res = exhaustive_parts_floor(level, target, budget=budget, log=log, resume=resume)
     if res["state"] == "proven":
+        prog.pop(key, None)
+        _save_progress(prog)
         record_claim(level, parts_floor=target,
                      proof={"rule": "exhaustive", "target": target,
                             "checked": res["checked"], "secs": res["secs"],
@@ -309,12 +361,25 @@ def try_tighten(index, budget=DEFAULT_BUDGET, log=None):
         return {"level_index": index, "level_name": level.name, "field": "parts",
                 "value": target, "secs": res["secs"]}
     if res["state"] == "refuted":
-        if log:
-            log("    [proof] ✗ 元件 ≥ %d 不成立：找到反例 %s（严肃 bug：之前的证明有洞）"
-                % (target, res["witness"]))
+        prog.pop(key, None)
+        _save_progress(prog)
+        n_found = res.get("n")
+        if isinstance(n_found, int) and n_found < cur_parts:
+            if log:
+                log("    [proof] ⚠ 严重：找到 %d 个元件的反例 %s，低于已存下界 %d —— "
+                    "库里的证明有洞，需要复查" % (n_found, res["witness"], cur_parts))
+        elif log:
+            log("    [proof] 元件 ≥ %d 不成立（存在 %d 个元件的解 %s），这一关元件下界抬不动"
+                % (target, n_found, res["witness"]))
         return None
+    prog_res = res.get("progress")
+    if prog_res:
+        prog[key] = prog_res
+        _save_progress(prog)
     if log:
-        log("    [proof] 元件 ≥ %d 没算完：%s" % (target, res.get("why", "")))
+        log("    [proof] 元件 ≥ %d 没算完：%s%s"
+            % (target, res.get("why", ""),
+               "（进度已存，下轮接着算）" if prog_res else ""))
     return None
 
 
