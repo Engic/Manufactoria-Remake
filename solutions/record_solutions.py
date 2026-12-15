@@ -526,6 +526,32 @@ all_records = [
   "created": "2026-12-15T17:32:11"
  },
  {
+  "record_id": "opt_6_7",
+  "level_index": 6,
+  "level_name": "Robobears!",
+  "code": "c11:3f3;c13:3f3;c9:4f3;c10:4f0;p11:4f6;p12:4f3;p13:4f4;c14:4f2;c15:4f3;c9:5f3;p11:5f0;c12:5f3;p13:5f2;c15:5f3;c9:6f3;c11:6f1;c12:6f3;c13:6f1;c15:6f3;c9:7f2;c10:7f2;c11:7f2;c12:7f3;c13:7f0;c14:7f0;c15:7f0;c12:8f3;c12:9f3;c12:10f3;",
+  "parts": 29,
+  "time": 344081,
+  "ok": true,
+  "source": "agent_search",
+  "tags": [],
+  "is_proven_optimal": false,
+  "proof": "",
+  "surpassed_record_id": [
+   "base_6_1"
+  ],
+  "comment": "改了 2 处朝向（11,4、13,4）：主路径少绕格子，单串少走 tick；总 tick 376849 → 344081（省 32768，平均每串省 4.00）；元件 29 → 29。",
+  "shot": "shots/optimized/lvl07_robobears_time.png",
+  "created": "2026-12-15T17:32:54",
+  "delta": {
+   "prev_parts": 22,
+   "prev_time": 376849,
+   "kinds": [
+    "time"
+   ]
+  }
+ },
+ {
   "record_id": "base_7_1",
   "level_index": 7,
   "level_name": "RC Cars!",
