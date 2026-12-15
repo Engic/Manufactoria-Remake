@@ -999,6 +999,32 @@
      "comment": "存档历史里的成功解法（本引擎复跑通过）",
      "shot": "shots/baseline/lvl15_robotanks_parts.png",
      "created": "2026-12-15T17:32:13"
+    },
+    {
+     "record_id": "opt_14_2",
+     "level_index": 14,
+     "level_name": "Robotanks!",
+     "code": "c8:3f3;c9:3f0;c10:3f0;c11:3f0;p12:3f3;c13:3f0;c8:4f3;c8:5f3;c10:5f2;c11:5f2;c12:5f3;c14:5f2;c15:5f2;c16:5f3;c8:6f3;c9:6f2;p10:6f2;c12:6f3;c13:6f2;p14:6f2;c16:6f3;c8:7f3;c9:7f1;c10:7f2;c11:7f2;c12:7f3;c13:7f1;c14:7f2;c15:7f2;c16:7f3;c8:8f2;p9:8f2;c12:8f2;p13:8f2;p16:8f2;c17:8f3;c9:9f3;c10:9f2;c11:9f2;c12:9f1;c13:9f3;c14:9f2;c15:9f2;c16:9f3;c17:9f3;c9:10f2;p10:10f2;c12:10f1;c13:10f2;p14:10f2;c16:10f3;c17:10f3;c10:11f2;c11:11f2;c12:11f1;c14:11f3;c15:11f2;c16:11f3;c17:11f3;c13:12f0;c14:12f0;c15:12f0;c16:12f0;c17:12f0;",
+     "parts": 64,
+     "time": 69258,
+     "ok": true,
+     "source": "agent_search",
+     "tags": [],
+     "is_proven_optimal": false,
+     "proof": "",
+     "surpassed_record_id": [
+      "base_14_1"
+     ],
+     "comment": "改了 1 处朝向（14,11）：主路径少绕格子，单串少走 tick；总 tick 71082 → 69258（省 1824，平均每串省 1.78）；元件 64 → 64。",
+     "shot": "shots/optimized/lvl15_robotanks_time.png",
+     "created": "2026-12-15T17:33:21",
+     "delta": {
+      "prev_parts": 64,
+      "prev_time": 71082,
+      "kinds": [
+       "time"
+      ]
+     }
     }
    ]
   },
@@ -1846,5 +1872,5 @@
    ]
   }
  },
- "saved": "2026-12-15T17:33:15"
+ "saved": "2026-12-15T17:33:21"
 }
