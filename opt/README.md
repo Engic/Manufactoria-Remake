@@ -67,6 +67,21 @@ $env:SDL_VIDEODRIVER='dummy'; $env:SDL_AUDIODRIVER='dummy'
 常驻进程用 `opt\start_agent.cmd` 拉起（隐藏窗口，输出进 `opt\agent.log`），
 supervisord 配置见 `opt\agent.ini`。
 
+## 破纪录怎么通知到人（不发飞书）
+
+用户明确不要飞书，改为「在本任务的对话里播报」：建了一个每小时 :40 触发的
+本地定时任务（运行环境选本地电脑 ENGIC-NUC，因为要读本仓库文件）。它每次做三件事：
+
+1. 跑 `python -m opt.notify` 取 pending 事件；
+2. 有新纪录就在对话里按关卡分组报「破了哪项指标、旧→新、是否已证最优、为什么更快/更少」，
+   并用 `shots/optimized/` 里的截图作为 <RichMediaCard> 附上；
+3. 报完跑 `python -m opt.notify --ack` 推进游标，避免重复播报；
+   另外顺带看 `opt/agent.log` 尾部，超过 2 小时没动静就提示常驻进程疑似停了。
+
+所以「谁在优化」和「谁在汇报」是两套东西：`opt.agent --loop` 只负责找解法和提交，
+定时任务只负责把 `opt/notifications.jsonl` 里未汇报的事件搬到对话里。
+想临时手看：`python -m opt.notify`。
+
 ## 最优判定（prover.py）能证明什么
 
 1. **元件下界 `dim-2`**：入口 (12,y0) 到出口 (12,y0+dim-1) 曼哈顿距离 dim-1，
