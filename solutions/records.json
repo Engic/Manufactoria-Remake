@@ -345,6 +345,32 @@
        "parts"
       ]
      }
+    },
+    {
+     "record_id": "opt_4_7",
+     "level_index": 4,
+     "level_name": "Robobugs!",
+     "code": "p11:4f6;p12:4f3;p13:4f4;p11:5f6;c12:5f3;p13:5f4;c12:6f3;c12:7f3;c12:8f3;c12:9f3;c12:10f3;",
+     "parts": 11,
+     "time": 57609,
+     "ok": true,
+     "source": "agent_search",
+     "tags": [],
+     "is_proven_optimal": false,
+     "proof": "",
+     "surpassed_record_id": [
+      "opt_4_6"
+     ],
+     "comment": "删掉 9 个元件（Conveyor@10,4、Conveyor@14,4、Conveyor@10,5、Conveyor@14,5、Conveyor@14,6、Conveyor@10,7、Conveyor@11,7、Conveyor@13,7、Conveyor@14,7）：删后 8191 条被测串判定仍然全对（该接受的接受、该拒绝的拒绝），它们在必经路径上是多余的；元件 20 → 11。",
+     "shot": "shots/optimized/lvl05_robobugs_parts.png",
+     "created": "2026-12-15T17:32:35",
+     "delta": {
+      "prev_parts": 20,
+      "prev_time": 57609,
+      "kinds": [
+       "parts"
+      ]
+     }
     }
    ]
   },
@@ -1690,5 +1716,5 @@
    ]
   }
  },
- "saved": "2026-12-15T17:32:33"
+ "saved": "2026-12-15T17:32:35"
 }
