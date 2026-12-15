@@ -13,6 +13,9 @@
     MALEVOLENCE 总 tick < 当前最快纪录 ⇒ 新纪录（tags 加 fastest，同上）
 
 两个指标各自独立：一条新解法可以只破一个，也可以同时破两个，同时破就写两条 surpassed。
+
+算力按优先级分配（`opt/priority.py`）：分数 = 离下界多远 × 盘面大小 × 关序，
+已双证最优或没有可用机器码的关卡直接出局，后面的复杂关卡吃大头预算。
 """
 
 import argparse
@@ -23,7 +26,7 @@ import random
 import subprocess
 import time
 
-from . import baseline, cleanup, core, notify, prover, records, savesync, search
+from . import baseline, cleanup, core, notify, priority, prover, records, savesync, search
 
 STATE_PATH = os.path.join(core.OPT_DIR, "state.json")
 REPORT_PATH = os.path.join(core.OPT_DIR, "REPORT.md")
@@ -168,24 +171,29 @@ def run_pass(levels_per_pass=6, budget=250, level=None, render=True, commit=True
             log("[save] 存档同步失败（本轮继续搜索）：%s" % exc)
 
     have = sorted((lv["level_index"], name) for name, lv in doc["levels"].items())
+    st = _state()
+    rng = random.Random(seed if seed is not None else int(time.time()))
     if level is not None:
         picked = [(i, n) for i, n in have if i == level]
+        picked = [{"index": i, "name": n, "budget": budget} for i, n in picked]
     else:
-        st = _state()
-        cursor = st.get("cursor", 0) % max(1, len(have))
-        picked = [have[(cursor + k) % len(have)] for k in range(min(levels_per_pass, len(have)))]
-        st["cursor"] = (cursor + len(picked)) % max(1, len(have))
+        # 按“离下界多远 × 盘面多大 × 关序”分预算：后面的复杂关卡吃大头，
+        # 已双证最优 / 没有种子的关卡直接出局（详见 opt/priority.py）。
+        picked = priority.plan(doc, levels_per_pass=levels_per_pass, budget=budget,
+                              state=st, rng=rng, log=log)
         st["passes"] = st.get("passes", 0) + 1
         st["last"] = _now()
         _save_state(st)
 
-    rng = random.Random(seed if seed is not None else int(time.time()))
     started = _now()
-    log("[pass] %s 开始，目标 %d 关，每关预算 %d 次评估"
-        % (started, len(picked), budget))
+    log("[pass] %s 开始，目标 %d 关，预算合计 %d 次评估"
+        % (started, len(picked), sum(p.get("budget", budget) for p in picked)))
 
     pass_rows = []
-    for index, name in picked:
+    improved = []
+    for item in picked:
+        index, name = item["index"], item["name"]
+        lv_budget = int(item.get("budget", budget))
         lv = core.level_of(index)
         lv_doc = records.level_doc(doc, index, name)
         bp, bt = records.best_parts(lv_doc), records.best_time(lv_doc)
@@ -195,9 +203,9 @@ def run_pass(levels_per_pass=6, budget=250, level=None, render=True, commit=True
             log("  lvl %d %s：只有成绩、没有机器码，跳过" % (index + 1, name))
             continue
 
-        log("  lvl %d %s（%d×%d，起点 %s / %s）"
+        log("  lvl %d %s（%d×%d，起点 %s / %s，预算 %d）"
             % (index + 1, name, lv.dim, lv.dim,
-               bp["parts"] if bp else "-", bt["time"] if bt else "-"))
+               bp["parts"] if bp else "-", bt["time"] if bt else "-", lv_budget))
 
         # ①先让 AI 想：读规则+盘面，提结构不同的新机器（没回信就留请求，本轮跳过）
         if ai:
@@ -216,15 +224,21 @@ def run_pass(levels_per_pass=6, budget=250, level=None, render=True, commit=True
         rec = make_recorder(doc, index, name, lv, render=render, commit=commit, log=log)
         try:
             stats = search.search_level(
-                index, seeds, rec, budget=budget, rng=rng, log=log,
+                index, seeds, rec, budget=lv_budget, rng=rng, log=log,
                 floor_parts=bp["parts"] if bp else None,
                 floor_time=bt["time"] if bt else None)
         except Exception as exc:                     # noqa: BLE001  一关崩了不拖累整轮
             log("  !! 搜索异常：%s" % exc)
             continue
         pass_rows.append(stats)
+        if stats.get("records"):
+            improved.append(name)
 
-    write_report(doc, pass_rows, started)
+    if level is None:
+        priority.note_round(st, picked, improved)
+        _save_state(st)
+
+    write_report(doc, pass_rows, started, plan=picked)
     if commit:
         git_commit([REPORT_PATH], "opt: 本轮寻优报告（%d 关，%d 条新纪录）"
                    % (len(pass_rows), sum(r["records"] for r in pass_rows)))
@@ -235,7 +249,7 @@ def run_pass(levels_per_pass=6, budget=250, level=None, render=True, commit=True
 
 # ---------------------------------------------------------------- 报告
 
-def write_report(doc, pass_rows=(), started=""):
+def write_report(doc, pass_rows=(), started="", plan=None):
     lines = ["# 寻优进度（自动生成，别手改）", "",
              "口径：元件 = `Board.parts_used()`（和成功页 Total Parts、存档 parts 表一致）；"
              "时间 = MALEVOLENCE 总 tick（和成功页 TIME UNITS、存档 times 表一致）。",
@@ -257,6 +271,15 @@ def write_report(doc, pass_rows=(), started=""):
             len(lv["records"]),
             (last["record_id"] + ("（" + search_kinds_text(last["delta"]["kinds"]) + "）"
                                   if last.get("delta") else "")) if last else "-"))
+
+    if plan:
+        lines += ["", "## 本轮算力分配（分数 = 差距 × 盘面 × 关序）", "",
+                  "| 关 | 关卡 | 预算 | 元件/下界 | tick/下界 |", "| --- | --- | --- | --- | --- |"]
+        for p in plan:
+            lines.append("| %d | %s | %d | %s/%s | %s/%s |" % (
+                p["index"] + 1, p["name"], p.get("budget", 0),
+                p.get("parts") if p.get("parts") is not None else "-", p.get("lb_parts"),
+                p.get("time") if p.get("time") is not None else "-", p.get("lb_time")))
 
     proven = records.proven(doc)
     lines += ["", "## 已证明最优的记录（%d 条）" % len(proven), ""]
@@ -313,7 +336,8 @@ def main(argv=None):
     ap.add_argument("--sleep", type=int, default=3600, help="每轮之间睡多久（秒）")
     ap.add_argument("--levels", type=int, default=6, help="一轮搜几关")
     ap.add_argument("--level", type=int, default=None, help="只搜这一关（0 起）")
-    ap.add_argument("--budget", type=int, default=250, help="每关评估预算")
+    ap.add_argument("--budget", type=int, default=250,
+                    help="每关基准评估预算，实际按优先级在 0.25~2.5 倍之间浮动")
     ap.add_argument("--seed", type=int, default=None, help="随机种子")
     ap.add_argument("--no-render", action="store_true", help="不出截图")
     ap.add_argument("--no-commit", action="store_true", help="不自动 git 提交")

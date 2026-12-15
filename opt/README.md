@@ -102,6 +102,7 @@ $env:SDL_VIDEODRIVER='dummy'; $env:SDL_AUDIODRIVER='dummy'
 .\.venv\Scripts\python.exe -m opt.agent --pass        # ② 跑一轮（默认 6 关；每轮自动先跑 savesync）
 .\.venv\Scripts\python.exe -m opt.agent --pass --levels 31 --budget 200   # 全线跑一轮
 .\.venv\Scripts\python.exe -m opt.agent --loop        # ③ 常驻：一轮跑完睡 3600 秒
+.\.venv\Scripts\python.exe -m opt.priority            # 只看优先级排名和本轮预算怎么分（不搜）
 .\.venv\Scripts\python.exe -m opt.notify              # 看还没汇报过的破纪录事件
 .\.venv\Scripts\python.exe -m opt.notify --ack        # 汇报后把游标推到现在
 .\.venv\Scripts\python.exe -m opt.cleanup --dry       # 体检：库里哪些机器还带冗余元件（不写盘）
@@ -111,6 +112,25 @@ $env:SDL_VIDEODRIVER='dummy'; $env:SDL_AUDIODRIVER='dummy'
 
 常驻进程用 `opt\start_agent.cmd` 拉起（隐藏窗口，输出进 `opt\agent.log`），
 supervisord 配置见 `opt\agent.ini`。
+
+## 算力怎么分（priority.py）：后面的复杂关卡吃大头
+
+每轮不再平均轮转，而是先给每关打分再按分数切预算：
+
+    分数 = 差距 × 复杂度 × 关序
+    差距   元件/元件下界（封顶 10 倍，权重 2）+ tick/时间下界（封顶 30 倍，权重 1）
+    复杂度 (dim/5)^2      —— 13×13 是 5×5 的 6.76 倍
+    关序   1 + 0.6 × index/(n-1)   —— 越靠后越重
+
+- **直接出局**：元件和速度都压到下界（双证最优）、或记录里没有能跑通的机器码。
+- **预算**：本关预算 = 本轮总预算（关数 × `--budget`）按分数占比切，夹在
+  `0.25×~2.5×` 基准之间；最高分那关必进，其余按权重随机不放回抽，
+  免得同几关永远霸榜。
+- **轮转**：连续 12 轮没出纪录 ×0.6，超过 8 轮没被搜过 ×1.3。
+
+看排名不搜：`python -m opt.priority`。当前典型结果（22:07 那轮）：
+Judiciary 380、Ophanim 356、Teachers 326、Police 293 吃大头，
+Robofish、RC Cars 这类 5×5 早期关卡分数只有个位到十位。
 
 ## 破纪录怎么通知到人（不发飞书）
 
