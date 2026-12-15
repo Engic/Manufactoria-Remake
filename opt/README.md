@@ -113,6 +113,35 @@ $env:SDL_VIDEODRIVER='dummy'; $env:SDL_AUDIODRIVER='dummy'
 常驻进程用 `opt\start_agent.cmd` 拉起（隐藏窗口，输出进 `opt\agent.log`），
 supervisord 配置见 `opt\agent.ini`。
 
+## 下界怎么证（floorproof.py）：只认机器能复核的证明
+
+`prover.py` 原来的“元件 ≥ dim-2、时间 ≥ 串数×(2dim-3)”就是两条计数规则，松得很。
+现在下界走 `floorproof.py` 的 kernel：**AI 只能提“主张”，成不成立由 kernel 算**，
+`bounds.json` 里不会出现任何没被复核过的数。
+
+两档证明：
+
+1. **计数档（全关卡可用，松）**：几何 + tick 账，就是原来那两条，留着兜底。
+   两条“看着对”的规则被实测否掉，别再往回加：
+   - `tick ≥ (dim-1)+符号数`：接受关不要求吃完纸带（Robotoast 直接走到底，7 tick/串）；
+   - `tick ≥ (dim-1)+输出长度`：输出也可以靠纸带上没吃掉的部分交（RC Cars 实测 90097
+     < 这条算出的 122889）。
+2. **穷举档（强，但只在元件数小的时候算得完）**：把 0..K-1 个元件的**全部**盘面枚举一遍，
+   逐个跑全部被测串；一个都过不了 ⇒ 元件 ≥ K。完备搜索，所以是严格证明。
+   代价 Σ C(格数,n)·|目录|^n，超过 4000 万盘面就拒绝（返回“证不出来”，不猜）。
+   5×5 的关卡勉强能到 K=4（Robofish 要 1427 万盘面、约十几分钟），
+   9×9 以上、或 K=7 这种量级算不完——这是算力事实，不是没努力。
+
+```powershell
+.\.venv\Scripts\python.exe -m opt.proof --verify        # 把 bounds.json 里的证明全部复算
+.\.venv\Scripts\python.exe -m opt.proof --try 3         # 给 Robofish 试着把下界抬 1
+.\.venv\Scripts\python.exe -m opt.proof --claim 3 --parts-floor 4   # 复核一条具体主张
+```
+
+常驻进程每轮会拿 `--proof-budget`（默认 240 秒）挑**本轮最算得起的一关**试抬 1；
+抬动了就写 `solutions/bounds.json` + 通知（source=floorproof）+ 自动提交。
+`--verify` 还会做反例自检：库里已跑通的解法如果低于证明出来的下界，直接报错。
+
 ## 算力怎么分（priority.py）：后面的复杂关卡吃大头
 
 每轮不再平均轮转，而是先给每关打分再按分数切预算：

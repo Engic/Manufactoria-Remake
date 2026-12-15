@@ -24,31 +24,22 @@ def _must_accept(level, s):
 
 
 def lower_bounds(level):
-    """-> (parts_lb, time_lb, 说明 dict)。"""
-    from manufactoria.levels.malevolence import malevo_strings
+    """-> (parts_lb, time_lb, 说明 dict)。
 
-    tests = malevo_strings(level)
-    n_accept = sum(1 for s in tests if _must_accept(level, s))
-    n_reject = len(tests) - n_accept
+    严格证明优先：`opt/floorproof.py` 的 bounds.json 里如果有穷举证明过的下界，
+    就压过计数规则（计数规则只是兜底）。
+    """
+    from . import floorproof
 
-    dim = level.dim
-    if n_accept:
-        parts_lb = dim - 2
-        parts_why = ("入口到出口曼哈顿距离 %d，每 tick 走一格，路上 %d 个中间格必须摆元件"
-                     % (dim - 1, dim - 2))
-    else:
-        parts_lb = 0
-        parts_why = "全部被测串都必须拒绝，空盘面即可，元件数不可能小于 0"
-
-    time_lb = n_accept * (2 * dim - 3) + n_reject
-    time_why = ("%d 个必接受串 × %d tick + %d 个必拒绝串 × 1 tick"
-                % (n_accept, 2 * dim - 3, n_reject))
-
-    return parts_lb, time_lb, {
-        "tests": len(tests), "n_accept": n_accept, "n_reject": n_reject,
-        "parts_lb": parts_lb, "parts_why": parts_why,
-        "time_lb": time_lb, "time_why": time_why,
-    }
+    parts_lb, time_lb, basis = floorproof.bounds(level)
+    meta = floorproof.counts(level)
+    parts_why = "；".join(b["text"] for b in basis if b["field"] == "parts")
+    time_why = "；".join(b["text"] for b in basis if b["field"] == "time")
+    info = {"parts_lb": parts_lb, "time_lb": time_lb,
+            "parts_why": parts_why, "time_why": time_why,
+            "basis": basis}
+    info.update(meta)
+    return parts_lb, time_lb, info
 
 
 def check_proven_optimal(level, parts, time_units):
@@ -68,3 +59,49 @@ def check_proven_optimal(level, parts, time_units):
         basis.append("时间已到下界 %d：%s" % (time_lb, info["time_why"]))
 
     return tags, "；".join(basis)
+
+
+def retag(doc=None, log=print):
+    """下界抬高以后，把已有纪录的 tags/proof 重算一遍（只补不删）。
+
+    以前只是“超越前一条纪录”的解法，压到新的严格下界就该补上 min_component / fastest。
+    """
+    from . import core, records
+
+    doc = doc if doc is not None else records.load()
+    changed = []
+    for name, lv in doc["levels"].items():
+        level = core.level_of(lv["level_index"])
+        for field in ("parts", "time"):
+            best = records.best_parts(lv) if field == "parts" else records.best_time(lv)
+            if not best or best.get(field) is None:
+                continue
+            tags, basis = check_proven_optimal(level, best.get("parts"), best.get("time"))
+            want = set(tags) & set(["min_component", "fastest"])
+            got = set(best.get("tags") or [])
+            if want - got:
+                best["tags"] = sorted(got | want)
+                best["is_proven_optimal"] = "min_component" in best["tags"]
+                best["proof"] = basis
+                changed.append((name, best["record_id"], sorted(want - got)))
+                log("  %s（lvl %d）：%s 补上标签 %s"
+                    % (name, lv["level_index"] + 1, best["record_id"],
+                       "/".join(sorted(want - got))))
+    if changed:
+        records.save(doc)
+    return changed
+
+
+def main(argv=None):
+    import argparse
+    ap = argparse.ArgumentParser(description="下界辅助：给已有纪录补最优标签")
+    ap.add_argument("--retag", action="store_true", help="按当前下界重算 tags/proof")
+    a = ap.parse_args(argv)
+    if a.retag:
+        ch = retag()
+        print("补标签 %d 条。" % len(ch))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

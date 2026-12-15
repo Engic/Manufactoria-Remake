@@ -26,7 +26,8 @@ import random
 import subprocess
 import time
 
-from . import baseline, cleanup, core, notify, priority, prover, records, savesync, search
+from . import (baseline, cleanup, core, floorproof, notify, priority, prover,
+               records, savesync, search)
 
 STATE_PATH = os.path.join(core.OPT_DIR, "state.json")
 REPORT_PATH = os.path.join(core.OPT_DIR, "REPORT.md")
@@ -149,10 +150,51 @@ def search_kinds_text(kinds):
     return "更少元件" if "parts" in kinds else "更快"
 
 
+def _proof_round(picked, budget_s, commit=True, log=print):
+    """挑本轮里最“算得起”的一关，试着用穷举把元件下界抬 1。
+
+    穷举是完备搜索，所以过了就是严格证明；算不完就明说没证出来，不当结论。
+    """
+    cand = []
+    for item in picked:
+        index = item["index"]
+        level = core.level_of(index)
+        cur, _, _ = floorproof.bounds(level)
+        target = cur + 1
+        need = floorproof.board_count(level.dim, len(floorproof.catalog(level)), target)
+        if need <= floorproof.MAX_BOARDS:
+            cand.append((need, index, level, target))
+    if not cand:
+        log("  [proof] 本轮这些关卡要再抬 1 都超出穷举上限，跳过")
+        return None
+    need, index, level, target = min(cand)
+    log("  [proof] 选 lvl %d %s：证「元件 ≥ %d」需要 %d 个盘面（预算 %ds）"
+        % (index + 1, level.name, target, need, budget_s))
+    try:
+        ev = floorproof.try_tighten(index, budget=budget_s, log=log)
+    except Exception as exc:                          # noqa: BLE001
+        log("  !! 下界证明这一步出错：%s" % exc)
+        return None
+    if not ev:
+        return None
+    event = {"ts": _now(), "level_index": index, "level_name": level.name,
+             "source": "floorproof", "field": ev["field"], "value": ev["value"],
+             "parts": None, "time": None, "kinds": [],
+             "comment": "穷举 %d 个元件以内的全部盘面（%s 秒），无一通过"
+                        % (ev["value"] - 1, ev["secs"])}
+    notify.log(event)
+    if commit:
+        git_commit([floorproof.STORE_PATH],
+                   "opt: %s 元件下界抬到 %d（严格证明）" % (level.name, ev["value"]))
+    log("  [proof] ✓ %s（lvl %d）：元件 ≥ %d 已写入 solutions/bounds.json"
+        % (level.name, index + 1, ev["value"]))
+    return event
+
+
 # ---------------------------------------------------------------- 一轮
 
 def run_pass(levels_per_pass=6, budget=250, level=None, render=True, commit=True,
-             seed=None, log=print, save_sync=True, ai=True):
+             seed=None, log=print, save_sync=True, ai=True, proof_budget=0):
     doc = records.load()
     if not doc["levels"]:
         log("[init] 记录库是空的，先从存档导入基线")
@@ -238,6 +280,12 @@ def run_pass(levels_per_pass=6, budget=250, level=None, render=True, commit=True
         priority.note_round(st, picked, improved)
         _save_state(st)
 
+    # ③ 形式化下界：挑一关试着把“元件 ≥ K”再抬 1（穷举全盘面，算不完就不算）
+    if proof_budget:
+        proof_event = _proof_round(picked, proof_budget, commit=commit, log=log)
+        if proof_event:
+            pass_rows.append({"records": 0, "proof": proof_event})
+
     write_report(doc, pass_rows, started, plan=picked)
     if commit:
         git_commit([REPORT_PATH], "opt: 本轮寻优报告（%d 关，%d 条新纪录）"
@@ -280,6 +328,17 @@ def write_report(doc, pass_rows=(), started="", plan=None):
                 p["index"] + 1, p["name"], p.get("budget", 0),
                 p.get("parts") if p.get("parts") is not None else "-", p.get("lb_parts"),
                 p.get("time") if p.get("time") is not None else "-", p.get("lb_time")))
+
+    store = floorproof.load_store()
+    if store.get("levels"):
+        lines += ["", "## 下界的形式化证明（`opt/floorproof.py`，`python -m opt.floorproof --verify` 可复算）", "",
+                  "| 关 | 关卡 | 元件下界 | 时间下界 | 依据 |", "| --- | --- | --- | --- | --- |"]
+        for name, ent in sorted((store.get("levels") or {}).items()):
+            lv = doc["levels"].get(name) or {}
+            lines.append("| %s | %s | %s | %s | %s |" % (
+                (lv.get("level_index", 0) + 1) if lv else "-", name,
+                ent.get("parts_floor", "-"), ent.get("time_floor", "-"),
+                (ent.get("parts_proof") or {}).get("rule", "?")))
 
     proven = records.proven(doc)
     lines += ["", "## 已证明最优的记录（%d 条）" % len(proven), ""]
@@ -344,13 +403,16 @@ def main(argv=None):
     ap.add_argument("--no-savesync", action="store_true",
                     help="本轮不检查存档里的新解法")
     ap.add_argument("--no-ai", action="store_true", help="本轮不问 AI 要方案")
+    ap.add_argument("--proof-budget", type=int, default=240,
+                    help="每轮用来做形式化下界穷举的秒数（0 = 不做）")
     a = ap.parse_args(argv)
     log = _make_log()
 
     def run():
         return run_pass(levels_per_pass=a.levels, budget=a.budget, level=a.level,
                         render=not a.no_render, commit=not a.no_commit, seed=a.seed,
-                        log=log, save_sync=not a.no_savesync, ai=not a.no_ai)
+                        log=log, save_sync=not a.no_savesync, ai=not a.no_ai,
+                        proof_budget=a.proof_budget)
 
     if not a.loop:
         run()

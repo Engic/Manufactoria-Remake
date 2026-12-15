@@ -211,9 +211,11 @@
      "time": 57337,
      "ok": true,
      "source": "save_history",
-     "tags": [],
-     "is_proven_optimal": false,
-     "proof": "",
+     "tags": [
+      "min_component"
+     ],
+     "is_proven_optimal": true,
+     "proof": "元件已到下界 4：exhaustive: 元件 ≥ 4（穷举 0..3 个元件的全部盘面，无一通过）；geom: 元件 ≥ dim-2 = 3（入口到出口 3 个中间格必须摆元件）",
      "surpassed_record_id": [],
      "comment": "存档历史里的成功解法（本引擎复跑通过）",
      "shot": "shots/optimized/lvl04_robofish_base_3_1_4p_57337t.png",
@@ -2219,5 +2221,5 @@
    ]
   }
  },
- "saved": "2026-12-15T20:04:41"
+ "saved": "2026-12-15T22:44:33"
 }

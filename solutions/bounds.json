@@ -1,0 +1,21 @@
+{
+ "levels": {
+  "Robofish!": {
+   "parts_floor": 4,
+   "parts_proof": {
+    "rule": "exhaustive",
+    "target": 4,
+    "checked": {
+     "0": 1,
+     "1": 20,
+     "2": 8800,
+     "3": 1848000
+    },
+    "secs": 775.4,
+    "kernel": "1"
+   },
+   "parts_verified_at": "2026-12-15T22:44:32",
+   "kernel": "1"
+  }
+ }
+}

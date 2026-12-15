@@ -182,7 +182,9 @@ def context(index, doc, samples=10):
         "samples": rows,
         "tools": lv.tools,
         "allowed_tiles": allowed_tiles(lv.tools),
-        "bounds": {"parts": parts_lb, "time": time_lb, "why": info},
+        "bounds": {"parts": parts_lb, "time": time_lb, "why": info,
+                   "kind": "严格证明（floorproof）：穷举证明过的数会压过计数规则；"
+                           "没被证明不代表还能更优，只代表证不出来"},
         "current": {"best_parts": brief(best_parts), "best_time": brief(best_time)},
         "history": hist,
         "last_attempt": st.get("last_attempt"),

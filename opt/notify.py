@@ -74,6 +74,8 @@ def line(event):
     """一条事件 -> 一行中文。"""
     if event.get("source") == "save_sync":
         return _line_save(event)
+    if event.get("source") == "floorproof":
+        return _line_proof(event)
     kinds = event.get("kinds") or []
     bits = ["[%s] %s（lvl %d）%s：%d 元件 / %d tick"
             % (event.get("ts", "")[5:16].replace("T", " "),
@@ -104,6 +106,18 @@ def _line_save(event):
         bits.append(event["comment"])
     if event.get("shot"):
         bits.append("截图 " + event["shot"])
+    return "；".join(bits)
+
+
+def _line_proof(event):
+    """下界被严格证明（source=floorproof）：不是新解法，没有截图。"""
+    bits = ["[%s] %s（lvl %d）下界已严格证明：%s ≥ %s"
+            % (event.get("ts", "")[5:16].replace("T", " "),
+               event.get("level_name", "?"), event.get("level_index", 0) + 1,
+               "元件" if event.get("field") == "parts" else "时间",
+               event.get("value"))]
+    if event.get("comment"):
+        bits.append(event["comment"])
     return "；".join(bits)
 
 
