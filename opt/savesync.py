@@ -187,12 +187,12 @@ def sync(doc, render=True, commit=True, dry=False, log=print, reset_rejected=Fal
     if not dry:
         seen["last"] = _now()
         _save_seen(seen)
-        records.save(doc)
         if stats["added"] or stats["meta"]:
+            records.save(doc)
             from .agent import write_report
             write_report(doc)
-        if commit and (stats["added"] or stats["meta"]):
-            _commit(doc, stats, log)
+            if commit:
+                _commit(doc, stats, log)
     return stats
 
 
