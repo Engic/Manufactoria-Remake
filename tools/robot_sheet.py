@@ -33,7 +33,7 @@ rows = (len(ORDER) + COLS - 1) // COLS
 sheet = Image.new("RGB", (cw * COLS, ch * rows), (232, 232, 232))
 d = ImageDraw.Draw(sheet)
 for i, n in enumerate(ORDER):
-    before = Image.open(os.path.join(ROOT, "assets", "Robots", n + ".png")).convert("RGBA")
+    before = Image.open(os.path.join(ROOT, "core", "assets", "Robots", n + ".png")).convert("RGBA")
     before = before.resize((side, side), Image.NEAREST)
     hd = find_hd(n)
     ox = (i % COLS) * cw

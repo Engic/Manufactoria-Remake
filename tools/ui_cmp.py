@@ -26,7 +26,7 @@ GROUPS = [
 
 
 def load(name, hd):
-    d = "hd/gen/ui" if hd else os.path.join("assets", "UI")
+    d = "hd/gen/ui" if hd else os.path.join("core", "assets", "UI")
     p = os.path.join(ROOT, d, name + ".png")
     if not os.path.exists(p):
         return None

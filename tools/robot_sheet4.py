@@ -8,7 +8,7 @@ import sys
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = os.path.join(ROOT, "assets", "Robots")
+SRC = os.path.join(ROOT, "core", "assets", "Robots")
 OUT = os.path.join(ROOT, "hd", "ref")
 K = 20
 CELL = 15 * K + 40          # 340

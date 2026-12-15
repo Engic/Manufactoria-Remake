@@ -2,10 +2,10 @@
 
 
 a = Analysis(
-    ['main.py'],
-    pathex=[],
+    ['impl/python/main.py'],
+    pathex=['impl/python'],
     binaries=[('C:/ProgramData/anaconda3/Library/bin/ffi.dll', '.'), ('C:/ProgramData/anaconda3/Library/bin/ffi-8.dll', '.'), ('C:/ProgramData/anaconda3/zlib.dll', '.')],
-    datas=[('assets', 'assets'), ('hdpack', 'hdpack')],
+    datas=[('core/assets', 'core/assets'), ('core/pack', 'core/pack'), ('core/data', 'core/data')],
     hiddenimports=[],
     hookspath=[],
     hooksconfig={},

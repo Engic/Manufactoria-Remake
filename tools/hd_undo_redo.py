@@ -91,7 +91,7 @@ def build(size, mirror=False):
 
 
 def main():
-    ui_dir = os.path.join(ROOT, "assets", "UI")
+    ui_dir = os.path.join(ROOT, "core", "assets", "UI")
     hd_dir = os.path.join(ROOT, "hd", "gen", "ui")
     os.makedirs(hd_dir, exist_ok=True)
     for name, mirror in (("undo", False), ("redo", True)):

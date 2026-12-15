@@ -13,7 +13,7 @@ import os
 from PIL import Image, ImageChops, ImageDraw
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = os.path.join(ROOT, "assets", "Backgrounds", "Manufactoria.png")
+SRC = os.path.join(ROOT, "core", "assets", "Backgrounds", "Manufactoria.png")
 OUT_DIR = os.path.join(ROOT, "hd", "x8-logo")
 SHOTS = os.path.join(ROOT, "shots")
 OUT = 8          # 成品倍数

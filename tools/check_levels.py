@@ -14,6 +14,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "impl", "python"))  # 代码在 impl/python 下
 
 from manufactoria.levels import LEVELS, MAIN_COUNT, TOOLS, astjudge  # noqa: E402
 from manufactoria.levels.malevolence import FILTERS                 # noqa: E402

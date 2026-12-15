@@ -1,4 +1,4 @@
-"""把各批高清素材合成一个 assets/ 的镜像目录 hdpack/，并写 manifest.json。
+"""把各批高清素材合成一个 core/assets/ 的镜像目录 core/pack/，并写 manifest.json。
 
 优先级（后面的覆盖前面的）：
   1. hd/x4/            全量 194 张 4 倍硬放大（兜底，任何素材都有）
@@ -22,8 +22,8 @@ import shutil
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ASSETS = os.path.join(ROOT, "assets")
-PACK = os.path.join(ROOT, "hdpack")
+ASSETS = os.path.join(ROOT, "core", "assets")
+PACK = os.path.join(ROOT, "core", "pack")
 HD = os.path.join(ROOT, "hd")
 
 # 哪些来源是「真的多了解析度」：
@@ -121,7 +121,7 @@ def main():
 
     with open(os.path.join(PACK, "manifest.json"), "w", encoding="utf-8") as fh:
         json.dump(manifest, fh, indent=0, sort_keys=True)
-    print("hdpack: %d 张，缺 %d 张" % (len(manifest), len(missing)))
+    print("core/pack: %d 张，缺 %d 张" % (len(manifest), len(missing)))
     for k, v in sorted(stats.items()):
         print("  %-10s %3d" % (k, v))
     if missing:

@@ -20,10 +20,12 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "impl", "python"))  # 代码在 impl/python 下
 
 from manufactoria.levels import LEVELS            # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PKG = os.path.join(ROOT, "impl", "python", "manufactoria")   # 包根（扫描界面文案）
 OUT = os.path.join(ROOT, "core", "data", "strings", "en.json")
 SPEC_VERSION = "0.1.0"
 
@@ -40,15 +42,14 @@ def is_ui_attr(node):
 
 
 def module_key(path):
-    rel = os.path.relpath(path, os.path.join(ROOT, "manufactoria")).replace(os.sep, "/")
+    rel = os.path.relpath(path, PKG).replace(os.sep, "/")
     return rel[:-3].replace("/", ".")
 
 
 def scan_ui():
     """-> (entries: {键: 文本}, dynamic: 动态串条数)"""
     entries, dynamic = {}, 0
-    base = os.path.join(ROOT, "manufactoria")
-    for dirpath, dirnames, filenames in os.walk(base):
+    for dirpath, dirnames, filenames in os.walk(PKG):
         dirnames.sort()
         for name in sorted(filenames):
             if not name.endswith(".py"):

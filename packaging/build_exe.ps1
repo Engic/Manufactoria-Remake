@@ -1,4 +1,4 @@
-# 一键打包：python main.py -> dist\Manufactoria.exe（单文件、无控制台）
+# 一键打包：impl\python\main.py -> dist\Manufactoria.exe（单文件、无控制台）
 # 用法： powershell -ExecutionPolicy Bypass -File packaging\build_exe.ps1
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
@@ -19,8 +19,9 @@ $args = @(
     "--noconfirm", "--onefile", "--windowed",
     "--name", "Manufactoria",
     "--icon", "packaging\manufactoria.ico",
-    "--add-data", "assets;assets",
-    "--add-data", "hdpack;hdpack",
+    "--paths", "impl\python",
+    "--add-data", "core\assets;core\assets",
+    "--add-data", "core\pack;core\pack",
     "--add-data", "core\data;core\data",
     "--exclude-module", "tkinter", "--exclude-module", "unittest",
     "--exclude-module", "pdb", "--exclude-module", "PIL", "--exclude-module", "numpy"
@@ -38,7 +39,7 @@ if (-not (Test-Path "packaging\manufactoria.ico")) {
     & $py "packaging\make_icon.py"
 }
 
-& $py -m PyInstaller @args main.py
+& $py -m PyInstaller @args impl\python\main.py
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 $exe = Join-Path $root "dist\Manufactoria.exe"

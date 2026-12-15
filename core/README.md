@@ -9,6 +9,8 @@
 ```
 core/
 ├─ README.md                  # 本文件：什么手改、什么是生成物
+├─ assets/                    # 原版素材（只读，206 个文件）
+├─ pack/                      # 高清素材包（tools/hd_build.py 生成，118 个文件）
 ├─ assets.lock.json           # 生成 · 素材哈希锁（路径 + 字节数 + sha256）
 ├─ assets.policy.md           # 手写 · 素材只读规则、派生包边界、出处许可
 ├─ data/                      # 共享数据（全部生成，勿手改）
@@ -41,11 +43,11 @@ core/
 生成物一律带 `generated_by` / `format` / `spec_version` 头，`--check` 模式能验证
 「文件还是不是当前实现的样子」。**手改生成物 = 下次 `--check` 必红**。
 
-## 素材位置（v0.1.0 现状，别照文档瞎找）
+## 素材位置
 
-素材目前仍在仓库根：`assets/`（原始，206 个文件）与 `hdpack/`（高清，118 个文件），
-`core/assets.lock.json` 记的是它们的哈希（合计 324 文件 / 12766523 字节）。
-`core/assets/` 是后续归位的目标路径，**现在还没搬**。规则见 `assets.policy.md`。
+素材已经归位到 `core/` 下：`core/assets/`（原版原图，206 个文件）与 `core/pack/`
+（高清包，118 个文件）。`core/assets.lock.json` 记的是它们的哈希
+（合计 324 文件 / 12766523 字节），路径一律从仓库根算。规则见 `assets.policy.md`。
 
 ## 验证命令（全绿才算契约成立）
 

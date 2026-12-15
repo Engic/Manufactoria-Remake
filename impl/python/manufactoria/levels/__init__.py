@@ -16,9 +16,9 @@
 
 import json
 import os
-import sys
 from typing import List
 
+from .. import paths
 from .astjudge import build as build_judge
 from .malevolence import FILTERS, filter_strings, malevo_strings, register_filter
 from .model import (BASIC, COLOR, FULL, PROTO, TOOL_TIPS, WRITING, Level,
@@ -30,14 +30,8 @@ TOOLS = {"PROTO": PROTO, "BASIC": BASIC, "WRITING": WRITING,
 
 
 def data_dir():
-    """关卡数据目录。源码运行时在项目根；PyInstaller 打包后在 `sys._MEIPASS`。"""
-    if getattr(sys, "frozen", False):
-        base = getattr(sys, "_MEIPASS", os.path.dirname(sys.executable))
-    else:
-        # 本文件在 manufactoria/levels/__init__.py，项目根要往上三层
-        base = os.path.dirname(os.path.dirname(os.path.dirname(
-            os.path.abspath(__file__))))
-    return os.path.join(base, "core", "data", "levels")
+    """关卡数据目录：`core/data/levels`（位置由 `paths` 统一算）。"""
+    return paths.levels_dir()
 
 
 def _read(name):

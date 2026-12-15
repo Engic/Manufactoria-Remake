@@ -19,7 +19,7 @@ import sys
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ASSETS = os.path.join(ROOT, "assets")
+ASSETS = os.path.join(ROOT, "core", "assets")
 OUT_PLAIN = os.path.join(ROOT, "hd", "x4")
 OUT_TEXT = os.path.join(ROOT, "hd", "x4-text")
 OUT_SMOOTH = os.path.join(ROOT, "hd", "smooth")

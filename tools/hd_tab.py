@@ -17,7 +17,7 @@ from collections import Counter
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ASSETS = os.path.join(ROOT, "assets")
+ASSETS = os.path.join(ROOT, "core", "assets")
 OUT = os.path.join(ROOT, "hd")
 FONT_PATH = r"C:\Windows\Fonts\consolab.ttf"
 S = 8                                   # 主版倍数

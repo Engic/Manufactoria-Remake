@@ -50,7 +50,7 @@ def sheet_components():
                                 radius=10, fill=(0xdd, 0xdc, 0xd6))
         art = Image.open(os.path.join(D, name + ".png")).convert("RGBA")
         im.alpha_composite(art.resize((116, 116), Image.BOX), (cx + 8, cy + 12))
-        o = Image.open(os.path.join("assets", orig)).convert("RGBA")
+        o = Image.open(os.path.join("core", "assets", orig)).convert("RGBA")
         if box:
             o = o.crop(box)
         im.alpha_composite(o.resize((58, 58), Image.NEAREST), (cx + 134, cy + 62))
@@ -83,7 +83,7 @@ def sheet_cursors():
         cy = 46 + (i // 3) * cell
         art = Image.open(os.path.join(D, name + ".png")).convert("RGBA")
         im.alpha_composite(art.resize((124, 124), Image.BOX), (cx + 10, cy + 2))
-        o = Image.open(os.path.join("assets", "UI", orig)).convert("RGBA")
+        o = Image.open(os.path.join("core", "assets", "UI", orig)).convert("RGBA")
         im.alpha_composite(o.resize((40, 40), Image.NEAREST), (cx + 132, cy + 84))
         d.rectangle((cx + 130, cy + 82, cx + 174, cy + 126), outline=(90, 90, 84))
         d.text((cx + 12, cy + 132), label, font=f(15, True), fill=(240, 240, 236))

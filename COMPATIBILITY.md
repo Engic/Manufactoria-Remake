@@ -22,7 +22,7 @@
 
 | 实现 | engine | judges | codec | save | levels | strings | render | interaction | malevolence | packaging |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `impl/python`（参考实现，本仓库 `manufactoria/`） | 0.1.0 | 0.1.0 | 0.1.0 | 0.1.0 | 0.1.0 | 0.1.0 | 0.1.0 | 0.1.0 | 0.1.0 | 0.1.0 |
+| `impl/python`（参考实现，本仓库 `impl/python/manufactoria/`） | 0.1.0 | 0.1.0 | 0.1.0 | 0.1.0 | 0.1.0 | 0.1.0 | 0.1.0 | 0.1.0 | 0.1.0 | 0.1.0 |
 
 ### 关于「参考实现全绿」的诚实说明
 

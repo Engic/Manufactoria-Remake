@@ -21,7 +21,7 @@ import os
 from PIL import Image, ImageDraw
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ASSET = os.path.join(ROOT, "assets", "Backgrounds", "failure.png")
+ASSET = os.path.join(ROOT, "core", "assets", "Backgrounds", "failure.png")
 HD_OUT = os.path.join(ROOT, "hd", "gen", "bg", "failure.png")
 
 S = 4                                    # 4 倍

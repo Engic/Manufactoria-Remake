@@ -9,21 +9,13 @@ import sys
 
 import pygame
 
-
-def _base():
-    """素材根目录。
-
-    源码运行时是项目根；PyInstaller 打成单文件 exe 后，素材被解包到临时目录，
-    路径在 sys._MEIPASS（只读）。
-    """
-    if getattr(sys, "frozen", False):
-        return getattr(sys, "_MEIPASS", os.path.dirname(sys.executable))
-    return os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+from . import paths
 
 
-ROOT = _base()
-ASSET_DIR = os.path.join(ROOT, "assets")
-HD_DIR = os.path.join(ROOT, "hdpack")          # tools/hd_build.py 生成的镜像目录
+# 目录位置统一由 paths 算（源码 / 打包两种模式一套规则）
+ROOT = paths.root()
+ASSET_DIR = paths.assets_dir()                  # core/assets：原版素材，只读
+HD_DIR = paths.pack_dir()                       # core/pack：tools/hd_build.py 生成
 HD_MANIFEST = os.path.join(HD_DIR, "manifest.json")
 
 

@@ -13,6 +13,7 @@ import sys
 
 os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "impl", "python"))  # 代码在 impl/python 下
 
 import pygame  # noqa: E402
 
@@ -662,7 +663,7 @@ def bug_35_hdpack_components():
 
     from PIL import Image
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    with open(os.path.join(root, "hdpack", "manifest.json"), encoding="utf-8") as fh:
+    with open(os.path.join(root, "core", "pack", "manifest.json"), encoding="utf-8") as fh:
         man = json.load(fh)
     bad, stats = [], {}
     for name in COMPONENTS:
@@ -671,11 +672,11 @@ def bug_35_hdpack_components():
             bad.append(rel + " 没进包")
             continue
         f, aw, ah = man[rel]
-        p = os.path.join(root, "hdpack", rel)
+        p = os.path.join(root, "core", "pack", rel)
         w, h = Image.open(p).size
         if abs(f - 34.13333) > 1e-4 or abs(w / float(aw) - f) > 1e-3 or abs(h / float(ah) - f) > 1e-3:
             bad.append("%s f=%s %dx%d" % (rel, f, w, h))
-        with Image.open(os.path.join(root, "assets", rel)) as a:
+        with Image.open(os.path.join(root, "core", "assets", rel)) as a:
             if (aw, ah) != a.size:
                 bad.append("%s 逻辑尺寸不对 %s" % (rel, (aw, ah)))
         stats[name] = (w, h)
@@ -831,7 +832,7 @@ def bug_39_palette_boxes():
 
     from PIL import Image
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    with open(os.path.join(root, "hdpack", "manifest.json"), encoding="utf-8") as fh:
+    with open(os.path.join(root, "core", "pack", "manifest.json"), encoding="utf-8") as fh:
         man = json.load(fh)
 
     # 1) 两张底板都进了 hdpack、倍率 8、逻辑尺寸 19x19
@@ -858,13 +859,13 @@ def bug_39_palette_boxes():
 
     widths = {}
     for n in ("selection_box", "nonselection_box"):
-        img = Image.open(os.path.join(root, "hdpack", "UI", n + ".png"))
+        img = Image.open(os.path.join(root, "core", "pack", "UI", n + ".png"))
         widths[n] = frame(img)
     check("39", "激活/非激活底板黑框一样粗", widths["selection_box"] == widths["nonselection_box"] == 16,
           widths)
 
     # 3) 选中框图标：图形在 16x16 画布里居中（左右上下留白相差不超过 2 像素）
-    icon = Image.open(os.path.join(root, "hdpack", "UI", "select_icon.png")).convert("RGBA")
+    icon = Image.open(os.path.join(root, "core", "pack", "UI", "select_icon.png")).convert("RGBA")
     x0, y0, x1, y1 = icon.getbbox()
     w, h = icon.size
     gaps = (x0, w - x1, y0, h - y1)
@@ -2903,7 +2904,7 @@ def contract_runner():
         {"id": "T-3", "group": "engine", "board_dim": 5, "board": "", "tape": "brb",
          "limit": 1000},
     ]
-    proc = subprocess.run([sys.executable, os.path.join(root, "main.py"),
+    proc = subprocess.run([sys.executable, os.path.join(root, "impl", "python", "main.py"),
                            "--conformance-runner"],
                           input="\n".join(json.dumps(v) for v in vecs) + "\n",
                           capture_output=True, text=True, cwd=root,

@@ -17,6 +17,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "impl", "python"))  # 代码在 impl/python 下
 
 from manufactoria import conformance as C      # noqa: E402
 
@@ -54,7 +55,7 @@ def run_via_runner(groups):
     lines = []
     for _name, vecs in groups:
         lines.extend(json.dumps(v, ensure_ascii=False, sort_keys=True) for v in vecs)
-    proc = subprocess.run([sys.executable, os.path.join(ROOT, "main.py"),
+    proc = subprocess.run([sys.executable, os.path.join(ROOT, "impl", "python", "main.py"),
                            "--conformance-runner"],
                           input="\n".join(lines) + "\n", capture_output=True, text=True,
                           cwd=ROOT, env=dict(os.environ, SDL_VIDEODRIVER="dummy"))

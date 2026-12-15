@@ -68,7 +68,7 @@ def main():
     out.save(os.path.join(hd_dir, NAME + ".png"))
 
     # 1 倍兜底（没有 hdpack 时直接用）
-    ui_dir = os.path.join(ROOT, "assets", "UI")
+    ui_dir = os.path.join(ROOT, "core", "assets", "UI")
     out.resize((20, 20), Image.LANCZOS).save(os.path.join(ui_dir, NAME + ".png"))
     print("wrote hd/gen/ui/%s.png + assets/UI/%s.png" % (NAME, NAME))
 

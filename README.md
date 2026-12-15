@@ -15,12 +15,15 @@
 ## 跑起来
 
 ```
-run.cmd                              # 双击也行，内部优先用 .venv
-.venv\Scripts\python.exe main.py     # 等价写法
-python main.py                       # 自己环境里装了 pygame 也可以
+run.cmd                                       # 双击也行，内部优先用 .venv
+.venv\Scripts\python.exe impl\python\main.py  # 等价写法
+python impl\python\main.py                    # 自己环境里装了 pygame 也可以
 ```
 
-`main.py` 的参数：
+代码在 `impl/python/`（多语言移植的参考实现位置，见 `PORTING.md` §3），素材与数据在
+`core/`，工具在 `tools/`，三者在仓库根平级。
+
+`impl\python\main.py` 的参数：
 
 | 参数 | 作用 |
 | --- | --- |
@@ -30,7 +33,7 @@ python main.py                       # 自己环境里装了 pygame 也可以
 | `--shot out.png` | 无头渲染一帧存图，不开窗口 |
 
 布局和坐标仍然按原版的 320×240 计算，但绘制不再"整屏放大"：`draw.Canvas` 让每张图
-按 3 倍直接落到屏幕像素上，所以 `hdpack/` 里的高清素材能出细节，其余素材仍是原样最近邻放大
+按 3 倍直接落到屏幕像素上，所以 `core/pack/` 里的高清素材能出细节，其余素材仍是原样最近邻放大
 （观感与像素版一致）。细节见 `hd/README.md` 第六批。
 
 不想装 Python 的话，直接发 `dist\Manufactoria.exe` 给人（24.89 MB 单文件，素材、`hdpack`
@@ -113,29 +116,32 @@ python main.py                       # 自己环境里装了 pygame 也可以
 ## 目录
 
 ```
-main.py                 入口
 run.cmd                 双击启动（纯 ASCII 批处理）
-manufactoria/
-  assets.py             素材与字体加载（所有贴图/字体走这里）
-  audio.py              音效（跑机器的 run.wav；无音频设备时静默）
-  ui/                   绘制与控件包（画布 / 配色 / 几何 / 文字 / 滚动条 / 图标 / 控件，见「界面绘制层」）
-  levels/               关卡数据包（模型 / MALEVOLENCE 过滤器 / 主线 28 关 / 隐藏 3 关，见「关卡数据」）
-  tiles.py              元件模型、盘面、存档码
-  engine.py             无头引擎：跑机器、恶意引擎分块扫描
-  save.py               存档
-  states/               界面状态机（按职责分成 18 个模块，见下面「界面状态分层」）
-  platform/             平台层：窗口/缩放（window.py）、Windows 钩子（win32.py）
-  cursors.py            鼠标形象（指向 / 抓握 / 不可放置 / 准星 / 整组移动）
-  game.py               装配与外壳：状态切换、事件分发、主循环、剪贴板、--shot
-hdpack/                 高清素材包（tools/hd_build.py 从 hd/ 生成，manifest.json 记倍率）
-assets/                 原版素材（Components / Robots / UI / Queue / Backgrounds / Slides / sound）
+impl/python/
+    main.py             入口
+    assets.py             素材与字体加载（所有贴图/字体走这里）
+    audio.py              音效（跑机器的 run.wav；无音频设备时静默）
+    ui/                   绘制与控件包（画布 / 配色 / 几何 / 文字 / 滚动条 / 图标 / 控件，见「界面绘制层」）
+    levels/               关卡数据包（模型 / MALEVOLENCE 过滤器 / 主线 28 关 / 隐藏 3 关，见「关卡数据」）
+    tiles.py              元件模型、盘面、存档码
+    engine.py             无头引擎：跑机器、恶意引擎分块扫描
+    save.py               存档
+    states/               界面状态机（按职责分成 18 个模块，见下面「界面状态分层」）
+    platform/             平台层：窗口/缩放（window.py）、Windows 钩子（win32.py）
+    cursors.py            鼠标形象（指向 / 抓握 / 不可放置 / 准星 / 整组移动）
+    game.py               装配与外壳：状态切换、事件分发、主循环、剪贴板、--shot
+core/assets/            原版素材（Components / Robots / UI / Queue / Backgrounds / Slides / sound）
+core/pack/              高清素材包（tools/hd_build.py 从 hd/ 生成，manifest.json 记倍率）
+core/data/              关卡数据（levels/*.json）、文案（strings/en.json）、六屏骨架（layout.json）
+core/spec/              九份语言无关规范（条款号 ENG-/TILE-/JUDGE-/…）
+core/conformance/       runner 协议 + 场景清单 + 黄金向量
 ref/                    官方源码副本（对照用，不参与运行）
 tools/selftest.py       语义与关卡自检
 tools/uitest.py         界面联动自检（合成鼠标/键盘事件）
 tools/regress.py        历史 bug 回归（每个出过的 bug 一条，编号见 TESTING.md）
 tools/run_tests.py      五套一键跑
 tools/winv.py           Win+V 粘贴的真窗口端到端（唯一要真窗口的一套）
-tools/hd_build.py       把 hd/ 各批高清素材镜像成 hdpack/
+tools/hd_build.py       把 hd/ 各批高清素材镜像成 core/pack/
 tools/hd_merge_design.py 把设计稿拼成原版帧排布送进 hd/gen/
 tools/hd_palette.py     工具盘底板与选中框图标（8 倍重画，等粗黑框 + 居中图标）
 tools/shots.py          生成流程截图（输出到 shots/，按需重建，不入库）
@@ -156,10 +162,10 @@ tools/shots.py          生成流程截图（输出到 shots/，按需重建，�
 | --- | --- |
 | `core/data/levels/*.json` | 一关一条：`name` / `desc` / `fluff` / `parents` / `dim` / `tools` / `mal_len` / `tests` / `robot` / `binary` / `malevo` / `judge` |
 | `core/data/levels/schema.json` | 上面那份数据的结构约束（字段、枚举、`judge.ast.op` 的取值范围） |
-| `manufactoria/levels/model.py` | `Level` 数据类、工具档位 `PROTO..FULL`、`TOOL_TIPS`、`trim` / `to_bin` / `from_bin` |
-| `manufactoria/levels/astjudge.py` | 判定器 AST 解释器：`judge.ast` 里每个 `op` 的实现（语言无关词汇表） |
-| `manufactoria/levels/malevolence.py` | `FILTERS`（`default` / `binary` / `even` / `gt0` / `multi`）、`malevo_strings()`、`register_filter()` |
-| `manufactoria/levels/__init__.py` | 读 JSON、编号、`LEVELS` / `BY_NAME` / `CUSTOM` 槽位、`get` / `label` / `tag` / `is_custom` |
+| `impl/python/manufactoria/levels/model.py` | `Level` 数据类、工具档位 `PROTO..FULL`、`TOOL_TIPS`、`trim` / `to_bin` / `from_bin` |
+| `impl/python/manufactoria/levels/astjudge.py` | 判定器 AST 解释器：`judge.ast` 里每个 `op` 的实现（语言无关词汇表） |
+| `impl/python/manufactoria/levels/malevolence.py` | `FILTERS`（`default` / `binary` / `even` / `gt0` / `multi`）、`malevo_strings()`、`register_filter()` |
+| `impl/python/manufactoria/levels/__init__.py` | 读 JSON、编号、`LEVELS` / `BY_NAME` / `CUSTOM` 槽位、`get` / `label` / `tag` / `is_custom` |
 
 判定器写成表达式树，例如第 3 关 `{"op": "count_cmp", "sym": "b", "cmp": ">=", "value": 3}`、
 第 13 关 `{"op": "bin_add", "delta": 1}`。op 全表与逐条语义见 `core/spec/judges.md`

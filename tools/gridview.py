@@ -14,7 +14,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def main():
     rel = sys.argv[1]
     s = int(sys.argv[2]) if len(sys.argv) > 2 else 3
-    src = Image.open(os.path.join(ROOT, "assets", rel.replace("/", os.sep))).convert("RGBA")
+    src = Image.open(os.path.join(ROOT, "core", "assets", rel.replace("/", os.sep))).convert("RGBA")
     out = Image.new("RGB", (src.width * s, src.height * s), (30, 30, 30))
     out.paste(src, (0, 0), src)
     d = ImageDraw.Draw(out)

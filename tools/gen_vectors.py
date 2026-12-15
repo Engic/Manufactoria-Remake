@@ -21,6 +21,7 @@ import random
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "impl", "python"))  # 代码在 impl/python 下
 
 from manufactoria import conformance as C          # noqa: E402
 from manufactoria.levels import LEVELS             # noqa: E402

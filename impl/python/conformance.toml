@@ -1,0 +1,23 @@
+# Python 参考实现的能力声明（格式见 PORTING.md §5.2）
+#
+# 规则：没实现的能力必须写 "skip"，不能省略。
+
+[impl]
+name = "python"
+impl_version = "2.1.0-dev"
+spec_version = "0.1.0"
+language = "Python 3.11"
+entry = "impl/python/main.py"
+runner = "impl/python/main.py --conformance-runner"
+
+[capabilities]
+engine = "0.1.0"
+judges = "0.1.0"
+codec = "0.1.0"
+save = "0.1.0"
+levels = "0.1.0"
+strings = "0.1.0"
+render = "0.1.0"
+interaction = "0.1.0"
+malevolence = "0.1.0"
+packaging = "0.1.0"

@@ -463,7 +463,7 @@ ui.layout   = "skip"          # 无 GUI 的核心库，本来就没有界面
 外加一件小事但很关键：给 `main.py` 加一个隐藏模式
 
 ```
-python main.py --conformance-runner            # 读 stdin JSONL，写 stdout JSONL
+python impl/python/main.py --conformance-runner  # 读 stdin JSONL，写 stdout JSONL
 ```
 
 它就是“参考实现的 runner”，让差分模糊测试和第二个实现都能调它。
@@ -656,7 +656,7 @@ core/conformance/vectors/*.jsonl text eol=lf
 | `tools/verify_vectors.py` | 1993 条全过（engine 44 / judges 1923 / codec 22 / save 4） |
 | `tools/verify_vectors.py --via-runner` | 1993 条全过，stdout 纯 JSONL |
 | 五套测试 | selftest / uitest / regress / playtest / winv 全绿（regress 新增 `contract_runner` 4 条） |
-| `pyflakes manufactoria` | 0 条 |
+| `pyflakes impl/python/manufactoria` | 0 条 |
 
 与计划的三处偏差，都是有意的：
 
@@ -733,7 +733,7 @@ bin_add split_bin_add`
 | 五套测试 | 全绿 |
 | `tools/export_strings.py --check` | 118 条一致（关卡名/desc/fluff 从 JSON 读出来仍一致） |
 | `tools/export_layout.py --check` | 六屏骨架在 ±4px / 60‰ 内一致 |
-| `pyflakes manufactoria` | 0 条 |
+| `pyflakes impl/python/manufactoria` | 0 条 |
 
 ### 10.4 踩到的两个坑（有教训的两条）
 
@@ -746,3 +746,77 @@ bin_add split_bin_add`
 
 两处都是**先写 AST、再拿旧实现逐条对拍**发现的。对拍这一步不能省：向量只覆盖到
 `tests` 与生成时的抽样，18423 条穷举才把 `g`/`y` 这类边角挖出来。
+
+---
+
+## 11. 第三步完成情况（2026-12-15）
+
+### 11.1 搬了什么
+
+| 原位置 | 现位置 | 说明 |
+|---|---|---|
+| `manufactoria/`（13 个子模块 / 包） | `impl/python/manufactoria/` | 参考实现，`conformance.toml` 一起放进 `impl/python/` |
+| `main.py` | `impl/python/main.py` | 入口 |
+| `assets/`（206 文件） | `core/assets/` | 原版素材，只读，单一副本 |
+| `hdpack/`（118 文件） | `core/pack/` | 高清包，`tools/hd_build.py` 的产出目标 |
+
+`tools/`、`ref/`、`hd/`、`shots/`、`packaging/`、`dist/` 位置不动。
+
+### 11.2 路径收敛到一处
+
+新增 `impl/python/manufactoria/paths.py`：`root()` 一个函数判「源码运行（往上三层）/
+exe（`sys._MEIPASS`）」，其余 `core/assets`、`core/pack`、`core/data/levels`、
+`core/data/strings/en.json` 都从它派生。`assets.py` 的 `ASSET_DIR` / `HD_DIR`、
+`levels/__init__.py` 的 `data_dir()` 都改成调它 —— 下次再挪目录只改一个文件。
+
+**没改的地方也重要**：`save_path()` 源码运行时仍然落在**仓库根**
+（`Manufactoria-Save.json` 原地不动，老存档直接继续用）。
+
+### 11.3 跟着改的机械点（这次的全部改动面）
+
+- `tools/*.py`：13 个 import `manufactoria` 的脚本，在原有 `sys.path` 那行之后补一行
+  `impl/python`；素材路径断言从 `assets/`、`hdpack/` 改成 `core/assets`、`core/pack`
+- `tools/regress.py`、`tools/verify_vectors.py`：spawn runner 的入口改成
+  `impl/python/main.py`（这两处不改，CR-2..4 与 `--via-runner` 会静默 0 行）
+- `tools/export_strings.py`：AST 扫描根从 `ROOT/manufactoria` 改成 `ROOT/impl/python/manufactoria`
+  （不改会漏掉全部 `ui.*` 条目，`--check` 只报两条差异，很容易看走眼）
+- `tools/hash_assets.py`：`ROOTS = ("core/assets", "core/pack")`，重算 `core/assets.lock.json`
+  （324 文件 / 12766523 字节，与搬迁前一致）
+- `packaging/build_exe.ps1`：`--paths impl\python`、入口 `impl\python\main.py`、
+  三条 `--add-data` 指向 `core\…`；exe 内部布局与源码一致，不再需要两套规则
+- `run.cmd`：`impl\python\main.py`
+- 文档：`README.md`（跑法与目录树）、`core/README.md`（素材位置那节）、`COMPATIBILITY.md`
+  （行名）、`core/conformance/protocol.md`、`packaging/打包说明.md`（参数块 + 本次构建记录）
+
+### 11.4 验收（全绿）
+
+| 项 | 结果 |
+|---|---|
+| `pyflakes impl/python/manufactoria` | 0 条 |
+| 五套测试 `tools/run_tests.py` | 全绿（selftest / uitest / regress / playtest / winv） |
+| `tools/hash_assets.py --check` | 324 文件一致 |
+| `tools/export_strings.py --check` | 118 条一致 |
+| `tools/export_layout.py --check` | 六屏骨架在 ±4 逻辑像素内一致 |
+| `tools/check_levels.py` | 31 关（主线 28 + 隐藏 3），accept 18 / output 13 |
+| `tools/gen_vectors.py --check` | 四组零 diff（44 / 1923 / 22 / 4） |
+| `tools/verify_vectors.py`（直接 + `--via-runner`） | 各 1993 条全过 |
+| exe 干净目录冒烟（`PATH` 只留系统目录） | `--shot menu.png` 173703 B、`--level 7 --shot board.png` 64630 B、自动生成存档 414 B，sha256 `517859B0…37F7` |
+
+**结论：搬迁前后对同一台机器是等价的**（所有 `--check` 零 diff、1993 条向量两种跑法都过、
+exe 在干净目录里能出同一批画面），所以「第 3 步不该改变任何行为」这条守住了。
+
+### 11.5 这次故意没做（留给后续，都是格式变更而非搬迁）
+
+1. `core/pack/manifest.json` → `pack-v1.json` 并补 `format` / `source_assets_sha256`
+2. `core/assets.lock.json` → 文本式 `core/assets/MANIFEST.sha256`
+3. `impl/python/` 之外的空壳（`impl/rust-core/`、`impl/<plat>/`）与 `docs/decisions/` 目录
+
+改这三样都要动 `--check` 的比对逻辑与打包参数，混在搬迁里会让「搬迁有没有改变行为」
+这条判断变糊。要动就单独一步。
+
+### 11.6 一条经验
+
+搬目录真正的坑不是 `import`，而是**「按目录扫描源码」的工具**：`export_strings.py`
+用 `os.walk` 找 `ui.text(...)` 字面量，路径错了不报错、只是少收条目，`--check` 只吐
+两条差异（`ui.states.verdict.1/2`），非常容易被当成「本来就是动态串」放过。
+搬完必须逐个跑 `--check`，并且**看差异内容**，不能只看退出码。

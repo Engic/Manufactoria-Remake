@@ -1,6 +1,6 @@
 # 契约层运行器协议（protocol）
 
-版本：`spec_version = 0.1.0` · 参考实现：`manufactoria/conformance.py`（`main.py --conformance-runner`）
+版本：`spec_version = 0.1.0` · 参考实现：`impl/python/manufactoria/conformance.py`（`impl/python/main.py --conformance-runner`）
 
 这是在**任意语言**里实现「能跑向量」的最小接口。实现它，就等于让这个语言的端口
 接进了同一套一致性流水线；不需要实现 UI，也不需要能开窗口。
@@ -79,7 +79,7 @@
 
 ```bash
 # 参考实现（Python）
-python main.py --conformance-runner < core/conformance/vectors/engine@0.1.0.jsonl
+python impl/python/main.py --conformance-runner < core/conformance/vectors/engine@0.1.0.jsonl
 python tools/verify_vectors.py --via-runner      # 走协议自查
 
 # 其它语言（示例）

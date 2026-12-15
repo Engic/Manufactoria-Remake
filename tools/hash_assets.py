@@ -1,4 +1,4 @@
-"""素材指纹：给 assets/ 与 hdpack/ 里每个文件算 sha256，写 core/assets.lock.json。
+"""素材指纹：给 core/assets/ 与 core/pack/ 里每个文件算 sha256，写 core/assets.lock.json。
 
 用途：任何实现（Python / C++ / Rust / Haskell）都该吃同一批图、同一批音、
 同一批字体。这个文件是"美术事实"的唯一凭据 —— 谁偷偷换了一张图，`--check` 立刻红。
@@ -17,7 +17,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LOCK = os.path.join(ROOT, "core", "assets.lock.json")
-ROOTS = ("assets", "hdpack")
+ROOTS = ("core/assets", "core/pack")
 SKIP_NAMES = {".DS_Store", "Thumbs.db"}
 
 
@@ -88,10 +88,10 @@ def main(argv=None):
                     state = "新增" if k not in a else ("删除" if k not in b else "改动")
                     print("  %s %s" % (state, k))
             return 1
-        print("素材指纹一致：%d 个文件（assets %d + hdpack %d）"
+        print("素材指纹一致：%d 个文件（core/assets %d + core/pack %d）"
               % (len(data["files"]),
-                 data["summary"]["assets"]["files"],
-                 data["summary"]["hdpack"]["files"]))
+                 data["summary"]["core/assets"]["files"],
+                 data["summary"]["core/pack"]["files"]))
         return 0
 
     os.makedirs(os.path.dirname(LOCK), exist_ok=True)
