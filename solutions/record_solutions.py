@@ -2100,6 +2100,32 @@ all_records = [
   "created": "2026-12-15T17:32:24"
  },
  {
+  "record_id": "opt_29_1",
+  "level_index": 29,
+  "level_name": "Ophanim",
+  "code": "g12:2f3;r12:3f3;c7:4f2;c8:4f2;c9:4f2;c10:4f2;q11:4f5;c12:4f3;q13:4f1;c14:4f0;c15:4f0;c16:4f0;c17:4f0;r7:5f1;p8:5f7;b9:5f1;p10:5f3;b11:5f1;c12:5f3;r13:5f1;p14:5f7;r15:5f1;p16:5f7;b17:5f1;g8:6f1;q9:6f3;g10:6f1;g12:6f3;g14:6f1;q15:6f3;g16:6f1;b7:7f3;q8:7f4;p9:7f5;q10:7f2;r11:7f3;c12:7f3;b13:7f3;q14:7f4;p15:7f5;q16:7f2;r17:7f3;c7:8f2;c8:8f2;c9:8f1;c10:8f0;c11:8f0;c12:8f3;c13:8f2;c14:8f2;c15:8f1;c16:8f0;c17:8f0;c10:9f1;b11:9f2;c12:9f3;r13:9f0;c14:9f1;g10:10f1;q11:10f1;p12:10f3;q13:10f5;g14:10f1;q12:11f5;q13:11f6;c14:11f1;c13:12f3;p13:13f3;",
+  "parts": 68,
+  "time": 126608,
+  "ok": true,
+  "source": "agent_search",
+  "tags": [],
+  "is_proven_optimal": false,
+  "proof": "",
+  "surpassed_record_id": [
+   "base_29_1"
+  ],
+  "comment": "改了 1 处朝向（10,5）：主路径少绕格子，单串少走 tick；总 tick 127116 → 126608（省 508，平均每串省 0.98）；元件 68 → 68。",
+  "shot": "shots/optimized/lvl30_ophanim_opt_29_1_68p_126608t.png",
+  "created": "2026-12-16T06:05:43",
+  "delta": {
+   "prev_parts": 68,
+   "prev_time": 127116,
+   "kinds": [
+    "time"
+   ]
+  }
+ },
+ {
   "record_id": "base_30_1",
   "level_index": 30,
   "level_name": "Metatron",
