@@ -1267,6 +1267,32 @@ all_records = [
   "created": "2026-12-15T17:32:20"
  },
  {
+  "record_id": "opt_18_1",
+  "level_index": 18,
+  "level_name": "Police!",
+  "code": "r13:1f3;y12:2f2;p13:2f2;y14:2f3;b13:3f1;g14:3f3;c8:4f2;c9:4f2;c10:4f2;c11:4f2;c12:4f2;c13:4f2;c14:4f3;c15:4f0;c16:4f0;c8:5f1;c9:5f3;y10:5f0;c14:5f3;r15:5f0;c16:5f1;g8:6f1;r9:6f3;q10:6f6;r11:6f3;r12:6f3;c13:6f0;q14:6f2;p15:6f2;c16:6f1;q8:7f2;p9:7f4;p10:7f2;c11:7f0;y12:7f0;p13:7f2;q14:7f4;b15:7f1;b9:8f1;q10:8f2;b11:8f1;b12:8f1;c13:8f0;y14:8f3;c9:9f1;y10:9f0;b13:9f2;p14:9f3;r15:9f0;c12:10f3;c13:10f0;q14:10f7;c12:11f3;c12:12f3;",
+  "parts": 54,
+  "time": 825427,
+  "ok": true,
+  "source": "agent_search",
+  "tags": [],
+  "is_proven_optimal": false,
+  "proof": "",
+  "surpassed_record_id": [
+   "base_18_1"
+  ],
+  "comment": "改了 1 处朝向（15,5）：主路径少绕格子，单串少走 tick；总 tick 839691 → 825427（省 14264，平均每串省 10.45）；元件 54 → 54。",
+  "shot": "shots/optimized/lvl19_police_opt_18_1_54p_825427t.png",
+  "created": "2026-12-15T18:10:34",
+  "delta": {
+   "prev_parts": 54,
+   "prev_time": 839691,
+   "kinds": [
+    "time"
+   ]
+  }
+ },
+ {
   "record_id": "base_19_1",
   "level_index": 19,
   "level_name": "Judiciary!",

@@ -119,8 +119,8 @@ def make_recorder(doc, index, level_name, lv, render=True, commit=True, log=prin
             else:
                 head = "更快 %s→%s" % (prev_time, rec["time"])
             ok, msg = git_commit(
-                [records.RECORDS_JSON, records.RECORD_PY, os.path.join(core.ROOT, shot)
-                 if shot else ""],
+                [records.RECORDS_JSON, records.RECORD_PY,
+                 os.path.join(core.ROOT, rec["shot"]) if rec.get("shot") else ""],
                 "opt(lvl %d %s): %s（%s 元件 / %s tick）"
                 % (index + 1, level_name, head, rec["parts"], rec["time"]))
             if not ok:
