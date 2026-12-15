@@ -240,12 +240,51 @@ def explain(old_code, new_code, old_res, new_res, level):
 
 # ---------------------------------------------------------------- AI 提案
 
-def ai_round(index, lv_doc, on_record, log=print, budget=150, max_programs=6, doc=None):
+def diagnose(index, code, limit=4):
+    """给 AI 的「错在哪」：抽一批串真跑，报出应当接受/拒绝、实际怎样、走了几 tick。
+
+    只抽几十条（不扫全量 8181 条），够让模型看出方向，且一次只要毫秒级。
+    """
+    lv = core.level_of(index)
+    from manufactoria.levels.malevolence import malevo_strings
+    try:
+        board = core.decode_solution(index, code)
+    except Exception:                       # noqa: BLE001  码坏了就没法诊断
+        return []
+    strings = malevo_strings(lv)
+    if not strings:
+        return []
+    picks = strings[:24]
+    if len(strings) > 32:
+        picks += strings[len(strings) // 2: len(strings) // 2 + 4] + strings[-8:]
+    bad = []
+    for s in picks:
+        try:
+            r, ticks, out = core.engine_run(board, s)
+        except Exception:                   # noqa: BLE001  单串炸了不影响别的
+            continue
+        want = bool(lv.verdict(s, True, lv.expected(s) if lv.is_output else ""))
+        got = r == core.ACCEPT and (not lv.is_output or out == lv.expected(s))
+        if bool(got) != want:
+            bad.append({"tape": s[:40],
+                        "应当": "接受" if want else "拒绝",
+                        "实际": "接受" if got else "拒绝",
+                        "tick": ticks})
+        if len(bad) >= limit:
+            break
+    return bad
+
+
+def ai_round(index, lv_doc, on_record, log=print, budget=150, max_programs=6, doc=None,
+             turns=None):
     """让 AI 提一台**结构不同**的新机器，再交给引擎判定。
 
     这一步是「想」：AI 读关卡规则、样本、下界算式和现最优盘面的字符图，写一段
     Canvas 程序（`opt/sandbox.py` 里跑）生成候选；这里是「判」：真仿真过了才算数，
     过了再让 trim/polish 打磨掉最后一点冗余和绕路。
+
+    本地的 Ollama 后端支持**带反馈重写**：第一版被引擎判死就把「哪台机器、几元件、
+    卡在哪条串」回给模型，让它自己改（turns 次），不是一锤子买卖。
 
     AI 的方案与成绩（包括跑不通的原因）会回写到 `opt/brain/state.json`，
     下一轮请求里带着 `last_attempt`，避免它重复同一个错误。
@@ -253,7 +292,8 @@ def ai_round(index, lv_doc, on_record, log=print, budget=150, max_programs=6, do
     lv = core.level_of(index)
     stats = {"level": lv.name, "index": index, "evals": 0, "records": 0,
              "best_parts": None, "best_time": None, "kinds": [], "source": "ai"}
-    plan = aibrain.ask(index, doc if doc is not None else {"levels": {}}, log=log)
+    doc = doc if doc is not None else {"levels": {}}
+    plan = aibrain.ask(index, doc, log=log)
     if not plan:
         stats["waiting"] = True
         return stats
@@ -268,46 +308,77 @@ def ai_round(index, lv_doc, on_record, log=print, budget=150, max_programs=6, do
     best_time = min([r["time"] for r in recs if r["time"] is not None], default=None)
     ev = Evaluator(index, budget)
     tried = []
-    log("  [ai] 收到方案（%s）：%s" % (plan.get("backend", "?"),
-                                     (plan.get("idea") or "")[:60]))
-
-    for prog in (plan.get("programs") or [])[:max_programs]:
-        codes, notes, err = sandbox.run_program(prog, index)
-        if err:
-            tried.append({"kind": "bad_program", "why": err})
-            log("  [ai] 程序跑不起来：%s" % err[:120])
-            continue
-        for code in codes[:8]:
-            try:
-                code, res = ev.evaluate(code)
-            except OutOfBudget:
-                break
-            if not res["ok"]:
-                tried.append({"kind": "reject", "why": res.get("why", ""),
-                              "parts": res["parts"]})
-                log("  [ai] 候选不过：%s" % (res.get("why", "")[:100]))
+    max_turns = turns if turns is not None else int(aibrain.config().get("turns", 1))
+    turn = 0
+    last_bad_code = None
+    while True:
+        log("  [ai] 收到方案（%s）：%s" % (plan.get("backend", "?"),
+                                        (plan.get("idea") or "")[:60]))
+        passed = False
+        rejected = []
+        for i, prog in enumerate((plan.get("programs") or [])[:max_programs]):
+            codes, notes, err = sandbox.run_program(prog, index)
+            if err:
+                tried.append({"kind": "bad_program", "why": err})
+                rejected.append({"program": i + 1, "kind": "跑不起来", "why": err[:200]})
+                log("  [ai] 程序跑不起来：%s" % err[:120])
                 continue
-            raw_code, raw_res = code, res
-            # 过了就更进一步：删冗余、再压时间（打磨不改变「想法来自 AI」这件事）
-            code, res = trim(ev, code, res)
-            code, res = polish(ev, code, res, objective="time", passes=1)
-            kinds = []
-            if res["parts"] < (best_parts if best_parts is not None else 10 ** 9):
-                kinds.append("parts")
-            if res["time"] < (best_time if best_time is not None else 10 ** 9):
-                kinds.append("time")
-            tried.append({"kind": "ok", "parts": res["parts"], "time": res["time"],
-                          "kinds": kinds})
-            log("  [ai] 候选通关：%d 元件 / %d tick（%s）"
-                % (res["parts"], res["time"], "+".join(kinds) or "没破纪录"))
-            if kinds:
-                prev_parts, prev_time = best_parts, best_time
-                new_parts, new_time = on_record(code, res, kinds, prev_parts, prev_time,
-                                                raw_code, raw_res)
-                best_parts, best_time = new_parts, new_time
-                stats["records"] += 1
-                stats["kinds"].append(kinds)
-            stats["best_parts"], stats["best_time"] = best_parts, best_time
+            for code in codes[:8]:
+                try:
+                    code, res = ev.evaluate(code)
+                except OutOfBudget:
+                    break
+                if not res["ok"]:
+                    tried.append({"kind": "reject", "why": res.get("why", ""),
+                                  "parts": res["parts"]})
+                    rejected.append({"program": i + 1, "kind": "判错",
+                                     "parts": res["parts"],
+                                     "why": (res.get("why") or "")[:200]})
+                    last_bad_code = code
+                    log("  [ai] 候选不过：%s" % (res.get("why", "")[:100]))
+                    continue
+                passed = True
+                raw_code, raw_res = code, res
+                # 过了就更进一步：删冗余、再压时间（打磨不改变「想法来自 AI」这件事）
+                code, res = trim(ev, code, res)
+                code, res = polish(ev, code, res, objective="time", passes=1)
+                kinds = []
+                if res["parts"] < (best_parts if best_parts is not None else 10 ** 9):
+                    kinds.append("parts")
+                if res["time"] < (best_time if best_time is not None else 10 ** 9):
+                    kinds.append("time")
+                tried.append({"kind": "ok", "parts": res["parts"], "time": res["time"],
+                              "kinds": kinds})
+                log("  [ai] 候选通关：%d 元件 / %d tick（%s）"
+                    % (res["parts"], res["time"], "+".join(kinds) or "没破纪录"))
+                if kinds:
+                    prev_parts, prev_time = best_parts, best_time
+                    new_parts, new_time = on_record(code, res, kinds, prev_parts, prev_time,
+                                                    raw_code, raw_res)
+                    best_parts, best_time = new_parts, new_time
+                    stats["records"] += 1
+                    stats["kinds"].append(kinds)
+                stats["best_parts"], stats["best_time"] = best_parts, best_time
+
+        if passed or turn >= max_turns or ev.left() <= 0 or plan.get("give_up"):
+            break
+        feedback = {"level": lv.name, "tests_total": len(ev.level.tests),
+                    "你的候选全部没过": rejected[-max_programs:]}
+        if last_bad_code:
+            sample = diagnose(index, last_bad_code)
+            if sample:
+                feedback["抽检的失败串（应当/实际）"] = sample
+        nxt = aibrain.refine(index, doc, dict(plan, turn=turn), feedback, log=log)
+        if not nxt:
+            break
+        aibrain.consume(plan, note="被修订版替代")     # 旧方案挪进 archive，别再被下一轮捡走
+        turn += 1
+        if nxt.get("give_up"):
+            tried.append({"kind": "give_up", "why": (nxt.get("idea") or "")[:200]})
+            log("  [ai] 修订%02d 放弃：%s" % (turn, (nxt.get("idea") or "")[:80]))
+            break
+        plan = nxt
+    stats["turns"] = turn
 
     st = aibrain.load_state()
     st[lv.name] = {"last_attempt": {"when": aibrain._now(),

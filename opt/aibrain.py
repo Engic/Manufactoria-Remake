@@ -47,13 +47,18 @@ def allowed_tiles(tools):
 
 
 TILE_DOC = """\
+每个元件在程序里都是**一个字符**：
 c = Conveyor（传送带，4 向）：把机器人推向 facing，记 1 tick
 i = Bridge（桥，8 向）：横竖两条带子叠着，机器人按自己来向直穿，记 1 tick
 b/r/g/y = Writer（打点器，4 向）：把该颜色写到纸带尾部，并把机器人推向 facing
 p = B/R Branch（分支器，8 向）：读纸带头；是 b 或 r 就吃掉它并从对应箭头走，否则走 facing 直行（不吃）
 q = G/Y Branch（分支器，8 向）：同上，读 g/y
-  分支器命中时的出口 = facing + {b/g:0, r/y:3(+flip?2)}，即同色直行、另一色转 90°，flip 再翻 180°
-  分支器读空纸带（没符号了）→ 走 facing 直行（不消耗）
+  ⚠ 分支器只有 'p' 和 'q' 两个字符，**没有 'br' / 'gy' 这种写法**；打点器也只写单个字母。
+  命中时的出口（facing 为「没命中时直行」的方向，0=L 1=U 2=R 3=D）：
+      b 或 g  → (facing + 1) % 4      即**右转 90°**
+      r 或 y  → (facing + 3) % 4      即**左转 90°**
+      flip=True 再额外 + 2           即掉头
+      空纸带或颜色不属本分支 → 按 facing 直行（不消耗符号）
 方向编码：0=左 1=上 2=右 3=下；程序里可以直接写 'L'/'U'/'R'/'D'
 """
 
@@ -72,6 +77,14 @@ PROGRAM_DOC = """\
     # 也可以 emit("裸机器码")   或   用 output.append(cv) 交多台
 
 坐标就是游戏坐标（机器码里的 x:y）。摆错位置、超范围会当场报错并在下一轮反馈给你。
+
+仿真语义（和原版一致，写机器前先在心里跑一遍）：
+1. 机器人在入口 (12, y0) 朝下，第一步落到 (12, y0+1)；只有走到出口 Destination 才算接受，
+   撞到空格或越界就是拒绝。
+2. 每落一格记 1 tick（分支器/打点器/桥也算 1 tick），时间成绩 = 所有被测串的 tick 总和。
+3. 分支器命中会**吃掉**纸带头那个符号，之后纸带头指向下一个符号；没命中不吃。
+4. 打点器把颜色写到纸带**尾部**，不影响还没读的头部。
+5. 非输出关的接受**不要求**纸带读完；输出关要看写出的整条纸带。
 """
 
 RESPONSE_DOC = """\
@@ -113,9 +126,14 @@ def save_state(st):
 def config():
     try:
         with open(CONFIG, "r", encoding="utf-8") as f:
-            return json.load(f)
+            cfg = json.load(f)
     except (OSError, ValueError):
-        return {"backend": "bridge"}
+        cfg = {"backend": "bridge"}
+    if os.environ.get("OPT_AI_MODEL"):          # 临时换模型试效果，不动 brain.json
+        cfg["model"] = os.environ["OPT_AI_MODEL"]
+    if os.environ.get("OPT_AI_THINK"):          # 1/0：开不开思考链
+        cfg["think"] = os.environ["OPT_AI_THINK"] not in ("0", "false", "no", "")
+    return cfg
 
 
 # ---------------------------------------------------------------- 造上下文
@@ -271,6 +289,99 @@ def consume(payload, note=""):
 
 # ---------------------------------------------------------------- 后端：http
 
+def _ollama_chat(messages, cfg, log=print, tag=""):
+    """本地 Ollama（/api/chat 原生口）：能设 num_ctx / num_predict / format=json。
+
+    OpenAI 兼容口设不了 num_ctx（默认 4096，题面会被截断），所以走原生口。
+    """
+    base = cfg.get("base", "http://127.0.0.1:11434").rstrip("/")
+    body = {
+        "model": cfg.get("model", ""),
+        "messages": messages,
+        "stream": False,
+        "format": "json",
+        "options": {
+            "temperature": cfg.get("temperature", 0.6),
+            "top_p": cfg.get("top_p", 0.9),
+            "num_ctx": int(cfg.get("num_ctx", 8192)),
+            "num_predict": int(cfg.get("num_predict", 1200)),
+        },
+        "keep_alive": cfg.get("keep_alive", "30m"),
+    }
+    if cfg.get("think") is not None:
+        body["think"] = bool(cfg["think"])
+    req = urllib.request.Request(
+        base + "/api/chat",
+        data=json.dumps(body).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+    )
+    with urllib.request.urlopen(req, timeout=cfg.get("timeout", 900)) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+    msg = data.get("message") or {}
+    text = msg.get("content") or ""
+    try:
+        tps = data["eval_count"] / (data["eval_duration"] / 1e9)
+        log("  [ai] %s%s：prompt %s tok / 出 %s tok @ %.1f tok/s（%.0fs，停因 %s）"
+            % (cfg.get("model", "?"), tag, data.get("prompt_eval_count", "?"),
+               data.get("eval_count", "?"), tps,
+               (data.get("total_duration") or 0) / 1e9,
+               data.get("done_reason", "?")))
+    except (KeyError, TypeError, ZeroDivisionError):
+        pass
+    out = _parse_json(text)
+    if out is None:                       # 解析不了就留原文，方便看它到底写了什么
+        raw_dir = os.path.join(BRAIN_DIR, "raw")
+        os.makedirs(raw_dir, exist_ok=True)
+        path = os.path.join(raw_dir, "%s%s.txt" % (_now().replace(":", ""), tag))
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(text or "")
+        log("  [ai] 解析失败，原文存 %s（%d 字）"
+            % (os.path.relpath(path, core.ROOT), len(text or "")))
+    return out
+
+
+def _ollama_ask(ctx, cfg, log=print):
+    return _ollama_chat([{"role": "user", "content": _prompt(ctx)}], cfg, log=log)
+
+
+def refine(index, doc, prev, feedback, num_predict=None, log=print):
+    """带上一版被引擎判死的原话，让模型自己改——这才是「agent 迭代」而不是一锤子。
+
+    feedback 是 `opt/search.py` 拼好的验证结论（哪台机器、几元件、卡在哪条串）。
+    """
+    cfg = config()
+    if cfg.get("backend") != "ollama":
+        return None
+    if num_predict:
+        cfg = dict(cfg, num_predict=num_predict)
+    ctx = context(index, doc)
+    keep = {k: prev.get(k) for k in ("idea", "why_better", "programs", "give_up")}
+    messages = [
+        {"role": "user", "content": _prompt(ctx)},
+        {"role": "assistant", "content": json.dumps(keep, ensure_ascii=False)},
+        {"role": "user", "content": _feedback_prompt(feedback)},
+    ]
+    data = _ollama_chat(messages, cfg, log=log, tag="·修%02d" % (int(prev.get("turn") or 0) + 1))
+    if data:
+        data["level_index"] = index
+        data["backend"] = "ollama-refine"
+        data["turn"] = int(prev.get("turn") or 0) + 1
+    return data
+
+
+def _feedback_prompt(feedback):
+    return (
+        "上一版被仿真器判死了。逐条验证结果：\n" + json.dumps(feedback, ensure_ascii=False, indent=1) + "\n\n"
+        "请针对失败原因改：\n"
+        "1. 只改必要的地方，别把能走通的部分重写；programs 必须是**完整**程序（不是补丁）。\n"
+        "2. 卡在某条固定测试/反例上，就把那条串的走法在脑子里跑一遍：从入口 (12, y0) 向下进，"
+        "分支器读纸带头决定方向、打点器往纸带尾部写，被吃掉的符号决定了后面的走向。\n"
+        "3. 不要重复同一台机器的同一处错（第一版已经证明那样不行）。\n"
+        "4. 实在改不出来就 give_up=true，并在 idea 里写清卡点。\n\n"
+        "输出格式同前：一个 JSON 对象（req_id / idea / why_better / programs / give_up），不要解释文字。"
+    )
+
+
 def _http_ask(ctx, cfg):
     key = os.environ.get(cfg.get("key_env", "OPT_LLM_KEY"), "")
     base = cfg.get("base", "").rstrip("/")
@@ -296,10 +407,30 @@ def _http_ask(ctx, cfg):
 
 def _prompt(ctx):
     return (
-        "你是 Manufactoria 的解法设计师。给你一关的完整题面和当前最优机器，"
-        "请想出一台**结构上不同**的新机器：更少元件，或者更快（总 tick 更小）。\n\n"
-        "只输出一个 JSON 对象，字段见 response_doc，不要任何解释文字。\n\n"
-        + json.dumps(ctx, ensure_ascii=False, indent=1)
+        "你是 Manufactoria 的解法设计师。下面是一关的完整题面（JSON）：规则 rule、"
+        "样本 samples（tape 纸带 → want 该接受还是拒绝）、可用元件 allowed_tiles、"
+        "当前最优机器的字符图 current/history、成绩指标 metrics、以及画盘面的 DSL 说明 "
+        "program_doc 和元件说明 tile_doc。\n\n"
+        "你的任务：想出一台**结构上不同**的新机器——元件更少（parts 更小），"
+        "或者总 tick 更小（time 更小）。不要只是照抄 current 的字符图，要从规则重新推结构。\n\n"
+        "硬性要求：\n"
+        "1. 只输出一个 JSON 对象，不要解释文字，不要 markdown 代码块。字段严格按 response_doc："
+        "req_id / idea / why_better / programs / give_up。\n"
+        "2. programs 是 Python 源码字符串数组，每段用 Canvas() 铺盘面，最后必须 emit(cv)。"
+        "禁止 import、禁止读写文件、禁止 for 循环以外的复杂语法（循环可以用，方便铺格子）。\n"
+        "3. 坐标必须在 board 给的范围内；出入口格不能放元件；机器人从入口格 (12, y0) "
+        "向下进入 (12, y0+1)。\n"
+        "4. 每个候选都必须能把 samples 里所有样本判对（该接受接受、该拒绝拒绝）；"
+        "输出关还要写对 want_out。\n"
+        "5. 想不出就 give_up=true，并在 idea 里写明卡在哪——不要硬编一个跑不通的机器。\n\n"
+        "programs 里一段典型写法：\n"
+        'cv = Canvas()\\n'
+        'cv.line(12, 2, "D", 4)\\n'
+        'cv.branch(12, 6, "p", "D")\\n'
+        'cv.push(11, 6, "b", "L")\\n'
+        'cv.line(12, 6, "D", 1)\\n'
+        'emit(cv)\\n\n'
+        "题面：\n" + json.dumps(ctx, ensure_ascii=False, indent=1)
     )
 
 
@@ -321,25 +452,30 @@ def _parse_json(text):
 # ---------------------------------------------------------------- 后端：总入口
 
 def ask(index, doc, log=print):
-    """拿这一关的 AI 方案：先看 outbox，再看 http 后端，都没有就写请求等回信。"""
+    """拿这一关的 AI 方案：先看 outbox，再看 http/ollama 后端，都没有就写请求等回信。"""
     cfg = config()
     for item in pending(index):
         item["backend"] = "bridge"
         return item
-    if cfg.get("backend") == "http":
+    backend = cfg.get("backend")
+    if backend in ("http", "ollama"):
+        use = ("ollama", _ollama_ask) if backend == "ollama" else ("http", _http_ask)
+        tag, fn = use
         ctx = context(index, doc)
         try:
-            data = _http_ask(ctx, cfg)
-        except Exception as exc:                 # noqa: BLE001  网络挂了就退回信箱
-            log("  [ai] http 后端失败（%s），这一关先留请求" % exc)
+            data = fn(ctx, cfg, log=log) if tag == "ollama" else fn(ctx, cfg)
+        except Exception as exc:                 # noqa: BLE001  后端挂了就退回信箱
+            log("  [ai] %s 后端失败（%s），这一关先留请求" % (tag, exc))
             data = None
         if data:
             data["level_index"] = index
-            data["backend"] = "http"
+            data["backend"] = tag
             submit(data)
             for item in pending(index):
-                item["backend"] = "http"
+                item["backend"] = tag
                 return item
+        else:
+            log("  [ai] %s 后端没给出可解析的 JSON" % tag)
     ctx = context(index, doc)
     offer(ctx, log=log)
     return None
@@ -350,11 +486,16 @@ if __name__ == "__main__":
 
     ap = argparse.ArgumentParser(description="看/写 AI 提案请求")
     ap.add_argument("--request", type=int, default=None, help="输出某关的题面（0 起）")
+    ap.add_argument("--ask", type=int, default=None, help="直接问后端拿某关方案（0 起）")
     ap.add_argument("--all", action="store_true", help="给所有关卡写请求")
     ap.add_argument("--show", action="store_true", help="只打印，不写文件")
     a = ap.parse_args()
     from . import records
     d = records.load()
+    if a.ask is not None:
+        plan = ask(a.ask, d, log=print)
+        print(json.dumps(plan or {"plan": None}, ensure_ascii=False, indent=1))
+        raise SystemExit(0)
     targets = [a.request] if a.request is not None else (
         [lv.index for lv in core.LEVELS] if a.all else [])
     for idx in targets:
