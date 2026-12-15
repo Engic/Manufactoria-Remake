@@ -72,6 +72,8 @@ def kind_text(kinds):
 
 def line(event):
     """一条事件 -> 一行中文。"""
+    if event.get("source") == "save_sync":
+        return _line_save(event)
     kinds = event.get("kinds") or []
     bits = ["[%s] %s（lvl %d）%s：%d 元件 / %d tick"
             % (event.get("ts", "")[5:16].replace("T", " "),
@@ -81,6 +83,21 @@ def line(event):
         bits.append("元件 %s → %s" % (event["prev_parts"], event["parts"]))
     if event.get("prev_time") is not None and "time" in kinds:
         bits.append("tick %s → %s" % (event["prev_time"], event["time"]))
+    if event.get("tags"):
+        bits.append("已证明最优：" + "/".join(event["tags"]))
+    if event.get("comment"):
+        bits.append(event["comment"])
+    if event.get("shot"):
+        bits.append("截图 " + event["shot"])
+    return "；".join(bits)
+
+
+def _line_save(event):
+    """存档新解法合入的那一行（source=save_sync）。"""
+    bits = ["[%s] %s（lvl %d）存档新解法已合入：%d 元件 / %d tick"
+            % (event.get("ts", "")[5:16].replace("T", " "),
+               event.get("level_name", "?"), event.get("level_index", 0) + 1,
+               event.get("parts") or 0, event.get("time") or 0)]
     if event.get("tags"):
         bits.append("已证明最优：" + "/".join(event["tags"]))
     if event.get("comment"):

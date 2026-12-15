@@ -23,7 +23,7 @@ import random
 import subprocess
 import time
 
-from . import baseline, cleanup, core, notify, prover, records, search
+from . import baseline, cleanup, core, notify, prover, records, savesync, search
 
 STATE_PATH = os.path.join(core.OPT_DIR, "state.json")
 REPORT_PATH = os.path.join(core.OPT_DIR, "REPORT.md")
@@ -140,11 +140,23 @@ def search_kinds_text(kinds):
 # ---------------------------------------------------------------- 一轮
 
 def run_pass(levels_per_pass=6, budget=250, level=None, render=True, commit=True,
-             seed=None, log=print):
+             seed=None, log=print, save_sync=True):
     doc = records.load()
     if not doc["levels"]:
         log("[init] 记录库是空的，先从存档导入基线")
         doc, _ = baseline.import_baseline(render=render, verbose=True)
+
+    # 每轮先把玩家自己新存进存档的解法合进来（零冗余 → 出图 → 通知 → 提交）
+    if save_sync:
+        try:
+            st = savesync.sync(doc, render=render, commit=commit, log=log)
+            if st["added"] or st["meta"] or st["bad"] or st["dups"]:
+                log("[save] 存档同步：新增 %d 条，同机跳过 %d 条，跑不过 %d 条，守擂记录 %d 条"
+                    % (len(st["added"]), len(st["dups"]), len(st["bad"]), len(st["meta"])))
+            else:
+                log("[save] 存档同步：没有新解法")
+        except Exception as exc:                     # noqa: BLE001  同步挂了不拖累搜索
+            log("[save] 存档同步失败（本轮继续搜索）：%s" % exc)
 
     have = sorted((lv["level_index"], name) for name, lv in doc["levels"].items())
     if level is not None:
@@ -281,13 +293,15 @@ def main(argv=None):
     ap.add_argument("--seed", type=int, default=None, help="随机种子")
     ap.add_argument("--no-render", action="store_true", help="不出截图")
     ap.add_argument("--no-commit", action="store_true", help="不自动 git 提交")
+    ap.add_argument("--no-savesync", action="store_true",
+                    help="本轮不检查存档里的新解法")
     a = ap.parse_args(argv)
     log = _make_log()
 
     def run():
         return run_pass(levels_per_pass=a.levels, budget=a.budget, level=a.level,
                         render=not a.no_render, commit=not a.no_commit, seed=a.seed,
-                        log=log)
+                        log=log, save_sync=not a.no_savesync)
 
     if not a.loop:
         run()

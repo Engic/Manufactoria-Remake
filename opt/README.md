@@ -22,6 +22,7 @@ opt/cleanup.py     冗余清理：把机器删到删不动、合并「同一台�
 opt/selfcheck.py   自检：库里每条机器都零冗余、成绩与记录一致
 opt/records.py     记录库读写 + 纪录保持者判定（元件线与时间线各自独立）
 opt/baseline.py    从存档导入基线
+opt/savesync.py    存档增量同步：每轮把玩家新存进存档的解法合进来
 opt/notify.py      站内通知事件流（不发飞书）
 opt/agent.py       一轮/常驻循环，破纪录就提交
 
@@ -55,6 +56,25 @@ opt/agent.log                   常驻运行日志
 存档 `Manufactoria-Save.json` **只读、不进 git**（`.gitignore` 里已忽略）；
 `baseline_solutions.py` 就是它的版本化替身。
 
+## 每轮自动合入存档里新存的解法（savesync.py）
+
+`run_pass()` 开跑前会先调一次 `savesync.sync()`：把玩家自己在游戏里新存进
+`Manufactoria-Save.json` 的解法合进记录库，然后照旧「删净冗余 → 出图 → 提交」。
+所以玩家在游戏里通关存盘，最多一小时内就会出现在版本库里。
+
+- **判重按机器码**：规范化（先 y 后 x 排序、丢坏块）后跟本关已有记录的 code 比。
+  存档的历史条数是滚动截断的，用条数差判断会误判，所以只认机器码。
+- **删净后的机器**与库里某台相同 ⇒ 视为同一台，只记一行日志、不重复入库
+  （冗余版与删净版绝不并存）。
+- 只是「多一台正确解法」而没破纪录的，`surpassed_record_id` 留空、说明里写明
+  「成绩没超过现有纪录，作为另一台正确解法保留」，不进通知流（免得吵）。
+- 真破了纪录的，照常写 `notifications.jsonl`（`source="save_sync"`）并出截图。
+- 本引擎跑不过的存档条目进 `opt/savesync_seen.json` 黑名单，不再每轮重跑；
+  引擎修了以后用 `--reset-rejected` 重试。
+- 存档 `parts` / `times` 表若刷新了、但对应机器已不在历史里，补一条 `save_metadata`
+  守擂记录（低于理论下界或 ≥1,000,000 的照旧当无效）。
+- `Manufactoria-Save.json` 全程只读，同步过程不会写回存档（截图用 `opt/_shotsave.json`）。
+
 ## 记录字段
 
 ```
@@ -76,7 +96,8 @@ cd D:\!Engic!\Manufactoria
 $env:SDL_VIDEODRIVER='dummy'; $env:SDL_AUDIODRIVER='dummy'
 
 .\.venv\Scripts\python.exe -m opt.baseline            # ① 导入存档基线（只做一次/存档更新后再跑）
-.\.venv\Scripts\python.exe -m opt.agent --pass        # ② 跑一轮（默认 6 关）
+.\.venv\Scripts\python.exe -m opt.savesync            # ①' 只把存档里新加的解法合进来（--dry 只看不动）
+.\.venv\Scripts\python.exe -m opt.agent --pass        # ② 跑一轮（默认 6 关；每轮自动先跑 savesync）
 .\.venv\Scripts\python.exe -m opt.agent --pass --levels 31 --budget 200   # 全线跑一轮
 .\.venv\Scripts\python.exe -m opt.agent --loop        # ③ 常驻：一轮跑完睡 3600 秒
 .\.venv\Scripts\python.exe -m opt.notify              # 看还没汇报过的破纪录事件

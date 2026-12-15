@@ -19,8 +19,10 @@ import os
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-if ROOT not in sys.path:
-    sys.path.insert(0, ROOT)
+# 游戏代码可能放在根目录，也可能被归到 impl/python（2026-12-15 的那次重构），两个都兜住
+for _p in reversed((ROOT, os.path.join(ROOT, "impl", "python"))):
+    if os.path.isdir(os.path.join(_p, "manufactoria")) and _p not in sys.path:
+        sys.path.insert(0, _p)
 
 os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
 os.environ.setdefault("SDL_AUDIODRIVER", "dummy")
