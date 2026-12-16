@@ -2383,9 +2383,35 @@
        "time"
       ]
      }
+    },
+    {
+     "record_id": "opt_30_3",
+     "level_index": 30,
+     "level_name": "Metatron",
+     "code": "g12:2f3;r12:3f3;c7:4f2;c8:4f2;c9:4f2;q10:4f3;c11:4f2;c12:4f3;c13:4f0;q14:4f7;c15:4f0;c16:4f0;c17:4f0;r6:5f2;p7:5f1;b8:5f1;b9:5f2;p10:5f5;r11:5f0;c12:5f3;r13:5f2;p14:5f1;b15:5f0;b16:5f1;p17:5f5;r18:5f0;b6:6f1;p7:6f1;b8:6f0;r9:6f1;p10:6f1;b11:6f1;c12:6f3;r13:6f1;p14:6f1;r15:6f1;r16:6f1;p17:6f1;b18:6f1;g7:7f1;q9:7f3;g10:7f1;c11:7f0;g12:7f3;c13:7f2;g14:7f1;q15:7f7;g17:7f1;c7:8f1;q8:8f7;p9:8f5;q10:8f3;c11:8f1;c12:8f3;c13:8f1;q14:8f7;p15:8f1;q16:8f3;c17:8f1;b8:9f2;c9:9f1;r10:9f0;b11:9f2;c12:9f3;r13:9f0;r14:9f2;c15:9f1;b16:9f0;c9:10f1;g10:10f0;q11:10f1;p12:10f3;q13:10f5;g14:10f2;c15:10f1;q12:11f3;q13:11f6;c14:11f1;r12:12f2;p13:12f7;b14:12f0;q13:13f1;",
+     "parts": 82,
+     "time": 150512,
+     "ok": true,
+     "source": "agent_search",
+     "tags": [],
+     "is_proven_optimal": false,
+     "proof": "",
+     "surpassed_record_id": [
+      "opt_30_2"
+     ],
+     "comment": "改了 1 处朝向（16,5）：主路径少绕格子，单串少走 tick；总 tick 151068 → 150512（省 556，平均每串省 1.08）；元件 82 → 82。",
+     "shot": "shots/optimized/lvl31_metatron_opt_30_3_82p_150512t.png",
+     "created": "2026-12-16T10:36:12",
+     "delta": {
+      "prev_parts": 82,
+      "prev_time": 151068,
+      "kinds": [
+       "time"
+      ]
+     }
     }
    ]
   }
  },
- "saved": "2026-12-16T06:05:44"
+ "saved": "2026-12-16T10:36:13"
 }
