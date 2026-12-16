@@ -675,6 +675,32 @@ all_records = [
   "created": "2026-12-15T17:32:13"
  },
  {
+  "record_id": "opt_10_1",
+  "level_index": 10,
+  "level_name": "Milidogs!",
+  "code": "c11:5f2;p12:5f3;p13:5f3;c14:5f0;c12:6f3;c12:7f3;c12:8f3;c12:9f3;",
+  "parts": 8,
+  "time": 327672,
+  "ok": true,
+  "source": "ai_proposal",
+  "tags": [],
+  "is_proven_optimal": false,
+  "proof": "",
+  "surpassed_record_id": [
+   "base_10_3"
+  ],
+  "comment": "AI 提案：元件 8 → 8。",
+  "shot": "shots/optimized/lvl11_milidogs_opt_10_1_8p_327672t.png",
+  "created": "2026-12-16T18:00:16",
+  "delta": {
+   "prev_parts": 8,
+   "prev_time": 335862,
+   "kinds": [
+    "time"
+   ]
+  }
+ },
+ {
   "record_id": "base_11_1",
   "level_index": 11,
   "level_name": "Soldiers!",
