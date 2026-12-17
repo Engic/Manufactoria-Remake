@@ -156,12 +156,10 @@ class MenuState(State):
                 ui.text(surf, "Fewest parts: " + (str(p) if p else "(no record)"), 5, 115, fluff_sz)
             ui.text_block(surf, lv.fluff, 5, 165, 95, fluff_sz, max_y=FLUFF_BOTTOM)
 
-        # 右下角版本号两行：上面是移植版版本，下面括号里是参考的原版版本
+        # 右下角只显示移植版自己的版本号
         from ..game import PORT_VERSION
         ver = "v" + PORT_VERSION
-        orig = "(Original - v1.30l)"
-        ui.text(surf, ver, 318 - ui.text_w(ver), 213)
-        ui.text(surf, orig, 318 - ui.text_w(orig), 225)
+        ui.text(surf, ver, 318 - ui.text_w(ver), 225)
 
         # 左下角声音控件：BGM / SFX 两个圆角按钮 + 中间的 BGM 音量阶梯
         hot_toggle = None

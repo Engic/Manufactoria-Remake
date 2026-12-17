@@ -104,8 +104,7 @@
   最左空白处是 0 档，按住可拖动；悬停气泡 `Music Volume: N%!`。
   状态记存档 `settings.bgm` / `settings.sfx` / `settings.bgm_volume`；
   悬停关卡时的左下说明文案（x=5、y=165、宽 95）下沿收到 y=212，让开这排控件；
-  右下角版本号两行右对齐（右缘 x=318）：上行移植版版本 `v<PORT_VERSION>`（y=213），
-  下行为参考原版 `(Original - v1.30l)`（y=225，v2.0.9 起）。
+  右下角只显示移植版版本号 `v<PORT_VERSION>`（右对齐，右缘 x=318，y=225；v2.0.11 起去掉原版版本行）。
 
 ### RENDER-2.2 关卡图
 
