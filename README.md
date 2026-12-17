@@ -52,7 +52,7 @@
   * [v1.0.0 — 原版复刻（不完整）](https://github.com/Engic/Manufactoria-Remake/releases/download/v1.0.0/Manufactoria-v1.0.0-macOS.rar)
   * [v2.0.15 — 最新版](https://github.com/Engic/Manufactoria-Remake/releases/download/v2.0.15/Manufactoria-v2.0.15-macOS.rar)
 
-  解压后按芯片选择对应架构的 DMG（文件名含 `arm64` 的用于 Apple Silicon，含 `x64` 的用于 Intel），打开 DMG 将 `Manufactoria.app` 拖入 Applications。未签名应用首次打开需右键选择“打开”，或执行 `xattr -dr com.apple.quarantine /Applications/Manufactoria.app`。
+  解压后按芯片选择对应架构的 DMG（文件名含 `arm64` 的用于 Apple Silicon，含 `x64` 的用于 Intel），打开 DMG 将 `Manufactoria.app` 拖入 Applications。应用为 ad-hoc 签名、未经 Apple 公证，首次打开若提示“已损坏”或无法验证开发者，请在终端执行 `xattr -cr /Applications/Manufactoria.app` 后再打开（或右键选择“打开”）。
 
 详细的开发、移植与素材说明见 [DEVELOPMENT.md](DEVELOPMENT.md)（中文）。
 
@@ -139,7 +139,7 @@ I once considered remaking it by hand, but the workload was far too large, so I 
   * [v1.0.0 — original remake (incomplete)](https://github.com/Engic/Manufactoria-Remake/releases/download/v1.0.0/Manufactoria-v1.0.0-macOS.rar)
   * [v2.0.15 — latest version](https://github.com/Engic/Manufactoria-Remake/releases/download/v2.0.15/Manufactoria-v2.0.15-macOS.rar)
 
-  Extract the archive and choose the DMG for your chip (`arm64` for Apple Silicon, `x64` for Intel), open the DMG, and drag `Manufactoria.app` into Applications. For the unsigned app’s first launch, right-click and choose “Open”, or run `xattr -dr com.apple.quarantine /Applications/Manufactoria.app`.
+  Extract the archive and choose the DMG for your chip (`arm64` for Apple Silicon, `x64` for Intel), open the DMG, and drag `Manufactoria.app` into Applications. The app is ad-hoc signed and not notarized by Apple; if macOS says it is damaged or cannot verify the developer on first launch, run `xattr -cr /Applications/Manufactoria.app` in Terminal and open it again (or right-click and choose “Open”).
 
 For detailed development, porting, and asset notes, see [DEVELOPMENT.md](DEVELOPMENT.md) (in Chinese).
 
