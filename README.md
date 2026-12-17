@@ -42,8 +42,8 @@
 
 * **Windows 独立可执行文件（RAR 压缩包）**：直接从 [Releases](https://github.com/Engic/Manufactoria-Remake/releases) 下载：
 
-  * [v1.0.0 — 原版复刻（不完整）](https://github.com/Engic/Manufactoria-Remake/releases/download/v1.0.0/Manufactoria-v1.0.0.rar)
-  * [v2.0.15 — 最新版](https://github.com/Engic/Manufactoria-Remake/releases/download/v2.0.15/Manufactoria-v2.0.15.rar)
+  * [v1.0.0 — 原版复刻（不完整）](https://github.com/Engic/Manufactoria-Remake/releases/download/v1.0.0/Manufactoria-v1.0.0-Windows.rar)
+  * [v2.0.15 — 最新版](https://github.com/Engic/Manufactoria-Remake/releases/download/v2.0.15/Manufactoria-v2.0.15-Windows.rar)
 
   本地构建文件位于 `dist/Manufactoria.exe`。
 
@@ -124,8 +124,8 @@ I once considered remaking it by hand, but the workload was far too large, so I 
 
 * **Windows standalone executable (RAR archive)**: download directly from [Releases](https://github.com/Engic/Manufactoria-Remake/releases):
 
-  * [v1.0.0 — original remake (incomplete)](https://github.com/Engic/Manufactoria-Remake/releases/download/v1.0.0/Manufactoria-v1.0.0.rar)
-  * [v2.0.15 — latest version](https://github.com/Engic/Manufactoria-Remake/releases/download/v2.0.15/Manufactoria-v2.0.15.rar)
+  * [v1.0.0 — original remake (incomplete)](https://github.com/Engic/Manufactoria-Remake/releases/download/v1.0.0/Manufactoria-v1.0.0-Windows.rar)
+  * [v2.0.15 — latest version](https://github.com/Engic/Manufactoria-Remake/releases/download/v2.0.15/Manufactoria-v2.0.15-Windows.rar)
 
   The local build is located at `dist/Manufactoria.exe`.
 
