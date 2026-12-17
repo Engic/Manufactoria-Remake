@@ -86,15 +86,18 @@
 - 顶部六个图标按钮里，`Load a level!` 用 `UI/load_button.png`（与 `cog.png`、`reset_button.png` 同款圆角金属底板，
   非原版的米色纸片；`input_tab.png` 只留给编辑器的 In/Out 标签）。
 - 所有非关卡选择图标的外框统一成与 `cog.png`（Level Editor）完全相同的 `plate()` 圆角金属底板
-  （v2.0.9）：顶部六个按钮 `camera_button.png` / `cog.png` / `load_button.png` / `reset_button.png` /
-  `credits_button.png` / `window_default.png` 与左下 BGM/SFX 开关均由 `tools/hd_ui.py` 以 20×20
-  逻辑尺寸（HD 160×160）重画，底板盒 (0.6,0.6,19.4,19.4)、圆角 2.6、墨线 1.25 完全一致
-  （`i_camera_button()` / `i_credits_button()` / `i_window_default()`）；齿轮 `i_cog()` 半径保持 80%。
+  （v2.0.9 起）：顶部六个按钮 `camera_button.png` / `cog.png` / `load_button.png` / `reset_button.png` /
+  `credits_button.png` / `window_default.png` 与左下 BGM/SFX 开关均为 20×20 逻辑尺寸（HD 160×160），
+  底板盒 (0.6,0.6,19.4,19.4)、圆角 2.6、墨线 1.25 完全一致（齿轮 `i_cog()` 半径保持 80%）。
+  `camera_button` / `credits_button` / `window_default` 的**内部图案保留原版原画**（不重画）：
+  `tools/hd_menu_frames.py` 从 `hd/gen/menu_src/` 原图按亮度区间抠掉浅灰底板后叠到统一底板上，
+  摄像机整体缩到 72%（v2.0.8 的 80% 再收 10%）居中不碰外框，笑脸与双头箭头按原比例复原（v2.0.10）。
 - 悬停说明：悬停关卡相关项时显示关卡名，且**必须带 `(lvl n)`**。
 - 左下角声音控件（v2.0.6；逻辑坐标）：**BGM 按钮** (5,215,20×20) / **BGM 音量阶梯** (28,215,46×20) /
   **SFX 按钮** (77,215,20×20)，整排 20px 高，与顶部六个按钮同一套圆角金属底板。
   按钮图标 `UI/bgm_on.png` / `UI/bgm_off.png`（白色字符 `♪` U+266A 居中，Segoe UI Symbol 字形，
-  白填充 + 墨线描边，v2.0.9 起）、`UI/sfx_on.png` / `UI/sfx_off.png`（开=金属底板白音符/白喇叭，
+  白填充 + 墨线描边；字号 15、中心 y=9.0，160 画布上左右各留 46px、上下各留 26~28px 不碰外框，v2.0.10）、
+  `UI/sfx_on.png` / `UI/sfx_off.png`（开=金属底板白音符/白喇叭，
   关=红底板同符号，无文字标签；悬停气泡 `Music: On!/Off!`、`Sound Effects: On!/Off!`）。
   音量阶梯底层 `UI/volume_steps.png`（空槽）+ 点亮层 `UI/volume_steps_on.png`（按档位从左侧裁剪叠加上去），
   10 根从左到右逐级升高的音量条；档位 0..10 = 0%..100%（每档 10%，点亮前 N 根），点击第 i 根设到第 i+1 档、

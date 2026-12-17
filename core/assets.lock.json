@@ -8,11 +8,11 @@
  "summary": {
   "core/assets": {
    "files": 245,
-   "bytes": 12305245
+   "bytes": 12305165
   },
   "core/pack": {
    "files": 125,
-   "bytes": 10487059
+   "bytes": 10491706
   }
  },
  "files": {
@@ -449,12 +449,12 @@
    417
   ],
   "core/assets/UI/bgm_off.png": [
-   "87e75f20742410397147148490a1500140fc584c641de6f655295089568c2844",
-   975
+   "e2c9d3c7181415bcf6577a0a13268e57fbd0d98218e79f1878aa4b454197823f",
+   933
   ],
   "core/assets/UI/bgm_on.png": [
-   "7ccc9093c145fd27eeb71557dd7fdfb91ee507fe2e1ebaf5e5c71aa31f0f0665",
-   939
+   "625dcbdcba1b3d11de897a6117ab1403714e2ce90446fac596329a3c2df8090a",
+   901
   ],
   "core/assets/UI/blue_up.png": [
    "3e2d7c9857711ba9b823d6f8a83b6b343730248781aaced77aa12b84b4692ac7",
@@ -1209,20 +1209,20 @@
    6839
   ],
   "core/pack/UI/bgm_off.png": [
-   "f29151d31ac96b7c1a2e9d4aea9b8b856c26bd5baa7131b1ff181fde80539b14",
-   8569
+   "aef36dbc8056dbdb510b0d6adb9bf05ddf438ca2f06f8fdb24467ef8c968dfac",
+   8264
   ],
   "core/pack/UI/bgm_on.png": [
-   "e5e111e6bf3a46b63a741a19afc2fa5de02d7fec3b15b405bf5de4e948c2327e",
-   8602
+   "daedee55f1ff8dc7bd875cf12ba00817b595381e390ba5b25854b991f2c90a61",
+   8169
   ],
   "core/pack/UI/blue_up.png": [
    "6cc2b2a73fb06622f15e136085bd227cd633893dd3693531deb0a934002f24f1",
    6278
   ],
   "core/pack/UI/camera_button.png": [
-   "4e7699988c9fbcb06c78bafcee824b73b60b7e3dae4cf813911c33ca7b490c0b",
-   10205
+   "0758abe3448b5c8bfc79762fb33ea3a4148bde8edb2bac6f050eb93e1239729f",
+   15930
   ],
   "core/pack/UI/ccw_button.png": [
    "edbe1e5af15979b61eb87b0ac392915ef9dca5d7211ed7b05ee8eac7cc987af3",
@@ -1241,8 +1241,8 @@
    14677
   ],
   "core/pack/UI/credits_button.png": [
-   "e66be1c348c756e5409673a369762db82287f9b6b0351c25547ec04dde5e4630",
-   6494
+   "519bebd3a8f1bb6a5df9f41ae1028ef11797fb94f50f13891a6c8f4eed962e0b",
+   6217
   ],
   "core/pack/UI/cw_button.png": [
    "37da5f0800f0cdde935b38086cb1f2bbe97dabeb6c85d122e6439feeac85c1ff",
@@ -1481,8 +1481,8 @@
    12377
   ],
   "core/pack/UI/window_default.png": [
-   "dccda59932915eb6fc4dc7d450b7ac3ac9daf4d672d7dd737ab720d44f033cfc",
-   6111
+   "2749495db81383f7e4dfca14cf38ebec1aa702193bfd3c62561abcb07f5d2186",
+   6048
   ],
   "core/pack/UI/x.png": [
    "ffe77c5cf4610da1b229b76bb748f2781463ce5586fe5062eed534a5af1060e4",

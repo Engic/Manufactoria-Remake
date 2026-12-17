@@ -657,55 +657,11 @@ def i_bgm_button(on=True):
     else:
         _red_plate(c)
     glyph = (250, 250, 246)
-    # 直接用 ♪（U+266A）的字形：Segoe UI Symbol，白填充 + 墨线描边，anchor 居中
-    c.text((10.0, 10.0), "\u266a", 18.0, fill=glyph, stroke=1.25, stroke_fill=INK,
+    # 直接用 ♪（U+266A）的字形：Segoe UI Symbol，白填充 + 墨线描边。
+    # 字号 15 + 中心上移到 y=9.0：实测包围盒左右各留 46px、上下各留 26~28px（160 画布），
+    # 音符整体居中且不碰外框。
+    c.text((10.0, 9.0), "\u266a", 15.0, fill=glyph, stroke=1.25, stroke_fill=INK,
            anchor="mm", font=SYMBOL_FONT)
-    return c
-
-
-def i_camera_button():
-    """主菜单 Education!：跟顶排其它图标同一块圆角金属底板（plate）+ 摄像机。"""
-    c = C(20, 20)
-    plate(c)
-    # 三脚架（先画在机身后面）
-    for a, b in (((10.0, 12.8), (6.6, 17.6)), ((10.0, 12.8), (13.4, 17.6)),
-                 ((10.0, 12.8), (10.0, 18.1))):
-        c.line([a, b], INK, 2.1)
-        c.line([a, b], (92, 92, 90), 1.0)
-    c.rrect((8.1, 12.1, 11.9, 13.7), 0.45, fill=(96, 96, 94), outline=INK, lw=1.05)
-    # 镜头筒：右侧两级（方筒 + 端环）
-    c.rrect((14.0, 8.3, 17.0, 11.1), 0.5, fill=(104, 104, 102), outline=INK, lw=1.1)
-    c.rrect((16.3, 7.6, 18.0, 11.8), 0.6, fill=(126, 126, 124), outline=INK, lw=1.1)
-    # 机身：金属灰渐变圆角块
-    c.grad_box((3.0, 6.9, 14.4, 12.4), 1.25, (196, 196, 192), (150, 150, 146))
-    c.rrect((3.0, 6.9, 14.4, 12.4), 1.25, outline=INK, lw=1.35)
-    c.line([(4.6, 7.9), (12.8, 7.9)], (226, 226, 222), 0.55, cap=False)
-    # 两只大眼睛（白眼球 + 黑瞳孔）
-    for cx in (7.1, 12.3):
-        c.ell((cx - 1.95, 3.35, cx + 1.95, 7.25), fill=(250, 250, 247), outline=INK, lw=1.35)
-        c.ell((cx - 0.52, 4.72, cx + 0.52, 5.76), fill=INK)
-    return c
-
-
-def i_credits_button():
-    """主菜单 Credits!：同款圆角金属底板 + 笑脸。"""
-    c = C(20, 20)
-    plate(c)
-    c.ell((6.35, 7.15, 8.25, 9.05), fill=INK)
-    c.ell((11.75, 7.15, 13.65, 9.05), fill=INK)
-    c.arc((5.3, 5.9, 14.7, 14.3), 22, 158, INK, 1.9, cap=True)
-    return c
-
-
-def i_window_default():
-    """主菜单 Default size!：同款圆角金属底板 + 右上/左下双头箭头。"""
-    c = C(20, 20)
-    plate(c)
-    c.line([(6.5, 13.5), (13.5, 6.5)], INK, 2.5)
-    # 右上箭头
-    c.poly([(15.3, 4.7), (10.2, 5.3), (14.7, 9.8)], fill=INK)
-    # 左下箭头
-    c.poly([(4.7, 15.3), (5.3, 10.2), (9.8, 14.7)], fill=INK)
     return c
 
 
@@ -804,10 +760,6 @@ ICONS = {
     "input_tab": lambda: i_tab_text("in"),
     "output_tab": lambda: i_tab_text("out"),
     "load_button": i_load_button,
-    # 顶部三个原为位图外框的图标（v2.0.9 起全部改走同款 plate 底板，形状/尺寸与 cog 完全一致）
-    "camera_button": i_camera_button,
-    "credits_button": i_credits_button,
-    "window_default": i_window_default,
     "bgm_on": lambda: i_bgm_button(True),
     "bgm_off": lambda: i_bgm_button(False),
     "sfx_on": lambda: i_sfx_button(True),
