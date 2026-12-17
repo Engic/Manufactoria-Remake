@@ -40,10 +40,10 @@
 
 * **Windows 快速启动**：直接双击项目根目录的 `run.cmd`（会自动优先使用 `.venv` 中的 Python）。
 
-* **Windows 独立可执行文件**：直接从 [Releases](https://github.com/Engic/Manufactoria-Remake/releases) 下载：
+* **Windows 独立可执行文件（RAR 压缩包）**：直接从 [Releases](https://github.com/Engic/Manufactoria-Remake/releases) 下载：
 
-  * [v1.0.0 — 原版复刻（不完整）](https://github.com/Engic/Manufactoria-Remake/releases/download/v1.0.0/Manufactoria-v1.0.0.exe)
-  * [v2.0.15 — 最新版](https://github.com/Engic/Manufactoria-Remake/releases/download/v2.0.15/Manufactoria-v2.0.15.exe)
+  * [v1.0.0 — 原版复刻（不完整）](https://github.com/Engic/Manufactoria-Remake/releases/download/v1.0.0/Manufactoria-v1.0.0.rar)
+  * [v2.0.15 — 最新版](https://github.com/Engic/Manufactoria-Remake/releases/download/v2.0.15/Manufactoria-v2.0.15.rar)
 
   本地构建文件位于 `dist/Manufactoria.exe`。
 
@@ -122,10 +122,10 @@ I once considered remaking it by hand, but the workload was far too large, so I 
 
 * **Windows quick start**: double-click `run.cmd` in the project root (it automatically prefers the Python in `.venv` when available).
 
-* **Windows standalone executable**: download directly from [Releases](https://github.com/Engic/Manufactoria-Remake/releases):
+* **Windows standalone executable (RAR archive)**: download directly from [Releases](https://github.com/Engic/Manufactoria-Remake/releases):
 
-  * [v1.0.0 — original remake (incomplete)](https://github.com/Engic/Manufactoria-Remake/releases/download/v1.0.0/Manufactoria-v1.0.0.exe)
-  * [v2.0.15 — latest version](https://github.com/Engic/Manufactoria-Remake/releases/download/v2.0.15/Manufactoria-v2.0.15.exe)
+  * [v1.0.0 — original remake (incomplete)](https://github.com/Engic/Manufactoria-Remake/releases/download/v1.0.0/Manufactoria-v1.0.0.rar)
+  * [v2.0.15 — latest version](https://github.com/Engic/Manufactoria-Remake/releases/download/v2.0.15/Manufactoria-v2.0.15.rar)
 
   The local build is located at `dist/Manufactoria.exe`.
 
