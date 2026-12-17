@@ -129,12 +129,89 @@ def format_pending():
         len(events), total, "\n".join("· " + line(e) for e in events))
 
 
+# ---------------------------------------------------------------- 上轮明细
+
+ROUNDS_PATH = os.path.join(core.OPT_DIR, "rounds.jsonl")
+
+
+def last_pass_rows():
+    """opt/rounds.jsonl 里最后那一轮的逐关明细（同一个 pass_started 为一组）。"""
+    if not os.path.exists(ROUNDS_PATH):
+        return [], ""
+    rows = []
+    try:
+        with open(ROUNDS_PATH, "r", encoding="utf-8") as f:
+            for text in f:
+                text = text.strip()
+                if not text:
+                    continue
+                try:
+                    rows.append(json.loads(text))
+                except ValueError:
+                    continue
+    except OSError:
+        return [], ""
+    if not rows:
+        return [], ""
+    started = rows[-1].get("pass_started") or ""
+    return [r for r in rows if (r.get("pass_started") or "") == started], started
+
+
+def _stage_text(sg):
+    def one(key, label):
+        t, o = (sg.get(key) or [0, 0])[:2]
+        if not t:
+            return None
+        return "%s %d 试 %d 通过" % (label, t, o)
+    bits = [x for x in (one("trim", "削元件"), one("polish", "压时间"),
+                        one("mutate", "变异"), one("structure", "结构重组")) if x]
+    return "、".join(bits) or "没进搜索"
+
+
+def detail_line(row):
+    """一关一行：试了什么、最好到多少、离下界还差多少。"""
+    bits = ["· %s（lvl %d）%s 轮 / 评估 %s/%s：%s"
+            % (row.get("level_name"), (row.get("level_index") or 0) + 1,
+               row.get("rounds") or 0, row.get("evals"), row.get("budget"),
+               _stage_text(row.get("stages") or {}))]
+    best = "%s 元件 / %s tick" % (row.get("parts") if row.get("parts") is not None else "-",
+                                  row.get("time") if row.get("time") is not None else "-")
+    gaps = []
+    if row.get("lb_parts") is not None and row.get("parts") is not None:
+        try:
+            gaps.append("元件差下界 %d" % (row["parts"] - int(row["lb_parts"])))
+        except (TypeError, ValueError):
+            pass
+    if row.get("lb_time") is not None and row.get("time") is not None:
+        try:
+            gaps.append("tick 差下界 %d" % (row["time"] - int(row["lb_time"])))
+        except (TypeError, ValueError):
+            pass
+    bits.append("本轮最好 %s%s" % (best, ("（%s）" % "、".join(gaps)) if gaps else ""))
+    bits.append("破纪录 %d 条" % (row.get("records") or 0))
+    return "；".join(bits)
+
+
+def format_detail():
+    rows, started = last_pass_rows()
+    if not rows:
+        return "还没有逐关明细（opt/rounds.jsonl 为空或不存在）。"
+    head = "上轮明细（%s 开始，%d 关，共 %.0f 次评估，新纪录 %d 条）：" % (
+        started[5:16].replace("T", " "), len(rows),
+        sum((r.get("evals") or 0) for r in rows),
+        sum((r.get("records") or 0) for r in rows))
+    return "\n".join([head] + [detail_line(r) for r in rows])
+
+
 if __name__ == "__main__":
     import argparse
 
     ap = argparse.ArgumentParser(description="看/清站内通知")
     ap.add_argument("--ack", action="store_true", help="标记为已汇报")
+    ap.add_argument("--detail", action="store_true", help="附带上一轮每关的明细")
     a = ap.parse_args()
     print(format_pending())
+    if a.detail:
+        print(format_detail())
     if a.ack:
         print("已汇报到第 %d 条。" % ack())

@@ -5,15 +5,18 @@
 2. malevo_scan() —— MALEVOLENCE 引擎：把长度 <= mal_len 的所有 b/r 串全跑一遍，
    找出第一个反例（原版 MALEVOLENCE_ENIGMA）并累计总时间。
 
-判定与 Timing 都照 Malevobot.as：每走一格算 1 tick，单串 100000 tick 上限、
-整体 1000000 tick 上限。
+判定与 Timing 都照 Malevobot.as：每走一格算 1 tick，单串 100000 tick 上限。
+
+**整体耐心上限我们故意比原版宽一倍**：原版 1,000,000 tick，这里用 2,000,000。
+理由是寻优只要「能通关」就有意义，原版嫌太慢不肯收的解法（典型是存档里本来就能存的
+长机器）照样值得当守擂目标和种子；代价是坏机器多扫一倍才判超时。
 """
 
 from .tiles import DELTA, DOWN, GREY, SYMBOL_OF, LETTER_OF, Board
 
 ACCEPT, REJECT, TIMEOUT = 1, 0, 2
 TEST_TICKS = 100000
-TIMEOUT_TICKS = 1000000
+TIMEOUT_TICKS = 2000000
 
 
 class Tape:
@@ -54,7 +57,10 @@ class Bot:
         self.ticks = 0
 
     def walked(self):
-        self.ticks += 1
+        """保留接口，但不再记 tick —— 原版 Malevobot 每走一格只记 1 个 tick，
+        计数由 `run_grid` 在「先走一格」那一步统一做。元件里再调它就变成 2 tick/格，
+        和原版 SuccessState 的时间对不上（2026-12-16 修）。"""
+        return None
 
     def die(self, accepted=False):
         self.dead = True

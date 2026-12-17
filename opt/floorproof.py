@@ -3,8 +3,9 @@
 现在能严格证明的东西分两档，都不接受任何“AI 说它对”的断言：
 
 1. **计数规则（对 31 关全适用，但通常很松）**
-   - `geom`：入口 (dim//2,0) 到出口 (dim//2,dim-1) 净下移 dim-1 格，每格 landing 再多 1 tick
-     ⇒ 接受串至少 2·dim-3 tick；路上 dim-2 个中间格必须摆元件 ⇒ 元件 ≥ dim-2。
+   - `geom`：入口 (dim//2,0) 到出口 (dim//2,dim-1) 净下移 dim-1 格，每走一格记 1 tick
+     （2026-12-16 起对齐原版 Malevobot：元件不再加记）⇒ 接受串至少 dim-1 tick；
+     路上 dim-2 个中间格必须摆元件 ⇒ 元件 ≥ dim-2。
    - **不能用**的“看着像”的规则（都留作反例记录，别再加）：
      · `tick ≥ (dim-1)+符号数`——接受关不要求吃完纸带（Robotoast 直接走到底）；
      · `tick ≥ (dim-1)+输出长度`——输出关也不一定靠打点器写，纸带上没吃掉的符号
@@ -72,9 +73,9 @@ def counting_bounds(level):
 
     t = 0
     for s in tests:
-        t += (2 * dim - 3) if _must_accept(level, s) else 1
+        t += (dim - 1) if _must_accept(level, s) else 1
     basis.append({"field": "time",
-                  "text": "geom: 时间 ≥ %d tick（%d 个必接受串 ×(2·dim-3) + %d 个必拒绝串 ×1）"
+                  "text": "geom: 时间 ≥ %d tick（%d 个必接受串 ×(dim-1) + %d 个必拒绝串 ×1）"
                           % (t, n_acc, n_rej)})
     out = (parts_floor, t, basis, {"n_accept": n_acc, "tests": len(tests),
                                    "n_reject": n_rej})

@@ -27,6 +27,7 @@ import os
 from . import baseline, cleanup, core, notify, prover, records
 
 SEEN_PATH = os.path.join(core.OPT_DIR, "savesync_seen.json")
+SAVE_TIME_CLIP = 1000000     # 原版游戏的时间上限：存档里这个值意味着「更慢，被截断」
 
 
 def _now():
@@ -70,12 +71,12 @@ def _comment(lv_name, res0, res, bp, bt, kinds):
     else:
         bits.append("本身没有冗余元件")
     if "parts" in kinds and bp is not None:
-        bits.append("元件 %s→%s，破了 %s" % (bp["parts"], res["parts"], bp["record_id"]))
+        bits.append("元件 %s→%s，破了 %s" % (bp.get("parts"), res["parts"], bp["record_id"]))
     if "time" in kinds and bt is not None:
-        bits.append("tick %s→%s，破了 %s" % (bt["time"], res["time"], bt["record_id"]))
+        bits.append("tick %s→%s，破了 %s" % (bt.get("time") or "无成绩", res["time"], bt["record_id"]))
     if not kinds:
         bits.append("成绩没超过现有纪录（最少元件 %s / 最快 %s），作为另一台正确解法保留"
-                    % (bp["parts"] if bp else "-", bt["time"] if bt else "-"))
+                    % (bp.get("parts") if bp else "-", bt.get("time") if bt else "-"))
     return "；".join(bits) + "。"
 
 
@@ -125,9 +126,10 @@ def sync(doc, render=True, commit=True, dry=False, log=print, reset_rejected=Fal
 
             bp, bt = records.incumbents(doc, lv.index)
             kinds = []
-            if bp is None or res["parts"] < bp["parts"]:
+            # 守擂记录可能只有成绩没有机器码（time/parts 为 None），比较前先兜住
+            if bp is None or bp.get("parts") is None or res["parts"] < bp["parts"]:
                 kinds.append("parts")
-            if bt is None or res["time"] < bt["time"]:
+            if bt is None or bt.get("time") is None or res["time"] < bt["time"]:
                 kinds.append("time")
             surpassed = []
             if "parts" in kinds and bp is not None:
@@ -139,8 +141,8 @@ def sync(doc, render=True, commit=True, dry=False, log=print, reset_rejected=Fal
             comment = _comment(lv.name, res0, res, bp, bt, kinds)
             extra = None
             if kinds:
-                extra = {"delta": {"prev_parts": bp["parts"] if bp else None,
-                                   "prev_time": bt["time"] if bt else None,
+                extra = {"delta": {"prev_parts": bp.get("parts") if bp else None,
+                                   "prev_time": bt.get("time") if bt else None,
                                    "kinds": kinds}}
             log("  + %s（lvl %d）存档新解法：%d 元件 / %d tick%s"
                 % (lv.name, lv.index + 1, res["parts"], res["time"],
@@ -171,8 +173,8 @@ def sync(doc, render=True, commit=True, dry=False, log=print, reset_rejected=Fal
                     "ts": rec["created"], "record_id": rec["record_id"],
                     "level_index": lv.index, "level_name": lv.name,
                     "kinds": list(kinds), "parts": rec["parts"], "time": rec["time"],
-                    "prev_parts": bp["parts"] if bp else None,
-                    "prev_time": bt["time"] if bt else None,
+                    "prev_parts": bp.get("parts") if bp else None,
+                    "prev_time": bt.get("time") if bt else None,
                     "tags": rec["tags"], "proof": rec["proof"],
                     "comment": comment, "shot": rec["shot"],
                     "surpassed": surpassed, "source": "save_sync",
@@ -205,7 +207,7 @@ def _sync_metadata(doc, lv, save, log):
     saved_time = save.get("times", {}).get(lv.name)
 
     if saved_parts is not None and saved_parts >= parts_lb and \
-            (bp is None or saved_parts < bp["parts"]):
+            (bp is None or bp.get("parts") is None or saved_parts < bp["parts"]):
         rec = records.add(doc, lv.index, lv.name, "", saved_parts, None, True,
                           "save_metadata", tags=[],
                           comment="存档里的最少元件成绩刷新了（%s→%s），但对应机器已不在存档历史里"
@@ -214,8 +216,14 @@ def _sync_metadata(doc, lv, save, log):
         log("  + %s 存档元件成绩 %s（机器已不在历史），补一条守擂记录 %s"
             % (lv.name, saved_parts, rec["record_id"]))
 
-    if saved_time is not None and time_lb <= saved_time < 1000000 and \
-            (bt is None or saved_time < bt["time"]):
+    if saved_time == SAVE_TIME_CLIP:
+        # 原版游戏的成绩上限就是 1e6：存档里写 1000000 = 「当时比这更慢，被截断了」，
+        # 不是真实成绩。用它当守擂线会永远打不破（新的真实成绩 1.6e6 反而输给它），
+        # 所以我们宁愿当「未知」，让历史里的机器去提供真实 tick。
+        log("  · %s 存档时间 1000000 是被原版上限截断的值，按未知处理" % lv.name)
+        saved_time = None
+    if saved_time is not None and time_lb <= saved_time < core.TIMEOUT_TICKS and \
+            (bt is None or bt.get("time") is None or saved_time < bt["time"]):
         rec = records.add(doc, lv.index, lv.name, "", None, saved_time, True,
                           "save_metadata", tags=[],
                           comment="存档里的最快成绩刷新了（%s→%s tick），但对应机器已不在存档历史里"

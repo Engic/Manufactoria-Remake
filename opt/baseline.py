@@ -103,7 +103,7 @@ def import_baseline(render=True, verbose=True, write=True):
         if saved_parts is not None and saved_parts < parts_lb:
             stats["invalid_meta"].append((lv.name, "parts", saved_parts, parts_lb))
             saved_parts = None
-        if saved_time is not None and (saved_time < time_lb or saved_time >= 1000000):
+        if saved_time is not None and (saved_time < time_lb or saved_time >= core.TIMEOUT_TICKS):
             stats["invalid_meta"].append((lv.name, "time", saved_time, time_lb))
             saved_time = None
 

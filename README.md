@@ -5,7 +5,9 @@
 > 非官方粉丝复刻项目，与原作者及原版贡献者没有隶属关系，也不代表他们认可或背书。
 > An unofficial fan remake. Not affiliated with, sponsored by, or endorsed by the original author or contributors.
 
----
+
+
+***
 
 ## 中文
 
@@ -15,8 +17,11 @@
 
 原版游戏是 2010 年发布的一款极其出色的解谜游戏。它的设计、幽默感、关卡文案和机器逻辑至今依然让人着迷。没有原作者公开的源码与素材，就没有这个 Python 复刻版。
 
-- 原作 GitHub 仓库：<https://github.com/PleasingFungus/Manufactoria>
-- 原版游戏页面：<http://pleasingfungus.com/Manufactoria/>
+
+
+* 原作 GitHub 仓库：[https://github.com/PleasingFungus/Manufactoria](https://github.com/PleasingFungus/Manufactoria)
+
+* 原版游戏页面：[http://pleasingfungus.com/Manufactoria/](http://pleasingfungus.com/Manufactoria/)
 
 ### 为什么做这个复刻版
 
@@ -24,43 +29,62 @@
 
 我一度想过自己手工复刻，但估算了一下工作量实在太大，只能作罢。最近 AI 编程变得相当靠谱，于是我借助免费的豆包（Doubao），把原版游戏复刻成了 Python 版本（最初的 v1.0.0）。做出能跑的版本之后，我又觉得原版的像素风如今看起来有些简陋，于是让豆包生成了一整套高清图标、音乐和音效，同时也对操作、功能、编辑器和界面做了不少改进，一直迭代到现在。
 
+### 如何运行
+
+* **Python 源码运行**：安装 Python 3 和 pygame，然后在项目根目录执行：
+
+  ```bash
+  python -m pip install pygame
+  python impl/python/main.py
+  ```
+
+* **Windows 快速启动**：直接双击项目根目录的 `run.cmd`（会自动优先使用 `.venv` 中的 Python）。
+
+* **Windows 独立可执行文件**：位于 `dist/Manufactoria.exe`，双击即可运行。
+
+* **macOS 版**：Coming soon（即将推出）。
+
+详细的开发、移植与素材说明见 [DEVELOPMENT.md](DEVELOPMENT.md)（中文）。
+
 ### 这个版本有什么
 
-- 完整移植原版 **31 个关卡**（28 个主线关卡 + 3 个隐藏关卡），并保留原版的判定规则、世界观文案和自定义关卡功能。
-- 逐条对照官方 ActionScript 源码实现引擎：pusher、puller、桥、源、终点、二进制读写、MALEVOLENCE 恶意引擎等。
-- 重绘了整套高清界面图标、机器人图标和元件素材，画面比原版更精细。
-- 全新制作了 **24 条音效** 和 **8 首严格无缝循环的 BGM**；主界面提供 BGM / 音效开关和 10 档 BGM 音量阶梯。
-- 改进了游戏操作与编辑器：撤销 / 重做、多选、整组旋转与翻转、拖动删除、批量移动等。
-- Windows 独立可执行文件位于 `dist/Manufactoria.exe`；源码也做了跨平台适配，理论上可在 macOS / Linux 上运行 Python 版本。
-- 当前版本：**v2.0.12**。
+
+
+* 完整移植原版 **31 个关卡**（28 个主线关卡 + 3 个隐藏关卡），并保留原版的判定规则、世界观文案和自定义关卡功能。
+
+* 逐条对照官方 ActionScript 源码实现引擎：pusher、puller、桥、源、终点、二进制读写、MALEVOLENCE 恶意引擎等。
+
+* 重绘了整套高清界面图标、机器人图标和元件素材，画面比原版更精细。
+
+* 全新制作了 **24 条音效** 和 **8 首严格无缝循环的 BGM**；主界面提供 BGM / 音效开关和 10 档 BGM 音量阶梯。
+
+* 改进了游戏操作与编辑器：撤销 / 重做、多选、整组旋转与翻转、拖动删除、批量移动等。
+
+* Windows 独立可执行文件位于 `dist/Manufactoria.exe`；源码也做了跨平台适配，理论上可在 macOS / Linux 上运行 Python 版本。
+
+* 当前版本：**v2.0.15**。
 
 ### 素材与音效来源
 
-- **原版代码、关卡数据、原始字体与原始素材**：来自原作者公开的 GitHub 仓库 <https://github.com/PleasingFungus/Manufactoria>，遵循 MIT 许可证。原版版权归 Nicholas Feinberg 所有，详见 [`LICENSE`](LICENSE)。
-- **重绘的高清素材，以及全新的音乐和音效**：并非原版素材，也不是原作者制作。它们由我提出需求、风格方向和筛选标准，豆包（Doubao）生成候选，最后再由我逐一试听、预览并拍板选定。
-- **本项目的 Python 代码、改进内容和重新生成的素材**：同样以 MIT 许可证发布。
+
+
+* **原版代码、关卡数据、原始字体与原始素材**：来自原作者公开的 GitHub 仓库 [https://github.com/PleasingFungus/Manufactoria](https://github.com/PleasingFungus/Manufactoria)，遵循 MIT 许可证。原版版权归 Nicholas Feinberg 所有，详见 [LICENSE](LICENSE)。
+
+* **重绘的高清素材，以及全新的音乐和音效**：并非原版素材，也不是原作者制作。它们由我提出需求、风格方向和筛选标准，豆包（Doubao）生成候选，最后再由我逐一试听、预览并拍板选定。
+
+* **本项目的 Python 代码、改进内容和重新生成的素材**：同样以 MIT 许可证发布。
 
 ### 免责声明
 
 本项目是个人出于对原版游戏的喜爱而制作的**非官方粉丝复刻**，不代表原作者 Nicholas Feinberg（PleasingFungus）的认可或背书。原版游戏及其相关名称、设定与原始素材的权利归原作者所有。请不要将本项目与原作者的商业续作 **Manufactoria 2022** 混淆，也不要利用本项目暗示原作者对它的认可。
 
-### 如何运行
-
-```bash
-# 源码运行（需要 Python 3 和 pygame）
-python impl/python/main.py
-
-# Windows 独立版
-dist\Manufactoria.exe
-```
-
-详细的开发、移植与素材说明见 [`DEVELOPMENT.md`](DEVELOPMENT.md)（中文）。
-
 ### 许可证
 
-MIT License。原版版权声明为 `Copyright 2010 Nicholas Feinberg`，完整条款见 [`LICENSE`](LICENSE)。
+MIT License。原版版权声明为 `Copyright 2010 Nicholas Feinberg`，完整条款见 [LICENSE](LICENSE)。
 
----
+
+
+***
 
 ## English
 
@@ -70,8 +94,11 @@ First, my deepest thanks and respect go to **Nicholas Feinberg (PleasingFungus)*
 
 The original game, released in 2010, is a brilliant puzzle game. Its design, humor, level writing, and machine logic are still fascinating today. This Python remake would not exist without the source code and assets the original author made publicly available.
 
-- Original source repository: <https://github.com/PleasingFungus/Manufactoria>
-- Original game page: <http://pleasingfungus.com/Manufactoria/>
+
+
+* Original source repository: [https://github.com/PleasingFungus/Manufactoria](https://github.com/PleasingFungus/Manufactoria)
+
+* Original game page: [http://pleasingfungus.com/Manufactoria/](http://pleasingfungus.com/Manufactoria/)
 
 ### Why This Remake Exists
 
@@ -79,38 +106,55 @@ I loved the original game back in the day. Years later, Flash was abandoned by t
 
 I once considered remaking it by hand, but the workload was far too large, so I gave up on that idea. Recently, AI-assisted programming became reliable enough that I was able to use the free Doubao AI to recreate the original game in Python (the initial v1.0.0). After getting a playable version, I felt the original pixel-art style looked a bit plain by today's standards, so I had Doubao generate a full set of HD icons, music, and sound effects. I also made many improvements to controls, features, editor, and interface, and kept iterating to the version you see today.
 
+### How to Run
+
+* **Run from Python source**: install Python 3 and pygame, then run from the project root:
+
+  ```bash
+  python -m pip install pygame
+  python impl/python/main.py
+  ```
+
+* **Windows quick start**: double-click `run.cmd` in the project root (it automatically prefers the Python in `.venv` when available).
+
+* **Windows standalone executable**: located at `dist/Manufactoria.exe`; double-click to play.
+
+* **macOS version**: Coming soon.
+
+For detailed development, porting, and asset notes, see [DEVELOPMENT.md](DEVELOPMENT.md) (in Chinese).
+
 ### What This Version Includes
 
-- All **31 original levels** (28 main levels + 3 secret levels), preserving the original rules, story text, and custom level support.
-- An engine implemented line by line against the official ActionScript source: pushers, pullers, bridges, sources, exits, binary reading/writing, the MALEVOLENCE engine, and more.
-- A redrawn set of HD interface icons, robot icons, and component assets, giving the game a cleaner look than the original.
-- **24 new sound effects** and **8 strictly seamless looping BGM tracks**; the main menu includes BGM / SFX toggles and a 10-step BGM volume control.
-- Improved controls and editor: undo/redo, multi-selection, group rotate/flip, drag deletion, batch movement, and more.
-- A standalone Windows executable at `dist/Manufactoria.exe`; the source code is also cross-platform-ready and can run as a Python version on macOS / Linux.
-- Current version: **v2.0.12**.
+
+
+* All **31 original levels** (28 main levels + 3 secret levels), preserving the original rules, story text, and custom level support.
+
+* An engine implemented line by line against the official ActionScript source: pushers, pullers, bridges, sources, exits, binary reading/writing, the MALEVOLENCE engine, and more.
+
+* A redrawn set of HD interface icons, robot icons, and component assets, giving the game a cleaner look than the original.
+
+* **24 new sound effects** and **8 strictly seamless looping BGM tracks**; the main menu includes BGM / SFX toggles and a 10-step BGM volume control.
+
+* Improved controls and editor: undo/redo, multi-selection, group rotate/flip, drag deletion, batch movement, and more.
+
+* A standalone Windows executable at `dist/Manufactoria.exe`; the source code is also cross-platform-ready and can run as a Python version on macOS / Linux.
+
+* Current version: **v2.0.15**.
 
 ### Asset and Audio Credits
 
-- **Original code, level data, original fonts, and original assets**: from the author's public GitHub repository <https://github.com/PleasingFungus/Manufactoria>, under the MIT License. Original copyright belongs to Nicholas Feinberg; see [`LICENSE`](LICENSE).
-- **Redrawn HD assets and all new music and sound effects**: these are not original game assets and were not made by the original author. I defined the requirements, style direction, and selection criteria; Doubao generated candidates; and I personally reviewed, listened to, and made the final selections.
-- **This project's Python code, improvements, and newly generated assets**: also released under the MIT License.
+
+
+* **Original code, level data, original fonts, and original assets**: from the author's public GitHub repository [https://github.com/PleasingFungus/Manufactoria](https://github.com/PleasingFungus/Manufactoria), under the MIT License. Original copyright belongs to Nicholas Feinberg; see [LICENSE](LICENSE).
+
+* **Redrawn HD assets and all new music and sound effects**: these are not original game assets and were not made by the original author. I defined the requirements, style direction, and selection criteria; Doubao generated candidates; and I personally reviewed, listened to, and made the final selections.
+
+* **This project's Python code, improvements, and newly generated assets**: also released under the MIT License.
 
 ### Disclaimer
 
 This is an **unofficial fan remake** made out of love for the original game. It is not affiliated with, sponsored by, or endorsed by Nicholas Feinberg (PleasingFungus). The original game, its name, setting, and original assets remain the property of their respective owner. Please do not confuse this project with the author's commercial sequel **Manufactoria 2022**, and do not use this project to imply that the original author endorses it.
 
-### How to Run
-
-```bash
-# From source (requires Python 3 and pygame)
-python impl/python/main.py
-
-# Windows standalone build
-dist\Manufactoria.exe
-```
-
-For detailed development, porting, and asset notes, see [`DEVELOPMENT.md`](DEVELOPMENT.md) (in Chinese).
-
 ### License
 
-MIT License. The original copyright notice is `Copyright 2010 Nicholas Feinberg`; see [`LICENSE`](LICENSE) for the full text.
+MIT License. The original copyright notice is `Copyright 2010 Nicholas Feinberg`; see [LICENSE](LICENSE) for the full text.

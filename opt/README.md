@@ -24,6 +24,8 @@ opt/records.py     记录库读写 + 纪录保持者判定（元件线与时间�
 opt/baseline.py    从存档导入基线
 opt/savesync.py    存档增量同步：每轮把玩家新存进存档的解法合进来
 opt/aibrain.py     AI 提案层：把题面整理给模型，收它写的新机器
+opt/lessons.py     经验库：把每次实跑结果变成 verdict + 经验，下一轮注回题面
+opt/trace.py       失败串的压缩轨迹：停因/终点/末步/热格/循环（对拍 engine.run）
 opt/sandbox.py     AI 写盘面程序的沙箱（Canvas + AST 白名单 + 子进程超时）
 opt/notify.py      站内通知事件流（不发飞书）
 opt/agent.py       一轮/常驻循环，破纪录就提交
@@ -35,6 +37,7 @@ shots/baseline/                 存档基线的封面截图（每关两位纪录
 shots/optimized/                agent 找到的新纪录截图，命名 lvlNN_<关>_<record_id>_<元件>p_<tick>t.png
 opt/REPORT.md                   进度报告（每轮重写）
 opt/notifications.jsonl         破纪录事件流（一条一行）
+opt/brain/lessons.jsonl         经验库（每条一行，gitignore；可读版 lessons.md）
 opt/agent.log                   常驻运行日志
 ```
 
@@ -108,10 +111,86 @@ $env:SDL_VIDEODRIVER='dummy'; $env:SDL_AUDIODRIVER='dummy'
 .\.venv\Scripts\python.exe -m opt.cleanup --dry       # 体检：库里哪些机器还带冗余元件（不写盘）
 .\.venv\Scripts\python.exe -m opt.cleanup --reshot    # 清理 + 合并同机版本 + 重出截图
 .\.venv\Scripts\python.exe -m opt.selfcheck           # 自检：零冗余 + 成绩一致（异常退出码 1）
+.\.venv\Scripts\python.exe -m opt.lessons             # 看经验库（--level 14 只看某关，--stats 统计）
+.\.venv\Scripts\python.exe -m opt.aibrain --check-doc # 核对元件说明与引擎源码是否仍然一致
+.\.venv\Scripts\python.exe -m opt.motif --level 30    # 看某关被切成哪些段、放弃点在哪、ASCII 图
+.\.venv\Scripts\python.exe -m opt.motif --catalog     # 重生成子结构目录 opt/motifs.md / .json
+.\.venv\Scripts\python.exe -m opt.structural --level 30 --code "..."  # 只列某台机器的结构候选，不跑
+.\.venv\Scripts\python.exe -m opt.structural --sweep  # 全库扫一遍结构算子命中率（--fold 全开）
+.\.venv\Scripts\python.exe tools\opttest.py           # 单跑寻优包用例（OPT-01…19）
+.\.venv\Scripts\python.exe -m opt.propose --index 10 --src opt\proposals\lvl11_pingpong.py  # 评估一台手写候选
+.\.venv\Scripts\python.exe -m opt.propose --index 10 --src ... --submit <req_id>           # 过关就写进 outbox
 ```
+
+`--index` 是 **0 起**的内部序号（与 `opt/brain/inbox/*.json` 的 `level_index` 同口径，
+显示用的「lvl N」= index+1）。混用会把 Milidogs 打成 Soldiers，`OPT-18` 钉住了这一点。
 
 常驻进程用 `opt\start_agent.cmd` 拉起（隐藏窗口，输出进 `opt\agent.log`），
 supervisord 配置见 `opt\agent.ini`。
+
+改了 `opt/` 里的代码要重启常驻进程才生效；重启用分离进程，别用 `cmd start_agent.cmd`
+（工具会话结束会被连带杀掉），也别依赖对话里的重启提示：
+
+```powershell
+Start-Process -FilePath "D:\!Engic!\Manufactoria\.venv\Scripts\pythonw.exe" `
+  -ArgumentList '-m','opt.agent','--loop' -WorkingDirectory "D:\!Engic!\Manufactoria" -WindowStyle Hidden
+```
+
+## 子结构与结构算子（motif.py / structural.py）
+
+单格算子在现有纪录上已经饱和（连续多轮 0 突破、再抬 1 格就超穷举上限），所以另起一层：
+**一次改动的单位从「1 格」提到「1 段」**。
+
+- `motif.py`：把机器切成**段**（源或决策口出发，走到下一个决策点/出口/放弃点的一段链），
+  标出**放弃点**（机器人走进空格或出界的那格，功能性空格，不能摆件、可共用），按
+  `(写出符号, 终点类别)` 归成功能类，旋转/反射归成同一**变体**。
+- `structural.py`：S1 重布线、S2 提升、S3 塌缩（两个口都掉坑就删长的那条）、S3b 折叠
+  （拆决策点 + 删走不到的死代码）、S4 窗口重铺（L 形被挡住时在小窗口里搜更短的阶梯走线）。
+  `search.py` 的变异阶段之后接了一轮 `restructure()`。
+- `opt/motifs.md`：**子结构目录**，功能类 → 变体 → 入口/出口/放弃点的相对坐标 + 字符装配图，
+  照着就能摆。
+
+实测（28 关、全部最优纪录）：
+
+| 配置 | 候选 | 评估 | 通关 |
+| --- | --- | --- | --- |
+| 默认 S1+S3 | 1 | 1 | 0 |
+| 加 S4 `--window` | 1 | 1 | 0 |
+| 加 S3b `--fold` | 132 | 89 | 0 |
+
+即：每段都已是 L 形最短直连（S1 无机可乘），死支路全局只有 1 条、删了也不改判（S3 只清理），
+折叠的 131 条提案全把该判对的串判错。**要破纪录得换提案来源（生成式重装配），不是加算子。**
+细节与下一步优先级见 `opt/structural-search.md`。
+
+## 提案通道（aibrain.py / propose.py）：策略A
+
+`aibrain` 的后端默认是 `bridge`——**文件信箱**：进程把请求写进 `opt/brain/inbox/`，
+等外面有人把方案写进 `opt/brain/outbox/<req_id>.json`。这个「外面的人」由对话里的主
+Agent 充当（策略A）：cron 唤醒它，读请求 → 写 Canvas 程序 → 用 `opt/propose.py` 让引擎判
+→ 过关才写 outbox，无论成败都把根因 `lessons.add()` 落盘。
+
+**节拍由主 Agent 定，不写死**（2026-12-16）：每轮收工前，主 Agent 把 cron 的分钟位改到
+「下一轮常驻进程收工时刻 + 2~3 分钟」——默认就是一小时一轮；手上有确定要试的关卡或
+inbox 还有没处理完的请求，就把分钟位调近，当场做完再休息，不等下一轮排期。
+
+- 提案**只提议，不裁决**：`core.simulate` 通不过就什么都不是。
+- 手写候选放 `opt/proposals/`，每个文件顶上写清「规则怎么被编码成站位」。
+- 现成的第一个产物：`opt/proposals/lvl11_pingpong.py`（Milidogs，8 件；1 tick/格 口径下
+  167931 tick，旧纪录 base_10_3 是 9 件 / 171931 tick）。
+
+时间口径要记住（`OPT-19`）：**每走一格记 1 tick**，和原版 Malevobot 一致 —— `run_grid`
+在「先走一格」那步统一记，元件不再加记（2026-12-16 修掉了 `walked()` 的第二笔）。
+所以 n 格直道 = n tick，接受串的几何时间下界 = dim-1。历史上按 2 tick/格 记的 time
+已用引擎整库重算过一遍（`solutions/records.json` 110 条全部重跑）。
+
+**异步消费的时序坑（2026-12-16 实测，已修）**：`search.ai_round` 在**每关开头**调
+`aibrain.ask()` 读 outbox，评估完在结尾 `consume()`。若提案在该关搜索已经开始后才写进
+outbox（cron 在进程收工后 2 分钟才触发，而请求是收工前写的），这一轮读不到；要靠该关
+下次被 `priority.plan` 选中，而低优先级关（如 lvl 11，预算仅 63）可能隔几小时才轮转。
+
+修法（`agent.pending_levels()` + `priority.plan(force=...)`）：**每轮开头先把 outbox 扫
+一遍**，有回信的关不参与抽签、直接排到队首，预算至少一份基准（已出局的关仍叫不醒）。
+所以提案的有效节拍是「写完 → 下一轮就跑」，不用等轮转。
 
 ## 下界怎么证（floorproof.py）：只认机器能复核的证明
 
@@ -190,23 +269,142 @@ Robofish、RC Cars 这类 5×5 早期关卡分数只有个位到十位。
    `opt/sandbox.py` 用 AST 白名单 + 子进程 + 超时执行（禁 import、禁双下划线、禁文件）；
 3. `search.ai_round()` 拿候选逐个 `core.simulate` 真判定；通过的再 `trim/polish`
    打磨，只有严格破纪录才落库，`source="ai_proposal"`，提交信息带「AI 提案」；
-4. 成绩与失败原因回写 `opt/brain/state.json`，下一轮请求里带着它，避免重复踩同一个坑。
+4. 成绩与失败原因回写 `opt/brain/state.json`，下一轮请求里带着它，避免重复踩同一个坑；
+   更细的「这一版到底输在哪、下次该照做什么」沉进 `opt/brain/lessons.jsonl`（见下一节）。
 
 通道（`opt/brain.json`，没有就退化到信箱）：
 
 ```json
 {"backend": "http", "base": "https://api.example.com/v1", "model": "...", "key_env": "OPT_LLM_KEY"}
-{"backend": "bridge"}
+{"backend": "bridge", "turns": 3, "bridge_refine_wait": 60}
 ```
 
 `bridge` 是文件信箱：每轮把请求写进 `opt/brain/inbox/`，把方案（JSON，含 `programs`）
 放进 `opt/brain/outbox/<req_id>.json`，下一轮自动被消费，用过归档到 `opt/brain/archive/`。
 不管哪条通道，**AI 只负责提议，真伪全由引擎裁决**——它说更好不算数。
 
+### 判死后立即回改（bridge 也能，不等下一轮）
+
+`aibrain.refine()` 在两条通道上都生效：
+
+- **ollama**：同一个对话里把 `verdict`（哪台机器、几元件、卡在哪条串）回给模型，最多 `turns` 轮；
+- **bridge**：`refine_bridge()` 把判死原因写成**新的 inbox 请求**（带 `refine.verdict`、
+  上一版 `your_previous`、`turn`），然后**阻塞轮询** `outbox/<req_id>.json`，拿到就当场继续，
+  最多 `turns` 轮（默认 3）。
+
+超时（默认 60 秒，`bridge_refine_wait`）没人回就放手，请求留在 inbox 下轮还能答。
+**连续 2 次没人回就本轮不再等**（冷却 6 小时后重试一次），免得常驻进程每小时白耗几分钟。
+同关旧请求会被新请求清掉——只留最新一封，不让 AI 读到串行的旧题。
+
+实测（2026-12-16）：空方案判死 → 发改良请求 → 线程 1.5 秒后回信 → 采纳为「修订01」；
+无人回信时两次各耗 4 秒，第三次 0 秒直接跳过。
+
 第一次真实互动（2026-12-15）：Robofish! 提「3 元件直列」（读 b 直行吃掉、读 r 转向撞空死），
 引擎判定固定测试 `bbbbbbbbbb` 判错 —— 出口要求纸带为空，而直列只吃得掉 3 个 b。
 再算回环与主路占位，这一关的**结构性下界是 4 元件**（数学下界 `dim-2=3` 不可达），
 当前 4 元件 / 57337 tick 就卡在这儿，时间上每串 7 tick 也正好压到主路长度。
+
+### AI 只给「怎么搜」：`search` 邻域通道（2026-12-16）
+
+画不出一台完整机器的模型（实测 5×5 都过不了），往往仍能看出「现有最优的哪一块多余」
+——那就别逼它交成品。应答里的 `search` 字段让它只指定邻域，由 `search.guided_search()`
+执行、由引擎逐步判定：
+
+```json
+"search": {"seed": "base_14_5", "box": [3, 2, 4, 3], "ops": ["clear", "swap"],
+           "accept_if": "time", "rounds": 200, "drift": 0.3}
+```
+
+- `seed`：记录 id，或 `"parts"` / `"time"` 取库里最优；为空则用本轮 AI 自己刚画通的那台
+- `box`：`[x, y, 宽, 高]`，只在这块矩形里选格子；`null` = 整盘
+- `ops`：`delete` / `clear`（框内 1–3 格见方整片删）/ `move` / `swap`（换内容，占位不变）/
+  `rotate` / `retype`（c↔i、b↔r↔g↔y、p↔q）
+- `accept_if`：`parts` / `time` / `both`（both = 两项都不变差且至少一项变好）
+- `drift`：允许接受「不比现在差但不前进」的平移步的比例，用来走出平台；破纪录判定不受影响
+
+`search` 与 `programs` 可以只给一个，也可以都给（先判 programs，再拿最好的那台当种子）。
+**AI 只提供邻域，判定权 100% 在引擎**：邻域判断全错也只会白烧预算，不会污染记录库。
+
+实测（2026-12-16，budget 40）：
+
+| 关卡 | 种子 | 算子 | 结果 |
+| --- | --- | --- | --- |
+| Robotanks! 9×9 | 49p/36004t | rotate+move | 44 步 0 采纳（任何单步都判错，机器太紧） |
+| Robotanks! 9×9 | 49p/36004t | clear+swap+delete | 45 步 0 采纳 |
+| Milidogs! 7×7 | 9p/335862t | swap+clear+delete | 25 步 2 采纳、0 前进（有平移，没前进） |
+
+结论：通道本身安全可用（`drift` 能走、`ok` 能真通过），但**在已调优的紧机器上随机单步
+几乎全军覆没**，收益取决于 AI 是否真指到了冗余块。它替代不了 `trim/polish`，只是多一种
+把 AI 的判断力换成算力的方式。
+
+## 结果怎么回给 AI（lessons.py）：不让它每次从零摸索
+
+一次往返只回一句「判死了」是浪费：模型没有可比对的数字，只能靠猜，同一个错会一轮轮重犯。
+所以反馈拆成三段，落到 `opt/brain/lessons.jsonl`：
+
+**① verdict——只给客观数字**（`search._verdict()`）：`result`（破纪录 / 通了没破 / 全判死）、
+`target`（现纪录与下界）、`you_best`（你这台打磨前后各几元件几 tick）、`gap`（正数 = 比纪录差）、
+`programs[].fail_kind`（compile / timeout / wrong_accept / wrong_reject / wrong_both / over /
+parse）、`samples`（抽检的失败串：应当接受还是拒绝、实际怎样、走了几 tick、以及 `路线` 压缩轨迹，
+见下一节）、`budget_left`。
+
+颗粒度是按「能据它改结构」定的，不是按「好写」定的：
+
+- 只说「判错」没用 → 分成该接受被拒 / 该拒被接 / 两种都有，指向完全不同的改法；
+- 只说「超时」没用 → 超时是「走不完」，多半是分支器没命中、直行不吃符号原地打转；
+- `after_trim` 和 `after_polish` 分开报 → 元件是模型结构省下来的，还是 trim 事后删的，
+  决定下一轮该让它继续画还是让它指邻域。
+
+**② lesson——固定几问，逼它归因**（`lessons.reflect_questions()`，成功失败各一套）：
+成功问「省在哪一步、这个套路能不能推广到别的关（`scope=global` + `applies_to`）、
+下一步还能砍什么」；失败问「根因属哪一类、证据是 verdict 里哪个数、retry 只改哪一处」。
+`evidence` 必填且必须引用具体数字（哪条串、几 tick、差几个元件），写「可能/大概」等于没写。
+每次还要先核对注入的 `lessons` / `avoid`：踩到旧错要写 id，认为某条在本关不成立就写
+`lesson.conflict`，不许默默无视。
+
+**③ 注入——下一轮带着用**（`lessons.pick()`）：本关最多 4 条 + 已验证可迁移 2 条 +
+未验证可迁移 2 条，每条只留结论与一句建议。命中率靠 `used/helped/hurt` 记：
+破纪录 → 本轮注入的经验各记一次 helped；全判死 → 记一次 hurt；`hurt ≥ 3 且 helped = 0` 直接淘汰。
+成功但没谈推广时挂进 `opt/brain/reflect_pending.json`，下次给这关写题面时补问（7 天没人答就丢）。
+
+**引擎自己也会写经验**（`source="engine"`，不依赖模型回信）：全部候选同一类判死、
+清一色超时、`trim` 后元件数不降（说明 delete 已饱和）、邻域 40 步 0 采纳、破纪录却比
+最少元件多 N 个——这些都能从 verdict 直接读出，bridge 没人应答时照样沉淀。
+
+成本控制：归因**并入已有的改良请求**，不额外多一次往返；同关连续 2 次无人回信后，
+本轮不再等也不再多问。人工查：`python -m opt.lessons --level 14`，
+可读版自动生成到 `opt/brain/lessons.md`。
+
+## 失败串为什么带轨迹（trace.py）：只给压过的那五项
+
+`diagnose()` 原来只给 `应当接受/实际拒绝`、`tick`。问题有两层：`engine.run_grid` 对
+出界、踩空格、死格、超时**一律返回 REJECT**，模型只能猜「为什么没过」；也看不到它到底走到哪。
+`opt/trace.py` 另写一份逐 tick 等价的 `run_grid`，只对真正判错的那几条串（≤4 条）再跑一遍，
+给压缩轨迹：
+
+| 项 | 内容 | 为什么值得给 |
+| --- | --- | --- |
+| `停因` | 接受 / 出界 / 踩空格 / 死格 / 超时 | 出界和踩空格是掉进空白区，死格是分支器判死，超时是原地绕圈，改法完全不同 |
+| `终点` | 停下来的格子（盘面绝对坐标） | 和 `TILE_DOC` 同口径，模型能直接指「(12,8) 这里断了」 |
+| `末步` | 最后 6 步的移动方向 | 看出是直冲出去还是刚拐弯就撞墙 |
+| `热格` | 经过次数最多的 3 个格子（次数 ≥6 才报） | 绕圈的重灾区一眼可见，多半就是该改的分支 |
+| `循环` | 周期（tick）与覆盖格子数 | 超时的机器给「2 个格子来回 24928 次」比「超时」有用得多 |
+
+不给整条 tick 路径：单串上限 10 万 tick，超时的机器同一段绕几万圈，明细既费 token 又全是重复。
+轨迹只多跑 4 条串，毫秒级。
+
+等价性是硬要求，`python -m opt.trace --verify` 拿全部记录逐串对拍 `engine.run`：
+结果码、ticks、纸带必须完全一致（实测 336 条串 0 不一致）。单看某台机器：
+`python -m opt.trace --level 24 --tape brb`。
+
+实测（2026-12-16）：把 lvl 24/31/25 的记录机器随机删掉六分之一元件造坏机，
+`diagnose` 直接给出「踩空格，终点 (12,8)，末步 ↓↓↓↓↓↓」；拿 lvl 30 的机器跑 `bbb`
+给出「超时，循环周期 2、(13,12)/(13,13) 各经过 24928 次」——两句话就够定位了。
+
+实测（2026-12-16）：故意画一台 2 格传送带 → verdict 报 `fail_kind=wrong_accept` +
+4 条抽检串（应接受、实际拒绝、1 tick）→ 改良请求带这份成绩单 → 回一封 give_up + 经验
+→ 经验入库并在下一次本关题面里出现，同时作为「迁移经验」出现在 lvl 11 的题面里；
+成功后挂起的推广问题也按预期被下一轮题面带出。
 
 ## 最优判定（prover.py）能证明什么
 
@@ -214,8 +412,8 @@ Robofish、RC Cars 这类 5×5 早期关卡分数只有个位到十位。
    机器人每 tick 走一格，路上 dim-2 个中间格必须摆元件 ⇒ 元件数 ≥ dim-2。
    当某关有「必须被接受」的串时成立。
 2. **元件下界 `0`**：所有被测串都必须被拒绝的关卡，空盘面就合规，下界是 0。
-3. **时间下界** = 必接受串数 ×(2·dim-3) + 必拒绝串数 ×1
-   （引擎 tick 账：走一格记 1，落在元件上元件再 `walked()` 记 1；被拒的串撞空即死记 1）。
+3. **时间下界** = 必接受串数 ×(dim-1) + 必拒绝串数 ×1
+   （引擎 tick 账：走一格记 1 tick；被拒的串撞空即死，至少 1 tick）。
 
 候选成绩正好压到下界 ⇒ 打 `min_component` / `fastest` 标签，并列最优全保留；
 压不到 ⇒ 不下结论，只写「超越了哪条纪录」。**prover 证不出「没有更快的解」，

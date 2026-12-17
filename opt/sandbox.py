@@ -125,7 +125,13 @@ class Canvas:
 
 
 def render_ascii(cells, x0, y0, x1, y1):
-    """把盘面画成人能读的字符图（AI 读现最优机器时用同一个函数）。"""
+    """把盘面画成人能读的字符图（AI 读现最优机器时用同一个函数）。
+
+    8 向元件（i/p/q）的 facing 是 0-7，**+4 表示翻转**（把命中后的左右出口互换）。
+    早先这里一律 `facing % 4`，翻转位被抹平成原方向：AI 拿着这张图重建机器，
+    分支的左右出口全反，引擎随后通关失败却看不出原因。现在翻转写成大写字母
+    （`p> ` → `P>`），2 字符一格、纯 ASCII、可无损还原。
+    """
     out = []
     for y in range(y0, y1 + 1):
         row = []
@@ -135,7 +141,8 @@ def render_ascii(cells, x0, y0, x1, y1):
                 row.append(".")
             else:
                 tile, facing = hit
-                row.append(tile + ARROW.get(facing % 4, "?"))
+                ch = tile.upper() if facing >= 4 else tile      # 大写 = 翻转位
+                row.append(ch + ARROW.get(facing % 4, "?"))
         out.append("".join("%-2s" % c for c in row))
     return "\n".join(out)
 

@@ -1,0 +1,28 @@
+{
+ "10": {
+  "level": "Milidogs!",
+  "when": "2026-12-16T18:00:18",
+  "hint": "",
+  "verdict": {
+   "result": "record",
+   "turn": 0,
+   "target": {
+    "parts": 8,
+    "time": 327672,
+    "parts_floor": 5,
+    "time_floor": 49140
+   },
+   "you_best": {
+    "parts": 8,
+    "time": 327672,
+    "after_trim": "8p / 327672t",
+    "after_polish": "8p / 327672t"
+   },
+   "gap": {
+    "parts": 0,
+    "time": 0
+   },
+   "fails": []
+  }
+ }
+}

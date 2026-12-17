@@ -28,12 +28,13 @@ os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
 os.environ.setdefault("SDL_AUDIODRIVER", "dummy")
 
 from manufactoria import share                                    # noqa: E402
-from manufactoria.engine import ACCEPT, TIMEOUT, run as engine_run, scan_all  # noqa: E402
+from manufactoria.engine import ACCEPT, TIMEOUT, TIMEOUT_TICKS, run as engine_run, scan_all  # noqa: E402
 from manufactoria.levels import LEVELS, get                       # noqa: E402
 from manufactoria.tiles import Board                             # noqa: E402
 
 SAVE_PATH = os.path.join(ROOT, "Manufactoria-Save.json")
 OPT_DIR = os.path.join(ROOT, "opt")
+ROUNDS_PATH = os.path.join(OPT_DIR, "rounds.jsonl")     # 逐关逐轮明细（算子是死是活都记在这）
 
 # ---------------------------------------------------------------- 关卡
 

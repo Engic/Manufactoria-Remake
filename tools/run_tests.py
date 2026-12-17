@@ -5,9 +5,11 @@
 
 五套：selftest（语义/关卡数据）、uitest（界面链路）、regress（历史 bug 回归）、
 playtest（实操脚本 + 乱点）、winv（Win+V 粘贴，真窗口）。任何一套红了就整体算红。
+第六套 opttest（寻优包子结构/结构算子）跟前面几套一样挂在这里。
 
 前四套用无头驱动；winv 要真窗口，所以跑它时把 SDL_VIDEODRIVER 摘掉
-（CI 之类没有显示的环境里它会自己 SKIP，不算红）。
+（CI 之类没有显示的环境里它会自己 SKIP，不算红）。opttest 是寻优包（opt/）的
+子结构分类与结构算子用例，同样 headless。
 """
 
 import os
@@ -15,7 +17,7 @@ import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SUITES = ["selftest.py", "uitest.py", "regress.py", "playtest.py", "winv.py"]
+SUITES = ["selftest.py", "uitest.py", "regress.py", "playtest.py", "opttest.py", "winv.py"]
 NEEDS_WINDOW = {"winv.py"}          # 这几套要真窗口，不能塞 dummy 驱动
 
 

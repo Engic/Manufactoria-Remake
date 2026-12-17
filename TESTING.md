@@ -8,20 +8,21 @@
 1. **任何 bug 都要有用例钉住。** 无论从什么途径、在什么时候发现（自测、实操、乱点、用户报告、
    对着原版 AS3 看出来的），除「非真人用户实际使用否则无法自动判定」的那一类以外，都必须构造
    合适的用例去覆盖它——单元测试、界面联动测试、端到端跑机器，按 bug 性质挑一种。
-2. **改完代码，五套全跑。** 每一次改动之后都要跑一遍全套，确保没有把以前修掉的 bug 再放回来。
+2. **改完代码，六套全跑。** 每一次改动之后都要跑一遍全套，确保没有把以前修掉的 bug 再放回来。
    一键入口：
 
    ```
    .\.venv\Scripts\python.exe tools\run_tests.py
    ```
 
-   想单跑某一套就是 `tools/selftest.py` / `uitest.py` / `regress.py` / `playtest.py` / `winv.py`。
+   想单跑某一套就是 `tools/selftest.py` / `uitest.py` / `regress.py` / `playtest.py` /
+   `opttest.py` / `winv.py`。
 3. **改动要连带检查用例。** 任何改动先问一句「这牵扯到哪条现有用例」：
    - 牵扯到 → **同步改那条用例**，保证原本会被它咬住的 bug 不会因为这次改动而逃过测试；
    - 某功能被改掉或取消，导致用例在测一个**根本不存在的功能** → 删掉这条用例（版本管理里能回溯）。
      注意：只有「测不存在的东西」才算多余；某次运行没报错、或者用例一时没咬住，都不算多余。
 
-## 二、五套测试与分工
+## 二、六套测试与分工
 
 | 套件 | 文件 | 跑什么 | 适合放什么 |
 | --- | --- | --- | --- |
@@ -29,11 +30,13 @@
 | 界面联动 | `tools/uitest.py` | 48 项：菜单→建造→放件→跑→成败→帮助→序章→书架→编辑器→判定表→序列化 | 合成鼠标/键盘事件能走完的界面链路 |
 | 历史 bug 回归 | `tools/regress.py` | 68 组 `BUG-nn`，每组一个 `check`，编号与第五节登记表一一对应 | **出过的每一个 bug**，默认落这里 |
 | 实操 | `tools/playtest.py` | 13 个真人脚本场景 + 3000 次乱点 | 只有「像人一样连着点」才会暴露的崩法 |
+| 寻优包 | `tools/opttest.py` | 17 条 `OPT-nn`：子结构切分、放弃点保留、D4 变体归一、结构算子 S1/S2/S3/S3b/S4 | `opt/` 里的段/变体/算子逻辑，不碰界面 |
 | 真窗口 | `tools/winv.py` | Win+V 合成的 Ctrl+V 走完「窗口过程 → 读剪贴板 → 落进框」 | 只有真窗口才有窗口过程的那类事（Win32 消息、系统剪贴板时序） |
 
 约定：新 bug 的用例一律先写进 `tools/regress.py`（编号顺延，函数名 `bug_nn_英文短语`），
 只有当它本质上是关卡数据或纯引擎语义时才写进 `selftest.py`；界面链路的顺带覆盖留在 `uitest.py`。
 `playtest.py` 只加"脚本场景"，不用来钉具体 bug（乱点撞到的崩溃会先缩成 regress 的用例）。
+`opt/` 里的 bug 写进 `opt/tests.py`（`opt_nn_*`），跟界面无关，不进 regress。
 
 无头注意：前四套都在 `SDL_VIDEODRIVER=dummy` 下跑；`winv.py` 反过来要真窗口，`run_tests.py`
 跑它时会把 `SDL_VIDEODRIVER` 摘掉，没有显示环境时它自己 SKIP（不算红）。本机没有 numpy，别在用例里引。
@@ -64,6 +67,8 @@ Windows 下 `Bash` 工具不可用，多行 Python 用 `-c @'...'@` here-string�
 
 `BUG-nn` 是 `tools/regress.py` 里的编号（函数名 `bug_nn_*`）。
 `SEL-*` / `UT-*` / `PT-*` 表示这条 bug 由 selftest / uitest / playtest 覆盖。
+`OPT-nn` 是寻优包（`opt/`）的编号，用例在 `opt/tests.py`（函数名 `opt_nn_*`），
+跟 `tools/regress.py` 的 `BUG-nn` 一个规矩：先红后绿、编号顺延、在这里登记。
 
 ### 5.1 交互与状态机（`PLAYTEST.md` 的 23 条 + README 版本表里的修复项）
 
@@ -161,6 +166,43 @@ Windows 下 `Bash` 工具不可用，多行 Python 用 `-c @'...'@` here-string�
 | BUG-74 | 翻转只有一把键（空格）、且只有水平一种；右侧也只有 CW/Flip/CCW 三个按钮。改成 H 水平 / V 竖直两把键，右侧四格一列（上两格转向、下两格镜像），竖直翻转图标 = 水平那张转 90° | `regress::bug_74_vertical_flip`（空格不再翻转、H 只动左右 / V 只动上下、手持件同样分轴、整组竖直镜像的位置与朝向、四格布局 56/80/104/128 且 undo/redo 未动、图标像素 = 水平图转 90°、点 V 按钮 = 整组镜像）。`playtest` 的键位与按钮坐标同步改写 |
 | BUG-75 | 盘面上选好元件（或整组转过还提在手上）时按 Esc 直接退回关卡图，选区没了还得重新进关。改成 Esc 分两层：有选区只取消选区、留在棋盘，空手再按才退关卡 | `regress::esc_cancels_selection`（单选 Esc 留在棋盘且清空选区；提着手按 Esc 退回原位、朝向还原、不多记一步；无选区时 Esc 退到 MenuState）。`playtest` 原有 Esc 场景（无选区）不变 |
 | E-ICON | `minus.png` 连竖线一起画、图标"好不好看" | 归入 E3（纯视觉审美，靠 `tools/design_*.py` 的参数与 `shots/design/` 对照图守） |
+
+### 5.4 寻优包 `opt/`（`OPT-nn`，用例在 `opt/tests.py`）
+
+这 17 条不是「历史 bug 登记」，是寻优包的设计不变量；其中 OPT-03/05/11/07 编号下记的是
+开发中真踩到的坑，一并留在这里备查。
+
+| 编号 | 钉的是什么 | 用例 |
+| --- | --- | --- |
+| OPT-01 | 段里「某个符号会往哪走」的推演必须跟引擎逐字一致（否则整张段图都是错的） | `opt_01_puller_routes_match_engine`（2 对色 × 8 朝向 × 5 种串，与 `engine` 对拍） |
+| OPT-02 | 桥的上/下两层出口编码 | `opt_02_bridge_step_matches_engine`（8 朝向 × 4 种编码） |
+| OPT-03 | 走到出口被误判成「踩空」：`_walk` 原先先查 `cells` 后查 dest | `opt_03_dest_is_not_dump` |
+| OPT-04 | 放弃点（空格/出界）必须被 `reserved()` 保留、且不算可用空位 | `opt_04_dump_targets_and_reserved` |
+| OPT-05 | `ascii_map()` 原先只吃元组形式的 dump，传 dict 直接 `KeyError: 2` | `opt_05_ascii_map_accepts_both_dump_shapes` |
+| OPT-06 | 段必须在决策点/出口/放弃点处断开（三个口各起一条） | `opt_06_segments_split_at_branch` |
+| OPT-07 | 旋转/反射算同一变体、长度或坑位或入口不同算不同变体；这条用例自己两次构造错（只换朝向不换坐标、忘了换入口）才暴露真问题 | `opt_07_canonical_under_d4` |
+| OPT-08 | 「功能」只由写出的符号序列 + 终点类别决定，几何不进功能键 | `opt_08_function_key_ignores_geometry` |
+| OPT-09 | S1 重布线能把绕远段直连，省下的格数要对 | `opt_09_reroute_shortens_detour`（7 格绕远 → 5 格直连，省 2） |
+| OPT-10 | S1 重布线不许把别的支路的放弃点铺掉 | `opt_10_reroute_never_plugs_dump` |
+| OPT-11 | S3 塌缩原先要求「两个口都是非空段」，几乎永不触发；改成零格踩空也算 | `opt_11_collapse_deletes_dead_branch` |
+| OPT-12 | 支路格子被别的段共用时不许整段删 | `opt_12_collapse_keeps_shared_cells`（先断言前提 `_usage>=2`，再断言不提候选） |
+| OPT-13 | S3b 折叠后走不到的死代码要一起删干净 | `opt_13_fold_deletes_unreachable_subtree` |
+| OPT-14 | 全库 28 关：任何结构候选都不新增到放弃点上、不变大 | `opt_14_corpus_candidates_respect_reserved` |
+| OPT-15 | `restructure()` 的账目与返回值（不改进时原样返回、统计字段齐全） | `opt_15_restructure_plumbing` |
+| OPT-16 | 变体库里的口位必须是**相对**坐标：同一变体不同画法的装配图与口位逐字相同，且口位落在图内 | `opt_16_variant_ports_are_relative_and_stable` |
+| OPT-17 | S1 只认 L 形，段被挤成阶梯且 L 全被挡时提不出候选；S4 窗口搜索要能补上，且重铺出的走线必须真走得通 | `opt_17_window_shortens_when_l_blocked`（先断言 L 候选为空，再断言窗口给出 11→9 格，最后顺着朝向走一遍验连通） |
+| OPT-18 | 提案工具 `opt.propose` 的关卡序号必须是 0 起（与 inbox 的 `level_index` 同口径），判分只认引擎 | `opt_18_propose_uses_zero_based_index`（第一版把 lvl 11 当 Milidogs、实际打到 Soldiers，白查半天分支语义；现在同时钉「index 10 通关 8 件」与「index 11 不通关」） |
+| OPT-19 | 时间口径：每走一格记 1 tick（对齐原版 Malevobot：`run_grid` 统一记、元件不再加记），n 格直道 = n tick | `opt_19_tick_accounting_is_one_per_cell`（原来按 2 tick/格 记，所有 time 纪录比原版大一倍、下界公式也歪成 2·dim-3；2026-12-16 修，`solutions/records.json` 110 条已用引擎重算） |
+| OPT-20 | 信箱里有回信的关卡必须插队到队首（`priority.plan(force=[...])`），预算不低于一份基准；已出局（双证最优/没种子）的关仍叫不醒 | `opt_20_forced_levels_go_first`（此前提案要等随机轮转，低优先级关可能几小时才轮到，期间请求还被新一轮 offer 覆盖） |
+| OPT-21 | 每轮开头的信箱扫描（`agent.pending_levels()`）能认出 outbox 里待消费的关，容忍缺字段/非数字脏数据且不重复 | `opt_21_agent_sweeps_outbox_for_pending_levels`（这条钉「写 outbox → 下轮扫到 → 插队消费」链路的第一环） |
+| OPT-22 | 请求里必须带 `cost`：符号总数、现机 tick/符号、1 tick/符号 地板。tick/符号 ≤3 才算饱和，≥8 说明在反复重读 | `opt_22_cost_block_measures_tick_per_symbol`（只看 `bounds.time` 走廊下界会两头误判：输出/栈类显示差 20 倍的假乐观，结构算子 0 通关又被读成假饱和） |
+| OPT-23 | 交给提案者的盘面图（`sandbox.render_ascii`）必须保留 8 向元件的翻转位：翻转写成大写（`p>` → `P>`） | `opt_23_ascii_keeps_branch_flip_bit`（原来一律 `facing % 4`，翻转全被抹平；AI 照图重建，分支左右出口反向，引擎报不通关却看着像算法错） |
+| OPT-24 | 机制指纹里的端口方向必须和引擎一致：p 的 r→facing+3 / b→facing+1，q 的 g→facing+3 / y→facing+1，翻转位只对调两个色口 | `opt_24_topology_ports_match_engine`（方向表曾按「上右下左」写，引擎其实是 0=左 1=上 2=右 3=下，所有边走成放弃，全库机制数虚报成 29） |
+| OPT-25 | 「机制相同」= 带端口语义的拓扑同构：线长/绕法不算差异，多一个分支节点算；镜像默认同机制，`mirror=False` 时算不同 | `opt_25_topology_ignores_geometry_but_keeps_ports`（判太细会把同一套逻辑的打磨版全当新机制，判太粗则把换过端口的机器当成同机制，上限完全不同） |
+| OPT-26 | 打点器三条入边等价：同一条线从左侧或右侧进入写器，仍是同一机制 | `opt_26_topology_writer_in_ports_are_equivalent`（引擎 `Pusher.direct` 与来向无关，照几何建图会把入边当端口，误会成新机制） |
+| OPT-27 | 机制库当种子：同机制代表剔除（`exclude` 传现纪录），异机制的按元件少优先；`register` 幂等且能补历史缺失的成绩 | `opt_27_topology_seeds_skip_same_mechanism`（这是「异机制解法即使不破纪录也保留」的落地环节，接在 `agent.py` 取种子处） |
+| OPT-28 | 教训能改预算：某关最新经验判成 `algo_rewrite_needed` 时转 `ai_only`（权重 ×0.25、本轮只留 40 次评估），省下的评估转给还有抓手的关；有回信后恢复全预算；新经验能覆盖旧结论，全局通则不决定单关 | `opt_28_lessons_gate_priority_budget`（原来 `lessons` 只喂给 inbox 题面，搜索算子完全不读，教训对算力分配零影响） |
+| OPT-29 | 策略 A/B/C：`op_caps` 按 `rounds.jsonl` 的历史命中率给算子额度（本关 20 试 0 成 → 结构重组直接 0 额度；冷启动照常跑）；冷宫判据（连续 10 轮零产出 + 斜率 ≤6）只停局部算子，有回信必被唤醒并恢复全预算；`_deep_target` 一轮只标一关且优先算法级 | `opt_29_op_caps_cold_deep`（原来四段流水写死 1/1/40/30，结构重组在 13×13 大关历史 0 命中仍每轮白烧 30 次评估；六关各写一份提案题面互相覆盖 `last_attempt`） |
 
 ### 5.4 已知的薄弱点（下一步补）
 

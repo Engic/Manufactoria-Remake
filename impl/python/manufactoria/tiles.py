@@ -65,7 +65,7 @@ class Belt(Tile):
 
     def direct(self, bot):
         bot.facing = self.facing
-        bot.walked()
+        # tick 由 run_grid 在「先走一格」时统一记，元件不再加记（对齐原版 Malevobot）
 
     def art(self):
         return {LEFT: "belt_l.png", UP: "belt_u.png",
@@ -108,7 +108,6 @@ class Bridge(Tile):
             bot.facing = self.under.facing
         else:
             bot.facing = self.over.facing
-        bot.walked()
 
     def draw(self, surf, px, py, frame=0):
         self.under.draw(surf, px, py, frame)
@@ -136,7 +135,6 @@ class Pusher(Tile):
     def direct(self, bot):
         bot.facing = self.facing
         bot.tape.push(self.color)
-        bot.walked()
 
     def art(self):
         return {BLUE: "push_b_l.png", RED: "push_r_l.png",
@@ -198,7 +196,6 @@ class Puller(Tile):
             if self.kind == "gy":
                 got -= 2
             bot.facing = (got * 2 - 1 + self.facing + (2 if self.flip else 0)) % 4
-        bot.walked()
 
     def art(self):
         if self.kind == "rb":
@@ -240,7 +237,6 @@ class Source(Tile):
     def direct(self, bot):
         if self.opened:
             bot.facing = DOWN
-            bot.walked()
         else:
             bot.die(False)
 
