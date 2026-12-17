@@ -304,10 +304,10 @@ def main():
           and "projector_loop" in audio._loop_playing)
     game.set_state(MenuState(game))
     game.save.settings.pop("bgm_volume", None)          # 不依赖本机存档里的已有音量
-    check("缺省 bgm_volume 默认 100%", game.save.bgm_volume == 100, game.save.bgm_volume)
-    game.set_bgm_volume(100)
-    check("默认 BGM 相对音量 100%", game.save.bgm_volume == 100
-          and abs(audio._bgm_master - 1.0) < 1e-6, (game.save.bgm_volume, audio._bgm_master))
+    check("缺省 bgm_volume 默认 20%", game.save.bgm_volume == 20, game.save.bgm_volume)
+    game.set_bgm_volume(20)
+    check("默认 BGM 相对音量 20%", game.save.bgm_volume == 20
+          and abs(audio._bgm_master - 0.2) < 1e-6, (game.save.bgm_volume, audio._bgm_master))
     click(game, 15, 225)                               # BGM 开关（左下角）→ 关
     check("BGM 开关：关掉并写进存档", (not audio.bgm_on) and audio._bgm_loaded is None
           and game.save.bgm_enabled is False)
@@ -333,12 +333,12 @@ def main():
     check("音量阶梯：可拖动到 100%", game.save.bgm_volume == 100
           and abs(audio._bgm_master - 1.0) < 1e-6, (game.save.bgm_volume, audio._bgm_master))
     game.save.settings["bgm_volume"] = "oops"
-    check("bgm_volume 写坏回落 100", game.save.bgm_volume == 100)
-    game.save.set_setting("bgm_volume", 100)
+    check("bgm_volume 写坏回落 20", game.save.bgm_volume == 20)
+    game.save.set_setting("bgm_volume", 20)
     import json
     st = json.load(open(game.save.path, encoding="utf-8"))["settings"]
     check("开关与音量落盘进 settings", st.get("bgm") is True and st.get("sfx") is True
-          and st.get("bgm_volume") == 100, st)
+          and st.get("bgm_volume") == 20, st)
     audio.play("rotate")
     ch1 = audio._sfx_ch.get("rotate")
     audio.play("rotate")

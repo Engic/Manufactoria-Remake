@@ -8,11 +8,11 @@
  "summary": {
   "core/assets": {
    "files": 245,
-   "bytes": 12305258
+   "bytes": 12305245
   },
   "core/pack": {
    "files": 125,
-   "bytes": 10792587
+   "bytes": 10487059
   }
  },
  "files": {
@@ -449,12 +449,12 @@
    417
   ],
   "core/assets/UI/bgm_off.png": [
-   "9714166b04c9c4226cdabc65c822ece74e99386eba35b89a082370bab9754d46",
-   981
+   "87e75f20742410397147148490a1500140fc584c641de6f655295089568c2844",
+   975
   ],
   "core/assets/UI/bgm_on.png": [
-   "b05e5d4d150ba31f12bfe03f69385dd722e0caa104a88f4d8fe5bb6335009806",
-   946
+   "7ccc9093c145fd27eeb71557dd7fdfb91ee507fe2e1ebaf5e5c71aa31f0f0665",
+   939
   ],
   "core/assets/UI/blue_up.png": [
    "3e2d7c9857711ba9b823d6f8a83b6b343730248781aaced77aa12b84b4692ac7",
@@ -1209,20 +1209,20 @@
    6839
   ],
   "core/pack/UI/bgm_off.png": [
-   "12cf1a66ffdd599566637fbf2f2d48d34d3f7ed49c2ee1bdcba2e2d7c3ddcfaf",
-   9651
+   "f29151d31ac96b7c1a2e9d4aea9b8b856c26bd5baa7131b1ff181fde80539b14",
+   8569
   ],
   "core/pack/UI/bgm_on.png": [
-   "91e21e170e3465b35335f048b3d17e1e63ec8c112593b13cf07ef59e676c8332",
-   9377
+   "e5e111e6bf3a46b63a741a19afc2fa5de02d7fec3b15b405bf5de4e948c2327e",
+   8602
   ],
   "core/pack/UI/blue_up.png": [
    "6cc2b2a73fb06622f15e136085bd227cd633893dd3693531deb0a934002f24f1",
    6278
   ],
   "core/pack/UI/camera_button.png": [
-   "abea56c029800512f22d659ee05b22693bac54149e0c737c3ae520186f6c477b",
-   165269
+   "4e7699988c9fbcb06c78bafcee824b73b60b7e3dae4cf813911c33ca7b490c0b",
+   10205
   ],
   "core/pack/UI/ccw_button.png": [
    "edbe1e5af15979b61eb87b0ac392915ef9dca5d7211ed7b05ee8eac7cc987af3",
@@ -1241,8 +1241,8 @@
    14677
   ],
   "core/pack/UI/credits_button.png": [
-   "a6a2a67ee86603b0048222e85095553f5ed3c01425a73b24f2b06cebebf93f3b",
-   136578
+   "e66be1c348c756e5409673a369762db82287f9b6b0351c25547ec04dde5e4630",
+   6494
   ],
   "core/pack/UI/cw_button.png": [
    "37da5f0800f0cdde935b38086cb1f2bbe97dabeb6c85d122e6439feeac85c1ff",
@@ -1481,8 +1481,8 @@
    12377
   ],
   "core/pack/UI/window_default.png": [
-   "f8b7ac7a926f3b44c16032e1e1d6dfd381d36e4d53351f465a46256edd24c72a",
-   24631
+   "dccda59932915eb6fc4dc7d450b7ac3ac9daf4d672d7dd737ab720d44f033cfc",
+   6111
   ],
   "core/pack/UI/x.png": [
    "ffe77c5cf4610da1b229b76bb748f2781463ce5586fe5062eed534a5af1060e4",
@@ -1493,8 +1493,8 @@
    6302
   ],
   "core/pack/manifest.json": [
-   "fc6700aad9d09eff030ac889570a8bb2a13fd3c76eda4434586a4f3913f178df",
-   5568
+   "dba2459401fa4816605236e302f88f531674ef6384dbaacd4fea97cc41558b51",
+   5565
   ]
  }
 }

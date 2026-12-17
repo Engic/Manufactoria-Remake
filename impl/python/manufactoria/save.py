@@ -20,8 +20,8 @@ SAVE_NAME = "Manufactoria-Save.json"       # 只认这个名字：别人的 save
 # 存档里可改的设置项：
 #   max_history —— 一关留几条历史；0 = 不限，负数/写坏回落 60
 #   bgm / sfx   —— 主菜单左下角两个开关（背景音乐 / 音效）；缺省或写坏都算开
-#   bgm_volume  —— BGM 相对音量百分比（0..100，默认 100，写坏/越界按夹紧/默认算）
-DEFAULT_SETTINGS = {"max_history": 60, "bgm": True, "sfx": True, "bgm_volume": 100}
+#   bgm_volume  —— BGM 相对音量百分比（0..100，默认 20，写坏/越界按夹紧/默认算）
+DEFAULT_SETTINGS = {"max_history": 60, "bgm": True, "sfx": True, "bgm_volume": 20}
 
 
 class Save:
@@ -71,15 +71,15 @@ class Save:
 
     @property
     def bgm_volume(self):
-        """settings.bgm_volume：BGM 相对音量百分比（0..100，默认 100）。
+        """settings.bgm_volume：BGM 相对音量百分比（0..100，默认 20）。
 
-        写坏/缺省回落 100；越界夹紧（负数当 0，超过 100 当 100）。主菜单音量阶梯
+        写坏/缺省回落 20；越界夹紧（负数当 0，超过 100 当 100）。主菜单音量阶梯
         每次滑到一档都会写盘，存的是 10 的倍数。
         """
         try:
-            v = int(round(float(self.settings.get("bgm_volume", 100))))
+            v = int(round(float(self.settings.get("bgm_volume", 20))))
         except (TypeError, ValueError, OverflowError):
-            return 100
+            return 20
         return max(0, min(100, v))
 
     def set_setting(self, key, value):

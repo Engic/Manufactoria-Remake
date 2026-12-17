@@ -1,5 +1,9 @@
 """给主菜单顶部三个浅灰按钮图标补上黑外框，并把摄像机图案缩到 80%。
 
+【v2.0.9 起已停用】这三个图标改由 `tools/hd_ui.py` 的 `i_camera_button()` /
+`i_credits_button()` / `i_window_default()` 用与 Level Editor (`cog.png`) 完全相同的
+`plate()` 底板重画（输出到 `hd/gen/ui/`，`tools/hd_build.py` 优先取它），本脚本仅作历史参考。
+
 顶部一排六个按钮里，`cog` / `load_button` / `reset_button` 走 `tools/hd_ui.py` 的矢量底板
 （圆角金属底板 + 墨线外边），而 `camera_button` / `credits_button` / `window_default` 三张
 是浅灰平板、没有黑框，混在一起风格不齐：

@@ -19,7 +19,7 @@
 ```json
 {
   "version": "1.30l",
-  "settings": {"max_history": 60, "bgm": true, "sfx": true, "bgm_volume": 100},
+  "settings": {"max_history": 60, "bgm": true, "sfx": true, "bgm_volume": 20},
   "unlocked": {"关卡名": 1},
   "times": {"关卡名": 1234},
   "parts": {"关卡名": 17},
@@ -38,8 +38,8 @@
   自定义关按「槽位 + 名字」认。
 - **SAVE-2.6** `settings.bgm` / `settings.sfx` 是主菜单两个声音开关（背景音乐 / 音效，
   v2.0.5 起；v2.0.6 起挪到主菜单左下角）；缺省或写坏一律算开（`true`），认 `false`/`0`/`off`/`no` 为关；缺字段的老存档照读。
-- **SAVE-2.7** `settings.bgm_volume` 是主菜单 BGM 音量阶梯的相对音量百分比（0..100，默认 100，
-  v2.0.6 起；界面只写 10 的倍数）；缺省或写坏回落 100，越界夹紧到 0..100；缺字段的老存档照读。
+- **SAVE-2.7** `settings.bgm_volume` 是主菜单 BGM 音量阶梯的相对音量百分比（0..100，默认 20，
+  v2.0.6 起，v2.0.9 起默认 20；界面只写 10 的倍数）；缺省或写坏回落 20，越界夹紧到 0..100；缺字段的老存档照读。
 
 ## SAVE-3 关卡状态
 

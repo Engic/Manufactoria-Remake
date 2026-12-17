@@ -25,7 +25,7 @@ from .states import BuildState, IntroState, MenuState, W, H
 from .tiles import Board
 
 SCALE = 3
-PORT_VERSION = "2.0.8"        # 这个 Python 移植版自己的版本号（跟原版 1.30l 无关）
+PORT_VERSION = "2.0.9"        # 这个 Python 移植版自己的版本号（跟原版 1.30l 无关）
 
 __all__ = ["Game", "SCALE", "PORT_VERSION", "fit_aspect_rect", "install_aspect_hook",
            "is_winv_paste_key", "WinVPasteTap", "WM_SIZING", "WMSZ", "WM_KEYDOWN",
@@ -46,7 +46,7 @@ class Game:
             pass
 
         self.win = Window(logical=(W, H), scale=scale, headless=headless,
-                          title="Manufactoria 1.30l — Python port v%s" % PORT_VERSION)
+                          title="Manufactoria v%s (Original v1.30l)" % PORT_VERSION)
         if not headless:
             try:                              # 窗口图标用原版那张
                 self.win.set_icon(assets.bg("Manufactoria-icon.png").surf)
