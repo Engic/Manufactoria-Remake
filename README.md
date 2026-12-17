@@ -412,7 +412,7 @@ API，而且原版是 Flash Player 时代的 AS3，这条路比读源码更不�
 
 ## 版本管理
 
-当前版本：**`v2.0.7` 顶部六个按钮图标统一黑外框 + 摄像机/齿轮缩到 80%**
+当前版本：**`v2.0.8` 摄像机外框重画 + BGM 细杆音符图标**
 
 - **一关可以有很多台机器**，最新的排在最前：`Manufactoria-Save.json` 的 `solutions[关名]` 从「一条串」
   变成 `[{"code": 机器码, "ok": 是否通关}, ...]`。老的一条条都必须是通了关的，只有最前
@@ -629,6 +629,7 @@ API，而且原版是 Flash Player 时代的 AS3，这条路比读源码更不�
 | `v1.5.7-qcartoon` | **撤销/重做 + 剪贴板历史 + 滚动裁剪**（BUG-46/BUG-47/BUG-48）：`EditBox` 加快照式 undo/redo（连打/连删合一步，Ctrl+Z/Y、Ctrl+Shift+Z，换内容即清空）；`clipboard.py` 自记 12 条历史并用 `GetClipboardSequenceNumber` 每帧抓系统剪贴板变化，框里 Ctrl+Shift+V 开列表挑一条（上下/Enter/点击/Esc）；`draw.text` 排队时带上 `Canvas.clip`，`flush` 逐条还原裁剪，历史列表铺底前先落地已排队文字 |
 | `v1.5.8-qcartoon` | **存档界面排版**：IMPORTANT 156→172（压到按钮上方 10px），OVERWRITE 开关 262,200 → 252,176，与 IMPORTANT 同横带、紧贴其右；`bug_45` 补三条「开关在文字右侧 / 同一横带 / 文字到按钮不留大片空」 |
 | `v1.5.10-qcartoon` | **每关存一串机器历史**（BUG-50）：`solutions` 从一条串变成「最新在前、带 ok 标记」的列表；跑通即存并去重、改盘即存成未通过、串化次序统一成 `Board.dump()` 标准次序、比对与提升老串留到退出这一关时做；OVERWRITE 开关与 IMPORTANT 声明拆除，老存档自动迁移成一条通过的历史 |
+| `v2.0.8` | **图标精修**：摄像机图标底板改画成干净的圆角方形（`tools/hd_menu_frames.py` 新增 `clean_mask()` / `CAM_BOX` / `CAM_RADIUS`），黑外框平滑无凸起；BGM 按钮图标换成细符干的双八分音符（`tools/hd_ui.py` 的 `i_bgm_button()`，墨线 2.1 / 白芯 0.95，替代原先 3.3/1.5 的粗竖线），重出 `UI/bgm_on.png` / `bgm_off.png` 高清与 20×20 兜底并重算 `assets.lock.json` |
 | `v2.0.7` | **顶部按钮图标统一**：主菜单顶部六个按钮里 `camera_button` / `credits_button` / `window_default` 三张浅灰底板原先没有黑外框，现沿各自轮廓内侧补 24px 墨线（新脚本 `tools/hd_menu_frames.py`，原图备份在 `hd/gen/menu_src/` 可重复加工）；**摄像机**图案原先顶满整格，整体缩到 80% 居中后加框；**齿轮**（`tools/hd_ui.py` 的 `i_cog()`）半径缩到 80%，与底板内框留出间距；重出 `core/pack/UI/{camera_button,cog,credits_button,window_default}.png`，重算 `assets.lock.json` 并重测 `core/data/layout.json` 的 menu 骨架，uitest 音量默认用例改为不依赖本机存档已有音量 |
 | `v2.0.6` | **主菜单声音控件重做**：BGM/SFX 两个开关从右下角移到左下角（y 215..235，避开右下拥挤），图标换成与顶部一排同款圆角金属底板的高清按钮 `UI/bgm_on.png`/`bgm_off.png`、`UI/sfx_on.png`/`sfx_off.png`（开=金属底板白色音符/喇叭，关=红底板；`tools/hd_ui.py` 重画，像素兜底 20×20 + HD 160×160，原版 `audion/audioff` 留在素材目录不再引用）；BGM 按钮右边新增 **BGM 音量阶梯** `UI/volume_steps.png` + `UI/volume_steps_on.png`（46×20，10 根递升音量条，0..10 档 = 0%..100%，可点击/拖动，悬停气泡显示百分比）；`audio.set_bgm_volume()` 把玩家倍率乘到场景 BGM 音量上、存档新增 `settings.bgm_volume`（默认 100，写坏回落 100）；悬停关卡的说明文案下沿收到 y=212 让位；重算 `core/assets.lock.json`（358→370 文件），同步 `render.md` / `save.md` / `assets.policy.md` / `COMPATIBILITY.md` / `core/README.md`，uitest 更新开关坐标并新增音量阶梯用例 |
 | `v2.0.5` | **接入全新一套音效与 BGM**：24 条 wav 音效（22.05 kHz 单声道 16 bit，`core/assets/sound/`，由 `audio_preview/sfx/` 转码）+ 8 首严格无缝循环 ogg BGM（`bgm_menu/intro/levels/build/run/malevolence/success/failure.ogg`）；重写 `audio.py`：15 条固定通道（3 循环底噪 + 12 一次性）+ `mixer.music` 流式循环 BGM，不同音效可叠加、同名音效连触由后一次顶掉前一次（通道占满时按 LRU 抢）、`Game.set_state()` 开头 `audio.stop_all()` 切场景立即静音；全部界面接上 BGM 与操作/判定音效（含打字 `type_tick`、翻页 `slide_advance`、读档/存关 `stamp`、运行暂停 `run_start/run_stop`）；主菜单右下角加 BGM / SFX 两个开关（原版 `audion/audioff` 图标，状态存 `settings.bgm` / `settings.sfx`）；重算 `core/assets.lock.json`（326→358 文件），同步 `render.md` / `save.md` / `COMPATIBILITY.md` / `assets.policy.md`；uitest 增音频用例 |

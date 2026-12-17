@@ -8,6 +8,8 @@
   的 1.25 逻辑像素墨线等比例），外廓大小不变，所以不用改 manifest / 低清兜底尺寸。
 - 摄像机：原图图案顶满整格（眼睛都贴到边了），先把外廓填成同色浅灰底板，再把原图整体缩到
   80% 居中贴回去，最后加框——视觉上就是摄像机图案缩到 80%、底板与其它按钮同大。
+  原图的浅灰底板轮廓本身不规则，直接沿它描墨线会有几个凸起，所以摄像机重画成干净的圆角方形
+  轮廓（`CAM_BOX` / `CAM_RADIUS`，与 credits / window 的圆角底板同一种形状），黑框自然平滑。
 - 齿轮（`cog`）不走本脚本：它在 `tools/hd_ui.py` 的 `i_cog()` 里把半径直接乘了 0.8。
 
 可重复运行：第一次运行会把当前未加工的原图备份到 `hd/gen/menu_src/`，之后每次都从备份
@@ -19,7 +21,7 @@
 
 import os
 
-from PIL import Image, ImageChops, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC_DIR = os.path.join(ROOT, "hd", "gen", "menu_src")
@@ -42,6 +44,20 @@ INK = (22, 22, 22)
 BORDER = 24            # 512 尺寸下墨线宽（≈160 尺寸的 7.5px，与矢量底板一致）
 CAMERA_SCALE = 0.8
 PLATE = (204, 204, 204)
+# 摄像机底板重画成干净的圆角方形（原图轮廓略歪，沿它描边会带凸起）
+CAM_BOX = (24, 24, 488, 488)
+CAM_RADIUS = 108
+SS = 4
+
+
+def clean_mask(size, box, radius, ss=SS):
+    """超采样画一个干净的圆角方形轮廓（做底板 alpha 用）。"""
+    w, h = size
+    big = Image.new("L", (w * ss, h * ss), 0)
+    x0, y0, x1, y1 = [v * ss for v in box]
+    ImageDraw.Draw(big).rounded_rectangle((x0, y0, x1 - 1, y1 - 1),
+                                          radius=radius * ss, fill=255)
+    return big.resize(size, Image.LANCZOS)
 
 
 def add_frame(im, border=BORDER):
@@ -63,14 +79,19 @@ def add_frame(im, border=BORDER):
 
 
 def shrink_camera(im, scale=CAMERA_SCALE):
-    """摄像机图案整体缩到 80% 居中：原轮廓先垫一块同色浅灰底板，免得缩完露空。"""
+    """摄像机图案整体缩到 80% 居中，放在干净的圆角方形底板上。
+
+    底板外廓用 clean_mask 重画（不用原图那圈略歪的轮廓），之后 add_frame 描出的墨线
+    就是均匀平滑的圆角方框；缩小的原图自带同色浅灰底板，叠上去没有接缝。
+    """
     w, h = im.size
-    alpha = im.getchannel("A")
+    mask = clean_mask(im.size, CAM_BOX, CAM_RADIUS)
     plate = Image.new("RGBA", im.size, PLATE + (255,))
-    plate.putalpha(alpha)
+    plate.putalpha(mask)
     nw, nh = int(round(w * scale)), int(round(h * scale))
     small = im.resize((nw, nh), Image.LANCZOS)
     plate.alpha_composite(small, ((w - nw) // 2, (h - nh) // 2))
+    plate.putalpha(mask)                   # 外轮廓严格取干净圆角方形
     return plate
 
 

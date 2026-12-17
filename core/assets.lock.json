@@ -8,11 +8,11 @@
  "summary": {
   "core/assets": {
    "files": 245,
-   "bytes": 12305406
+   "bytes": 12305258
   },
   "core/pack": {
    "files": 125,
-   "bytes": 10799287
+   "bytes": 10792587
   }
  },
  "files": {
@@ -449,12 +449,12 @@
    417
   ],
   "core/assets/UI/bgm_off.png": [
-   "bc8761d8a7083ec34df16a164fa1fc3227e4a4890e964d804a34a7b98f061c50",
-   1061
+   "9714166b04c9c4226cdabc65c822ece74e99386eba35b89a082370bab9754d46",
+   981
   ],
   "core/assets/UI/bgm_on.png": [
-   "28e79ae9403368173cb8e90bd2c70a368b55e21857d4f5e0abcb34ce54e25713",
-   1014
+   "b05e5d4d150ba31f12bfe03f69385dd722e0caa104a88f4d8fe5bb6335009806",
+   946
   ],
   "core/assets/UI/blue_up.png": [
    "3e2d7c9857711ba9b823d6f8a83b6b343730248781aaced77aa12b84b4692ac7",
@@ -1209,20 +1209,20 @@
    6839
   ],
   "core/pack/UI/bgm_off.png": [
-   "2604bf7f9d11405273ff9156c86f4086772502a838cb1abc9a9a78b9b34779e6",
-   11108
+   "12cf1a66ffdd599566637fbf2f2d48d34d3f7ed49c2ee1bdcba2e2d7c3ddcfaf",
+   9651
   ],
   "core/pack/UI/bgm_on.png": [
-   "17e05684cc4396d5a78af9651318eed338be0815fc54fbffacb5b816c3019f52",
-   10797
+   "91e21e170e3465b35335f048b3d17e1e63ec8c112593b13cf07ef59e676c8332",
+   9377
   ],
   "core/pack/UI/blue_up.png": [
    "6cc2b2a73fb06622f15e136085bd227cd633893dd3693531deb0a934002f24f1",
    6278
   ],
   "core/pack/UI/camera_button.png": [
-   "24418ff18596324026bd13deb2e016680ab092e41652ce68674e9c32e80a4658",
-   169092
+   "abea56c029800512f22d659ee05b22693bac54149e0c737c3ae520186f6c477b",
+   165269
   ],
   "core/pack/UI/ccw_button.png": [
    "edbe1e5af15979b61eb87b0ac392915ef9dca5d7211ed7b05ee8eac7cc987af3",

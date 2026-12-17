@@ -49,7 +49,7 @@ core/
 v2.0.6 主菜单声音控件的 `UI/bgm_{on,off}.png`、`UI/sfx_{on,off}.png`、`UI/volume_steps{,_on}.png`）
 + 移植版自备音频 32 个（`sound/`：24 条 wav 音效 + 8 首循环 ogg BGM，v2.0.5），共 245 个文件）与 `core/pack/`
 （高清包，125 个文件）。`core/assets.lock.json` 记的是它们的哈希
-（合计 370 文件 / 23104693 字节），路径一律从仓库根算。规则见 `assets.policy.md`。
+（合计 370 文件 / 23097845 字节），路径一律从仓库根算。规则见 `assets.policy.md`。
 
 ## 验证命令（全绿才算契约成立）
 
