@@ -47,7 +47,7 @@
 
   本地构建文件位于 `dist/Manufactoria.exe`。
 
-* **macOS 版**：Coming soon（即将推出）。
+* **macOS 版（RAR 压缩包）**：下载 [v2.0.15 macOS 版](https://github.com/Engic/Manufactoria-Remake/releases/download/v2.0.15/Manufactoria-v2.0.15-macOS.rar)。解压后按芯片选择 `Manufactoria-arm64.dmg`（Apple Silicon）或 `Manufactoria-x64.dmg`（Intel），打开 DMG 将 `Manufactoria.app` 拖入 Applications。未签名应用首次打开需右键选择“打开”，或执行 `xattr -dr com.apple.quarantine /Applications/Manufactoria.app`。
 
 详细的开发、移植与素材说明见 [DEVELOPMENT.md](DEVELOPMENT.md)（中文）。
 
@@ -65,7 +65,7 @@
 
 * 改进了游戏操作与编辑器：撤销 / 重做、多选、整组旋转与翻转、拖动删除、批量移动等。
 
-* Windows 独立可执行文件可从 [Releases](https://github.com/Engic/Manufactoria-Remake/releases) 下载；源码也做了跨平台适配，理论上可在 macOS / Linux 上运行 Python 版本。
+* Windows 独立可执行文件与 macOS 版（arm64 / x64）均可从 [Releases](https://github.com/Engic/Manufactoria-Remake/releases) 下载；源码也做了跨平台适配，可在 macOS / Linux 上运行 Python 版本。
 
 * 当前版本：**v2.0.15**。
 
@@ -129,7 +129,7 @@ I once considered remaking it by hand, but the workload was far too large, so I 
 
   The local build is located at `dist/Manufactoria.exe`.
 
-* **macOS version**: Coming soon.
+* **macOS version (RAR archive)**: download [v2.0.15 for macOS](https://github.com/Engic/Manufactoria-Remake/releases/download/v2.0.15/Manufactoria-v2.0.15-macOS.rar). Extract the archive and choose `Manufactoria-arm64.dmg` (Apple Silicon) or `Manufactoria-x64.dmg` (Intel), open the DMG, and drag `Manufactoria.app` into Applications. For the unsigned app’s first launch, right-click and choose “Open”, or run `xattr -dr com.apple.quarantine /Applications/Manufactoria.app`.
 
 For detailed development, porting, and asset notes, see [DEVELOPMENT.md](DEVELOPMENT.md) (in Chinese).
 
@@ -147,7 +147,7 @@ For detailed development, porting, and asset notes, see [DEVELOPMENT.md](DEVELOP
 
 * Improved controls and editor: undo/redo, multi-selection, group rotate/flip, drag deletion, batch movement, and more.
 
-* A standalone Windows executable is available from [Releases](https://github.com/Engic/Manufactoria-Remake/releases); the source code is also cross-platform-ready and can run as a Python version on macOS / Linux.
+* Standalone Windows and macOS (arm64 / x64) builds are available from [Releases](https://github.com/Engic/Manufactoria-Remake/releases); the source code is also cross-platform-ready and can run as a Python version on macOS / Linux.
 
 * Current version: **v2.0.15**.
 
