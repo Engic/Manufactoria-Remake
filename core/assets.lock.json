@@ -7,12 +7,12 @@
  ],
  "summary": {
   "core/assets": {
-   "files": 239,
-   "bytes": 12298510
+   "files": 245,
+   "bytes": 12305406
   },
   "core/pack": {
-   "files": 119,
-   "bytes": 10791963
+   "files": 125,
+   "bytes": 10853563
   }
  },
  "files": {
@@ -448,6 +448,14 @@
    "3aa8b004be1fa382857f27c342f3cbae1558e1274517826054430312c0b960dd",
    417
   ],
+  "core/assets/UI/bgm_off.png": [
+   "bc8761d8a7083ec34df16a164fa1fc3227e4a4890e964d804a34a7b98f061c50",
+   1061
+  ],
+  "core/assets/UI/bgm_on.png": [
+   "28e79ae9403368173cb8e90bd2c70a368b55e21857d4f5e0abcb34ce54e25713",
+   1014
+  ],
   "core/assets/UI/blue_up.png": [
    "3e2d7c9857711ba9b823d6f8a83b6b343730248781aaced77aa12b84b4692ac7",
    545
@@ -704,6 +712,14 @@
    "9e4be5f9099cd3c31f8b64bfdbbd6d47bce8b00909d795fbb91f04e11056d852",
    212
   ],
+  "core/assets/UI/sfx_off.png": [
+   "bacca63df8c3db40d7a134de4f1a66ad8262fd2077e9c1ac95cc8e4fb8dd0c4a",
+   1016
+  ],
+  "core/assets/UI/sfx_on.png": [
+   "ff18d19fc796b38b8e03cad580839482f2cc186a9d516e75dc76a057b43a6ee6",
+   972
+  ],
   "core/assets/UI/share_button.png": [
    "1fb7cb61abd5cc2b772c3f8f069fc46e1f67b953b603969c33fc804458d3bbd6",
    433
@@ -775,6 +791,14 @@
   "core/assets/UI/usk.png": [
    "c95655e10c8f676e12d6eb9c7bbc95509273103a60b5181e5120d8d364c5c71e",
    428
+  ],
+  "core/assets/UI/volume_steps.png": [
+   "a78606eabfdcb742055005c1ea9f477aa68b314eaa8e4c4ae7cc99f716525502",
+   1194
+  ],
+  "core/assets/UI/volume_steps_on.png": [
+   "625ea14b724f528a58f9223115284cdb37b5f50008012d586503bd6e3ba4cec4",
+   1639
   ],
   "core/assets/UI/window_default.png": [
    "17d07e9f9df948259b4e2257094583c32f056da46e455e2e114cb3f4bf9d38db",
@@ -1184,6 +1208,14 @@
    "2060d24c8f04d102a64a56e2af5aa160ad1ba694e30d6a4da806d47a1905bc04",
    6839
   ],
+  "core/pack/UI/bgm_off.png": [
+   "2604bf7f9d11405273ff9156c86f4086772502a838cb1abc9a9a78b9b34779e6",
+   11108
+  ],
+  "core/pack/UI/bgm_on.png": [
+   "17e05684cc4396d5a78af9651318eed338be0815fc54fbffacb5b816c3019f52",
+   10797
+  ],
   "core/pack/UI/blue_up.png": [
    "6cc2b2a73fb06622f15e136085bd227cd633893dd3693531deb0a934002f24f1",
    6278
@@ -1376,6 +1408,14 @@
    "9959916d6bbab17d2dae8695572e0c407d2fa9a78faf7bdc7e11abf0067b692c",
    492
   ],
+  "core/pack/UI/sfx_off.png": [
+   "05c28f8ca88c2300ec7399681870c57bc9920f4f890b134f48363dd2e9525f53",
+   9488
+  ],
+  "core/pack/UI/sfx_on.png": [
+   "4cb2baed5d13380945b688a3095a369dc5eec18a0cb748cd5007c24ffd5d2c26",
+   9156
+  ],
   "core/pack/UI/slider.png": [
    "95706589a252bac96cc9a6539b6249c0bfdee3e35194476ccdab33408afd3ba1",
    1170
@@ -1432,6 +1472,14 @@
    "21afc94aea1896673fe0de1a9ba59966a235ec8e5796dbdea9368de8af73dba8",
    5361
   ],
+  "core/pack/UI/volume_steps.png": [
+   "d69b901c8945f891843f4e84a8819dc596e12b110be5fcc0ebc32792bc6cbcab",
+   8423
+  ],
+  "core/pack/UI/volume_steps_on.png": [
+   "26049e4e371137a87738e5c1a1b1467f904bfaff844632558d70c3fdac62d63a",
+   12377
+  ],
   "core/pack/UI/window_default.png": [
    "0c1f29b16f46e2912e6ef106ba5e7c6c36ddb6456c69fbbc760221edf5a0c401",
    17447
@@ -1445,8 +1493,8 @@
    6302
   ],
   "core/pack/manifest.json": [
-   "2b4c4b703ca67feffcadcb13c2e641342ffea313f23912f5c0f9a33319e30599",
-   5317
+   "fc6700aad9d09eff030ac889570a8bb2a13fd3c76eda4434586a4f3913f178df",
+   5568
   ]
  }
 }

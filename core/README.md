@@ -9,8 +9,8 @@
 ```
 core/
 ├─ README.md                  # 本文件：什么手改、什么是生成物
-├─ assets/                    # 只读素材：原版 206 + 移植版自绘 1 + 自备音频 32，共 239 个文件
-├─ pack/                      # 高清素材包（tools/hd_build.py 生成，119 个文件）
+├─ assets/                    # 只读素材：原版 206 + 移植版自绘 7 + 自备音频 32，共 245 个文件
+├─ pack/                      # 高清素材包（tools/hd_build.py 生成，125 个文件）
 ├─ assets.lock.json           # 生成 · 素材哈希锁（路径 + 字节数 + sha256）
 ├─ assets.policy.md           # 手写 · 素材只读规则、派生包边界、出处许可
 ├─ data/                      # 共享数据（全部生成，勿手改）
@@ -45,10 +45,11 @@ core/
 
 ## 素材位置
 
-素材已经归位到 `core/` 下：`core/assets/`（原版原图 206 个 + 移植版自绘 1 个（`UI/load_button.png`）
-+ 移植版自备音频 32 个（`sound/`：24 条 wav 音效 + 8 首循环 ogg BGM，v2.0.5），共 239 个文件）与 `core/pack/`
-（高清包，119 个文件）。`core/assets.lock.json` 记的是它们的哈希
-（合计 358 文件 / 23090473 字节），路径一律从仓库根算。规则见 `assets.policy.md`。
+素材已经归位到 `core/` 下：`core/assets/`（原版原图 206 个 + 移植版自绘 7 个（`UI/load_button.png`，以及
+v2.0.6 主菜单声音控件的 `UI/bgm_{on,off}.png`、`UI/sfx_{on,off}.png`、`UI/volume_steps{,_on}.png`）
++ 移植版自备音频 32 个（`sound/`：24 条 wav 音效 + 8 首循环 ogg BGM，v2.0.5），共 245 个文件）与 `core/pack/`
+（高清包，125 个文件）。`core/assets.lock.json` 记的是它们的哈希
+（合计 370 文件 / 23158969 字节），路径一律从仓库根算。规则见 `assets.policy.md`。
 
 ## 验证命令（全绿才算契约成立）
 

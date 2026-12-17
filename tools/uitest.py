@@ -288,7 +288,7 @@ def main():
     check("未列出的输入一律失败", not judge("gg", True, "gg"))
     check("序列化往返", custom.parse(custom.serialize("A b", "d e", io, 9, True)) is not None)
 
-    # ---- 声音（v2.0.5）：场景切换立即静音、同名顶替、主菜单两个开关 ----
+    # ---- 声音（v2.0.5）：场景切换立即静音、同名顶替、主菜单左下角两个开关 + 音量阶梯 ----
     from manufactoria import audio
     check("混音器起来了", audio._ok)
     audio.set_bgm_enabled(True)
@@ -303,18 +303,39 @@ def main():
           and audio._bgm_loaded == "bgm_intro"
           and "projector_loop" in audio._loop_playing)
     game.set_state(MenuState(game))
-    click(game, 300, 199)                              # BGM 开关 → 关
+    check("默认 BGM 相对音量 100%", game.save.bgm_volume == 100
+          and abs(audio._bgm_master - 1.0) < 1e-6, (game.save.bgm_volume, audio._bgm_master))
+    click(game, 15, 225)                               # BGM 开关（左下角）→ 关
     check("BGM 开关：关掉并写进存档", (not audio.bgm_on) and audio._bgm_loaded is None
           and game.save.bgm_enabled is False)
-    click(game, 300, 211)                              # SFX 开关 → 关
+    click(game, 87, 225)                               # SFX 开关 → 关
     check("SFX 开关：关掉并写进存档", (not audio.sfx_on) and game.save.sfx_enabled is False)
-    click(game, 300, 199)                              # 再打开
+    click(game, 15, 225)                               # 再打开
     check("BGM 开关重开：接着放当前场景的曲子", audio.bgm_on and audio._bgm_loaded == "bgm_menu")
-    click(game, 300, 211)
+    click(game, 87, 225)
     check("SFX 开关重开", audio.sfx_on)
+    click(game, 53, 225)                               # 音量阶梯第 6 档（60%）
+    check("音量阶梯：点击设 60% 并生效",
+          game.save.bgm_volume == 60 and abs(audio._bgm_master - 0.6) < 1e-6,
+          (game.save.bgm_volume, audio._bgm_master))
+    click(game, 29, 225)                               # 最左空白 → 0 档
+    check("音量阶梯：最左 0 档", game.save.bgm_volume == 0 and audio._bgm_master == 0.0,
+          (game.save.bgm_volume, audio._bgm_master))
+    click(game, 53, 225)                               # 按在第 6 档
+    game.mouse = (67, 225)                             # 拖到最右一根（第 10 档 = 100%）
+    game.state.handle(pygame.event.Event(pygame.MOUSEMOTION,
+                                         {"pos": (67, 225), "rel": (14, 0), "buttons": (1, 0, 0)}))
+    game.state.handle(pygame.event.Event(pygame.MOUSEBUTTONUP,
+                                         {"pos": (67, 225), "button": 1}))
+    check("音量阶梯：可拖动到 100%", game.save.bgm_volume == 100
+          and abs(audio._bgm_master - 1.0) < 1e-6, (game.save.bgm_volume, audio._bgm_master))
+    game.save.settings["bgm_volume"] = "oops"
+    check("bgm_volume 写坏回落 100", game.save.bgm_volume == 100)
+    game.save.set_setting("bgm_volume", 100)
     import json
     st = json.load(open(game.save.path, encoding="utf-8"))["settings"]
-    check("两个开关落盘进 settings", st.get("bgm") is True and st.get("sfx") is True, st)
+    check("开关与音量落盘进 settings", st.get("bgm") is True and st.get("sfx") is True
+          and st.get("bgm_volume") == 100, st)
     audio.play("rotate")
     ch1 = audio._sfx_ch.get("rotate")
     audio.play("rotate")

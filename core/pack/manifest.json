@@ -264,6 +264,16 @@
 20,
 20
 ],
+"UI/bgm_off.png": [
+8.0,
+20,
+20
+],
+"UI/bgm_on.png": [
+8.0,
+20,
+20
+],
 "UI/blue_up.png": [
 8.0,
 16,
@@ -504,6 +514,16 @@
 19,
 19
 ],
+"UI/sfx_off.png": [
+8.0,
+20,
+20
+],
+"UI/sfx_on.png": [
+8.0,
+20,
+20
+],
 "UI/slider.png": [
 8.0,
 7,
@@ -573,6 +593,16 @@
 8.0,
 16,
 16
+],
+"UI/volume_steps.png": [
+8.0,
+46,
+20
+],
+"UI/volume_steps_on.png": [
+8.0,
+46,
+20
 ],
 "UI/window_default.png": [
 25.6,

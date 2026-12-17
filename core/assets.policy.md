@@ -41,6 +41,11 @@
   它们**不是**对原版音频的复刻，各语言实现**共用同一批文件**、不得各自重做或重采样后替换锁文件里的原件；
   原版 5 个音频文件（`run.wav` 等）保留原样但不再被代码引用。来源与差异在 `COMPATIBILITY.md` 留痕。
 
+- **A-4.4** 移植版自绘界面素材（v2.0.4 起）：`core/assets/UI/load_button.png`（主菜单 `Load a level!`）与
+  v2.0.6 声音控件 `UI/bgm_{on,off}.png`、`UI/sfx_{on,off}.png`、`UI/volume_steps{,_on}.png` 由 `tools/hd_ui.py`
+  几何重画（同 `cog.png` 等顶部按钮的圆角金属底板），像素兜底与 `core/pack/` 高清版同步提交，不得替换回
+  原版 `input_tab.png` / `audion.png` / `audioff.png`。
+
 ## A-5 出处与许可
 
 - **A-5.1** 源：<https://github.com/PleasingFungus/Manufactoria>，MIT，

@@ -293,10 +293,12 @@ headless / aspect_hook` 这些名字（内部转给 `self.win`），所以 `stat
    粘贴；这里只实现到「点一个元件 → 旋转/翻转」这一步。
 10. **成功页少了两个按钮**：原版的 `Overwrite`（149,214，把这次的机器覆盖成关卡存档）和分享按钮
    没有做，只剩 Re-run 与 Back。
-11. **静音开关只在主菜单**。原版每个界面右下角有 `AudioButton`；这里按需求只在主菜单右下角放了
-    **BGM** 和 **SFX** 两个开关（图标沿用原版 `audion.png` / `audioff.png`，悬停有气泡说明），
-    状态写进存档 `settings.bgm` / `settings.sfx`，别的界面没有单独开关。场景切换时上一场景的音效、
-    循环底噪和 BGM 当场全部掐断；音效异步播放不阻塞操作，不同音效可叠加、同一音效连触由后一次顶掉前一次。
+11. **静音开关只在主菜单**。原版每个界面右下角有 `AudioButton`；这里按需求只在主菜单**左下角**放了
+    **BGM 按钮 / 音量阶梯 / SFX 按钮**（v2.0.6 起；图标是 `tools/hd_ui.py` 重画的圆角金属底板高清按钮
+    `bgm_on.png`/`bgm_off.png`、`sfx_on.png`/`sfx_off.png`，开=金属底板、关=红底板，不再沿用原版 10×10 的
+    `audion/audioff`，悬停有气泡说明）；音量阶梯可点击/拖动单独调 BGM 相对音量（0%..100%，每档 10%），
+    状态写进存档 `settings.bgm` / `settings.sfx` / `settings.bgm_volume`，别的界面没有单独开关。场景切换时
+    上一场景的音效、循环底噪和 BGM 当场全部掐断；音效异步播放不阻塞操作，不同音效可叠加、同一音效连触由后一次顶掉前一次。
 12. **补了自动存档**。原版盘面每 15 秒 `saveLevel()` 一次，这里照做，并且离开盘面（包括按 Esc
    回主菜单）时也会先把当前机器落盘，免得改到一半手滑丢机器。
 13. **手持件挂了光标预览**：原版 `activateComponent()` 把元件挂到 `FlxG.mouse.cursor`，
@@ -410,7 +412,7 @@ API，而且原版是 Flash Player 时代的 AS3，这条路比读源码更不�
 
 ## 版本管理
 
-当前版本：**`v2.0.5` 全新音效 + 8 首循环 BGM + 主菜单 BGM/SFX 开关**
+当前版本：**`v2.0.6` 主菜单声音控件移到左下角 + 高清按钮图标 + BGM 音量阶梯**
 
 - **一关可以有很多台机器**，最新的排在最前：`Manufactoria-Save.json` 的 `solutions[关名]` 从「一条串」
   变成 `[{"code": 机器码, "ok": 是否通关}, ...]`。老的一条条都必须是通了关的，只有最前
@@ -627,6 +629,7 @@ API，而且原版是 Flash Player 时代的 AS3，这条路比读源码更不�
 | `v1.5.7-qcartoon` | **撤销/重做 + 剪贴板历史 + 滚动裁剪**（BUG-46/BUG-47/BUG-48）：`EditBox` 加快照式 undo/redo（连打/连删合一步，Ctrl+Z/Y、Ctrl+Shift+Z，换内容即清空）；`clipboard.py` 自记 12 条历史并用 `GetClipboardSequenceNumber` 每帧抓系统剪贴板变化，框里 Ctrl+Shift+V 开列表挑一条（上下/Enter/点击/Esc）；`draw.text` 排队时带上 `Canvas.clip`，`flush` 逐条还原裁剪，历史列表铺底前先落地已排队文字 |
 | `v1.5.8-qcartoon` | **存档界面排版**：IMPORTANT 156→172（压到按钮上方 10px），OVERWRITE 开关 262,200 → 252,176，与 IMPORTANT 同横带、紧贴其右；`bug_45` 补三条「开关在文字右侧 / 同一横带 / 文字到按钮不留大片空」 |
 | `v1.5.10-qcartoon` | **每关存一串机器历史**（BUG-50）：`solutions` 从一条串变成「最新在前、带 ok 标记」的列表；跑通即存并去重、改盘即存成未通过、串化次序统一成 `Board.dump()` 标准次序、比对与提升老串留到退出这一关时做；OVERWRITE 开关与 IMPORTANT 声明拆除，老存档自动迁移成一条通过的历史 |
+| `v2.0.6` | **主菜单声音控件重做**：BGM/SFX 两个开关从右下角移到左下角（y 215..235，避开右下拥挤），图标换成与顶部一排同款圆角金属底板的高清按钮 `UI/bgm_on.png`/`bgm_off.png`、`UI/sfx_on.png`/`sfx_off.png`（开=金属底板白色音符/喇叭，关=红底板；`tools/hd_ui.py` 重画，像素兜底 20×20 + HD 160×160，原版 `audion/audioff` 留在素材目录不再引用）；BGM 按钮右边新增 **BGM 音量阶梯** `UI/volume_steps.png` + `UI/volume_steps_on.png`（46×20，10 根递升音量条，0..10 档 = 0%..100%，可点击/拖动，悬停气泡显示百分比）；`audio.set_bgm_volume()` 把玩家倍率乘到场景 BGM 音量上、存档新增 `settings.bgm_volume`（默认 100，写坏回落 100）；悬停关卡的说明文案下沿收到 y=212 让位；重算 `core/assets.lock.json`（358→370 文件），同步 `render.md` / `save.md` / `assets.policy.md` / `COMPATIBILITY.md` / `core/README.md`，uitest 更新开关坐标并新增音量阶梯用例 |
 | `v2.0.5` | **接入全新一套音效与 BGM**：24 条 wav 音效（22.05 kHz 单声道 16 bit，`core/assets/sound/`，由 `audio_preview/sfx/` 转码）+ 8 首严格无缝循环 ogg BGM（`bgm_menu/intro/levels/build/run/malevolence/success/failure.ogg`）；重写 `audio.py`：15 条固定通道（3 循环底噪 + 12 一次性）+ `mixer.music` 流式循环 BGM，不同音效可叠加、同名音效连触由后一次顶掉前一次（通道占满时按 LRU 抢）、`Game.set_state()` 开头 `audio.stop_all()` 切场景立即静音；全部界面接上 BGM 与操作/判定音效（含打字 `type_tick`、翻页 `slide_advance`、读档/存关 `stamp`、运行暂停 `run_start/run_stop`）；主菜单右下角加 BGM / SFX 两个开关（原版 `audion/audioff` 图标，状态存 `settings.bgm` / `settings.sfx`）；重算 `core/assets.lock.json`（326→358 文件），同步 `render.md` / `save.md` / `COMPATIBILITY.md` / `assets.policy.md`；uitest 增音频用例 |
 | `v2.0.4` | **主菜单图标统一 + 运行/判定页带关卡名**：① 主菜单 `Load a level!` 不再复用编辑器的米色纸片 `input_tab.png`，改用新素材 `UI/load_button.png`（`tools/hd_ui.py` 的 `i_load_button()`：与 `cog.png` / `reset_button.png` 同款圆角金属底板 + 白 “in”，像素兜底 20×20 与 HD 160×160 各一份）；`layout.json` 的 `menu.text_grid[1][4]` 随之重测；③ 关卡跑完以后无论成功还是失败都显示关卡名 + 编号（`levels.label()`）：MALEVOLENCE 扫描页顶部居中（深红，同页文字色）、运行页顶部居中（与棋盘页标题同位同款白字）、成功页左上角（深绿，不压 `Success!`）、失败页顶条居中（size 8，三张卡片上方 8px 那条深红边） |
 | `v2.0.3` | **Esc 分两层**（BUG-75）：盘面上有选区时 Esc 只取消选区、留在棋盘，不再直接退回关卡图；转过的整组还提在手上时一律放回**原位并还原朝向**（不落盘、不记历史，等于没动过）；空手再按 Esc 才是退关卡。手里从工具格取出的件不算选区，那种状态 Esc 照旧退关卡 |

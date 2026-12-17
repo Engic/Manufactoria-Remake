@@ -25,7 +25,7 @@ from .states import BuildState, IntroState, MenuState, W, H
 from .tiles import Board
 
 SCALE = 3
-PORT_VERSION = "2.0.5"        # 这个 Python 移植版自己的版本号（跟原版 1.30l 无关）
+PORT_VERSION = "2.0.6"        # 这个 Python 移植版自己的版本号（跟原版 1.30l 无关）
 
 __all__ = ["Game", "SCALE", "PORT_VERSION", "fit_aspect_rect", "install_aspect_hook",
            "is_winv_paste_key", "WinVPasteTap", "WM_SIZING", "WMSZ", "WM_KEYDOWN",
@@ -64,6 +64,7 @@ class Game:
         audio.init()
         audio.set_bgm_enabled(self.save.bgm_enabled)
         audio.set_sfx_enabled(self.save.sfx_enabled)
+        audio.set_bgm_volume(self.save.bgm_volume / 100.0)
         self.save.update_unlocks()
         custom.refresh(self.save)              # 把存档里的 32 段自定义关解出来
         self.level_entry = "menu"              # 原版 Manufactoria.levelEntry
@@ -224,7 +225,7 @@ class Game:
             self.save.save_solution(idx, self.board.dump())
 
     def set_audio(self, kind, on):
-        """主菜单右下角两个声音开关（kind = "bgm" / "sfx"）：立即生效并写进存档。"""
+        """主菜单左下角两个声音开关（kind = "bgm" / "sfx"）：立即生效并写进存档。"""
         on = bool(on)
         if kind == "bgm":
             self.save.set_setting("bgm", on)
@@ -232,6 +233,12 @@ class Game:
         else:
             self.save.set_setting("sfx", on)
             audio.set_sfx_enabled(on)
+
+    def set_bgm_volume(self, level):
+        """主菜单 BGM 音量阶梯（0..100，每档 10）：立即生效并写进存档。"""
+        level = max(0, min(100, int(level)))
+        self.save.set_setting("bgm_volume", level)
+        audio.set_bgm_volume(level / 100.0)
 
     def say(self, text, seconds=2.0):
         self.toast = text

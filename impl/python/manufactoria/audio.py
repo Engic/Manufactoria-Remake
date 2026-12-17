@@ -21,9 +21,11 @@ BGM 当场全部掐断；新场景要在自己的 `enter()` 里重新点 BGM / �
 点按钮带来的 `ui_click` / `ui_back` 也在切换**之后**才放，所以不会被这一刀切掉
 （它算新场景里的操作反馈）。
 
-开关：`set_bgm_enabled()` / `set_sfx_enabled()`（主菜单右下角两个开关，状态记在存档
+开关：`set_bgm_enabled()` / `set_sfx_enabled()`（主菜单左下角两个开关，状态记在存档
 `settings.bgm` / `settings.sfx`）。关掉音效时循环底噪也算音效一起停，再打开会恢复
-当前场景请求过的循环。音频设备不存在、mixer 起不来时全部静默降级，不影响游戏。
+当前场景请求过的循环。BGM 相对音量另有一个玩家可调的总倍率 `set_bgm_volume()`（0..1，
+主菜单 BGM 按钮右边的音量阶梯，存 `settings.bgm_volume` 百分比 0..100）：实际音量 =
+场景表里的 BGM_VOLUME × 这个倍率。音频设备不存在、mixer 起不来时全部静默降级，不影响游戏。
 """
 
 import os
@@ -72,7 +74,13 @@ _sfx_tick = {}              # 音效名 -> 最近一次触发的序号（LRU 用
 _clock = 0
 _bgm_want = None            # 当前场景请求的 BGM 名
 _bgm_volume = DEFAULT_BGM_VOLUME
+_bgm_master = 1.0           # 玩家可调的 BGM 相对音量（0..1，存档 settings.bgm_volume）
 _bgm_loaded = None          # mixer.music 里已经 load 的名字
+
+
+def _bgm_real_volume():
+    """当前场景 BGM 音量 × 玩家音量阶梯倍率（夹在 0..1）。"""
+    return max(0.0, min(1.0, _bgm_volume * _bgm_master))
 
 
 def init():
@@ -199,11 +207,25 @@ def bgm(name, volume=None):
         return
     try:
         if _bgm_loaded == name and pygame.mixer.music.get_busy():
-            pygame.mixer.music.set_volume(vol)
+            pygame.mixer.music.set_volume(_bgm_real_volume())
             return
     except pygame.error:
         pass
     _start_bgm()
+
+
+def set_bgm_volume(volume):
+    """玩家可调的 BGM 相对音量（0..1，主菜单音量阶梯）。只改当前在放的 BGM 的实际音量，
+    不改场景表里的 BGM_VOLUME；关着 BGM 时也一样记住，重新打开时按新倍率放。"""
+    global _bgm_master
+    _bgm_master = max(0.0, min(1.0, float(volume)))
+    if not _ok:
+        return
+    try:
+        if pygame.mixer.music.get_busy():
+            pygame.mixer.music.set_volume(_bgm_real_volume())
+    except pygame.error:
+        pass
 
 
 def _start_bgm():
@@ -215,7 +237,7 @@ def _start_bgm():
     try:
         pygame.mixer.music.stop()
         pygame.mixer.music.load(path)
-        pygame.mixer.music.set_volume(_bgm_volume)
+        pygame.mixer.music.set_volume(_bgm_real_volume())
         pygame.mixer.music.play(-1)
         _bgm_loaded = _bgm_want
     except pygame.error:

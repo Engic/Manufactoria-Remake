@@ -15,6 +15,31 @@ from .render import POSITIONS
 
 _MENU_TXT = {}
 
+# 左下角声音控件（v2.0.6）：BGM 按钮 / BGM 音量阶梯 / SFX 按钮，20px 高，跟顶部一排
+# 同款圆角金属底板。整排落在 x 5..97、y 215..235：关卡图最左一列从 x=104 才开始，
+# 说明文案的下沿收到 FLUFF_BOTTOM 让开这排控件。
+BGM_RECT = pygame.Rect(5, 215, 20, 20)
+VOL_RECT = pygame.Rect(28, 215, 46, 20)
+SFX_RECT = pygame.Rect(77, 215, 20, 20)
+FLUFF_BOTTOM = 212
+# 音量阶梯几何（跟 tools/hd_ui.py 里 VOL_X0/VOL_PITCH/VOL_BAR_W/VOL_MAX 一致）
+VOL_X0, VOL_PITCH, VOL_BAR_W, VOL_MAX = 5.6, 3.6, 2.4, 10
+
+
+def vol_from_x(px):
+    """鼠标横坐标 → 音量档位 0..10：点在第 i 根条上就亮到第 i 根（档位 i+1），
+    最左空白处是 0 档（0%）。"""
+    rel = px - VOL_RECT.x - (VOL_X0 + VOL_BAR_W / 2.0)
+    idx = int(round(rel / VOL_PITCH))
+    return max(0, min(VOL_MAX, idx + 1))
+
+
+def vol_lit_width(level):
+    """亮 level 根条时，点亮层要保留的逻辑宽度（裁到最后一根亮条的右缘，再留半个槽）。"""
+    if level <= 0:
+        return 0.0
+    return VOL_X0 + (level - 1) * VOL_PITCH + VOL_BAR_W + (VOL_PITCH - VOL_BAR_W) / 2.0
+
 
 def menu_text_sizes():
     """(名字字号, 说明字号)：全主菜单一套，按当前缩放缓存。"""
@@ -27,7 +52,8 @@ def menu_text_sizes():
     while name_sz > 8 and max(ui.text_w(label(lv.index), name_sz) for lv in main) > 150:
         name_sz -= 1
     fluff_sz = 9
-    while fluff_sz > 5 and not all(_block_fits(lv.fluff, 5, 165, 95, 232, fluff_sz) for lv in main):
+    while fluff_sz > 5 and not all(_block_fits(lv.fluff, 5, 165, 95, FLUFF_BOTTOM, fluff_sz)
+                               for lv in main):
         fluff_sz -= 1
     _MENU_TXT[key] = (name_sz, fluff_sz)
     return _MENU_TXT[key]
@@ -38,10 +64,11 @@ class MenuState(State):
         self.hovered = None
         self.app.level_entry = "menu"          # 从菜单进的关，退出时回菜单
         audio.bgm("bgm_menu")
-        # 右下角两个声音开关：BGM / 音效。图标沿用原版 audion / audioff（亮=开，红叉=关），
-        # 状态记在存档 settings.bgm / settings.sfx。
-        self.toggles = [("bgm", pygame.Rect(289, 194, 29, 12), "BGM"),
-                        ("sfx", pygame.Rect(289, 206, 29, 12), "SFX")]
+        # 左下角两个声音开关：BGM / 音效，高清圆角按钮图标（开=金属底板，关=红底板），
+        # 状态记在存档 settings.bgm / settings.sfx；BGM 按钮右边是音量阶梯
+        # （0..10 档，存 settings.bgm_volume 百分比）。
+        self.toggles = [("bgm", BGM_RECT), ("sfx", SFX_RECT)]
+        self._vol_drag = False
         self._hot = None
         self._hot_ready = False
         self.buttons = []
@@ -127,20 +154,25 @@ class MenuState(State):
                 p = self.app.save.parts.get(lv.name)
                 ui.text(surf, "Best time: " + (render_time(t) if t else "(no record)"), 5, 95, fluff_sz)
                 ui.text(surf, "Fewest parts: " + (str(p) if p else "(no record)"), 5, 115, fluff_sz)
-            ui.text_block(surf, lv.fluff, 5, 165, 95, fluff_sz, max_y=232)
+            ui.text_block(surf, lv.fluff, 5, 165, 95, fluff_sz, max_y=FLUFF_BOTTOM)
 
         ui.text(surf, "v1.30l!", 320 - ui.text_w("v1.30l!") - 2, 225)
 
-        # 右下角声音开关：原版 audion / audioff 图标 + BGM / SFX 标签（悬停变白，关掉时压暗）
+        # 左下角声音控件：BGM / SFX 两个圆角按钮 + 中间的 BGM 音量阶梯
         hot_toggle = None
-        for key, rect, name in self.toggles:
+        for key, rect in self.toggles:
             on = getattr(audio, key + "_on")
-            hot = rect.collidepoint(mouse)
-            if hot:
+            if rect.collidepoint(mouse):
                 hot_toggle = key
-            surf.blit(assets.ui("audion.png" if on else "audioff.png"), (rect.x, rect.y))
-            col = (0xFF, 0xFF, 0xFF) if hot else ((0x20, 0x20, 0x20) if on else (0x68, 0x68, 0x68))
-            ui.text(surf, name, rect.x + 12, rect.y + 1, 8, col)
+            surf.blit(assets.ui(key + ("_on.png" if on else "_off.png")), (rect.x, rect.y))
+        vol_level = max(0, min(VOL_MAX, int(round(self.app.save.bgm_volume / 10.0))))
+        hot_vol = VOL_RECT.collidepoint(mouse)
+        surf.blit(assets.ui("volume_steps.png"), VOL_RECT)
+        if vol_level > 0:
+            surf.set_clip(pygame.Rect(VOL_RECT.x, VOL_RECT.y,
+                                      int(round(vol_lit_width(vol_level))), VOL_RECT.h))
+            surf.blit(assets.ui("volume_steps_on.png"), VOL_RECT)
+            surf.set_clip(None)
 
         # 悬停说明：优先关卡按钮，其次顶部按钮、声音开关
         target = None
@@ -166,6 +198,10 @@ class MenuState(State):
                                    "Sound effects are " + (
                                        "on! Click to mute them." if on
                                        else "muted! Click to turn them on."))
+            elif target is None and hot_vol:
+                target = _Desc("Music Volume: %d%%!" % (vol_level * 10),
+                               "Click or drag along the stairs to set how loud the music is. "
+                               "The leftmost step (0%) silences it; the BGM button mutes it outright.")
         self.tooltip.size = fluff_sz        # 气泡字号跟着左下说明走，别一大一小
         self.tooltip.set(target)
         self.tooltip.update(self.app.dt)
@@ -177,7 +213,8 @@ class MenuState(State):
         else:
             bi = next((i for i, b in enumerate(self.buttons) if b.hit(mouse)), None)
             hot_key = ("btn", bi) if bi is not None else (
-                ("toggle", hot_toggle) if hot_toggle is not None else None)
+                ("toggle", hot_toggle) if hot_toggle is not None else (
+                    ("vol",) if hot_vol else None))
         if not self._hot_ready:
             self._hot, self._hot_ready = hot_key, True
         elif hot_key != self._hot:
@@ -185,15 +222,35 @@ class MenuState(State):
             if hot_key is not None:
                 audio.play("ui_hover")
 
+    def set_vol_from_mouse(self):
+        """按住音量阶梯拖动：把 BGM 音量设成鼠标所在档位；档位变了返回 True。"""
+        weight = vol_from_x(self.app.mouse[0]) * 10
+        if weight == self.app.save.bgm_volume:
+            return False
+        self.app.set_bgm_volume(weight)
+        return True
+
     def handle(self, e):
         from .confirm import ConfirmResetState
         from .help import CreditsState
         from .level_select import LevelSelectState
         from .saveload import SaveLoadState
         from .story import IntroState, TabState, intro_deck_for
+        if e.type == pygame.MOUSEBUTTONUP and e.button == 1:
+            self._vol_drag = False
+            return
+        if e.type == pygame.MOUSEMOTION:
+            if self._vol_drag and self.set_vol_from_mouse():
+                audio.play("ui_hover")
+            return
         if e.type == pygame.MOUSEBUTTONDOWN and e.button == 1:
             pos = self.app.mouse
-            for key, rect, _name in self.toggles:
+            if VOL_RECT.collidepoint(pos):
+                self._vol_drag = True
+                self.set_vol_from_mouse()
+                audio.play("ui_click")
+                return
+            for key, rect in self.toggles:
                 if rect.collidepoint(pos):
                     self.app.set_audio(key, not getattr(audio, key + "_on"))
                     audio.play("ui_click")

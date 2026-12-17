@@ -86,9 +86,15 @@
 - 顶部六个图标按钮里，`Load a level!` 用 `UI/load_button.png`（与 `cog.png`、`reset_button.png` 同款圆角金属底板，
   非原版的米色纸片；`input_tab.png` 只留给编辑器的 In/Out 标签）。
 - 悬停说明：悬停关卡相关项时显示关卡名，且**必须带 `(lvl n)`**。
-- 右下角两个声音开关：**BGM** / **SFX**（逻辑矩形 x 289..318、y 194..218，上下两行；
-  图标沿用原版 `UI/audion.png`（开）/ `UI/audioff.png`（红叉=关）10×10，右侧 8 号字标签 `BGM` / `SFX`，
-  悬停标签变白并在气泡里显示状态；关闭时标签压暗）；状态记存档 `settings.bgm` / `settings.sfx`；
+- 左下角声音控件（v2.0.6；逻辑坐标）：**BGM 按钮** (5,215,20×20) / **BGM 音量阶梯** (28,215,46×20) /
+  **SFX 按钮** (77,215,20×20)，整排 20px 高，与顶部六个按钮同一套圆角金属底板。
+  按钮图标 `UI/bgm_on.png` / `UI/bgm_off.png`、`UI/sfx_on.png` / `UI/sfx_off.png`（开=金属底板白音符/白喇叭，
+  关=红底板同符号，无文字标签；悬停气泡 `Music: On!/Off!`、`Sound Effects: On!/Off!`）。
+  音量阶梯底层 `UI/volume_steps.png`（空槽）+ 点亮层 `UI/volume_steps_on.png`（按档位从左侧裁剪叠加上去），
+  10 根从左到右逐级升高的音量条；档位 0..10 = 0%..100%（每档 10%，点亮前 N 根），点击第 i 根设到第 i+1 档、
+  最左空白处是 0 档，按住可拖动；悬停气泡 `Music Volume: N%!`。
+  状态记存档 `settings.bgm` / `settings.sfx` / `settings.bgm_volume`；
+  悬停关卡时的左下说明文案（x=5、y=165、宽 95）下沿收到 y=212，让开这排控件；
   版本号 `v1.30l!` 仍在最下方 y=225。
 
 ### RENDER-2.2 关卡图
@@ -137,6 +143,8 @@
 - 播放不阻塞：15 条固定通道（3 条循环底噪 + 12 条一次性），BGM 走 `pygame.mixer.music` 流式循环，
   混音器 44100 Hz / 16 bit / 立体声 / 512 缓冲。不同音效可同时叠加；同一音效还没放完又被触发时，
   后一次在其通道上重新起头顶掉前一次；通道全占满时按 LRU 抢最久没响过的那条。
+- BGM 实际音量 = `BGM_VOLUME[场景]` × 玩家音量阶梯倍率（`audio.set_bgm_volume()`，0..1；
+  主菜单阶梯写 `settings.bgm_volume` 百分比 0..100，默认 100；`Game.__init__` 启动时读档恢复）。
 - 原版自带的 5 个音频文件（`run.wav` 等）留在目录里，不再被代码引用。
 
 ## RENDER-3 怎么验

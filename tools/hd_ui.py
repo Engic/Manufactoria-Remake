@@ -639,6 +639,86 @@ def i_load_button():
     return c
 
 
+def _red_plate(c, box=(0.6, 0.6, 19.4, 19.4), r=2.6):
+    """关掉状态的底板：和 rreset_button 同一块红底板（渐变 + 墨线 + 顶部高光条）。"""
+    c.grad_box(box, r, (218, 82, 82), (162, 34, 34))
+    c.rrect(box, r, outline=INK, lw=1.25)
+    x0, y0, x1, _y1 = box
+    c.rrect((x0 + 1.1, y0 + 1.0, x1 - 1.1, y0 + 2.0), r=0.8, fill=(240, 136, 136))
+
+
+def i_bgm_button(on=True):
+    """主菜单 BGM 开关：和顶部一排同一个圆角金属底板；白色双八分音符（♫），关掉换红底板。"""
+    c = C(20, 20)
+    if on:
+        plate(c)
+    else:
+        _red_plate(c)
+    glyph = (250, 250, 246)
+    # 两根符干 + 顶部斜梁 + 两个符头；先画粗墨线当描边，再压白色笔画
+    c.line([(8.1, 15.2), (8.1, 7.6)], INK, 3.3)
+    c.line([(15.3, 13.2), (15.3, 5.8)], INK, 3.3)
+    c.poly([(8.1, 5.9), (15.3, 3.9), (15.3, 6.8), (8.1, 8.8)],
+           fill=glyph, outline=INK, lw=1.4)
+    c.line([(8.1, 15.2), (8.1, 7.4)], glyph, 1.5)
+    c.line([(15.3, 13.2), (15.3, 5.6)], glyph, 1.5)
+    c.ell((3.2, 13.4, 8.6, 17.0), fill=glyph, outline=INK, lw=1.4)
+    c.ell((10.4, 11.4, 15.8, 15.0), fill=glyph, outline=INK, lw=1.4)
+    return c
+
+
+def i_sfx_button(on=True):
+    """主菜单音效开关：同一块底板 + 白色喇叭和两道声波弧，关掉换红底板。"""
+    c = C(20, 20)
+    if on:
+        plate(c)
+    else:
+        _red_plate(c)
+    glyph = (250, 250, 246)
+    c.poly([(3.8, 8.0), (7.0, 8.0), (10.6, 4.8), (10.6, 15.2), (7.0, 12.0), (3.8, 12.0)],
+           fill=glyph, outline=INK, lw=1.5)
+    for box in ((11.4, 7.2, 14.8, 12.8), (12.0, 5.2, 16.8, 14.8)):
+        c.arc(box, -52, 52, INK, 2.5, cap=True)
+        c.arc(box, -52, 52, glyph, 1.1, cap=True)
+    return c
+
+
+# ---------------------------------------------------------------- 音量阶梯
+VOL_MAX = 10            # 10 档：0%..100%，每档 10%
+VOL_W, VOL_H = 46, 20
+VOL_X0, VOL_PITCH, VOL_BAR_W = 5.6, 3.6, 2.4
+VOL_BASE_Y = 16.2
+
+
+def _volume_steps(lit):
+    """BGM 相对音量阶梯：同款圆角金属底板，里面 10 根从左到右逐级升高的音量条。
+
+    lit=False 是底层（全部空槽），lit=True 是点亮层（全部亮）；运行时把亮层按
+    当前档位裁掉右边再叠到底层上，就得到"亮前 N 根"的效果。
+    """
+    c = C(VOL_W, VOL_H)
+    plate(c, box=(0.6, 0.6, VOL_W - 0.6, VOL_H - 0.6), r=2.6)
+    for i in range(VOL_MAX):
+        h = 3.2 + i * 0.98
+        x = VOL_X0 + i * VOL_PITCH
+        box = (x, VOL_BASE_Y - h, x + VOL_BAR_W, VOL_BASE_Y)
+        if lit:
+            c.grad_box(box, 0.45, (176, 214, 252), (96, 152, 224))
+            c.rrect(box, 0.45, outline=INK, lw=0.55)
+        else:
+            c.grad_box(box, 0.45, (88, 88, 86), (58, 58, 56))
+            c.rrect(box, 0.45, outline=(24, 24, 22), lw=0.5)
+    return c
+
+
+def i_volume_steps():
+    return _volume_steps(False)
+
+
+def i_volume_steps_on():
+    return _volume_steps(True)
+
+
 ICONS = {
     "run": i_run,
     "play": i_play,
@@ -682,6 +762,12 @@ ICONS = {
     "input_tab": lambda: i_tab_text("in"),
     "output_tab": lambda: i_tab_text("out"),
     "load_button": i_load_button,
+    "bgm_on": lambda: i_bgm_button(True),
+    "bgm_off": lambda: i_bgm_button(False),
+    "sfx_on": lambda: i_sfx_button(True),
+    "sfx_off": lambda: i_sfx_button(False),
+    "volume_steps": i_volume_steps,
+    "volume_steps_on": i_volume_steps_on,
     "intro_button": lambda: i_letter_button("I"),
     "reset_button": lambda: i_letter_button("R"),
     "rreset_button": lambda: i_letter_button("R", red=True),
