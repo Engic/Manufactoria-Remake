@@ -2,10 +2,13 @@
 
 `pygame.scrap` 在 SDL2 下时灵时不灵（要窗口有焦点、只认 NUL 结尾的 UTF-8、
 有的系统上 put 完自己 get 还是空的），原版是靠 Flash 的 `System.setClipboard`。
-Windows 上直接用 Win32 的剪贴板 API 最稳，其他平台退回 `pygame.scrap`。
+- Windows：直接用 Win32 的剪贴板 API；
+- macOS：调用系统自带的 `pbcopy` / `pbpaste`（UTF-8 文本，最稳，不依赖窗口焦点）；
+- 其他平台：退回 `pygame.scrap`。
 """
 
 import ctypes
+import subprocess
 import sys
 
 import pygame
@@ -60,10 +63,30 @@ def _win_get():
         u.CloseClipboard()
 
 
+def _mac_set(text):
+    """macOS：pbcopy 读 stdin 写入系统剪贴板。"""
+    subprocess.run(["pbcopy"], input=text.encode("utf-8"), check=True,
+                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return True
+
+
+def _mac_get():
+    """macOS：pbpaste 把系统剪贴板按 UTF-8 打到 stdout。"""
+    out = subprocess.run(["pbpaste"], check=True, stdout=subprocess.PIPE,
+                         stderr=subprocess.DEVNULL).stdout
+    return out.decode("utf-8", "ignore")
+
+
 def set_text(text):
     if sys.platform == "win32":
         try:
             if _win_set(text):
+                return True
+        except Exception:                      # noqa: BLE001
+            pass
+    elif sys.platform == "darwin":
+        try:
+            if _mac_set(text):
                 return True
         except Exception:                      # noqa: BLE001
             pass
@@ -79,6 +102,13 @@ def get_text():
     if sys.platform == "win32":
         try:
             got = _win_get()
+            if got:
+                return got.replace("\x00", "").strip()
+        except Exception:                      # noqa: BLE001
+            pass
+    elif sys.platform == "darwin":
+        try:
+            got = _mac_get()
             if got:
                 return got.replace("\x00", "").strip()
         except Exception:                      # noqa: BLE001

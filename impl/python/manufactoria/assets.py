@@ -23,11 +23,16 @@ SAVE_NAME = "Manufactoria-Save.json"      # 发布后别跟别的软件的 save.
 
 
 def save_path():
-    """可写的存档位置：源码运行时在项目根；exe 优先放在 exe 旁边（绿色版），
-    旁边写不了（比如装在 Program Files）就退回 %APPDATA%\\Manufactoria。"""
+    """可写的存档位置：源码运行时在项目根；打包后优先放在可执行文件旁边（绿色版），
+    旁边写不了（比如装在 Program Files / 只读的 .app 包内）就退回系统用户目录：
+    Windows `%APPDATA%\\Manufactoria`、macOS `~/Library/Application Support/Manufactoria`，
+    最后兜底 `~/Manufactoria`。"""
     if not getattr(sys, "frozen", False):
         return os.path.join(ROOT, SAVE_NAME)
     candidates = [os.path.dirname(sys.executable)]
+    if sys.platform == "darwin":
+        candidates.append(os.path.join(os.path.expanduser("~"), "Library",
+                                       "Application Support", "Manufactoria"))
     appdata = os.environ.get("APPDATA")
     if appdata:
         candidates.append(os.path.join(appdata, "Manufactoria"))

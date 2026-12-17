@@ -10,22 +10,24 @@
 所以界面和 tools/ 里的用法一句都不用改。
 """
 
+import sys
+
 import pygame
 
 from . import assets, audio, clipboard, cursors, custom, share, ui
 from .ui import canvas
 
 from .levels import get as get_level
-from .platform import Window, install_aspect_hook
-from .platform.win32 import (WM_CHAR, WM_KEYDOWN, WM_KEYUP, WM_SIZING,  # noqa: F401
-                             WM_SYSKEYDOWN, WM_SYSKEYUP, WMSZ, VK_CONTROL, VK_V,
-                             WinVPasteTap, fit_aspect_rect, is_winv_paste_key)
+from .platform import (Window, WM_CHAR, WM_KEYDOWN, WM_KEYUP, WM_SIZING,  # noqa: F401
+                       WM_SYSKEYDOWN, WM_SYSKEYUP, WMSZ, VK_CONTROL, VK_V,
+                       WinVPasteTap, fit_aspect_rect, install_aspect_hook,
+                       is_winv_paste_key)
 from .save import Save
 from .states import BuildState, IntroState, MenuState, W, H
 from .tiles import Board
 
 SCALE = 3
-PORT_VERSION = "2.0.11"        # 这个 Python 移植版自己的版本号（跟原版 1.30l 无关）
+PORT_VERSION = "2.0.12"        # 这个 Python 移植版自己的版本号（跟原版 1.30l 无关）
 
 __all__ = ["Game", "SCALE", "PORT_VERSION", "fit_aspect_rect", "install_aspect_hook",
            "is_winv_paste_key", "WinVPasteTap", "WM_SIZING", "WMSZ", "WM_KEYDOWN",
@@ -158,7 +160,8 @@ class Game:
 
     def ensure_aspect_hook(self):
         """set_mode 可能把窗口重建掉，钩子跟着丢；句柄变了就重新挂一次。"""
-        if self.headless:
+        if self.headless or sys.platform != "win32":
+            self.aspect_hook = False
             return
         try:
             hwnd = pygame.display.get_wm_info()["window"]
