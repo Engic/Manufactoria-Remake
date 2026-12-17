@@ -43,6 +43,8 @@ if (-not (Test-Path "packaging\manufactoria.ico")) {
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 $exe = Join-Path $root "dist\Manufactoria.exe"
+# 分发 exe 时附带原作者的 MIT 许可声明
+Copy-Item (Join-Path $root "LICENSE") (Join-Path $root "dist\LICENSE") -Force
 $mb = [math]::Round((Get-Item $exe).Length / 1MB, 2)
 Write-Host ""
 Write-Host "打包完成：$exe（$mb MB）" -ForegroundColor Green
