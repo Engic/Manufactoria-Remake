@@ -25,7 +25,7 @@ from .states import BuildState, IntroState, MenuState, W, H
 from .tiles import Board
 
 SCALE = 3
-PORT_VERSION = "2.0.4"        # 这个 Python 移植版自己的版本号（跟原版 1.30l 无关）
+PORT_VERSION = "2.0.5"        # 这个 Python 移植版自己的版本号（跟原版 1.30l 无关）
 
 __all__ = ["Game", "SCALE", "PORT_VERSION", "fit_aspect_rect", "install_aspect_hook",
            "is_winv_paste_key", "WinVPasteTap", "WM_SIZING", "WMSZ", "WM_KEYDOWN",
@@ -60,8 +60,10 @@ class Game:
         self.layout()
 
         self.clock = pygame.time.Clock()
-        audio.init()
         self.save = Save(assets.save_path())
+        audio.init()
+        audio.set_bgm_enabled(self.save.bgm_enabled)
+        audio.set_sfx_enabled(self.save.sfx_enabled)
         self.save.update_unlocks()
         custom.refresh(self.save)              # 把存档里的 32 段自定义关解出来
         self.level_entry = "menu"              # 原版 Manufactoria.levelEntry
@@ -174,8 +176,9 @@ class Game:
 
     # ---- 状态 ----
     def set_state(self, state):
-        if type(self.state).__name__ in ("RunState", "MalevolenceState"):
-            audio.stop_loop()
+        # 场景切换：上一场景的音效、循环底噪与 BGM 当场全部掐断；
+        # 新场景在 enter() 里重新点 BGM / 循环 / 开场音（ui_click 之类也在切换之后放）。
+        audio.stop_all()
         old = getattr(self, "state", None)
         upto = type(state).__name__ in ("MenuState", "LevelSelectState")
         if type(old).__name__ == "BuildState" and getattr(old, "index", None) is not None:
@@ -219,6 +222,16 @@ class Game:
         idx = getattr(st, "index", None)
         if idx is not None and self.board is not None:
             self.save.save_solution(idx, self.board.dump())
+
+    def set_audio(self, kind, on):
+        """主菜单右下角两个声音开关（kind = "bgm" / "sfx"）：立即生效并写进存档。"""
+        on = bool(on)
+        if kind == "bgm":
+            self.save.set_setting("bgm", on)
+            audio.set_bgm_enabled(on)
+        else:
+            self.save.set_setting("sfx", on)
+            audio.set_sfx_enabled(on)
 
     def say(self, text, seconds=2.0):
         self.toast = text

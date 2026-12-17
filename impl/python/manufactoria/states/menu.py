@@ -3,7 +3,7 @@
 
 import pygame
 
-from .. import assets, ui
+from .. import assets, audio, ui
 
 from ..engine import render_time
 from ..levels import BONUS_OFFSET, LEVELS, MAIN_COUNT, label, tag
@@ -37,6 +37,13 @@ class MenuState(State):
     def enter(self):
         self.hovered = None
         self.app.level_entry = "menu"          # 从菜单进的关，退出时回菜单
+        audio.bgm("bgm_menu")
+        # 右下角两个声音开关：BGM / 音效。图标沿用原版 audion / audioff（亮=开，红叉=关），
+        # 状态记在存档 settings.bgm / settings.sfx。
+        self.toggles = [("bgm", pygame.Rect(289, 194, 29, 12), "BGM"),
+                        ("sfx", pygame.Rect(289, 206, 29, 12), "SFX")]
+        self._hot = None
+        self._hot_ready = False
         self.buttons = []
         self.buttons = [ui.Button((x, 40, 20, 20), assets.ui(icon), short, long_)
                      for x, icon, short, long_ in [
@@ -124,7 +131,18 @@ class MenuState(State):
 
         ui.text(surf, "v1.30l!", 320 - ui.text_w("v1.30l!") - 2, 225)
 
-        # 悬停说明：优先关卡按钮，其次顶部按钮
+        # 右下角声音开关：原版 audion / audioff 图标 + BGM / SFX 标签（悬停变白，关掉时压暗）
+        hot_toggle = None
+        for key, rect, name in self.toggles:
+            on = getattr(audio, key + "_on")
+            hot = rect.collidepoint(mouse)
+            if hot:
+                hot_toggle = key
+            surf.blit(assets.ui("audion.png" if on else "audioff.png"), (rect.x, rect.y))
+            col = (0xFF, 0xFF, 0xFF) if hot else ((0x20, 0x20, 0x20) if on else (0x68, 0x68, 0x68))
+            ui.text(surf, name, rect.x + 12, rect.y + 1, 8, col)
+
+        # 悬停说明：优先关卡按钮，其次顶部按钮、声音开关
         target = None
         if hovered is not None:
             lv = LEVELS[hovered]
@@ -136,10 +154,36 @@ class MenuState(State):
                                lv.fluff)
         else:
             target = next((b for b in self.buttons if b.hit(mouse)), None)
+            if target is None and hot_toggle is not None:
+                on = getattr(audio, hot_toggle + "_on")
+                if hot_toggle == "bgm":
+                    target = _Desc("Music: " + ("On!" if on else "Off!"),
+                                   "Background music is " + (
+                                       "playing! Click to turn it off." if on
+                                       else "muted! Click to turn it on."))
+                else:
+                    target = _Desc("Sound Effects: " + ("On!" if on else "Off!"),
+                                   "Sound effects are " + (
+                                       "on! Click to mute them." if on
+                                       else "muted! Click to turn them on."))
         self.tooltip.size = fluff_sz        # 气泡字号跟着左下说明走，别一大一小
         self.tooltip.set(target)
         self.tooltip.update(self.app.dt)
         self.tooltip.draw(surf, mouse)
+
+        # 悬停音效：移到新的可悬停对象上时轻轻响一下（第一次进菜单不算）
+        if hovered is not None:
+            hot_key = ("level", hovered)
+        else:
+            bi = next((i for i, b in enumerate(self.buttons) if b.hit(mouse)), None)
+            hot_key = ("btn", bi) if bi is not None else (
+                ("toggle", hot_toggle) if hot_toggle is not None else None)
+        if not self._hot_ready:
+            self._hot, self._hot_ready = hot_key, True
+        elif hot_key != self._hot:
+            self._hot = hot_key
+            if hot_key is not None:
+                audio.play("ui_hover")
 
     def handle(self, e):
         from .confirm import ConfirmResetState
@@ -149,6 +193,11 @@ class MenuState(State):
         from .story import IntroState, TabState, intro_deck_for
         if e.type == pygame.MOUSEBUTTONDOWN and e.button == 1:
             pos = self.app.mouse
+            for key, rect, _name in self.toggles:
+                if rect.collidepoint(pos):
+                    self.app.set_audio(key, not getattr(audio, key + "_on"))
+                    audio.play("ui_click")
+                    return
             for idx, rect in self.levels:
                 if rect.collidepoint(pos) and self.app.save.unlocked[idx] != LOCKED:
                     deck = intro_deck_for(self.app, idx)
@@ -156,6 +205,7 @@ class MenuState(State):
                         self.app.set_state(IntroState(self.app, deck, index=idx))
                     else:
                         self.app.open_level(idx)
+                    audio.play("ui_click")
                     return
             for i, b in enumerate(self.buttons):
                 if b.rect.collidepoint(pos):
@@ -171,6 +221,7 @@ class MenuState(State):
                         self.app.set_state(CreditsState(self.app))
                     else:
                         self.app.reset_window()          # 恢复默认窗口尺寸
+                    audio.play("ui_click")
                     return
 
 

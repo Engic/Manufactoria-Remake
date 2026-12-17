@@ -19,7 +19,7 @@
 ```json
 {
   "version": "1.30l",
-  "settings": {"max_history": 60},
+  "settings": {"max_history": 60, "bgm": true, "sfx": true},
   "unlocked": {"关卡名": 1},
   "times": {"关卡名": 1234},
   "parts": {"关卡名": 17},
@@ -36,6 +36,8 @@
 - **SAVE-2.4** `custom` 固定 `CUSTOM_MAX = 32` 个槽位，空槽是 `""`。
 - **SAVE-2.5** 键名就是关卡名（原版如此）；官方关按 `LEVELS` 顺序认，
   自定义关按「槽位 + 名字」认。
+- **SAVE-2.6** `settings.bgm` / `settings.sfx` 是主菜单右下角两个声音开关（背景音乐 / 音效，
+  v2.0.5 起）；缺省或写坏一律算开（`true`），认 `false`/`0`/`off`/`no` 为关；缺字段的老存档照读。
 
 ## SAVE-3 关卡状态
 

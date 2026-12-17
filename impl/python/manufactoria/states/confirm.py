@@ -3,7 +3,7 @@
 
 import pygame
 
-from .. import assets, ui
+from .. import assets, audio, ui
 
 from ..levels import LEVELS
 
@@ -16,11 +16,15 @@ class ConfirmResetState(State):
         self.back = ui.Button((5, 215, 20, 20), assets.ui("back.png"), "Back!",
                                 "Keep my progress! (ESC!)")
 
+    def enter(self):
+        audio.bgm("bgm_menu")
+
     def handle(self, e):
         from .menu import MenuState
         if e.type == pygame.MOUSEBUTTONDOWN:
             if self.back.rect.collidepoint(self.app.mouse):
                 self.app.set_state(MenuState(self.app))
+                audio.play("ui_back")
             elif pygame.Rect(100, 120, 50, 20).collidepoint(self.app.mouse):
                 self.app.save = type(self.app.save)(self.app.save.path)
                 self.app.save.unlocked = [0] * len(LEVELS)
@@ -31,10 +35,13 @@ class ConfirmResetState(State):
                 self.app.save.scenes = [False] * 6      # 原版 Reset 连「看过哪些过场」一起清
                 self.app.save.write()
                 self.app.set_state(MenuState(self.app))
+                audio.play("stamp")
             else:
                 self.app.set_state(MenuState(self.app))
+                audio.play("ui_back")
         elif e.type == pygame.KEYDOWN:
             self.app.set_state(MenuState(self.app))
+            audio.play("ui_back")
 
     def draw(self, surf):
         surf.fill(ui.BG)

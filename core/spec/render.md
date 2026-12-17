@@ -86,6 +86,10 @@
 - 顶部六个图标按钮里，`Load a level!` 用 `UI/load_button.png`（与 `cog.png`、`reset_button.png` 同款圆角金属底板，
   非原版的米色纸片；`input_tab.png` 只留给编辑器的 In/Out 标签）。
 - 悬停说明：悬停关卡相关项时显示关卡名，且**必须带 `(lvl n)`**。
+- 右下角两个声音开关：**BGM** / **SFX**（逻辑矩形 x 289..318、y 194..218，上下两行；
+  图标沿用原版 `UI/audion.png`（开）/ `UI/audioff.png`（红叉=关）10×10，右侧 8 号字标签 `BGM` / `SFX`，
+  悬停标签变白并在气泡里显示状态；关闭时标签压暗）；状态记存档 `settings.bgm` / `settings.sfx`；
+  版本号 `v1.30l!` 仍在最下方 y=225。
 
 ### RENDER-2.2 关卡图
 
@@ -113,6 +117,27 @@
 - 关卡跑完以后，无论成功还是失败（含 MALEVOLENCE 扫描页、运行页、成功页、失败页），
   都要显示当前关卡名与编号，格式 **`<名字> (lvl <n>)`**（`levels.label()`，与棋盘顶部同一格式）。
   位置随各页版面走：棋盘/运行页顶部居中、成功页左上、失败页顶条。
+
+### RENDER-2.8 音频（移植版新增素材，v2.0.5）
+
+- 音频素材统一放 `core/assets/sound/`：
+  - 音效 22 条一次性 wav + 3 条循环底噪 wav（`machine_loop` / `projector_loop` / `malevolence_loop`），
+    均为 22.05 kHz 单声道 16 bit；一次性：`ui_hover` `ui_click` `ui_back` `error` `tool_select`
+    `place_part` `remove_part` `rotate` `flip` `undo` `redo` `stamp` `run_start` `run_stop` `tape_tick`
+    `test_pass` `test_fail` `success` `failure` `slide_advance` `type_tick`。
+  - BGM 8 首 `bgm_<场景>.ogg`（`menu` `intro` `levels` `build` `run` `malevolence` `success` `failure`），
+    44.1 kHz 立体声 Vorbis，严格无缝循环版（源文件 `audio_preview/bgm/loop/*_loop.ogg` 去掉 `_loop` 后缀）。
+- 场景 → BGM：`MenuState` / `ConfirmResetState` / `CreditsState` / 从主菜单进的 `SaveLoadState` → `bgm_menu`；
+  `TabState` / `IntroState` / `EndState` → `bgm_intro`（+ `projector_loop` 底噪）；`LevelSelectState` → `bgm_levels`；
+  `BuildState` / `LevelEditState` / `HelpState` / 从棋盘进的 `SaveLoadState` → `bgm_build`；
+  `RunState` / `InputState` → `bgm_run`（+ `machine_loop`）；`MalevolenceState` → `bgm_malevolence`（+ `malevolence_loop`）；
+  `SuccessState` → `bgm_success`；`FailureState` → `bgm_failure`。
+- 场景切换（`Game.set_state()` 开头 `audio.stop_all()`）立即掐断上一场景的所有音效、循环底噪与 BGM；
+  `ui_click` / `ui_back` 在切换之后才放，不会被这一刀切掉。
+- 播放不阻塞：15 条固定通道（3 条循环底噪 + 12 条一次性），BGM 走 `pygame.mixer.music` 流式循环，
+  混音器 44100 Hz / 16 bit / 立体声 / 512 缓冲。不同音效可同时叠加；同一音效还没放完又被触发时，
+  后一次在其通道上重新起头顶掉前一次；通道全占满时按 LRU 抢最久没响过的那条。
+- 原版自带的 5 个音频文件（`run.wav` 等）留在目录里，不再被代码引用。
 
 ## RENDER-3 怎么验
 

@@ -17,7 +17,10 @@ from .levels import BONUS_OFFSET, CUSTOM_MAX, CUSTOM_OFFSET, LEVELS, MAIN_COUNT,
 LOCKED, UNLOCKED, BEATEN = 0, 1, 2
 
 SAVE_NAME = "Manufactoria-Save.json"       # 只认这个名字：别人的 save.json 一律不碰
-DEFAULT_SETTINGS = {"max_history": 60}     # 一关留几条历史；0 = 不限，负数/写坏回落 60
+# 存档里可改的设置项：
+#   max_history —— 一关留几条历史；0 = 不限，负数/写坏回落 60
+#   bgm / sfx   —— 主菜单右下角两个开关（背景音乐 / 音效）；缺省或写坏都算开
+DEFAULT_SETTINGS = {"max_history": 60, "bgm": True, "sfx": True}
 
 
 class Save:
@@ -45,6 +48,30 @@ class Save:
         except (TypeError, ValueError, OverflowError):
             return 60
         return n if n >= 0 else 60
+
+    @staticmethod
+    def _flag(v):
+        """设置项里的布尔值：缺省/写坏一律算开；认 0/false/off/no 为关。"""
+        if v is None:
+            return True
+        if isinstance(v, str):
+            return v.strip().lower() not in ("0", "false", "off", "no", "")
+        return bool(v)
+
+    @property
+    def bgm_enabled(self):
+        """settings.bgm：背景音乐开关（主菜单右下角）。"""
+        return self._flag(self.settings.get("bgm", True))
+
+    @property
+    def sfx_enabled(self):
+        """settings.sfx：音效开关（主菜单右下角，含循环底噪）。"""
+        return self._flag(self.settings.get("sfx", True))
+
+    def set_setting(self, key, value):
+        """改一项设置并立即写盘（主菜单两个声音开关走这里）。"""
+        self.settings[key] = value
+        self.write()
 
     def _trim(self, entries):
         """按上限截断历史：0（或负，理论上不会）表示不设上限。"""

@@ -288,6 +288,41 @@ def main():
     check("未列出的输入一律失败", not judge("gg", True, "gg"))
     check("序列化往返", custom.parse(custom.serialize("A b", "d e", io, 9, True)) is not None)
 
+    # ---- 声音（v2.0.5）：场景切换立即静音、同名顶替、主菜单两个开关 ----
+    from manufactoria import audio
+    check("混音器起来了", audio._ok)
+    audio.set_bgm_enabled(True)
+    audio.set_sfx_enabled(True)
+    game.set_state(MenuState(game))
+    check("主菜单放 bgm_menu", audio._bgm_loaded == "bgm_menu")
+    audio.play("success")
+    audio.loop("machine_loop")
+    game.set_state(IntroState(game, SCENE_INTRO))
+    check("切场景立刻掐断上一场景的音效/循环/BGM",
+          "success" not in audio._sfx_ch and "machine_loop" not in audio._loop_playing
+          and audio._bgm_loaded == "bgm_intro"
+          and "projector_loop" in audio._loop_playing)
+    game.set_state(MenuState(game))
+    click(game, 300, 199)                              # BGM 开关 → 关
+    check("BGM 开关：关掉并写进存档", (not audio.bgm_on) and audio._bgm_loaded is None
+          and game.save.bgm_enabled is False)
+    click(game, 300, 211)                              # SFX 开关 → 关
+    check("SFX 开关：关掉并写进存档", (not audio.sfx_on) and game.save.sfx_enabled is False)
+    click(game, 300, 199)                              # 再打开
+    check("BGM 开关重开：接着放当前场景的曲子", audio.bgm_on and audio._bgm_loaded == "bgm_menu")
+    click(game, 300, 211)
+    check("SFX 开关重开", audio.sfx_on)
+    import json
+    st = json.load(open(game.save.path, encoding="utf-8"))["settings"]
+    check("两个开关落盘进 settings", st.get("bgm") is True and st.get("sfx") is True, st)
+    audio.play("rotate")
+    ch1 = audio._sfx_ch.get("rotate")
+    audio.play("rotate")
+    check("同一音效连触：同一条通道重放（后一次顶前一次）", audio._sfx_ch.get("rotate") is ch1)
+    audio.play("flip")
+    check("不同音效各占通道（可叠加）", audio._sfx_ch.get("flip") is not ch1)
+    audio.stop_all()
+
     if os.path.exists(game.save.path):
         os.remove(game.save.path)
     pygame.quit()

@@ -3,7 +3,7 @@
 
 import pygame
 
-from .. import assets, ui
+from .. import assets, audio, ui
 
 
 from .base import State
@@ -25,10 +25,14 @@ class HelpState(State):
                                 "Go back to building your machine!")
         self.tooltip = ui.Tooltip()
 
+    def enter(self):
+        audio.bgm("bgm_build")
+
     def leave(self):
         from .build import BuildState
         self.app.set_state(self.back_state if self.back_state is not None
                            else BuildState(self.app, 0))
+        audio.play("ui_back")
 
     def handle(self, e):
         if e.type == pygame.MOUSEBUTTONDOWN and e.button == 1:
@@ -87,13 +91,18 @@ class CreditsState(State):
         self.back = _back_button(5, 215)
         self.tooltip = ui.Tooltip()
 
+    def enter(self):
+        audio.bgm("bgm_menu")
+
     def handle(self, e):
         from .menu import MenuState
         if e.type == pygame.MOUSEBUTTONDOWN and e.button == 1:
             if self.back.rect.collidepoint(self.app.mouse):
                 self.app.set_state(MenuState(self.app))
+                audio.play("ui_back")
         elif e.type == pygame.KEYDOWN and e.key == pygame.K_ESCAPE:
             self.app.set_state(MenuState(self.app))
+            audio.play("ui_back")
 
     def draw(self, surf):
         surf.fill((0, 0, 0))

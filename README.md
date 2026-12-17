@@ -123,7 +123,7 @@ run.cmd                 双击启动（纯 ASCII 批处理）
 impl/python/
     main.py             入口
     assets.py             素材与字体加载（所有贴图/字体走这里）
-    audio.py              音效（跑机器的 run.wav；无音频设备时静默）
+    audio.py              音效与 BGM（24 条 wav + 8 首循环 ogg，15 条通道异步混音；无音频设备时静默）
     ui/                   绘制与控件包（画布 / 配色 / 几何 / 文字 / 滚动条 / 图标 / 控件，见「界面绘制层」）
     levels/               关卡数据包（模型 / MALEVOLENCE 过滤器 / 主线 28 关 / 隐藏 3 关，见「关卡数据」）
     tiles.py              元件模型、盘面、存档码
@@ -272,8 +272,11 @@ headless / aspect_hook` 这些名字（内部转给 `self.win`），所以 `stat
 
 ## 与原版的已知差异
 
-1. **没有背景音乐**。原版的音乐是 `music/TRUNC.mp3`，没有随仓库发布（只有代码里的 embed 引用）；
-   机器运转声 `run.wav` 已经接上了，跑机器时能听见。音频设备不存在时自动静默。
+1. **背景音乐与音效是自备的一套（v2.0.5 起）**。原版的音乐是 `music/TRUNC.mp3`，没有随仓库发布
+   （只有代码里的 embed 引用），原版 Flash 里几乎没用到别的音效。这里在 `core/assets/sound/` 放了
+   24 条 wav 音效（22.05 kHz 单声道 16 bit，含 3 条循环底噪）和 8 首严格无缝循环 ogg BGM
+   （44.1 kHz 立体声，源文件与生成脚本在 `audio_preview/`，不进发行包）；原版 `run.wav` 等 5 个旧文件
+   仍留在目录里但不再使用。混音器 44100 Hz 立体声；音频设备不存在时自动静默。
 2. **没有评分与排行榜**。原版靠 Kongregate API 传分，这条链路已经死了。
 3. **没有自定义关卡编辑器**。原版编辑器依赖 Kongregate 分享码，这里只留了说明页。
 4. **文字改在屏幕分辨率上画**。原版是 8 号像素字，pygame/SDL_ttf 在 8-9 号上笔画会糊成一团
@@ -290,7 +293,10 @@ headless / aspect_hook` 这些名字（内部转给 `self.win`），所以 `stat
    粘贴；这里只实现到「点一个元件 → 旋转/翻转」这一步。
 10. **成功页少了两个按钮**：原版的 `Overwrite`（149,214，把这次的机器覆盖成关卡存档）和分享按钮
    没有做，只剩 Re-run 与 Back。
-11. **没有静音按钮**。原版每个界面右下角有 `AudioButton`，这里只在启动时初始化音频。
+11. **静音开关只在主菜单**。原版每个界面右下角有 `AudioButton`；这里按需求只在主菜单右下角放了
+    **BGM** 和 **SFX** 两个开关（图标沿用原版 `audion.png` / `audioff.png`，悬停有气泡说明），
+    状态写进存档 `settings.bgm` / `settings.sfx`，别的界面没有单独开关。场景切换时上一场景的音效、
+    循环底噪和 BGM 当场全部掐断；音效异步播放不阻塞操作，不同音效可叠加、同一音效连触由后一次顶掉前一次。
 12. **补了自动存档**。原版盘面每 15 秒 `saveLevel()` 一次，这里照做，并且离开盘面（包括按 Esc
    回主菜单）时也会先把当前机器落盘，免得改到一半手滑丢机器。
 13. **手持件挂了光标预览**：原版 `activateComponent()` 把元件挂到 `FlxG.mouse.cursor`，
@@ -404,7 +410,7 @@ API，而且原版是 Flash Player 时代的 AS3，这条路比读源码更不�
 
 ## 版本管理
 
-当前版本：**`v2.0.4` “Load a level!” 图标 + 运行/判定页带关卡名**
+当前版本：**`v2.0.5` 全新音效 + 8 首循环 BGM + 主菜单 BGM/SFX 开关**
 
 - **一关可以有很多台机器**，最新的排在最前：`Manufactoria-Save.json` 的 `solutions[关名]` 从「一条串」
   变成 `[{"code": 机器码, "ok": 是否通关}, ...]`。老的一条条都必须是通了关的，只有最前
@@ -621,6 +627,7 @@ API，而且原版是 Flash Player 时代的 AS3，这条路比读源码更不�
 | `v1.5.7-qcartoon` | **撤销/重做 + 剪贴板历史 + 滚动裁剪**（BUG-46/BUG-47/BUG-48）：`EditBox` 加快照式 undo/redo（连打/连删合一步，Ctrl+Z/Y、Ctrl+Shift+Z，换内容即清空）；`clipboard.py` 自记 12 条历史并用 `GetClipboardSequenceNumber` 每帧抓系统剪贴板变化，框里 Ctrl+Shift+V 开列表挑一条（上下/Enter/点击/Esc）；`draw.text` 排队时带上 `Canvas.clip`，`flush` 逐条还原裁剪，历史列表铺底前先落地已排队文字 |
 | `v1.5.8-qcartoon` | **存档界面排版**：IMPORTANT 156→172（压到按钮上方 10px），OVERWRITE 开关 262,200 → 252,176，与 IMPORTANT 同横带、紧贴其右；`bug_45` 补三条「开关在文字右侧 / 同一横带 / 文字到按钮不留大片空」 |
 | `v1.5.10-qcartoon` | **每关存一串机器历史**（BUG-50）：`solutions` 从一条串变成「最新在前、带 ok 标记」的列表；跑通即存并去重、改盘即存成未通过、串化次序统一成 `Board.dump()` 标准次序、比对与提升老串留到退出这一关时做；OVERWRITE 开关与 IMPORTANT 声明拆除，老存档自动迁移成一条通过的历史 |
+| `v2.0.5` | **接入全新一套音效与 BGM**：24 条 wav 音效（22.05 kHz 单声道 16 bit，`core/assets/sound/`，由 `audio_preview/sfx/` 转码）+ 8 首严格无缝循环 ogg BGM（`bgm_menu/intro/levels/build/run/malevolence/success/failure.ogg`）；重写 `audio.py`：15 条固定通道（3 循环底噪 + 12 一次性）+ `mixer.music` 流式循环 BGM，不同音效可叠加、同名音效连触由后一次顶掉前一次（通道占满时按 LRU 抢）、`Game.set_state()` 开头 `audio.stop_all()` 切场景立即静音；全部界面接上 BGM 与操作/判定音效（含打字 `type_tick`、翻页 `slide_advance`、读档/存关 `stamp`、运行暂停 `run_start/run_stop`）；主菜单右下角加 BGM / SFX 两个开关（原版 `audion/audioff` 图标，状态存 `settings.bgm` / `settings.sfx`）；重算 `core/assets.lock.json`（326→358 文件），同步 `render.md` / `save.md` / `COMPATIBILITY.md` / `assets.policy.md`；uitest 增音频用例 |
 | `v2.0.4` | **主菜单图标统一 + 运行/判定页带关卡名**：① 主菜单 `Load a level!` 不再复用编辑器的米色纸片 `input_tab.png`，改用新素材 `UI/load_button.png`（`tools/hd_ui.py` 的 `i_load_button()`：与 `cog.png` / `reset_button.png` 同款圆角金属底板 + 白 “in”，像素兜底 20×20 与 HD 160×160 各一份）；`layout.json` 的 `menu.text_grid[1][4]` 随之重测；③ 关卡跑完以后无论成功还是失败都显示关卡名 + 编号（`levels.label()`）：MALEVOLENCE 扫描页顶部居中（深红，同页文字色）、运行页顶部居中（与棋盘页标题同位同款白字）、成功页左上角（深绿，不压 `Success!`）、失败页顶条居中（size 8，三张卡片上方 8px 那条深红边） |
 | `v2.0.3` | **Esc 分两层**（BUG-75）：盘面上有选区时 Esc 只取消选区、留在棋盘，不再直接退回关卡图；转过的整组还提在手上时一律放回**原位并还原朝向**（不落盘、不记历史，等于没动过）；空手再按 Esc 才是退关卡。手里从工具格取出的件不算选区，那种状态 Esc 照旧退关卡 |
 | `v2.0.2` | **整组绕中心转 + 两轴翻转**（BUG-73/BUG-74）：①`rotate_selection` 的轴从包围盒左上角换成**包围盒中心**（`rotate_pivot()`）：中心落在格子中心/交叉点直接转，落在格子边线中点时挪半格（水平线上 → 左移、竖直线上 → 右移），于是结果永远是整格、连转两次 = 绕中心 1/2 圈、转四次回到原样；②翻转拆成 **H 水平 / V 竖直**两把键（空格不再翻转）：竖直翻转 = 水平镜像 + 转 180°（`vmirror_parts()`，带子朝上朝下互换、分支器镜像位照切），多选整组按包围盒中横线对折（`flip_selection(vertical=True)`）；③右侧按钮列变成四格 56/80/104/128（上两格转向、下两格镜像），undo/redo 仍在 160/184；竖直翻转的图标把水平那张精确转 90° 得到（不新增素材文件）；④空手提示、分支器键帽提示跟着改成 H/V |

@@ -48,6 +48,7 @@
 |---|---|---|
 | — | — | 暂无第二个实现，尚无差异记录 |
 | `impl/python` | 新增素材 | `UI/load_button.png`：主菜单 `Load a level!` 图标（移植版自绘圆角金属底板，同 `cog.png`/`reset_button.png` 风格；原版此处复用编辑器的 `input_tab.png`）。已进 `core/assets` + `core/pack`、重算 `assets.lock.json`、在 `render.md` RENDER-2.1 登记 |
+| `impl/python` | 新增音频素材 | `core/assets/sound/` 新增 24 条 wav 音效（22.05 kHz 单声道 16 bit，含 3 条循环底噪）与 8 首严格无缝循环 ogg BGM（`bgm_<场景>.ogg`，44.1 kHz 立体声）。移植版自备资产（生成式模型制作 + `audio_preview/tools/` 后处理，MIT 随项目分发；不是原版音频，原版只有未发布的 `music/TRUNC.mp3` 与 5 个旧文件），各语言实现共用同一批文件。已重算 `assets.lock.json`（326→358 文件）、在 `render.md` RENDER-2.1 / RENDER-2.8 登记 |
 
 ## 版本对齐
 

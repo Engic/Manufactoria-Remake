@@ -3,7 +3,7 @@
 
 import pygame
 
-from .. import assets, custom, ui
+from .. import assets, audio, custom, ui
 
 from ..levels import CUSTOM_MAX, CUSTOM_OFFSET, get as get_level
 
@@ -39,6 +39,9 @@ class LevelSelectState(State):
         self.tooltip = ui.Tooltip()
         self.refresh()
 
+    def enter(self):
+        audio.bgm("bgm_levels")
+
     # ---- 数据 ----
     def level(self):
         return get_level(CUSTOM_OFFSET + self.slot)
@@ -67,14 +70,17 @@ class LevelSelectState(State):
         code = self.field.text
         if "ctm=" not in code:                    # 原版就是这么判的
             self.field.set_text("Invalid custom level code!")
+            audio.play("error")
             return
         spec = custom.parse(code)
         if spec is None:
             self.select_slot(self.slot)           # 原版：把文本恢复成选中槽的内容
+            audio.play("error")
             return
         self.app.save.set_custom(self.slot, custom.serialize(*spec))
         custom.refresh(self.app.save)
         self.refresh()
+        audio.play("stamp")
 
     def start_level(self):
         lv = self.level()
@@ -100,19 +106,26 @@ class LevelSelectState(State):
             if picked == "bar" or isinstance(picked, int):
                 return
             if self.play.hit(pos):
-                self.start_level()
+                if self.level() is not None:
+                    self.start_level()
+                    audio.play("ui_click")
             elif self.level() is not None and self.edit.hit(pos):
                 self.app.set_state(LevelEditState(self.app, self.slot))
+                audio.play("ui_click")
             elif self.level() is None and self.new.hit(pos):
                 self.app.set_state(LevelEditState(self.app, self.slot))
+                audio.play("ui_click")
             elif self.level() is not None and self.delete.hit(pos):
                 self.app.save.set_custom(self.slot, "")
                 custom.refresh(self.app.save)
                 self.refresh()
+                audio.play("ui_click")
             elif self.back.hit(pos):
                 self.app.set_state(MenuState(self.app))
+                audio.play("ui_back")
         elif e.type == pygame.KEYDOWN and e.key == pygame.K_ESCAPE:
             self.app.set_state(MenuState(self.app))
+            audio.play("ui_back")
         elif e.type == pygame.MOUSEMOTION:
             self.list.move(self.app.mouse)
         elif e.type == pygame.MOUSEBUTTONUP and e.button == 1:

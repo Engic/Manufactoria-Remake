@@ -3,7 +3,7 @@
 
 import pygame
 
-from .. import assets, keys, ui
+from .. import assets, audio, keys, ui
 
 
 from .base import State
@@ -19,12 +19,17 @@ class EndState(State):
         self.back = ui.Button((5, 215, 20, 20), assets.ui("back.png"), "Back!",
                                 "Done reading! (ESC!)")
 
-    def exit(self):
+    def enter(self):
+        audio.bgm("bgm_intro")
+
+    def exit(self, sound="ui_back"):
         from .menu import MenuState
         from .story import SCENE_LETTER, TabState
         self.app.save.mark_scene(SCENE_LETTER)
         # 原版：看完回哪儿取决于你是从书架翻出来的、还是刚打通最后一关
         self.app.set_state(TabState(self.app) if self.from_tabs else MenuState(self.app))
+        if sound:
+            audio.play(sound)
 
     def handle(self, e):
         if e.type == pygame.MOUSEBUTTONDOWN and e.button == 1:
@@ -33,7 +38,9 @@ class EndState(State):
                 return
             self.page += 1
             if self.page > 1:
-                self.exit()
+                self.exit("slide_advance")
+            else:
+                audio.play("slide_advance")
         elif e.type == pygame.KEYDOWN:
             ch = keys.letter(e)
             if e.key == pygame.K_ESCAPE:
@@ -41,9 +48,13 @@ class EndState(State):
             elif e.key == pygame.K_RIGHT or ch == "d":
                 self.page += 1
                 if self.page > 1:
-                    self.exit()
+                    self.exit("slide_advance")
+                else:
+                    audio.play("slide_advance")
             elif e.key == pygame.K_LEFT or ch == "a":
-                self.page = max(0, self.page - 1)
+                if self.page > 0:
+                    self.page -= 1
+                    audio.play("slide_advance")
 
     def draw(self, surf):
         from .story import DECK_TIP

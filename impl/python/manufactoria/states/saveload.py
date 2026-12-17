@@ -3,7 +3,7 @@
 
 import pygame
 
-from .. import assets, custom, share, ui
+from .. import assets, audio, custom, share, ui
 
 from ..levels import CUSTOM_MAX, CUSTOM_OFFSET, LEVELS, get as get_level, is_custom
 from ..save import LOCKED
@@ -77,6 +77,7 @@ class SaveLoadState(State):
         return share.make(index, self.app.board.dump(), ctm)
 
     def enter(self):
+        audio.bgm("bgm_build" if self.index is not None else "bgm_menu")
         if self.index is not None:
             self.box.set_text(self.share_string(self.index))
         self.box.focused = True       # 进来就能直接敲，不用先点一下
@@ -90,9 +91,11 @@ class SaveLoadState(State):
         if lvl is not None:
             if not (0 <= lvl < CUSTOM_OFFSET + CUSTOM_MAX):
                 self.text = "Malformed string!"
+                audio.play("error")
                 return
             if lvl < len(LEVELS) and app.save.unlocked[lvl] == LOCKED:
                 app.say("Level %d is not unlocked yet." % (lvl + 1), 2.5)
+                audio.play("error")
                 return
             if lvl >= CUSTOM_OFFSET:
                 # 自定义关：字符串里必须带整关定义，先装进槽里
@@ -100,6 +103,7 @@ class SaveLoadState(State):
                 spec = custom.parse(self.text)
                 if spec is None:
                     self.text = "Malformed string!"
+                    audio.play("error")
                     return
                 app.save.set_custom(slot, custom.serialize(*spec))
                 custom.refresh(app.save)
@@ -110,6 +114,7 @@ class SaveLoadState(State):
         n = board.load(code)
         if not n:
             self.text = "Malformed string!"
+            audio.play("error")
             return
         app.board = board
         # 原版 load 末尾会 saveLevel()：机器落到目标关。现在它只是这一关「当前那一版」，
@@ -118,6 +123,7 @@ class SaveLoadState(State):
         app.save.save_solution(start, board.dump())
         app.say("Loaded %d parts into %s." % (n, get_level(start).name), 2.5)
         app.set_state(BuildState(app, start))
+        audio.play("stamp")               # 读档成功：机器已落到盘面上
 
     def go_back(self):
         from .build import BuildState
@@ -129,6 +135,7 @@ class SaveLoadState(State):
             self.app.set_state(LevelSelectState(self.app))
         else:
             self.app.set_state(BuildState(self.app, self.index))
+        audio.play("ui_back")
 
     def copy_out(self):
         """把选区（没选区就是整串）复制到剪贴板。"""

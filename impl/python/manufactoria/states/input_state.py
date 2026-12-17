@@ -3,7 +3,7 @@
 
 import pygame
 
-from .. import assets, keys, ui
+from .. import assets, audio, keys, ui
 
 from ..levels import get as get_level
 from ..tiles import BLUE, RED, YELLOW, GREEN
@@ -51,6 +51,13 @@ class InputState(State):
         y_grey = 32 + len(self.SYMBOLS) * 30
         self.buttons.append((pygame.Rect(304, y_grey, 16, 16), None,
                              ui.symbol_disc(0, 16), 5))
+        self._was_running = False
+        self._announced = False
+        self._last_cell = None
+        self._tick_cd = 0.0
+
+    def enter(self):
+        audio.bgm("bgm_run")
 
     def _reset(self):
         """Reset：机器人回入口重跑，纸带上没吃完的符号留着，速度档位不动。"""
@@ -62,15 +69,19 @@ class InputState(State):
         self.runner = Runner(self.board, "")
         self.runner.bot.tape.data = tape
         self.runner.sprite = assets.robot_icon(self.level.robot)
+        self._announced = False
+        self._last_cell = None
 
     def handle(self, e):
         from .build import BuildState
         if e.type == pygame.KEYDOWN:
             if e.key == pygame.K_ESCAPE:
                 self.app.set_state(BuildState(self.app, self.index))
+                audio.play("ui_back")
                 return
             if e.key == pygame.K_SPACE:
                 self._reset()
+                audio.play("ui_click")
                 return
             if pygame.K_1 <= e.key <= pygame.K_5:
                 self._feed(e.key - pygame.K_0)
@@ -79,9 +90,11 @@ class InputState(State):
                 return
             if self.back.rect.collidepoint(self.app.mouse):
                 self.app.set_state(BuildState(self.app, self.index))
+                audio.play("ui_back")
                 return
             if self.reset_rect.collidepoint(self.app.mouse):
                 self._reset()
+                audio.play("ui_click")
                 return
             for rect, color, _png, hot in self.buttons:
                 if rect.collidepoint(self.app.mouse):
@@ -106,16 +119,39 @@ class InputState(State):
             self._restart()                  # 跑完了还能接着喂：机器人重新上线
         if hot >= 1 and hot <= len(self.SYMBOLS):
             self.runner.bot.tape.push(self.SYMBOLS[hot - 1][0])
+            audio.play("place_part")
         elif self.runner.bot.tape.data:
             self.runner.bot.tape.data.pop()      # 灰色：把尾巴上那个符号去掉
+            audio.play("remove_part")
 
     def update(self, dt):
         from .menu import _Desc
         kb = pygame.key.get_pressed()
         self.slider.update(dt, left=keys.held("a") or kb[pygame.K_LEFT],
                            right=keys.held("d") or kb[pygame.K_RIGHT])
+        alive = (not self.runner.done) and self.slider.scale > 0
+        if alive:
+            if not self._was_running:
+                audio.play("run_start")
+                audio.loop("machine_loop")
+            self._tick_cd = max(0.0, self._tick_cd - dt)
+            if self.runner.cell != self._last_cell:
+                self._last_cell = self.runner.cell
+                if self._tick_cd <= 0.0 and not self.runner.bot.dead:
+                    audio.play("tape_tick")
+                    self._tick_cd = 0.18
+        elif self._was_running:
+            audio.play("run_stop")
+            audio.stop_loop("machine_loop")
+        self._was_running = alive
         if not self.runner.done:
             self.runner.step(dt * self.slider.scale)
+        elif not self._announced:
+            self._announced = True
+            if self.runner.bot.accepted:
+                audio.play("test_pass")      # 机器人走到终点
+            else:
+                audio.play("test_fail")      # 半路撞死
 
         target = None
         if self.slider.rect.collidepoint(self.app.mouse):

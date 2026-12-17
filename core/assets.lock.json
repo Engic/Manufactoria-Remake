@@ -7,8 +7,8 @@
  ],
  "summary": {
   "core/assets": {
-   "files": 207,
-   "bytes": 1983236
+   "files": 239,
+   "bytes": 12298510
   },
   "core/pack": {
    "files": 119,
@@ -824,6 +824,42 @@
    "5c20bdc842b1ef670fec32fbd19df182459c6b8214ef090ac5987c4ad55a1ed9",
    229936
   ],
+  "core/assets/sound/bgm_build.ogg": [
+   "74ed493115f3ad0edb1ef245eb3b02b30eb28356dd216fa3523cef6b4033dd53",
+   1643096
+  ],
+  "core/assets/sound/bgm_failure.ogg": [
+   "62aa1823c3dbbf60b6529507873b2f7b027f2390ecc48b4c6189294d6b3c3556",
+   315273
+  ],
+  "core/assets/sound/bgm_intro.ogg": [
+   "97d85df6495ae88eae80bfade7e0c765d0387f37382c3702623dca4ab68f576c",
+   1370599
+  ],
+  "core/assets/sound/bgm_levels.ogg": [
+   "43c42a68f163f812ba7a63129be211a73ee8947149e12629a310f7366be3becb",
+   688721
+  ],
+  "core/assets/sound/bgm_malevolence.ogg": [
+   "4051e262a029ef0776079c9a9e57fd3cf0e99bd2facea804ff6c0a651e647352",
+   1276568
+  ],
+  "core/assets/sound/bgm_menu.ogg": [
+   "26c5f85f77751cb63f00a85f9bcbd31f7a4adcbeb960be1089fcde0963c683f3",
+   1783906
+  ],
+  "core/assets/sound/bgm_run.ogg": [
+   "bbb2049413ebd0bb00a9c340939a7f0916ca0b6669a748284191fcb9abd5325a",
+   1616305
+  ],
+  "core/assets/sound/bgm_success.ogg": [
+   "24708e83924db822fb7539da6a188c12b94d8d67688961d1919b3e5b7b2b67b6",
+   586766
+  ],
+  "core/assets/sound/error.wav": [
+   "9a3b3590e3232cc5feec44f82a11ac48d632abe3f352471ff7553953e41afda1",
+   15954
+  ],
   "core/assets/sound/fade-in.mp3": [
    "ac425a09532f31fa8a5bb8427207af01b5649336a4bd77c2d986d4a4c780ce8c",
    20539
@@ -832,13 +868,105 @@
    "cf4063a6117a10fbcb7d0a0870e22ab814197911468eb5afc1841ba3bda11401",
    39765
   ],
+  "core/assets/sound/failure.wav": [
+   "a2cd5b13c5367a040387b3976e52dd2e7dbead5b2d26edd3a4eac6a67b90b09e",
+   77694
+  ],
+  "core/assets/sound/flip.wav": [
+   "a4b616f94e24e26b898221545108f97211a7046dbe449a1dfabe828e02c9455d",
+   11104
+  ],
+  "core/assets/sound/machine_loop.wav": [
+   "e78f5fbf971c6cb863a5600067b666f872f9614aceb631764f61a85cf79f1dd0",
+   154428
+  ],
+  "core/assets/sound/malevolence_loop.wav": [
+   "48aa4dcc4a4a0300c6f4c9b1c206f661c085ef1345bcc13c46f670d7a29a1bba",
+   150018
+  ],
+  "core/assets/sound/place_part.wav": [
+   "d51d13a82ee3db32507d4bd1e739e6efaaacd245ad78b754063a4cec5a3ef1ad",
+   10662
+  ],
   "core/assets/sound/projector-run.mp3": [
    "238ee757d0c8f26fa6878b465fa0e6c43c7780f389a23a011a8239206028a932",
    54393
   ],
+  "core/assets/sound/projector_loop.wav": [
+   "2a5620219ecc9615789ddc6731297bb1c73aa17c45c505c7b0c7221c198e01e0",
+   154428
+  ],
+  "core/assets/sound/redo.wav": [
+   "af6c94b4ebdb2a9f70bde36bf55cca91622dafc879c4725d525fb25796479821",
+   8016
+  ],
+  "core/assets/sound/remove_part.wav": [
+   "f275aa9e30fbac1c2d616919e793ae4b4a7024094559f78381ff71f38631d45e",
+   27862
+  ],
+  "core/assets/sound/rotate.wav": [
+   "959c0b4e6b8276f21ab9170b1007b7b7f80f2e25313c53bc6d3dce7a5af24bef",
+   4930
+  ],
   "core/assets/sound/run.wav": [
    "29d00ad5a71580d6760d59d8d0987d1383dc7a2f9098a589d4fb4a692a46ea8a",
    882044
+  ],
+  "core/assets/sound/run_start.wav": [
+   "272f963aad6a1ae22458d6fef03cec568928ecf33593194106cabb87e0a19b48",
+   43296
+  ],
+  "core/assets/sound/run_stop.wav": [
+   "b27afccb5957f75ce1f6a247a8222ec479ae30fa42876433ee21b91b90c1ba24",
+   38886
+  ],
+  "core/assets/sound/slide_advance.wav": [
+   "99e27ac85e21b167bd4c172f875a7272bf8ac103d9eba4c246bf85500ecb0ced",
+   16396
+  ],
+  "core/assets/sound/stamp.wav": [
+   "d938dad8a497396dd77a8b826b98b38d739e0bdd12e59ccbe6bcf5c7c4d0cd9d",
+   30948
+  ],
+  "core/assets/sound/success.wav": [
+   "3d3f7da9a3898941d542f94574887d36183b57d3cce63224d66c3f463779026e",
+   108564
+  ],
+  "core/assets/sound/tape_tick.wav": [
+   "d730ab106548e13211f511a257bff21e15fec66e9c5889ef9fc627eb7bed74c9",
+   11986
+  ],
+  "core/assets/sound/test_fail.wav": [
+   "6c2c8c22311c7da6d92abf4815afe2e4df531b791d0a5e873d6aaad1ff997422",
+   15072
+  ],
+  "core/assets/sound/test_pass.wav": [
+   "ee3bdaf5a03c600141b5b9c6c9cf5c23e5d118f32c824121321074661b838487",
+   30066
+  ],
+  "core/assets/sound/tool_select.wav": [
+   "f5fac110ef0783da41955118986ebec2d83788d830729d4c5efaa0d1d4409b7a",
+   26098
+  ],
+  "core/assets/sound/type_tick.wav": [
+   "ab1a20438cb8083b5505dcc468aa264e870be1434d57e282a994aafebd0eab59",
+   18600
+  ],
+  "core/assets/sound/ui_back.wav": [
+   "0f414d86a9770e911ca9b99c99f6c479f883a014ff982403a7f385eabedc6dd1",
+   24774
+  ],
+  "core/assets/sound/ui_click.wav": [
+   "38adf326972e8a6422803d520395649a994310b174d83816c17f5bad9e1b67ae",
+   13308
+  ],
+  "core/assets/sound/ui_hover.wav": [
+   "213a25ad649472d326d0f8411038338f87e246325b31a238abf1900aef861191",
+   18822
+  ],
+  "core/assets/sound/undo.wav": [
+   "0226a18b0410c4cbb69c3584161d96c23250e848923926a738938362a9ad7d79",
+   22128
   ],
   "core/assets/spacebar.png": [
    "5d75aecaf47f1ed650c1096b99c94e177cabe1bec881429841c6844b9f70e9f7",

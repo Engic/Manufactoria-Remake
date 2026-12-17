@@ -3,7 +3,7 @@
 
 import pygame
 
-from .. import assets, custom, ui
+from .. import assets, audio, custom, ui
 
 from ..levels import CUSTOM_OFFSET, get as get_level
 from ..tiles import Board
@@ -85,6 +85,9 @@ class LevelEditState(State):
         self.dirty_tape = True
         self.load_current()
         self.loading = False
+
+    def enter(self):
+        audio.bgm("bgm_build")
 
     # ---- 测试串编辑 ----
     def current(self):
@@ -179,7 +182,9 @@ class LevelEditState(State):
 
     def push_symbol(self, letter):
         # 串可以任意长（原版限 50 个，框装不下就滚）
-        self.tape += letter
+        if letter:
+            self.tape += letter
+            audio.play("place_part")
         if self.io_is_out == self.IN:
             self.commit_test()
 
@@ -191,7 +196,9 @@ class LevelEditState(State):
             self.push_symbol(self.color_letters[i])
 
     def pop_symbol(self):
-        self.tape = self.tape[:-1]
+        if self.tape:
+            self.tape = self.tape[:-1]
+            audio.play("remove_part")
         if self.io_is_out == self.IN:
             self.commit_test()
 
@@ -210,9 +217,11 @@ class LevelEditState(State):
         custom.refresh(self.app.save)
         return lv
 
-    def to_select(self):
+    def to_select(self, sound="ui_back"):
         from .level_select import LevelSelectState
         self.app.set_state(LevelSelectState(self.app))
+        if sound:
+            audio.play(sound)
 
     def test_level(self):
         from .build import BuildState
@@ -222,6 +231,7 @@ class LevelEditState(State):
         self.app.level_entry = "select"
         self.app.undo_keep.pop(self.index, None)   # 编辑器试玩 = 一块全新的空盘
         self.app.set_state(BuildState(self.app, self.index))
+        audio.play("ui_click")
 
     # ---- 事件 ----
     def handle(self, e):
@@ -250,8 +260,10 @@ class LevelEditState(State):
                 return
             if self.binary.hit(pos):
                 self.binary.click()
+                audio.play("ui_click")
                 return
             if self.mode_dial_hit(pos):
+                audio.play("ui_click")
                 return
             for i, (x, y) in enumerate(self.colors):
                 if pygame.Rect(x, y, 16, 16).collidepoint(pos):
@@ -260,9 +272,11 @@ class LevelEditState(State):
             r = self.buttons
             if r["size_minus"].collidepoint(pos):
                 self.dim = max(5, self.dim - 2)
+                audio.play("ui_click")
                 return
             if r["size_plus"].collidepoint(pos):
                 self.dim = min(13, self.dim + 2)
+                audio.play("ui_click")
                 return
             if r["test_minus"].collidepoint(pos):
                 if len(self.io) > 1:
@@ -271,6 +285,7 @@ class LevelEditState(State):
                     self.list.load([t.name for t in self.io])
                     self.list.selection = min(self.list.selection, len(self.io) - 1)
                     self.load_current()
+                    audio.play("ui_click")
                 return
             if r["test_plus"].collidepoint(pos):
                 self.commit_test()                 # 条数不设上限，列表自己滚
@@ -282,12 +297,15 @@ class LevelEditState(State):
                 self.list.selection = len(self.io) - 1
                 self.list.scroll_to_selection()
                 self.load_current()
+                audio.play("ui_click")
                 return
             if r["in_tab"].collidepoint(pos):
                 self.toggle_to_input()
+                audio.play("ui_click")
                 return
             if r["out_tab"].collidepoint(pos):
                 self.toggle_to_output()
+                audio.play("ui_click")
                 return
             if r["cancel"].collidepoint(pos):
                 self.to_select()
@@ -297,7 +315,7 @@ class LevelEditState(State):
                 return
             if r["save"].collidepoint(pos):
                 self.store()
-                self.to_select()
+                self.to_select("stamp")          # 存关：盖个章
                 return
         elif e.type == pygame.KEYDOWN and e.key == pygame.K_ESCAPE:
             self.to_select()

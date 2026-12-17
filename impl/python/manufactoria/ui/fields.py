@@ -6,7 +6,7 @@
 - `Dial`：`dial_on/off.png` 加左右两行小字，关着的那半粉、开着的那半绿。
 """
 
-from .. import assets
+from .. import assets, audio
 from .. import clipboard
 import pygame
 
@@ -217,6 +217,8 @@ class TextField:
         self.anchor = None
         self._wrap()
         self._changed()
+        if len(s) == 1 and kind in (None, "type"):
+            audio.play("type_tick")           # 打字的轻响（一次粘贴不响）
         return True
 
     # ---------------------------------------------------------------- 事件
@@ -612,6 +614,8 @@ class EditBox:
             self._replace(sel[0], sel[1], s, kind)
         else:
             self._replace(self.caret, self.caret, s, kind)
+        if kind == "type":
+            audio.play("type_tick")           # 打字的轻响（粘贴不响）
         return True
 
     def scroll_to_caret(self):

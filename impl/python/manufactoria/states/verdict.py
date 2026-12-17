@@ -4,7 +4,7 @@ import random
 
 import pygame
 
-from .. import assets, ui
+from .. import assets, audio, ui
 
 from ..engine import malevo_scan
 from ..levels import get as get_level, is_custom, label
@@ -29,13 +29,19 @@ class MalevolenceState(State):
         self.back = ui.Button((5, 215, 20, 20), assets.ui("back.png"), "Back!",
                                 "Give up on this test! (ESC!)")
 
+    def enter(self):
+        audio.bgm("bgm_malevolence")
+        audio.loop("malevolence_loop")
+
     def handle(self, e):
         from .build import BuildState
         if e.type == pygame.MOUSEBUTTONDOWN and e.button == 1:
             if self.back.rect.collidepoint(self.app.mouse):
                 self.app.set_state(BuildState(self.app, self.index))
+                audio.play("ui_back")
         elif e.type == pygame.KEYDOWN and e.key == pygame.K_ESCAPE:
             self.app.set_state(BuildState(self.app, self.index))
+            audio.play("ui_back")
 
     def update(self, dt):
         from .run_state import RunState
@@ -79,6 +85,11 @@ class SuccessState(State):
                                        "NEVER SLEEPS", "EXISTS TO SERVE"])
         self.tooltip = ui.Tooltip()
 
+    def enter(self):
+        audio.bgm("bgm_success")
+        audio.play("success")
+        audio.play("stamp")              # 通过的战果盖进存档记录
+
     def handle(self, e):
         from .entry import entry_state
         from .run_state import RunState
@@ -86,6 +97,7 @@ class SuccessState(State):
             pos = self.app.mouse
             if e.type == pygame.MOUSEBUTTONDOWN and pygame.Rect(5, 215, 20, 20).collidepoint(pos):
                 self.app.set_state(entry_state(self.app))
+                audio.play("ui_back")
             elif e.type == pygame.MOUSEBUTTONDOWN and pygame.Rect(107, 214, 20, 20).collidepoint(pos):
                 self.app.malevo = None
                 if is_custom(self.index):            # 自定义关没有 MALEVOLENCE 扫描
@@ -94,6 +106,7 @@ class SuccessState(State):
                     self.app.set_state(MalevolenceState(self.app, self.index))
             elif e.type == pygame.KEYDOWN and e.key == pygame.K_ESCAPE:
                 self.app.set_state(entry_state(self.app))
+                audio.play("ui_back")
 
     def draw(self, surf):
         from .menu import _Desc
@@ -188,20 +201,27 @@ class FailureState(State):
             self.expected = ""
         self.tooltip = ui.Tooltip()
 
+    def enter(self):
+        audio.bgm("bgm_failure")
+        audio.play("failure")
+
     def handle(self, e):
         from .build import BuildState
         if e.type == pygame.MOUSEBUTTONDOWN and e.button == 1:
             pos = self.app.mouse
             if pygame.Rect(5, 215, 20, 20).collidepoint(pos):
                 self.app.set_state(BuildState(self.app, self.index))
+                audio.play("ui_back")
             elif self.app.save.is_beaten(1) and pygame.Rect(29, 215, 20, 20).collidepoint(pos):
                 self.app.malevo = None
                 self.app.set_state(MalevolenceState(self.app, self.index))
         elif e.type == pygame.KEYDOWN:
             if e.key == pygame.K_ESCAPE:
                 self.app.set_state(BuildState(self.app, self.index))
+                audio.play("ui_back")
             elif e.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
                 self.app.set_state(BuildState(self.app, self.index))   # Enter = Retry
+                audio.play("ui_back")
 
     def right_label(self):
         """右栏那句「本该怎样」。原版 FailureState 里由 validOutput 决定：

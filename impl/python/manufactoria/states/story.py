@@ -4,7 +4,7 @@ import random
 
 import pygame
 
-from .. import assets, keys, ui
+from .. import assets, audio, keys, ui
 
 from ..levels import BASIC, COLOR, WRITING, get as get_level, is_custom
 
@@ -96,6 +96,9 @@ class TabState(State):
         self.back = _back_button(5, 215)
         self.tooltip = ui.Tooltip()
 
+    def enter(self):
+        audio.bgm("bgm_intro")
+
     def handle(self, e):
         from .end_state import EndState
         from .menu import MenuState
@@ -103,6 +106,7 @@ class TabState(State):
         if e.type == pygame.MOUSEBUTTONDOWN and e.button == 1:
             if self.back.rect.collidepoint(pos):
                 self.app.set_state(MenuState(self.app))
+                audio.play("ui_back")
                 return
             for deck, btn in self.tabs:
                 if btn.rect.collidepoint(pos):
@@ -110,9 +114,11 @@ class TabState(State):
                         self.app.set_state(EndState(self.app, from_tabs=True))
                     else:
                         self.app.set_state(IntroState(self.app, deck))
+                    audio.play("ui_click")
                     return
         elif e.type == pygame.KEYDOWN and e.key == pygame.K_ESCAPE:
             self.app.set_state(MenuState(self.app))
+            audio.play("ui_back")
 
     def draw(self, surf):
         surf.blit(assets.bg("folders.png"), (0, 0))
@@ -146,17 +152,25 @@ class IntroState(State):
             self._plates[name] = projected_slide(name)
         return self._plates[name]
 
+    def enter(self):
+        audio.bgm("bgm_intro")
+        audio.loop("projector_loop")
+
     def next(self):
         self.page += 1
         if self.page >= len(self.slides):
-            self.exit()
+            self.exit("slide_advance")
+        else:
+            audio.play("slide_advance")
 
-    def exit(self):
+    def exit(self, sound="ui_back"):
         self.app.save.mark_scene(self.deck)
         if self.index is not None:
             self.app.open_level(self.index)
         else:
             self.app.set_state(TabState(self.app))
+        if sound:
+            audio.play(sound)
 
     def handle(self, e):
         if e.type == pygame.MOUSEBUTTONDOWN and e.button == 1:
@@ -171,7 +185,9 @@ class IntroState(State):
             elif e.key == pygame.K_RIGHT or ch == "d":
                 self.next()
             elif e.key == pygame.K_LEFT or ch == "a":
-                self.page = max(0, self.page - 1)
+                if self.page > 0:
+                    self.page -= 1
+                    audio.play("slide_advance")
 
     def draw(self, surf):
         surf.blit(assets.bg("intro.png"), (0, 0))

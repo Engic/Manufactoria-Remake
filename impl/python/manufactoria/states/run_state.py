@@ -51,10 +51,19 @@ class RunState(State):
         self.times.append(0)
 
     def enter(self):
-        audio.loop("run.wav", 0.35)      # 原版的机器运转声
+        audio.bgm("bgm_run")
+        audio.loop("machine_loop")
+        audio.play("run_start")
+        self._was_running = True
+        self._last_cell = None
+        self._tick_cd = 0.0
 
     def _toggle_pause(self):
-        """暂停/继续：不动界面，只把 timescale 归零/还原。"""
+        """暂停/继续：不动界面，只把 timescale 归零/还原。
+
+        机器停下/再启动的声音（run_stop / run_start）和循环底噪的起停由 update() 按
+        实际运行状态统一处理——用空格暂停、把滑块拖到最左、机器跑完，走的是同一套。
+        """
         if self.slider.scale > 0:
             self._speed = self.slider.scale
             self.slider.halt()
@@ -66,6 +75,7 @@ class RunState(State):
         if e.type == pygame.KEYDOWN:
             if e.key == pygame.K_ESCAPE:
                 self.app.set_state(BuildState(self.app, self.index))
+                audio.play("ui_back")
             elif e.key == pygame.K_SPACE:
                 self._toggle_pause()
             elif e.key in (pygame.K_1, pygame.K_2, pygame.K_3):
@@ -76,6 +86,7 @@ class RunState(State):
                 return
             if self.back.rect.collidepoint(self.app.mouse):
                 self.app.set_state(BuildState(self.app, self.index))
+                audio.play("ui_back")
             elif self.pause_rect.collidepoint(self.app.mouse):
                 self._toggle_pause()
             else:
@@ -114,8 +125,24 @@ class RunState(State):
 
         if self.runner is None or self.stopped:
             return
+        # 运行状态 → 声音：停下（暂停 / 滑块拖到 0）放 run_stop 并停循环底噪，再启动放 run_start
+        alive = self.slider.scale > 0
+        if alive and not self._was_running:
+            audio.play("run_start")
+            audio.loop("machine_loop")
+        elif not alive and self._was_running:
+            audio.play("run_stop")
+            audio.stop_loop("machine_loop")
+        self._was_running = alive
         # 原版 FlxG.timeScale：0 = 暂停，0.25..50 倍速。dt 乘上去，机器与闪烁一起变速
         self.runner.step(dt * self.slider.scale)
+        # 纸带走一格：轻滴一声（高速时按时间间隔节流，免得同一帧里连响成一片）
+        self._tick_cd = max(0.0, self._tick_cd - dt)
+        if alive and self.runner.cell != self._last_cell:
+            self._last_cell = self.runner.cell
+            if self._tick_cd <= 0.0 and not self.runner.bot.dead:
+                audio.play("tape_tick")
+                self._tick_cd = 0.18
         if not self.runner.bot.dead and self.runner.age > self.runner.time_limit:
             self.app.set_state(FailureState(self.app, self.index, self.tests[self.test_no],
                                             None, str(self.runner.bot.tape), timeout=True))
@@ -140,8 +167,10 @@ class RunState(State):
                     return
                 self.app.set_state(SuccessState(self.app, self.index))
                 return
+            audio.play("test_pass")           # 这一条测试过了，接着跑下一条
             self.board.source.opened = True
             self.spawn()
+            self._last_cell = None
 
     def draw(self, surf):
         surf.fill(ui.BG)

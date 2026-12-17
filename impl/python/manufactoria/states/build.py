@@ -3,7 +3,7 @@
 
 import pygame
 
-from .. import assets, keys, ui
+from .. import assets, audio, keys, ui
 
 from ..levels import BASIC, COLOR, FULL, PROTO, WRITING, get as get_level, is_custom, label
 from ..tiles import (
@@ -90,6 +90,7 @@ class BuildState(State):
                     self.facing = face
 
     def enter(self):
+        audio.bgm("bgm_build")
         # 原版 BuildState.create 里 MALEVOLENCE_TIME = 0：回到盘面就得重扫，
         # 否则改了机器还拿旧成绩、旧反例跑，等于白扫。
         self.app.malevo = None
@@ -214,6 +215,7 @@ class BuildState(State):
         选择工具是 toggle：默认就在选择态，再点一次回到空手态（NO_TOOL），
         盘面点不动、只剩悬停气泡；再点一次又回到选择态。
         """
+        before = self.tool
         if cls == "select":
             self.settle_selection()
             self.tool = NO_TOOL if self.tool == "select" else "select"
@@ -222,6 +224,8 @@ class BuildState(State):
             self.tool = None                  # 原版 GarbageButton
         else:
             self.select_tool(cls)
+        if self.tool != before:
+            audio.play("tool_select")
 
     # ---- 选区 ----
     def set_selection(self, cells):
@@ -289,6 +293,7 @@ class BuildState(State):
                         p.flip = fl
                 self.board.cells[c] = t
             self.app.say("No room there!", 1.2)
+            audio.play("error")
         self.sel_carry = None
         self.sel_home = None
         self.set_selection([])
@@ -445,12 +450,14 @@ class BuildState(State):
         cur = self.board.get(x, y)
         if self.tool is None:                      # 删除模式
             self.settle_selection()
-            self.board.remove(x, y)
+            if self.board.remove(x, y):
+                audio.play("remove_part")
             return
         if self.tool is Belt and cur is not None and isinstance(cur, Belt) \
                 and (pygame.key.get_mods() & pygame.KMOD_SHIFT) \
                 and cur.facing % 2 != self.facing % 2:
             self.board.cells[cell] = Bridge(facing=(self.facing << 1) + (cur.facing >> 1))
+            audio.play("place_part")
             return
         if isinstance(cur, (Source, Destination)):
             return
@@ -460,7 +467,8 @@ class BuildState(State):
             tile = self.tool(self.facing, self.flip)
         else:
             tile = self.tool(self.facing)
-        self.board.put(x, y, tile)
+        if self.board.put(x, y, tile):
+            audio.play("place_part")
 
     def flip_tool(self, vertical=False):
         """手上的件翻转（原版 BuildButton.flip 的水平版 + 竖直版）。
@@ -473,9 +481,10 @@ class BuildState(State):
         if self.tool in (BlueRedPuller, GreenYellowPuller):
             self.flip = not self.flip
         elif self.tool is None or self.tool in ("select", NO_TOOL):
-            return
+            return False
         if turn:
             self.facing = (self.facing + 2) % 4
+        return True
 
     # ---- 选中元件的旋转/翻转（对整个选区生效）----
     @staticmethod
@@ -541,7 +550,9 @@ class BuildState(State):
         """把选区里每个元件直接朝 face（UP/LEFT/DOWN/RIGHT）——和手里拿着件时按 WASD 一样。
 
         桥按两个半件的相对关系整体转（同一格里的十字不会塌成一条直线）。
+        返回是否真的改动了朝向。
         """
+        changed = False
         for cell in self.sel:
             tile = self.board.get(*cell)
             if tile is None:
@@ -551,9 +562,12 @@ class BuildState(State):
             if not hasattr(head, "facing"):
                 continue
             delta = (face - head.facing) % 4
+            if delta:
+                changed = True
             for p in parts:
                 if hasattr(p, "facing"):
                     p.facing = (p.facing + delta) % 4
+        return changed
 
     def flip_current(self, vertical=False):
         """H/V 和右侧两个镜像按钮共用的入口：选区在翻整组，没选区就翻手里的件。"""
@@ -562,18 +576,22 @@ class BuildState(State):
                 self.flip_selection(vertical=vertical)   # 多选：整组刚性镜像
             else:
                 self.flip_selected(vertical=vertical)    # 原版 SelectTool：单件镜像
-        else:
-            self.flip_tool(vertical=vertical)
+            audio.play("flip")
+        elif self.flip_tool(vertical=vertical):
+            audio.play("flip")
 
     def rotate(self, delta):
         if self.tool is not None and self.tool not in ("select", NO_TOOL):
             # 原版 BuildState.UIClick → selectedButton.rotateCW()/rotateCCW()：
             # 手里拿的件也能用右侧箭头按钮转
             self.facing = (self.facing + delta) % 4
+            audio.play("rotate")
         elif self.sel:
             if len(self.sel) > 1 or self.sel_carry is not None:
                 self.rotate_selection(delta)      # 多选 = 整组刚体转 90°
+                audio.play("rotate")
                 return
+            rotated = False
             for cell in self.sel:
                 tile = self.board.get(*cell)
                 if tile is None:
@@ -581,6 +599,9 @@ class BuildState(State):
                 for p in self._each_part(tile):
                     if hasattr(p, "facing"):
                         p.facing = (p.facing + delta) % 4
+                        rotated = True
+            if rotated:
+                audio.play("rotate")
 
     def handle(self, e):
         self._on_event(e)
@@ -606,8 +627,11 @@ class BuildState(State):
                 if self.sel_carry is not None or len(self.sel) > 1:
                     pass
                 elif self.sel:
-                    self.set_facing(face)
+                    if self.set_facing(face):
+                        audio.play("rotate")
                 else:
+                    if self.facing != face:
+                        audio.play("rotate")
                     self.facing = face
             elif ch == "q":
                 self.rotate(-1)
@@ -621,8 +645,11 @@ class BuildState(State):
                 if self.sel_carry is not None or len(self.sel) > 1:
                     pass
                 elif self.sel:
-                    self.set_facing(face)
+                    if self.set_facing(face):
+                        audio.play("rotate")
                 else:
+                    if self.facing != face:
+                        audio.play("rotate")
                     self.facing = face
             elif ch == "h":
                 self.flip_current(False)          # 水平翻转（左右镜像）
@@ -635,6 +662,7 @@ class BuildState(State):
                 if not self.cancel_selection():
                     self.settle_selection()
                     self.app.set_state(entry_state(self.app))
+                audio.play("ui_back")
             elif pygame.K_1 <= e.key <= pygame.K_9:
                 n = e.key - pygame.K_0
                 for x, y, cls, hot, need in PALETTE:
@@ -651,7 +679,8 @@ class BuildState(State):
             if e.button == 3:                     # 右键：取消/删除
                 cell = self.cell_at(pos)
                 if cell:
-                    self.board.remove(*cell)
+                    if self.board.remove(*cell):
+                        audio.play("remove_part")
                     self.set_selection([c for c in self.sel if c != cell])
                 else:
                     self.tool = self.idle_tool()      # 点空地 = 放下手里的件，回选择模式
@@ -710,7 +739,8 @@ class BuildState(State):
                     if self.tool is Belt:
                         self.place(cell)
                     elif self.tool is None:
-                        self.board.remove(*cell)
+                        if self.board.remove(*cell):
+                            audio.play("remove_part")
                     self.last_cell = cell
 
     # ---- 选择工具：点选 / 拖动 / 框选 ----
@@ -804,8 +834,12 @@ class BuildState(State):
             return
         self.drag = None
         off = d["off"]
-        if off != (0, 0) and not self.move_selection(off):
-            self.app.say("No room there!", 1.2)
+        if off != (0, 0):
+            if self.move_selection(off):
+                audio.play("place_part")
+            else:
+                self.app.say("No room there!", 1.2)
+                audio.play("error")
 
 
     # ---- undo / redo ----
@@ -843,12 +877,17 @@ class BuildState(State):
             self.sel_carry = None
             self.sel_home = None
             self.set_selection([])
+            audio.play("remove_part")
             return
         if not self.sel:
             return
+        removed = False
         for c in list(self.sel):
-            self.board.remove(*c)
+            if self.board.remove(*c):
+                removed = True
         self.set_selection([])
+        if removed:
+            audio.play("remove_part")
 
     def can_undo(self):
         return self.selecting() or len(self.undo_stack) > 1
@@ -866,21 +905,25 @@ class BuildState(State):
         self.maybe_commit()
         if len(self.undo_stack) < 2:
             self.app.say("Nothing to undo!", 1.0)
+            audio.play("error")
             return
         self.redo_stack.append(self.undo_stack.pop())
         self._restore(self.undo_stack[-1])
         self.app.malevo = None
+        audio.play("undo")
 
     def do_redo(self):
         self.leave_selection_for_history()
         self.maybe_commit()
         if not self.redo_stack:
             self.app.say("Nothing to redo!", 1.0)
+            audio.play("error")
             return
         code = self.redo_stack.pop()
         self.undo_stack.append(code)
         self._restore(code)
         self.app.malevo = None
+        audio.play("redo")
 
     def on_rotate(self, b):
         if b is self.cw_btn:
@@ -901,16 +944,21 @@ class BuildState(State):
             self.settle_selection()
             self.app.save_board()
             self.app.set_state(entry_state(self.app))
+            audio.play("ui_back")
         elif b is self.help_btn:
             self.settle_selection()
             self.app.set_state(HelpState(self.app, self))
+            audio.play("ui_click")
         elif b is self.run_btn:
             self.start_run()
         elif b is self.clear_btn:
+            had = self.board.parts_used() > 0 or self.sel_carry is not None
             self.sel_carry = self.sel_home = None
             self.app.board = Board(self.level.dim)
             self.board = self.app.board
             self.set_selection([])
+            if had:
+                audio.play("remove_part")
         elif b is self.undo_btn:
             self.do_undo()
         elif b is self.redo_btn:
@@ -920,11 +968,13 @@ class BuildState(State):
             self.settle_selection()
             self.app.save_board()
             self.app.set_state(SaveLoadState(self.app, self.index))
+            audio.play("ui_click")
         elif b is self.input_btn:
             # 原版 StateTransitionButton(28, 112, InputState)
             self.settle_selection()
             self.app.save_board()
             self.app.set_state(InputState(self.app, self.index))
+            audio.play("ui_click")
 
     def start_run(self):
         from .run_state import RunState
@@ -932,6 +982,7 @@ class BuildState(State):
         self.settle_selection()
         if self.board.parts_used() == 0:
             self.app.say("Place a few parts first!", 2.0)
+            audio.play("error")
             return
         self.app.save_board()
         # 原版自定义关没有 MALEVOLENCE 扫描（malevolenceLength = -1），直接跑
