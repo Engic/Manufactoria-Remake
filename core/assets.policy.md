@@ -44,7 +44,8 @@
 - **A-4.4** 移植版自绘界面素材（v2.0.4 起）：`core/assets/UI/load_button.png`（主菜单 `Load a level!`）与
   v2.0.6 声音控件 `UI/bgm_{on,off}.png`、`UI/sfx_{on,off}.png`、`UI/volume_steps{,_on}.png` 由 `tools/hd_ui.py`
   几何重画（同 `cog.png` 等顶部按钮的圆角金属底板），像素兜底与 `core/pack/` 高清版同步提交，不得替换回
-  原版 `input_tab.png` / `audion.png` / `audioff.png`。
+  原版 `input_tab.png` / `audion.png` / `audioff.png`。主菜单顶部六按钮统一黑外框见 `tools/hd_menu_frames.py`
+  （v2.0.7 起；`camera_button` / `credits_button` / `window_default` 补 24px 墨线，摄像机图案缩到 80%）。
 
 ## A-5 出处与许可
 

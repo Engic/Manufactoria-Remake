@@ -25,7 +25,7 @@ from .states import BuildState, IntroState, MenuState, W, H
 from .tiles import Board
 
 SCALE = 3
-PORT_VERSION = "2.0.6"        # 这个 Python 移植版自己的版本号（跟原版 1.30l 无关）
+PORT_VERSION = "2.0.7"        # 这个 Python 移植版自己的版本号（跟原版 1.30l 无关）
 
 __all__ = ["Game", "SCALE", "PORT_VERSION", "fit_aspect_rect", "install_aspect_hook",
            "is_winv_paste_key", "WinVPasteTap", "WM_SIZING", "WMSZ", "WM_KEYDOWN",

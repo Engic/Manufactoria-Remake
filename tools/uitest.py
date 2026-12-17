@@ -303,6 +303,9 @@ def main():
           and audio._bgm_loaded == "bgm_intro"
           and "projector_loop" in audio._loop_playing)
     game.set_state(MenuState(game))
+    game.save.settings.pop("bgm_volume", None)          # 不依赖本机存档里的已有音量
+    check("缺省 bgm_volume 默认 100%", game.save.bgm_volume == 100, game.save.bgm_volume)
+    game.set_bgm_volume(100)
     check("默认 BGM 相对音量 100%", game.save.bgm_volume == 100
           and abs(audio._bgm_master - 1.0) < 1e-6, (game.save.bgm_volume, audio._bgm_master))
     click(game, 15, 225)                               # BGM 开关（左下角）→ 关

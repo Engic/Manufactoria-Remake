@@ -12,7 +12,7 @@
   },
   "core/pack": {
    "files": 125,
-   "bytes": 10853563
+   "bytes": 10799287
   }
  },
  "files": {
@@ -1221,8 +1221,8 @@
    6278
   ],
   "core/pack/UI/camera_button.png": [
-   "172d1e30be47e567cc87138b5cdc2d0dafb07e6f99860c67d52982f65018c594",
-   206204
+   "24418ff18596324026bd13deb2e016680ab092e41652ce68674e9c32e80a4658",
+   169092
   ],
   "core/pack/UI/ccw_button.png": [
    "edbe1e5af15979b61eb87b0ac392915ef9dca5d7211ed7b05ee8eac7cc987af3",
@@ -1237,12 +1237,12 @@
    23002
   ],
   "core/pack/UI/cog.png": [
-   "e24dc4639aabea1d9e1b557214d40c92d80ef9ed919aea8a54d599fea92583ab",
-   16674
+   "a3488a4383a3428d50c41fe781ec7a3d279148c69a90eae37efa74db4435b352",
+   14677
   ],
   "core/pack/UI/credits_button.png": [
-   "c4b0d74d67a809e54dc9b9da54ee5d2a8860e501da62957714fa4a1e0ce616bd",
-   158929
+   "a6a2a67ee86603b0048222e85095553f5ed3c01425a73b24f2b06cebebf93f3b",
+   136578
   ],
   "core/pack/UI/cw_button.png": [
    "37da5f0800f0cdde935b38086cb1f2bbe97dabeb6c85d122e6439feeac85c1ff",
@@ -1481,8 +1481,8 @@
    12377
   ],
   "core/pack/UI/window_default.png": [
-   "0c1f29b16f46e2912e6ef106ba5e7c6c36ddb6456c69fbbc760221edf5a0c401",
-   17447
+   "f8b7ac7a926f3b44c16032e1e1d6dfd381d36e4d53351f465a46256edd24c72a",
+   24631
   ],
   "core/pack/UI/x.png": [
    "ffe77c5cf4610da1b229b76bb748f2781463ce5586fe5062eed534a5af1060e4",

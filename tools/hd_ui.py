@@ -391,16 +391,17 @@ def i_garbage():
 def i_cog():
     c = C(20, 20)
     plate(c)
+    # 齿轮整体缩到 80%（半径全乘 0.8）：原先齿顶几乎顶到内框，缩完留出一圈间距
     teeth, cx, cy = 8, 10.0, 10.0
     pts = []
     for i in range(teeth * 4):
         ang = math.radians(i * 90.0 / teeth - 90)
-        r = 8.5 if i % 4 in (1, 2) else 6.5
+        r = 6.8 if i % 4 in (1, 2) else 5.2
         pts.append((cx + r * math.cos(ang), cy + r * math.sin(ang)))
     c.poly(pts, fill=(150, 150, 147), outline=INK, lw=1.1)
-    c.ell((cx - 5.2, cy - 5.2, cx + 5.2, cy + 5.2), fill=(176, 176, 173),
+    c.ell((cx - 4.16, cy - 4.16, cx + 4.16, cy + 4.16), fill=(176, 176, 173),
           outline=INK, lw=1.1)
-    c.ell((cx - 2.7, cy - 2.7, cx + 2.7, cy + 2.7), fill=(108, 108, 106),
+    c.ell((cx - 2.16, cy - 2.16, cx + 2.16, cy + 2.16), fill=(108, 108, 106),
           outline=INK, lw=1.1)
     return c
 
