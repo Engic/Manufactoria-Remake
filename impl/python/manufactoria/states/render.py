@@ -44,19 +44,33 @@ def level_graph():
 GRAPH = level_graph()
 
 
+# 主菜单整体几何（320x240 逻辑坐标，v2.0.15 全屏对齐）：
+# 四边留白 8；LOGO 等比放大到 304x62 放 (8,8)-(312,70)；关卡选择区占 (8,78)-(312,232)，
+# 左右与 LOGO 同宽，底边到窗口底 8 = LOGO 上方留白。
+MENU_MARGIN = 8
+MENU_LOGO_RECT = (8, 8, 304, 62)
+MENU_LEVEL_BOX = (8, 78, 312, 232)
+# 关卡图纵向沿用原版「每列按统一留白居中铺开」的算法；虚拟带 [70,240) 高 170 时，
+# 6 行满列的外缘正好落在 78..232，其他行数的列仍保持上下居中的菱形分布。
+_MENU_GRAPH_BAND_TOP = 70
+_MENU_GRAPH_BAND_H = 170
+
+
 def graph_positions():
     icon = 19
+    x0, y0, x1, y1 = MENU_LEVEL_BOX
     n = len(GRAPH)
-    col_sep = (320 - n * icon) / (n + 1)
+    span = x1 - x0 - icon
+    xs = [int(round(x0 + (i * span / (n - 1) if n > 1 else 0))) for i in range(n)]
     out = {}
     for i, col in enumerate(GRAPH):
-        x = int(i * icon + (i + 1) * col_sep)
-        row_sep = (160 - len(col) * icon) / (len(col) + 1)
+        row_sep = (_MENU_GRAPH_BAND_H - len(col) * icon) / (len(col) + 1)
         for j, lv in enumerate(col):
-            out[lv] = (x, int(j * icon + (j + 1) * row_sep + 70))
+            out[lv] = (xs[i], int(_MENU_GRAPH_BAND_TOP + j * icon + (j + 1) * row_sep))
     if n:
-        for k in range(BONUS_OFFSET, MAIN_COUNT + 3):
-            out[k] = (int(104 + (k - BONUS_OFFSET) * (col_sep + icon)), 204)
+        bottom_y = max(out[lv][1] for lv in range(MAIN_COUNT))
+        for j, k in enumerate(range(BONUS_OFFSET, MAIN_COUNT + 3)):
+            out[k] = (xs[3 + j], bottom_y)
     return out
 
 

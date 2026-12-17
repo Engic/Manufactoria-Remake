@@ -430,7 +430,7 @@ def bug_19_menu_load_entry():
     """BUG-19：主菜单没有「载入别人的串」的入口。"""
     g = new_game()
     g.set_state(MenuState(g))
-    click(g, 161, 49)                      # (151,39,20,20) 的 Load a level!
+    click(g, 176, 60)                      # (166,50,20,20) 的 Load a level!
     check("19", "菜单能进载入界面", isinstance(g.state, SaveLoadState)
           and g.state.index is None, type(g.state).__name__)
 
@@ -1230,7 +1230,7 @@ def bug_44_save_share_strings():
     fresh = Game(scale=1)
     fresh.save.path = TMP
     fresh.set_state(MenuState(fresh))
-    click(fresh, 161, 49)                      # 顶部 Load a level!
+    click(fresh, 176, 60)                       # 顶部 Load a level!
     check("44", "菜单能进载入界面", isinstance(fresh.state, SaveLoadState),
           type(fresh.state).__name__)
     fresh.state.text = g.save.solution(2)

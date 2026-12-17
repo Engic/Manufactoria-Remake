@@ -207,7 +207,7 @@ def main():
     game.save.custom = []
     custom.refresh(game.save)
     game.set_state(MenuState(game))
-    click(game, 133, 47)                              # 主菜单 Level Editor! 按钮
+    click(game, 134, 60)                              # 主菜单 Level Editor! 按钮
     check("菜单进关卡列表", isinstance(game.state, LevelSelectState),
           type(game.state).__name__)
     check("列表 32 个槽", len(game.state.list.items) == custom.CUSTOM_MAX,
@@ -308,28 +308,32 @@ def main():
     game.set_bgm_volume(20)
     check("默认 BGM 相对音量 20%", game.save.bgm_volume == 20
           and abs(audio._bgm_master - 0.2) < 1e-6, (game.save.bgm_volume, audio._bgm_master))
-    click(game, 15, 225)                               # BGM 开关（左下角）→ 关
+    from manufactoria.states.menu import BGM_RECT, SFX_RECT, VOL_RECT
+    bx, by = BGM_RECT.center
+    sx, sy = SFX_RECT.center
+    vy = VOL_RECT.centery
+    click(game, bx, by)                                # BGM 开关（左下角）→ 关
     check("BGM 开关：关掉并写进存档", (not audio.bgm_on) and audio._bgm_loaded is None
           and game.save.bgm_enabled is False)
-    click(game, 87, 225)                               # SFX 开关 → 关
+    click(game, sx, sy)                                # SFX 开关 → 关
     check("SFX 开关：关掉并写进存档", (not audio.sfx_on) and game.save.sfx_enabled is False)
-    click(game, 15, 225)                               # 再打开
+    click(game, bx, by)                                # 再打开
     check("BGM 开关重开：接着放当前场景的曲子", audio.bgm_on and audio._bgm_loaded == "bgm_menu")
-    click(game, 87, 225)
+    click(game, sx, sy)
     check("SFX 开关重开", audio.sfx_on)
-    click(game, 53, 225)                               # 音量阶梯第 6 档（60%）
+    click(game, VOL_RECT.x + 25, vy)                   # 音量阶梯第 6 档（60%）
     check("音量阶梯：点击设 60% 并生效",
           game.save.bgm_volume == 60 and abs(audio._bgm_master - 0.6) < 1e-6,
           (game.save.bgm_volume, audio._bgm_master))
-    click(game, 29, 225)                               # 最左空白 → 0 档
+    click(game, VOL_RECT.x + 1, vy)                    # 最左空白 → 0 档
     check("音量阶梯：最左 0 档", game.save.bgm_volume == 0 and audio._bgm_master == 0.0,
           (game.save.bgm_volume, audio._bgm_master))
-    click(game, 53, 225)                               # 按在第 6 档
-    game.mouse = (67, 225)                             # 拖到最右一根（第 10 档 = 100%）
+    click(game, VOL_RECT.x + 25, vy)                   # 按在第 6 档
+    game.mouse = (VOL_RECT.x + 39, vy)                 # 拖到最右一根（第 10 档 = 100%）
     game.state.handle(pygame.event.Event(pygame.MOUSEMOTION,
-                                         {"pos": (67, 225), "rel": (14, 0), "buttons": (1, 0, 0)}))
+                                         {"pos": (VOL_RECT.x + 39, vy), "rel": (14, 0), "buttons": (1, 0, 0)}))
     game.state.handle(pygame.event.Event(pygame.MOUSEBUTTONUP,
-                                         {"pos": (67, 225), "button": 1}))
+                                         {"pos": (VOL_RECT.x + 39, vy), "button": 1}))
     check("音量阶梯：可拖动到 100%", game.save.bgm_volume == 100
           and abs(audio._bgm_master - 1.0) < 1e-6, (game.save.bgm_volume, audio._bgm_master))
     game.save.settings["bgm_volume"] = "oops"

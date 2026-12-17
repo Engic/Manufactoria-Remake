@@ -1392,7 +1392,7 @@ def play_save_load(game):
     game.save.unlocked = [0] * len(LEVELS)
     game.save.unlocked[0] = game.save.unlocked[1] = game.save.unlocked[2] = 2
     game.set_state(MenuState(game))
-    click(game, 170, 47)                    # 顶部 "Load a level!"
+    click(game, 176, 60)                    # 顶部 "Load a level!"
     if not isinstance(game.state, SaveLoadState):
         bug("主菜单的 Load a level 没进存档界面", type(game.state).__name__)
     else:
@@ -1622,7 +1622,7 @@ def play_menu(game):
         ok("锁着的关卡点不进去")
 
     game.set_state(MenuState(game))
-    logo_box = pygame.Rect(8, 4, 271, 55)       # 主菜单 LOGO 逻辑区域 (8,4) 271x55
+    logo_box = pygame.Rect(8, 8, 304, 62)       # 放大后的主菜单 LOGO 逻辑区域 (8,8)-(312,70)
     bs = game.state.buttons
     if (len(bs) == 6 and all(logo_box.contains(b.rect) for b in bs)
             and bs[-1].rect.right == logo_box.right
@@ -1631,10 +1631,10 @@ def play_menu(game):
         ok("顶部六按钮都在 LOGO 方框内，间距一致且右/下缘对齐")
     else:
         bug("顶部按钮排没有对齐 LOGO 方框", [(b.rect.x, b.rect.y, b.rect.w, b.rect.h) for b in bs])
-    for x, want in ((89, "TabState"), (125, "LevelSelectState"), (161, "SaveLoadState"),
-                    (197, "ConfirmResetState"), (233, "CreditsState")):
+    for x, want in ((92, "TabState"), (134, "LevelSelectState"), (176, "SaveLoadState"),
+                    (218, "ConfirmResetState"), (260, "CreditsState")):
         game.set_state(MenuState(game))
-        click(game, x, 49)
+        click(game, x, 60)
         name = type(game.state).__name__
         if name != want:
             bug("主菜单顶部按钮 (x=%d) 应该进 %s，实际 %s" % (x, want, name))

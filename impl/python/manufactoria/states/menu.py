@@ -10,20 +10,58 @@ from ..levels import BONUS_OFFSET, LEVELS, MAIN_COUNT, label, tag
 from ..save import BEATEN, LOCKED, UNLOCKED
 
 from .base import State, _block_fits
-from .render import POSITIONS
+from .render import MENU_LEVEL_BOX, MENU_LOGO_RECT, MENU_MARGIN, POSITIONS
 
 
 _MENU_TXT = {}
+_LOGO = {}
 
-# 左下角声音控件（v2.0.6）：BGM 按钮 / BGM 音量阶梯 / SFX 按钮，20px 高，跟顶部一排
-# 同款圆角金属底板。整排落在 x 5..97、y 215..235：关卡图最左一列从 x=104 才开始，
-# 说明文案的下沿收到 FLUFF_BOTTOM 让开这排控件。
-BGM_RECT = pygame.Rect(5, 215, 20, 20)
-VOL_RECT = pygame.Rect(28, 215, 46, 20)
-SFX_RECT = pygame.Rect(77, 215, 20, 20)
-FLUFF_BOTTOM = 212
+# 主菜单整体布局（v2.0.15）：四边留白 8，LOGO 等比放大到 (8,8)-(312,70)；
+# 关卡选择区 (8,78)-(312,232) 左右与 LOGO 对齐，底边离窗口底 8 = LOGO 上方留白。
+LOGO_RECT = pygame.Rect(*MENU_LOGO_RECT)
+LEVEL_BOX = pygame.Rect(MENU_LEVEL_BOX[0], MENU_LEVEL_BOX[1],
+                        MENU_LEVEL_BOX[2] - MENU_LEVEL_BOX[0],
+                        MENU_LEVEL_BOX[3] - MENU_LEVEL_BOX[1])
+
+# 顶部 6 个按钮在 LOGO 方框内靠右下：y=50..70 贴 LOGO 下缘，间距 42（22px 空隙），
+# 最右按钮右缘 312 贴 LOGO 右边界。
+TOP_BUTTON_Y = LOGO_RECT.bottom - 20
+TOP_BUTTON_STEP = 42
+TOP_BUTTON_X0 = LOGO_RECT.right - 20 - 5 * TOP_BUTTON_STEP      # 82
+TOP_BUTTON_ICONS = [
+    ("camera_button.png", "Education!",
+     "Re-watch educational presentations! Don't go blind!"),
+    ("cog.png", "Level Editor!", "Make new levels! Edit old ones!"),
+    ("load_button.png", "Load a level!", "Paste a level code from a friend "
+                                           "and rebuild that machine!"),
+    ("reset_button.png", "Reset!", "Reset your game! Erase all game progress! Permanent!"),
+    ("credits_button.png", "Credits!", "WHO IS RESPONSIBLE FOR THIS? Find out!"),
+    ("window_default.png", "Default size!",
+     "Back to the normal window size (960x720)!"),
+]
+
+# 左下角声音控件：关卡选择区内靠左靠下，三个控件底缘贴选择区底边 y=232。
+_CTRL_Y = LEVEL_BOX.bottom - 20                                  # 212
+BGM_RECT = pygame.Rect(LEVEL_BOX.left, _CTRL_Y, 20, 20)
+VOL_RECT = pygame.Rect(BGM_RECT.right + 3, _CTRL_Y, 46, 20)
+SFX_RECT = pygame.Rect(VOL_RECT.right + 3, _CTRL_Y, 20, 20)
+FLUFF_BOTTOM = _CTRL_Y
+INFO_X = LEVEL_BOX.left
+INFO_W = SFX_RECT.right - INFO_X                                 # 92（与声音控件右缘对齐）
+INFO_Y = 165
+VER_SIZE = 6                                                     # 版本号缩小，贴选择区底边外侧
 # 音量阶梯几何（跟 tools/hd_ui.py 里 VOL_X0/VOL_PITCH/VOL_BAR_W/VOL_MAX 一致）
 VOL_X0, VOL_PITCH, VOL_BAR_W, VOL_MAX = 5.6, 3.6, 2.4, 10
+
+
+def _menu_logo():
+    """LOGO 按新逻辑尺寸 (304x62) 渲染；仍从高清原图重采样，不糊。"""
+    art = _LOGO.get("art")
+    if art is None:
+        base = assets.bg("Manufactoria.png")
+        art = assets.Art(base.surf, base.f, (LOGO_RECT.w, LOGO_RECT.h))
+        _LOGO["art"] = art
+    return art
 
 
 def vol_from_x(px):
@@ -52,7 +90,7 @@ def menu_text_sizes():
     while name_sz > 8 and max(ui.text_w(label(lv.index), name_sz) for lv in main) > 150:
         name_sz -= 1
     fluff_sz = 9
-    while fluff_sz > 5 and not all(_block_fits(lv.fluff, 5, 165, 95, FLUFF_BOTTOM, fluff_sz)
+    while fluff_sz > 5 and not all(_block_fits(lv.fluff, INFO_X, INFO_Y, INFO_W, FLUFF_BOTTOM, fluff_sz)
                                for lv in main):
         fluff_sz -= 1
     _MENU_TXT[key] = (name_sz, fluff_sz)
@@ -74,17 +112,9 @@ class MenuState(State):
         # 顶部 6 个按钮排在 LOGO 方框（逻辑区域 x=8..279、y=4..59）内：
         # 间距 36（16px 空隙，中心距 36），整排右缘贴 LOGO 右边界 x=279、下缘贴下边界 y=59。
         self.buttons = []
-        self.buttons = [ui.Button((x, 39, 20, 20), assets.ui(icon), short, long_)
-                     for x, icon, short, long_ in [
-                         (79, "camera_button.png", "Education!",
-                          "Re-watch educational presentations! Don't go blind!"),
-                         (115, "cog.png", "Level Editor!", "Make new levels! Edit old ones!"),
-                         (151, "load_button.png", "Load a level!", "Paste a level code from a friend "
-                                                                "and rebuild that machine!"),
-                         (187, "reset_button.png", "Reset!", "Reset your game! Erase all game progress! Permanent!"),
-                         (223, "credits_button.png", "Credits!", "WHO IS RESPONSIBLE FOR THIS? Find out!"),
-                         (259, "window_default.png", "Default size!",
-                          "Back to the normal window size (960x720)!")]]
+        self.buttons = [ui.Button((TOP_BUTTON_X0 + i * TOP_BUTTON_STEP, TOP_BUTTON_Y, 20, 20),
+                                  assets.ui(icon), short, long_)
+                        for i, (icon, short, long_) in enumerate(TOP_BUTTON_ICONS)]
         # 原版 MenuState.deployButtons："add secret levels?" —— 只有 Seraphim 解锁之后
         # （= 主线最后一关 Engineers! 通关）那一排隐藏关才建出来，之前菜单上根本看不到。
         bonus_visible = bool(self.app.save.unlocked[BONUS_OFFSET])
@@ -115,7 +145,7 @@ class MenuState(State):
     def draw(self, surf):
         surf.fill(ui.BG)
         mouse = self.app.mouse
-        surf.blit(assets.bg("Manufactoria.png"), (8, 4))
+        surf.blit(_menu_logo(), LOGO_RECT.topleft)
 
         for b in self.buttons:
             b.draw(surf, mouse)
@@ -150,18 +180,18 @@ class MenuState(State):
         name_sz, fluff_sz = menu_text_sizes()
         if hovered is not None:
             lv = LEVELS[hovered]
-            ui.text(surf, label(hovered), 5, 70, name_sz)
+            ui.text(surf, label(hovered), INFO_X, LEVEL_BOX.top, name_sz)
             if self.app.save.unlocked[hovered] == BEATEN:
                 t = self.app.save.times.get(lv.name)
                 p = self.app.save.parts.get(lv.name)
-                ui.text(surf, "Best time: " + (render_time(t) if t else "(no record)"), 5, 95, fluff_sz)
-                ui.text(surf, "Fewest parts: " + (str(p) if p else "(no record)"), 5, 115, fluff_sz)
-            ui.text_block(surf, lv.fluff, 5, 165, 95, fluff_sz, max_y=FLUFF_BOTTOM)
+                ui.text(surf, "Best time: " + (render_time(t) if t else "(no record)"), INFO_X, 103, fluff_sz)
+                ui.text(surf, "Fewest parts: " + (str(p) if p else "(no record)"), INFO_X, 123, fluff_sz)
+            ui.text_block(surf, lv.fluff, INFO_X, INFO_Y, INFO_W, fluff_sz, max_y=FLUFF_BOTTOM)
 
-        # 右下角只显示移植版自己的版本号
+        # 右下角只显示移植版自己的版本号：缩小、贴关卡选择区底边外侧，右缘对齐选择区右边
         from ..game import PORT_VERSION
         ver = "v" + PORT_VERSION
-        ui.text(surf, ver, 318 - ui.text_w(ver), 225)
+        ui.text(surf, ver, LEVEL_BOX.right - ui.text_w(ver, VER_SIZE), LEVEL_BOX.bottom, VER_SIZE)
 
         # 左下角声音控件：BGM / SFX 两个圆角按钮 + 中间的 BGM 音量阶梯
         hot_toggle = None
