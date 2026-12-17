@@ -47,7 +47,11 @@
 
   本地构建文件位于 `dist/Manufactoria.exe`。
 
-* **macOS 版（RAR 压缩包）**：下载 [v2.0.15 macOS 版](https://github.com/Engic/Manufactoria-Remake/releases/download/v2.0.15/Manufactoria-v2.0.15-macOS.rar)。解压后按芯片选择 `Manufactoria-arm64.dmg`（Apple Silicon）或 `Manufactoria-x64.dmg`（Intel），打开 DMG 将 `Manufactoria.app` 拖入 Applications。未签名应用首次打开需右键选择“打开”，或执行 `xattr -dr com.apple.quarantine /Applications/Manufactoria.app`。
+* **macOS 独立版（RAR 压缩包）**：直接从 [Releases](https://github.com/Engic/Manufactoria-Remake/releases) 下载：
+
+  * [v2.0.15 — 最新版](https://github.com/Engic/Manufactoria-Remake/releases/download/v2.0.15/Manufactoria-v2.0.15-macOS.rar)
+
+  解压后按芯片选择 `Manufactoria-arm64.dmg`（Apple Silicon）或 `Manufactoria-x64.dmg`（Intel），打开 DMG 将 `Manufactoria.app` 拖入 Applications。未签名应用首次打开需右键选择“打开”，或执行 `xattr -dr com.apple.quarantine /Applications/Manufactoria.app`。
 
 详细的开发、移植与素材说明见 [DEVELOPMENT.md](DEVELOPMENT.md)（中文）。
 
@@ -129,7 +133,11 @@ I once considered remaking it by hand, but the workload was far too large, so I 
 
   The local build is located at `dist/Manufactoria.exe`.
 
-* **macOS version (RAR archive)**: download [v2.0.15 for macOS](https://github.com/Engic/Manufactoria-Remake/releases/download/v2.0.15/Manufactoria-v2.0.15-macOS.rar). Extract the archive and choose `Manufactoria-arm64.dmg` (Apple Silicon) or `Manufactoria-x64.dmg` (Intel), open the DMG, and drag `Manufactoria.app` into Applications. For the unsigned app’s first launch, right-click and choose “Open”, or run `xattr -dr com.apple.quarantine /Applications/Manufactoria.app`.
+* **macOS standalone version (RAR archive)**: download directly from [Releases](https://github.com/Engic/Manufactoria-Remake/releases):
+
+  * [v2.0.15 — latest version](https://github.com/Engic/Manufactoria-Remake/releases/download/v2.0.15/Manufactoria-v2.0.15-macOS.rar)
+
+  Extract the archive and choose `Manufactoria-arm64.dmg` (Apple Silicon) or `Manufactoria-x64.dmg` (Intel), open the DMG, and drag `Manufactoria.app` into Applications. For the unsigned app’s first launch, right-click and choose “Open”, or run `xattr -dr com.apple.quarantine /Applications/Manufactoria.app`.
 
 For detailed development, porting, and asset notes, see [DEVELOPMENT.md](DEVELOPMENT.md) (in Chinese).
 
