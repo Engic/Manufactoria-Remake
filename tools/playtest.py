@@ -1621,10 +1621,20 @@ def play_menu(game):
     else:
         ok("锁着的关卡点不进去")
 
-    for x, want in ((84, "TabState"), (127, "LevelSelectState"), (170, "SaveLoadState"),
-                    (213, "ConfirmResetState"), (256, "CreditsState")):
+    game.set_state(MenuState(game))
+    logo_box = pygame.Rect(8, 4, 271, 55)       # 主菜单 LOGO 逻辑区域 (8,4) 271x55
+    bs = game.state.buttons
+    if (len(bs) == 6 and all(logo_box.contains(b.rect) for b in bs)
+            and bs[-1].rect.right == logo_box.right
+            and all(b.rect.bottom == logo_box.bottom for b in bs)
+            and len({bs[i + 1].rect.x - bs[i].rect.x for i in range(5)}) == 1):
+        ok("顶部六按钮都在 LOGO 方框内，间距一致且右/下缘对齐")
+    else:
+        bug("顶部按钮排没有对齐 LOGO 方框", [(b.rect.x, b.rect.y, b.rect.w, b.rect.h) for b in bs])
+    for x, want in ((89, "TabState"), (125, "LevelSelectState"), (161, "SaveLoadState"),
+                    (197, "ConfirmResetState"), (233, "CreditsState")):
         game.set_state(MenuState(game))
-        click(game, x, 47)
+        click(game, x, 49)
         name = type(game.state).__name__
         if name != want:
             bug("主菜单顶部按钮 (x=%d) 应该进 %s，实际 %s" % (x, want, name))

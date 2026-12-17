@@ -71,17 +71,19 @@ class MenuState(State):
         self._vol_drag = False
         self._hot = None
         self._hot_ready = False
+        # 顶部 6 个按钮排在 LOGO 方框（逻辑区域 x=8..279、y=4..59）内：
+        # 间距 36（16px 空隙，中心距 36），整排右缘贴 LOGO 右边界 x=279、下缘贴下边界 y=59。
         self.buttons = []
-        self.buttons = [ui.Button((x, 40, 20, 20), assets.ui(icon), short, long_)
+        self.buttons = [ui.Button((x, 39, 20, 20), assets.ui(icon), short, long_)
                      for x, icon, short, long_ in [
-                         (80, "camera_button.png", "Education!",
+                         (79, "camera_button.png", "Education!",
                           "Re-watch educational presentations! Don't go blind!"),
-                         (123, "cog.png", "Level Editor!", "Make new levels! Edit old ones!"),
-                         (166, "load_button.png", "Load a level!", "Paste a level code from a friend "
+                         (115, "cog.png", "Level Editor!", "Make new levels! Edit old ones!"),
+                         (151, "load_button.png", "Load a level!", "Paste a level code from a friend "
                                                                 "and rebuild that machine!"),
-                         (209, "reset_button.png", "Reset!", "Reset your game! Erase all game progress! Permanent!"),
-                         (252, "credits_button.png", "Credits!", "WHO IS RESPONSIBLE FOR THIS? Find out!"),
-                         (295, "window_default.png", "Default size!",
+                         (187, "reset_button.png", "Reset!", "Reset your game! Erase all game progress! Permanent!"),
+                         (223, "credits_button.png", "Credits!", "WHO IS RESPONSIBLE FOR THIS? Find out!"),
+                         (259, "window_default.png", "Default size!",
                           "Back to the normal window size (960x720)!")]]
         # 原版 MenuState.deployButtons："add secret levels?" —— 只有 Seraphim 解锁之后
         # （= 主线最后一关 Engineers! 通关）那一排隐藏关才建出来，之前菜单上根本看不到。
