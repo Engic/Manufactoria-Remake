@@ -23,19 +23,25 @@ SAVE_NAME = "Manufactoria-Save.json"      # 发布后别跟别的软件的 save.
 
 
 def save_path():
-    """可写的存档位置：源码运行时在项目根；打包后优先放在可执行文件旁边（绿色版），
-    旁边写不了（比如装在 Program Files / 只读的 .app 包内）就退回系统用户目录：
-    Windows `%APPDATA%\\Manufactoria`、macOS `~/Library/Application Support/Manufactoria`，
-    最后兜底 `~/Manufactoria`。"""
+    """可写的存档位置：源码运行时在项目根；打包后 Windows 优先放在可执行文件旁边
+    （绿色版），旁边写不了（比如装在 Program Files）就退回 `%APPDATA%\\Manufactoria`。
+    macOS 打包后固定用 `~/Library/Application Support/Manufactoria`：`.app` 里的
+    `Contents/MacOS` 虽然可写，但往代码签名过的地方写存档会把 .app 签坏，下次启动
+    系统会报“已损坏”。最后兜底 `~/Manufactoria`。"""
+    override = os.environ.get("MANUFACTORIA_SAVE_PATH")
+    if override:
+        return override
     if not getattr(sys, "frozen", False):
         return os.path.join(ROOT, SAVE_NAME)
-    candidates = [os.path.dirname(sys.executable)]
+    candidates = []
     if sys.platform == "darwin":
         candidates.append(os.path.join(os.path.expanduser("~"), "Library",
                                        "Application Support", "Manufactoria"))
-    appdata = os.environ.get("APPDATA")
-    if appdata:
-        candidates.append(os.path.join(appdata, "Manufactoria"))
+    else:
+        candidates.append(os.path.dirname(sys.executable))
+        appdata = os.environ.get("APPDATA")
+        if appdata:
+            candidates.append(os.path.join(appdata, "Manufactoria"))
     for d in candidates:
         try:
             os.makedirs(d, exist_ok=True)

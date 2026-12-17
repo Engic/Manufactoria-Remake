@@ -36,10 +36,16 @@ ditto "dist/Manufactoria.app" "$STAGE/Manufactoria.app"
 codesign --force --deep --sign - "$STAGE/Manufactoria.app"
 codesign --verify --deep --strict --verbose=2 "$STAGE/Manufactoria.app"
 
-# Smoke-test the exact staging app that goes into the DMG.
-SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy \
+# Smoke-test the exact staging app that goes into the DMG. Keep the save file
+# outside the signed bundle, otherwise codesign sees an added sealed resource.
+SMOKE_DIR="$ROOT/build/smoke-save"
+rm -rf "$SMOKE_DIR"
+mkdir -p "$SMOKE_DIR"
+MANUFACTORIA_SAVE_PATH="$SMOKE_DIR/staging-save.json" \
+  SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy \
   "$STAGE/Manufactoria.app/Contents/MacOS/Manufactoria" --shot "$PWD/build/packaged-smoke.png"
 test -s "build/packaged-smoke.png"
+codesign --verify --deep --strict --verbose=2 "$STAGE/Manufactoria.app"
 
 ln -s /Applications "$STAGE/Applications"
 
@@ -59,7 +65,9 @@ trap cleanup EXIT
 hdiutil attach "$DMG" -nobrowse -readonly -mountpoint "$MOUNT"
 test -d "$MOUNT/Manufactoria.app"
 codesign --verify --deep --strict --verbose=2 "$MOUNT/Manufactoria.app"
-SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy \
+MANUFACTORIA_SAVE_PATH="$SMOKE_DIR/mounted-save.json" \
+  SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy \
   "$MOUNT/Manufactoria.app/Contents/MacOS/Manufactoria" --shot "$PWD/build/mounted-smoke.png"
 test -s "build/mounted-smoke.png"
+codesign --verify --deep --strict --verbose=2 "$MOUNT/Manufactoria.app"
 ls -lh "$DMG"
