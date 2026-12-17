@@ -141,7 +141,8 @@
     `place_part` `remove_part` `rotate` `flip` `undo` `redo` `stamp` `run_start` `run_stop` `tape_tick`
     `test_pass` `test_fail` `success` `failure` `slide_advance` `type_tick`。
   - BGM 8 首 `bgm_<场景>.ogg`（`menu` `intro` `levels` `build` `run` `malevolence` `success` `failure`），
-    44.1 kHz 立体声 Vorbis，严格无缝循环版（源文件 `audio_preview/bgm/loop/*_loop.ogg` 去掉 `_loop` 后缀）。
+    44.1 kHz 立体声 Vorbis，严格无缝循环版（源文件 `audio_preview/bgm/loop/*_loop.ogg` 去掉 `_loop` 后缀）；
+    目标响度常规 -18 LUFS，`bgm_menu` 为 -21 LUFS（相对其他 BGM 低 3 dB）。
 - 场景 → BGM：`MenuState` / `ConfirmResetState` / `CreditsState` / 从主菜单进的 `SaveLoadState` → `bgm_menu`；
   `TabState` / `IntroState` / `EndState` → `bgm_intro`（+ `projector_loop` 底噪）；`LevelSelectState` → `bgm_levels`；
   `BuildState` / `LevelEditState` / `HelpState` / 从棋盘进的 `SaveLoadState` → `bgm_build`；
@@ -153,7 +154,7 @@
   混音器 44100 Hz / 16 bit / 立体声 / 512 缓冲。不同音效可同时叠加；同一音效还没放完又被触发时，
   后一次在其通道上重新起头顶掉前一次；通道全占满时按 LRU 抢最久没响过的那条。
 - BGM 实际音量 = `BGM_VOLUME[场景]` × 玩家音量阶梯倍率（`audio.set_bgm_volume()`，0..1；
-  主菜单阶梯写 `settings.bgm_volume` 百分比 0..100，默认 100；`Game.__init__` 启动时读档恢复）。
+  主菜单阶梯写 `settings.bgm_volume` 百分比 0..100，默认 20；`Game.__init__` 启动时读档恢复）。
 - 原版自带的 5 个音频文件（`run.wav` 等）留在目录里，不再被代码引用。
 
 ## RENDER-3 怎么验

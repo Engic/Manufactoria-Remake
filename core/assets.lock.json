@@ -8,7 +8,7 @@
  "summary": {
   "core/assets": {
    "files": 245,
-   "bytes": 12305165
+   "bytes": 13249036
   },
   "core/pack": {
    "files": 125,
@@ -869,8 +869,8 @@
    1276568
   ],
   "core/assets/sound/bgm_menu.ogg": [
-   "26c5f85f77751cb63f00a85f9bcbd31f7a4adcbeb960be1089fcde0963c683f3",
-   1783906
+   "f38374b267e65ce2ba317045460aff734a107ed702852076765373fcc7e063ff",
+   2727777
   ],
   "core/assets/sound/bgm_run.ogg": [
    "bbb2049413ebd0bb00a9c340939a7f0916ca0b6669a748284191fcb9abd5325a",
