@@ -40,7 +40,12 @@
 
 * **Windows 快速启动**：直接双击项目根目录的 `run.cmd`（会自动优先使用 `.venv` 中的 Python）。
 
-* **Windows 独立可执行文件**：可从 [Releases](https://github.com/Engic/Manufactoria-Remake/releases) 下载最新版或 `v1.0.0`；本地构建文件位于 `dist/Manufactoria.exe`。
+* **Windows 独立可执行文件**：直接从 [Releases](https://github.com/Engic/Manufactoria-Remake/releases) 下载：
+
+  * [v1.0.0 — 原版复刻（不完整）](https://github.com/Engic/Manufactoria-Remake/releases/download/v1.0.0/Manufactoria-v1.0.0.exe)
+  * [v2.0.15 — 最新版](https://github.com/Engic/Manufactoria-Remake/releases/download/v2.0.15/Manufactoria-v2.0.15.exe)
+
+  本地构建文件位于 `dist/Manufactoria.exe`。
 
 * **macOS 版**：Coming soon（即将推出）。
 
@@ -60,7 +65,7 @@
 
 * 改进了游戏操作与编辑器：撤销 / 重做、多选、整组旋转与翻转、拖动删除、批量移动等。
 
-* Windows 独立可执行文件位于 `dist/Manufactoria.exe`；源码也做了跨平台适配，理论上可在 macOS / Linux 上运行 Python 版本。
+* Windows 独立可执行文件可从 [Releases](https://github.com/Engic/Manufactoria-Remake/releases) 下载；源码也做了跨平台适配，理论上可在 macOS / Linux 上运行 Python 版本。
 
 * 当前版本：**v2.0.15**。
 
@@ -117,7 +122,12 @@ I once considered remaking it by hand, but the workload was far too large, so I 
 
 * **Windows quick start**: double-click `run.cmd` in the project root (it automatically prefers the Python in `.venv` when available).
 
-* **Windows standalone executable**: download the latest version or `v1.0.0` from [Releases](https://github.com/Engic/Manufactoria-Remake/releases); the local build is located at `dist/Manufactoria.exe`.
+* **Windows standalone executable**: download directly from [Releases](https://github.com/Engic/Manufactoria-Remake/releases):
+
+  * [v1.0.0 — original remake (incomplete)](https://github.com/Engic/Manufactoria-Remake/releases/download/v1.0.0/Manufactoria-v1.0.0.exe)
+  * [v2.0.15 — latest version](https://github.com/Engic/Manufactoria-Remake/releases/download/v2.0.15/Manufactoria-v2.0.15.exe)
+
+  The local build is located at `dist/Manufactoria.exe`.
 
 * **macOS version**: Coming soon.
 
@@ -137,7 +147,7 @@ For detailed development, porting, and asset notes, see [DEVELOPMENT.md](DEVELOP
 
 * Improved controls and editor: undo/redo, multi-selection, group rotate/flip, drag deletion, batch movement, and more.
 
-* A standalone Windows executable at `dist/Manufactoria.exe`; the source code is also cross-platform-ready and can run as a Python version on macOS / Linux.
+* A standalone Windows executable is available from [Releases](https://github.com/Engic/Manufactoria-Remake/releases); the source code is also cross-platform-ready and can run as a Python version on macOS / Linux.
 
 * Current version: **v2.0.15**.
 
