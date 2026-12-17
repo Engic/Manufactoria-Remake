@@ -40,7 +40,7 @@
 
 * **Windows 快速启动**：直接双击项目根目录的 `run.cmd`（会自动优先使用 `.venv` 中的 Python）。
 
-* **Windows 独立可执行文件**：位于 `dist/Manufactoria.exe`，双击即可运行。
+* **Windows 独立可执行文件**：可从 [Releases](https://github.com/Engic/Manufactoria-Remake/releases) 下载最新版或 `v1.0.0`；本地构建文件位于 `dist/Manufactoria.exe`。
 
 * **macOS 版**：Coming soon（即将推出）。
 
@@ -117,7 +117,7 @@ I once considered remaking it by hand, but the workload was far too large, so I 
 
 * **Windows quick start**: double-click `run.cmd` in the project root (it automatically prefers the Python in `.venv` when available).
 
-* **Windows standalone executable**: located at `dist/Manufactoria.exe`; double-click to play.
+* **Windows standalone executable**: download the latest version or `v1.0.0` from [Releases](https://github.com/Engic/Manufactoria-Remake/releases); the local build is located at `dist/Manufactoria.exe`.
 
 * **macOS version**: Coming soon.
 
