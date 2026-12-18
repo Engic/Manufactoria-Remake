@@ -56,6 +56,8 @@
 
 详细的开发、移植与素材说明见 [DEVELOPMENT.md](DEVELOPMENT.md)（中文）。
 
+玩法与元件规则速查见 [HOW_TO_PLAY.md](HOW_TO_PLAY.md)（中文 / 英文双语）。
+
 ### 这个版本有什么
 
 
@@ -142,6 +144,8 @@ I once considered remaking it by hand, but the workload was far too large, so I 
   Extract the archive and choose the DMG for your chip (`arm64` for Apple Silicon, `x64` for Intel), open the DMG, and drag `Manufactoria.app` into Applications. The app is ad-hoc signed and not notarized by Apple; if macOS says it is damaged or cannot verify the developer on first launch, run `xattr -cr /Applications/Manufactoria.app` in Terminal and open it again (or right-click and choose “Open”).
 
 For detailed development, porting, and asset notes, see [DEVELOPMENT.md](DEVELOPMENT.md) (in Chinese).
+
+For a quick reference on the rules and components, see [HOW_TO_PLAY.md](HOW_TO_PLAY.md) (Chinese / English).
 
 ### What This Version Includes
 
